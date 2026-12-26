@@ -98,7 +98,47 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
     animation:target-pulse 1.5s ease-in-out infinite}
 }
 .slot.target:hover,.profile.target:hover,.slot.occupied:hover{transform:translateY(-.4rem);filter:brightness(1.24) drop-shadow(0 0 .8rem #4fddff65)}
-.art{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%;width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1}
+.art,.ls-stage,.ls-gun:before{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%}
+.art{width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1;overflow:hidden}
+/* Longshot III. Keep the original sprite underneath for reduced motion.
+   A single clock synchronizes acquisition, charge, fire and recovery. */
+.ls-stage,.ls-gun,.ls-gun:before,.ls-stage svg{position:absolute;inset:0;pointer-events:none}
+.ls-stage{display:none;--cycle:4.2s;scale:1.08}
+/* On deployment the shot lands just as the unit settles in its lane. */
+.arrive .ls-stage{--cue:-2.22s}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .ls-stage{display:block}
+}
+.ls-stage svg{width:100%;height:100%;overflow:visible;stroke:none;fill:none}
+.ls-stage .ls-air{stroke:#ffcf60;stroke-width:3;filter:drop-shadow(0 0 3px #ff7400)}
+.ls-gun{transform-origin:72% 52%;animation-name:rail-kick}
+.ls-gun:before{content:"";clip-path:polygon(0 35%,22% 33%,36% 35%,39% 30%,47% 28%,54% 29%,63% 35%,66% 41%,72% 46%,75% 54%,68% 63%,59% 71%,50% 71%,34% 82%,19% 100%,0 100%)}
+.ls-stage :is(.ls-gun,.ls-rails,.ls-scan,.ls-glint,.ls-iris,.ls-lock,.ls-charge,.ls-wave,.ls-shot,.ls-sparks,.ls-air path){
+  animation-duration:var(--cycle);animation-delay:var(--cue,0s);animation-iteration-count:infinite}
+.ls-rails{animation-name:rail-feed;stroke-dasharray:14 100;filter:drop-shadow(0 0 4px orange)}
+.ls-scan{animation-name:rail-scan}
+.ls-glint{animation-name:rail-glint;transform-origin:332px 139px}
+.ls-spin{animation:rail-spin var(--cycle) linear infinite}
+.ls-lock{animation-name:rail-lock}
+.ls-iris{animation-name:rail-open}
+.ls-charge{animation-name:rail-charge}
+.ls-shot{animation-name:rail-fire}
+.ls-sparks{animation-name:rail-sparks;transform-origin:82px 225px}
+.ls-wave{animation-name:rail-wave}
+.ls-air path{animation-name:rail-drift;animation-timing-function:linear}
+.ls-stage .ls-air path+path{animation-delay:-2.1s;stroke-width:5}
+@keyframes rail-feed{0%,27%{stroke-dashoffset:15}56%,100%{stroke-dashoffset:-100}}
+@keyframes rail-drift{from{transform:translate(-55px,108px);opacity:0}30%,68%{opacity:.88}to{transform:translate(60px,-128px);opacity:0}}
+@keyframes rail-scan{0%,8%{transform:translateX(0)}39%,100%{transform:translateX(195px)}}
+@keyframes rail-glint{0%,17%,46%,100%{opacity:0;transform:scale(.4)}28%,34%{opacity:1;transform:scale(1)}}
+@keyframes rail-spin{to{transform:rotate(360deg)}}
+@keyframes rail-lock{0%,78%,100%{opacity:0;transform:rotate(0) scale(1.2)}24%{opacity:.7}55%,58%{opacity:1;transform:rotate(-145deg) scale(.65)}64%{opacity:0;transform:rotate(-165deg) scale(.5)}}
+@keyframes rail-charge{0%,84%,100%{transform:scale(.4)}46%{transform:scale(.85)}57%{transform:scale(1.24)}61%{transform:scale(1.8)}}
+@keyframes rail-open{0%,55%,79%,100%{opacity:1}59%,69%{opacity:0}}
+@keyframes rail-fire{0%,57%,72%,100%{opacity:0}60%{opacity:1}64%{opacity:.75}}
+@keyframes rail-kick{0%,57%,100%{transform:none}61%{transform:translate(2.5%,-.6%) rotate(2.6deg)}70%{transform:translate(.5%,0) rotate(-.5deg)}82%{transform:none}}
+@keyframes rail-sparks{0%,58%,100%{opacity:0;transform:scale(.65)}61%{opacity:1}77%{opacity:0;transform:scale(2.6)}}
+@keyframes rail-wave{0%,58%,100%{opacity:0;transform:scale(.7)}61%{opacity:.95}72%{opacity:0;transform:scale(3.2)}}
 .piece,.portrait,.card{clip-path:var(--cut);background:var(--team)}
 .piece{height:100%;border:.2rem solid transparent;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .piece:before,.portrait:before,.card:before{inset:0;background:#090d1b}
@@ -457,10 +497,247 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .file-actions button{height:6rem}
   #play-deck,#save-deck{height:8rem;padding:0 3.5rem}
 }
+
+/* Street Circuit III. The original, still .art remains visible without motion.
+   Phase offsets keep neighboring cards from firing in unison. */
+.street-fx,.fx-part,.street-fx svg{position:absolute;inset:0;pointer-events:none}
+.fx-part{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%}
+.street-fx{display:none;--phase:var(--idle);--period:4.8s}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .street-fx{display:block}
+}
+.street-fx svg{width:100%;height:100%;overflow:visible;fill:none;stroke:none;stroke-linecap:round}
+.street-fx .fx-move{
+  animation-duration:var(--period);animation-iteration-count:infinite;
+  animation-delay:calc(var(--phase) + var(--lag,0s))}
+.arrive .street-fx{--phase:-2.13s}
+.fx-turn{animation-name:fx-turn;animation-timing-function:linear}
+.fx-burst{animation-name:fx-burst}
+.fx-gleam{animation-name:fx-gleam}
+.fx-wave{animation-name:fx-wave}
+.fx-trace{animation-name:fx-trace;stroke-dasharray:.32 1.04}
+@keyframes fx-turn{to{transform:rotate(360deg)}}
+@keyframes fx-burst{
+  0%,41%,68%,100%{opacity:0;transform:scale(.4)}
+  49%,52%{opacity:1;transform:scale(1.12)}
+  63%{opacity:.1;transform:scale(1.56)}}
+@keyframes fx-gleam{
+  0%,27%,72%,100%{opacity:0;transform:scale(.15)}
+  47%,52%{opacity:1;transform:scale(1.3,1)}}
+@keyframes fx-wave{
+  0%,46%{opacity:0;transform:scale(.2)}
+  50%{opacity:.97}
+  71%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes fx-trace{0%,25%{stroke-dashoffset:.34}59%,100%{stroke-dashoffset:-1.01}}
+
+/* Direct strike. The blade follows the lead arm through the slash. */
+.blade-arm{animation-name:blade-draw;transform-origin:53% 52%}
+.blade-slash{animation-name:blade-cut}
+@keyframes blade-draw{0%,20%,79%,100%{transform:none}44%{transform:rotate(5deg)}51%{transform:rotate(-6deg)}}
+@keyframes blade-cut{
+  0%,43%{opacity:0;transform:translate(-30%,18%) rotate(7deg)}
+  49%,52%{opacity:1}61%,100%{opacity:0;transform:translate(18%,-12%)}}
+
+/* Bastion intercepts and redirects three rounds. */
+.armor-field{animation-name:armor-field}
+.armor-hit{animation-name:armor-hit;stroke-dasharray:.21 1.1}
+@keyframes armor-field{
+  0%,19%,79%,100%{opacity:0;transform:scale(.33)}
+  36%{opacity:.86;transform:scale(1)}
+  53%{opacity:.96;transform:scale(.93)}
+  66%{opacity:.55;transform:scale(1.06)}}
+@keyframes armor-hit{0%,42%{stroke-dashoffset:.25}50%,100%{stroke-dashoffset:-1.03}}
+
+/* A spiral feeds the branching lightning strike. */
+.storm-heart{animation-name:storm-heart}
+.storm-fork{animation-name:storm-fork;stroke-dasharray:1 1}
+@keyframes storm-heart{
+  0%,80%,100%{opacity:.2;transform:scale(.32)}
+  38%{opacity:.9;transform:scale(1.26)}49%{opacity:1;transform:scale(.63)}}
+@keyframes storm-fork{
+  0%,40%{stroke-dashoffset:1;opacity:0}
+  47%,52%{stroke-dashoffset:0;opacity:1}
+  62%,100%{stroke-dashoffset:-1;opacity:0}}
+
+/* Three jaws, three piercing trails. */
+.hound-bite{animation-name:hound-bite}
+.hound-cinders{animation-name:hound-cinders;animation-timing-function:linear}
+@keyframes hound-bite{
+  0%,38%{transform:translateY(-32px) scale(.3);opacity:0}
+  49%{transform:translateY(15px) scale(1);opacity:.93}
+  63%,100%{transform:translateY(205px) scale(.35,1.22);opacity:0}}
+@keyframes hound-cinders{
+  0%{transform:translateY(156px);opacity:0}22%,65%{opacity:1}
+  100%{transform:translate(30px,-180px);opacity:0}}
+
+/* Ghost Link collects the two incoming streams at its mask. */
+.ghost-rain{animation-name:ghost-rain;animation-timing-function:linear;opacity:.68}
+.ghost-mask{animation-name:ghost-mask}
+.ghost-feed{animation-name:ghost-feed}
+@keyframes ghost-rain{0%,100%{opacity:0}20%,66%{opacity:.72}100%{transform:translateY(90px)}}
+@keyframes ghost-mask{0%,54%,100%{opacity:0;transform:scaleY(.12)}18%,33%{opacity:1;transform:scaleY(1)}}
+@keyframes ghost-feed{
+  0%,38%{opacity:0;transform:scale(1.7)}51%{opacity:.95;transform:scale(.46)}
+  76%,100%{opacity:0;transform:translateY(-117px) scale(1.3)}}
+
+/* Volt Drone compresses its core and sheds incandescent fragments. */
+.volt-in{animation-name:volt-in}
+.volt-beam{animation-name:volt-beam}
+.volt-shards{animation-name:volt-shards}
+.volt-left,.volt-right{animation-name:volt-flare;transform-origin:50% 34%;--angle:5deg}
+.volt-right{--angle:-5deg}
+@keyframes volt-flare{0%,65%,100%{transform:none}36%{transform:rotate(var(--angle))}49%{transform:scale(1.09)}}
+@keyframes volt-in{
+  0%{opacity:0;transform:rotate(0) scale(1.34)}
+  19%{opacity:1}45%{opacity:1;transform:rotate(250deg) scale(.26)}52%,100%{opacity:0}}
+@keyframes volt-beam{0%,41%,73%,100%{opacity:0;transform:scaleX(.28)}51%,57%{opacity:.9;transform:scaleX(1.3)}}
+@keyframes volt-shards{0%,45%{opacity:0;transform:scale(.1)}52%{opacity:1}74%,100%{opacity:0;transform:scale(2.7) rotate(28deg)}}
+
+/* The central meteor is larger and strikes before the neighboring lanes. */
+.sky-rock{animation-name:sky-drop}
+@keyframes sky-drop{
+  0%,19%{opacity:0;transform:translateY(-340px) scale(.45)}
+  38%{opacity:1}49%{transform:translateY(0) scale(1);opacity:1}
+  51%,100%{transform:translateY(0) scale(.1);opacity:0}}
+
+/* Haymaker winds up and drives the fist into the ground. */
+.hay-fist{animation-name:hay-punch;transform-origin:24% 50%}
+.hay-heat{animation-name:hay-heat}
+.hay-cracks{animation-name:hay-cracks;stroke-dasharray:1 1}
+@keyframes hay-punch{
+  0%,12%,78%,100%{transform:none}
+  42%{transform:translate(-3%,-6%) rotate(-6deg)}
+  49%{transform:translate(2%,2%) rotate(3deg) scale(1.055)}
+  57%{transform:translateY(-1%)}}
+@keyframes hay-heat{0%,9%,54%,100%{opacity:0}39%,45%{opacity:1;filter:drop-shadow(0 0 12px red)}}
+@keyframes hay-cracks{0%,48%{stroke-dashoffset:1;opacity:0}56%{stroke-dashoffset:0;opacity:1}72%,100%{stroke-dashoffset:0;opacity:0}}
+
+/* The four scythes sweep, then draw their energy back into the Reaper. */
+.reap-lens{animation-name:reap-lens}
+.reap-sweep{animation-name:reap-sweep;transform-origin:50% 58%}
+.reap-soul{animation-name:reap-soul}
+@keyframes reap-lens{0%,15%,60%,100%{opacity:0}36%{opacity:1;transform:rotate(165deg)}}
+@keyframes reap-sweep{
+  0%,18%{opacity:0;transform:rotate(-42deg) scale(.8)}
+  29%{opacity:.95}42%,100%{opacity:0;transform:rotate(39deg) scale(1.1)}}
+@keyframes reap-soul{
+  0%,34%{transform:scale(1.55);opacity:0}53%{transform:scale(.37);opacity:1}
+  64%{transform:scale(.85);opacity:.87}86%,100%{transform:scale(1.2);opacity:0}}
+
+/* Four medical beacons send healing pulses up past the wings. */
+.patch-halo{animation-name:patch-halo;animation-timing-function:linear}
+.patch-heal{animation-name:patch-heal}
+@keyframes patch-halo{0%,100%{transform:translateY(10px);stroke-dashoffset:0}50%{transform:translateY(-8px);stroke-dashoffset:105}}
+@keyframes patch-heal{
+  0%,8%{transform:scale(.32);opacity:0}
+  27%{transform:scale(1.23);opacity:1}
+  68%,100%{transform:translateY(-127px) scale(.68);opacity:0}}
+
+/* Rotary gun, main cannon, then the red power draw on the chassis. */
+.col-salvo{animation-name:col-salvo}
+.col-core{animation-name:col-core}
+.col-lance{animation-name:col-lance}
+.col-cost{animation-name:col-cost}
+@keyframes col-salvo{0%,46%,58%,100%{opacity:0;transform:scale(.5)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes col-core{0%,71%,100%{transform:scale(.45)}41%{transform:scale(.91)}49%{transform:scale(1.7)}}
+@keyframes col-lance{0%,42%,73%,100%{opacity:0;transform:scale(.12)}50%,59%{opacity:1;transform:scale(1.15)}}
+@keyframes col-cost{0%,44%,71%,100%{opacity:0}56%{opacity:.95;transform:scale(1.1)}}
+
+/* Hardlight grows a three-row shield from the base up. */
+.light-lift{animation-name:light-lift}
+.light-build{animation-name:light-build}
+@keyframes light-lift{
+  0%,15%{opacity:0;transform:translateY(155px) scale(.72)}
+  37%{opacity:1}78%,100%{opacity:0;transform:translateY(-94px) scale(1.22)}}
+@keyframes light-build{
+  0%,22%{opacity:0;transform:scale(.01)}
+  39%{opacity:1;transform:scale(1)}61%{opacity:.8}
+  79%,100%{opacity:0;transform:scale(1)}}
+
+/* Hex Weaver routes the boost down two strands to adjacent allies. */
+.web-pulse{animation-name:web-pulse}
+.web-send{animation-name:web-send;stroke-dasharray:.4 1.1}
+.web-left{animation-name:web-left}
+.web-right{animation-name:web-right}
+@keyframes web-pulse{0%,72%,100%{transform:scale(.32);opacity:.4}41%,46%{transform:scale(1.2);opacity:1}}
+@keyframes web-send{0%,36%{stroke-dashoffset:.42}74%,100%{stroke-dashoffset:-1.02}}
+@keyframes web-left{
+  0%,38%{opacity:0}44%{opacity:1}53%{transform:translate(-100px,-36px)}
+  67%,100%{transform:translate(-245px,-6px);opacity:0}}
+@keyframes web-right{
+  0%,38%{opacity:0}44%{opacity:1}53%{transform:translate(100px,-40px)}
+  67%,100%{transform:translate(230px,-30px);opacity:0}}
+
+/* Corrupt breaks the skull into displaced scan lines and escaping pixels. */
+.virus-core{animation-name:virus-core}
+.virus-shift{animation-name:virus-shift;animation-timing-function:steps(3)}
+.virus-bits{animation-name:virus-bits;animation-timing-function:steps(10)}
+.virus-erase{animation-name:virus-erase}
+@keyframes virus-core{0%,75%,100%{opacity:.22;transform:scale(.4)}38%,45%{opacity:1;transform:scale(1.13)}}
+@keyframes virus-shift{
+  0%,32%,70%,100%{transform:none}
+  42%{transform:translateX(var(--shift))}
+  53%{transform:translateX(calc(var(--shift) * -.55))}
+  61%{transform:translateX(var(--shift))}}
+@keyframes virus-bits{0%,19%{opacity:0}26%,58%{opacity:1}79%,100%{transform:translateX(318px);opacity:0}}
+@keyframes virus-erase{0%,29%,64%,100%{opacity:0}47%{opacity:.88;transform:translateY(37px)}}
+
+/* The dragon and its duelist strike in opposite directions. */
+.dragon-eye{animation-name:dragon-eye}
+.ronin-katana{animation-name:ronin-draw;transform-origin:38% 92%}
+.ronin-sight{animation-name:ronin-sight}
+.ronin-duel{animation-name:ronin-duel;transform-origin:50% 56%}
+.ronin-return{animation-name:ronin-return;stroke-dasharray:.6 1.1}
+@keyframes dragon-eye{0%,18%,65%,100%{opacity:0}39%{opacity:1;transform:scale(1.48)}}
+@keyframes ronin-sight{0%,20%,49%,100%{opacity:0}40%{opacity:1;transform:scale(1.26,.8)}}
+@keyframes ronin-draw{0%,24%,72%,100%{transform:none}40%{transform:rotate(5deg)}49%{transform:rotate(-16deg)}}
+@keyframes ronin-duel{
+  0%,41%{opacity:0;transform:rotate(32deg) translateY(100px)}
+  48%,57%{opacity:1;transform:none}67%,100%{opacity:0;transform:translateY(-60px)}}
+@keyframes ronin-return{0%,42%{stroke-dashoffset:.65}58%,100%{stroke-dashoffset:-1}}
 </style>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <radialGradient id="fx-light">
+        <stop stop-color="white"/><stop offset=".2" stop-color="#fff" stop-opacity=".8"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="fx-plasma">
+        <stop stop-color="#fff"/><stop offset=".2" stop-color="#ffffc9"/>
+        <stop offset=".52" stop-color="#ff4915" stop-opacity=".8"/><stop offset="1" stop-color="#ff2400" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="fx-ion">
+        <stop stop-color="#fff"/><stop offset=".3" stop-color="#baffff"/>
+        <stop offset="1" stop-color="#00cfff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="fx-void">
+        <stop stop-color="#fff"/><stop offset=".3" stop-color="#fdaaff"/>
+        <stop offset="1" stop-color="#a400ff" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="fx-toxic">
+        <stop stop-color="#ffffd2"/><stop offset=".25" stop-color="#bfff15"/>
+        <stop offset="1" stop-color="#30ff00" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="rail-glow">
+        <stop stop-color="#fff"/>
+        <stop offset=".13" stop-color="#fff9a4"/>
+        <stop offset=".38" stop-color="#ffbc09" stop-opacity=".92"/>
+        <stop offset="1" stop-color="#ff6800" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="rail-steel" x2="0" y2="1">
+        <stop stop-color="#ffe8aa"/>
+        <stop offset=".08" stop-color="#684042"/>
+        <stop offset=".28" stop-color="#211c2a"/>
+        <stop offset=".68" stop-color="#070610"/>
+        <stop offset=".89" stop-color="#452523"/>
+        <stop offset="1" stop-color="#db7a12"/>
+      </linearGradient>
+      <clipPath id="rail-visor">
+        <path d="M255 138Q302 146 365 105L368 130 357 144 318 165 302 162 294 171 274 168Z"/>
+      </clipPath>
+    </defs>
     <symbol id="swarm" viewBox="0 0 24 24">
       <path d="M12 4 3 19h18L12 4Zm0 0v10m0 0 9 5m-9-5-9 5"/>
       <g fill="currentColor"><circle cx="12" cy="4" r="2.2"/><circle cx="3" cy="19" r="2.2"/><circle cx="21" cy="19" r="2.2"/><circle cx="12" cy="14" r="2"/></g>
@@ -489,6 +766,57 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
+  <!-- These coordinates follow the 418px square Longshot illustration. -->
+  <template id="longshot-fx">
+    <span class="ls-stage" aria-hidden="true">
+      <svg viewBox="0 0 418 418">
+        <g clip-path="url(#rail-visor)">
+          <path class="ls-scan" d="M190 100h32l42 80h-32zm41 0h6l42 80h-6z" fill="#fffbd0"/>
+        </g>
+        <g class="ls-glint">
+          <circle cx="332" cy="139" r="37" fill="url(#rail-glow)"/>
+          <path d="M241 157 330 137 328 119 335 136 407 123 335 142 336 159 330 142Z" fill="#fff9c9"/>
+        </g>
+      </svg>
+      <span class="ls-gun">
+        <svg viewBox="0 0 418 418">
+          <path class="ls-rails" d="M287 203 245 203M238 229 183 241 174 259 165 270M175 300 115 346" stroke="#fffbd0" stroke-width="6" pathLength="100"/>
+          <g transform="translate(82 225) rotate(-4) scale(.82 1)">
+            <!-- A mechanical iris masks the painted beam between shots. -->
+            <g class="ls-iris">
+              <path d="M-131-36 -10-29V27L-131 44Z" fill="url(#rail-steel)" stroke="#140d13" stroke-width="4"/>
+              <path d="M-125-22H-38M-125 29 -40 23" stroke="#ffac25" stroke-width="3"/>
+              <circle r="65" fill="url(#rail-steel)" stroke="#ffcd64" stroke-width="3"/>
+              <circle r="55" fill="#180d17" stroke="#080712" stroke-width="6"/>
+              <circle r="56" stroke="#ffb327" stroke-dasharray="27 17" stroke-width="5" class="ls-spin"/>
+              <circle r="42" stroke="url(#rail-steel)" stroke-width="13" stroke-dasharray="17 5"/>
+              <circle r="36" stroke="#ffe489" stroke-width="2"/>
+              <circle r="21" fill="#ff9c12"/>
+            </g>
+            <g class="ls-spin">
+              <circle r="86" stroke="#ffd349" stroke-width="4" stroke-dasharray="83 17 8 19 64 79"/>
+              <circle r="97" stroke="#fffac5" stroke-width="6" stroke-dasharray="3 12.24"/>
+            </g>
+            <circle class="ls-lock" r="115" stroke="#fff4ae" stroke-width="3" stroke-dasharray="99 21.43"/>
+            <circle class="ls-charge" r="94" fill="url(#rail-glow)"/>
+            <circle class="ls-wave" r="62" stroke="#fff5a8" stroke-width="7"/>
+          </g>
+          <g class="ls-shot">
+            <circle cx="82" cy="225" r="205" fill="url(#rail-glow)"/>
+            <path d="M-18 188 74 216 138 113 91 219 318 211 91 232 147 295 77 237 -18 276Z" fill="#fffde4"/>
+            <path d="M87 221 246 157M112 243 275 284M38 158 2 99M102 261 122 341" stroke="#fff9b8" stroke-width="3"/>
+          </g>
+          <g class="ls-sparks" stroke="#ffe17a" stroke-width="4">
+            <path d="M106 146l6-20M124 152l14-18M155 166l18-13M174 204l48-7M171 241l33 7M153 282l16 14M105 302l4 13M55 306l-8 20M37 159l-7-14"/>
+          </g>
+        </svg>
+      </span>
+      <svg viewBox="0 0 418 418" class="ls-air">
+        <path d="M16 232l5-12M34 139l3-8M102 105l7-10M192 230l3-6M280 314l5-11M372 271l4-8M188 388l5-8M341 392l5-10"/>
+        <path d="M22 224l3-5M32 85l3-5M84 117l3-4M108 285l6-8M141 331l3-3M296 230l4-5M376 318l6-11"/>
+      </svg>
+    </span>
+  </template>
   <header>
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
     <div class="turn" id="turn"></div>
@@ -1301,6 +1629,218 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
 <script>
 "use strict";
 
+// All paths and pivots use the original 418 by 418 sprite coordinates.
+// Build the markup once. Each copy has its own animation clock and no duplicate IDs.
+function streetEffects(longshot) {
+  const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join("");
+  const svg = layers => `<svg viewBox="0 0 418 418">${layers}</svg>`;
+  const scene = (name,phase,layers) =>
+    `<span class="street-fx ${name}" aria-hidden="true" style="--idle:${phase}s">${layers}</span>`;
+  const at = (x,y,content,angle=0) => `<g transform="translate(${x} ${y}) rotate(${angle})">${content}</g>`;
+  const group = (motion,content,delay=0) =>
+    `<g class="fx-move ${motion}" style="--lag:${delay}s">${content}</g>`;
+  const light = (r,color="light") => `<circle r="${r}" fill="url(#fx-${color})"/>`;
+  const star = '<path fill="#fffde1" d="M-54 0 -5-4 0-29 4-4 54 0 5 4 0 29 -4 4Z"/>';
+  const gleam = (x,y,color,delay=0,angle=0) => at(x,y,group("fx-gleam",light(45,color)+star,delay),angle);
+  const path = (d,color,width) => `<path d="${d}" stroke="${color}" stroke-width="${width}" pathLength="1"/>`;
+  const trace = (d,color,width,delay=0,motion="fx-trace") =>
+    group(motion,path(d,color,width)+path(d,"#fff",width*.35),delay);
+  const ring = (r,color,width=3,dash="none") =>
+    `<circle r="${r}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
+  // Cut moving details out of the same sheet as the card, keeping the artwork offline.
+  const part = (name,outline) => {
+    const poly=outline.split(" ").map(pair=>pair.split(",").map(n=>(n/418*100).toFixed(2)+"%").join(" ")).join(",");
+    return `<span class="fx-part fx-move ${name}" style="clip-path:polygon(${poly})"></span>`;
+  };
+
+  const blade = scene("neon-blade",-1.25,
+    part("blade-arm","43,244 67,234 75,214 111,221 144,188 174,187 193,218 227,196 240,214 195,245 145,271 132,289 181,313 418,397 418,418 303,418 118,326 83,331 39,290")+
+    svg(
+      trace("M2 24 96 58 145 127 194 182","#ff41c6",9,-1.32)+
+      trace("M418 2 390 61 350 134","#ff41c6",9,-1.2)+
+      gleam(353,196,"void",-.84,-16)+
+      group("blade-slash",'<path fill="#ff1ba5" d="M-40 334Q227 367 474 106Q269 379 -40 378Z"/><path fill="#ffecff" d="M-40 350Q227 361 474 106Q240 377 -40 362Z"/>')+
+      trace("M118 307Q240 365 438 405","#ff58ce",26,-.38)+
+      at(123,307,group("fx-burst",light(91,"void")+star))
+    ));
+
+  const bastion = scene("bastion",-2.7,
+    svg(
+      gleam(250,110,"ion",-1.1,11)+
+      at(157,285,group("armor-field",repeat(7,i=>{
+        const a=i*Math.PI/3;
+        return at(i===6?0:Math.cos(a)*81,i===6?0:Math.sin(a)*81,
+          '<path fill="#17beff38" stroke="#a0faff" stroke-width="3" d="M0-46 40-23 40 23 0 46 -40 23 -40-23Z"/>');
+      }),0))+
+      repeat(3,i=>{
+        const x=61+i*86,y=[217,173,252][i],t=i*.32-.32;
+        return trace(`M${x-165} -30 L${x} ${y}`,"#ffaa37",11,t-.38,"armor-hit")+
+          at(x,y,group("fx-burst",light(64,"ion")+star,t)+group("fx-wave",ring(39,"#b9ffff",4),t))+
+          trace(`M${x} ${y}l87 -186`,"#61eeff",7,t,"armor-hit");
+      })
+    ));
+
+  const surge = scene("arc-surge",-.4,svg(
+    at(226,65,'<g transform="scale(1 .52)">'+group("fx-turn",
+      '<path stroke="#efdcff" stroke-width="5" d="M-142 42C-77 144 113 77 78-7S-103-11-28 13M136-63C5-122-85-45-40-8"/>')+'</g>'+
+      group("storm-heart",light(111,"void")))+
+    trace("M170 297 170 259 206 224 200 191 233 162 219 137 252 99 228 66","#c974ff",17,-.64)+
+    group("storm-fork",path("M226 65 203 95 242 119 152 160 180 162 158 211 178 224 162 269 M203 95 154 125 125 121 89 177 58 181 -5 253 M242 119 298 144 292 165 365 188 381 229 423 244","#d18aff",12)+
+      path("M226 65 203 95 242 119 152 160 180 162 158 211 178 224 162 269 M203 95 154 125 125 121 89 177 58 181 -5 253 M242 119 298 144 292 165 365 188 381 229 423 244","#fff",5))+
+    trace("M224 69 242 99 190 146 214 139 203 192 171 230 184 249 162 269","#fbebff",10,.12,"storm-fork")+
+    at(162,269,group("fx-burst",light(105,"void")+star))
+  ));
+
+  const hound = scene("razorhound",-1.9,svg(
+    repeat(3,i=>{
+      const [x,y,angle]=[[82,111,33],[363,131,-34],[256,35,-28]][i],t=(i-1)*.34;
+      return gleam(x,y,"plasma",t-.93,angle*.48)+
+        at(x,y+48,group("hound-bite",
+          '<path fill="#ff6511" d="M-31-65 -15 26 -8 5 0 151 9-8 17 14 33-84 20-15 9-94 0 49 -9-70 -17 2Z"/><path fill="#fff8ab" d="M-29-48 -16 18 -11-3 0 147 4-25 -2 47 -10-31 -15 2Z"/>',t),angle);
+    })+
+    trace("M68 48 90 90 158 141 216 227 316 335 436 386","#ffac13",8,.35)+
+    group("hound-cinders",path("M36 206l-16-22M85 260l-12-18M224 239l20-31M183 184l6-18M340 222l16-23M143 308l-6-14","#ffd849",5))
+  ));
+
+  const ghost = scene("ghost-link",-.75,svg(
+    group("ghost-rain",repeat(17,i=>`<path stroke="${i%2?"#caff4a":"#7af32c"}" stroke-width="${i%3+2}" stroke-dasharray="${5+i%4} ${11+i%6} 19 48" d="M${i*26} -160v${240+i%5*23}"/>`))+
+    at(224,73,group("ghost-mask",'<path d="M-112-42 -22-7 -55 4 -84-5ZM112-42 22-7 55 4 84-5Z" fill="#eaff87"/>'))+
+    trace("M-12 30Q29 20 59 195Q82 223 201 235","#acff00",12,-.62)+
+    trace("M435 75Q338 59 368 214Q347 278 234 235","#acff00",12,-.44)+
+    at(58,196,group("fx-burst",light(67,"toxic"),-1.05))+
+    at(367,213,group("fx-burst",light(67,"toxic"),-.86))+
+    at(220,211,group("ghost-feed",light(78,"toxic"))+group("fx-wave",ring(46,"#b6ff33",4)))
+  ));
+
+  const volt = scene("volt-drone",-2.05,
+    part("volt-left","0,18 127,86 186,142 121,213 34,269 0,288")+
+    part("volt-right","418,18 287,85 235,142 297,214 385,264 418,282")+
+    svg(
+    at(211,141,group("volt-in",ring(106,"#ffda43",5,"33 15")+ring(85,"#fffbd7",4,"7 12"))+
+      group("volt-beam",'<path fill="#ffbb0d" d="M-6 0 44 0 225 320 48 319Z"/><path fill="#fff" d="M0 0 12 0 178 320 69 320Z"/>')+
+      group("fx-burst",light(163,"plasma")+star)+group("fx-wave",ring(98,"#fff0aa",7))+
+      group("volt-shards",repeat(14,i=>at(0,0,`<path fill="${i%2?"#fff4ac":"#ffad18"}" d="M-6 -64 3 -${113+(i%3)*26} 9 -79Z"/>`,i*360/14))))+
+    trace("M-5 46 42 74 107 84 187 136","#ffca25",11,-.64)+
+    trace("M420 41 374 74 310 84 236 136","#ffca25",11,-.64)
+  ));
+
+  const sky = scene("skyfall",-.9,svg(
+    repeat(3,i=>{
+      const [x,y,angle]=[[72,253,-28],[199,280,12],[351,253,37]][i];
+      const t=i===1?0:.31;
+        return at(x,y,group("sky-rock",`<g transform="scale(${i===1?1.25:.74})"><path d="M-19 0 -10-78 -7-34 0-145 10-51 14-85 21 0Z" fill="#ff7424"/><path d="M-11 0 0-105 10 0Z" fill="#fffca4"/>${light(44,"plasma")}<path d="M-19-8 -2-20 17-13 16 7 1 19 -18 7Z" fill="#601027" stroke="#ffef8c" stroke-width="3"/><path fill="#ff532d" d="M-18-8 -2-19 16-13 -1-9 3 16Z"/></g>`,t),angle)+
+        at(x,y,group("fx-burst",light(i===1?155:83,"plasma")+star,t)+
+          '<g transform="scale(1 .28)">'+group("fx-wave",ring(i===1?122:67,"#fff0b0",7),t)+'</g>');
+    })+
+    trace("M209 281Q189 175 -12 233","#ff653a",8,.55)+trace("M209 281Q280 174 435 246","#ff653a",8,.55)
+  ));
+  const haymaker = scene("haymaker",-1.8,
+    part("hay-fist","0,223 55,182 108,166 165,179 212,216 259,226 297,273 281,347 237,381 145,400 57,353 0,326")+
+    svg(
+      trace("M-4 49Q94-4 120 148Q116 184 170 199","#ff2636",12,-1.24)+
+      trace("M441 89Q416 165 359 102L298 72","#ff3946",10,-1.08)+
+      group("hay-heat",path("M76 226 110 208 142 257 186 219 217 275 260 249M62 265 83 311M134 283 160 348M205 278 221 326","#ffb421",9))+
+      at(195,285,group("fx-burst",light(127,"plasma"))+
+        group("hay-cracks",path("M-11 2 -108-81 -98-102 -185-177 M-72-51 -157-49 -216-100 M-3-31 24-122 9-158 43-201 M9-9 113-130 159-127 247-231 M140-128 181-184","#fff5d2",5))+
+        group("fx-wave",ring(113,"#ff6942",8)))
+    ));
+
+  const reaper = scene("void-reaper",-.65,svg(
+    repeat(4,i=>{
+      const [x,y,angle]=[[133,34,-8],[289,34,8],[72,118,-25],[348,118,25]][i];
+      const side=i%2?1:-1;
+      return at(x,y,group("reap-lens",light(35,"void")+ring(23,"#db71ff",3,"12 5"),i*.13-.98))+
+        trace(`M${x} ${y} q${side*70} -57 ${side*127} 60`,"#ce39ff",14,i*.12-.9)+
+        trace(`M${x} ${y} Q${x+angle*3} 235 210 245`,"#b765ff",8,i*.08-.26);
+    })+
+    at(212,241,group("reap-soul",light(96,"void")+ring(34,"#ffdaff",4,"43 10")))+
+    gleam(209,142,"void",.61)+
+    group("reap-sweep",'<path d="M-10 230Q149 28 447 179Q203 78-10 230" fill="#ffcbff"/><path d="M424 276Q340 98-31 117Q311 55 424 276" fill="#c889ff"/>')
+  ));
+
+  const patch = scene("patch",-2.5,svg(
+    at(213,30,group("patch-halo",'<ellipse cy="12" rx="85" ry="30" stroke="#fff6b8" stroke-width="4" stroke-dasharray="62 16 12 16"/>'+light(57)))+
+    trace("M30 226Q75 40 132 90T213 31","#31ffc9",9,-.94)+
+    trace("M395 236Q370 54 278 91T213 31","#31ffc9",9,-.7)+
+    repeat(4,i=>{
+      const [x,y]=[[30,225],[111,111],[332,101],[394,235]][i];
+      return at(x,y,group("patch-heal",light(49,"ion")+
+        '<path d="M-6-19H6V-6H19V6H6V19H-6V6H-19V-6H-6Z" fill="#ebfff8" stroke="#3effb4" stroke-width="2"/>',i*.37));
+    })+
+    at(285,246,group("fx-burst",light(85,"ion")+star))+
+    trace("M-30 248C15 382 372 289 445 172","#84ffdb",10,.49)
+  ));
+
+  const colossus = scene("colossus",-1.5,svg(
+    at(270,168,group("fx-turn",ring(69,"#ffd236",6,"62 10")+ring(52,"#fffcad",5,"4 14"))+
+      group("col-lance",'<path fill="#ff8e17" d="M0 0 188-17 188 111Z"/><path fill="#fffedb" d="M0 0 199 11 199 82Z"/>')+
+      group("col-core",light(95,"plasma")))+
+    repeat(6,i=>{
+      const [x,y]=[[18,72],[36,75],[54,84],[45,107],[28,104],[9,96]][i];
+      return at(x,y,group("col-salvo",light(67,"plasma")+
+        '<path fill="#fffcd8" d="M4-3 -25-25 -9-25 -91-86 10-9 39-15 10-1 0 32Z"/>',i*.22-1.27));
+    })+
+    trace("M270 168 213 202 218 236 173 239 164 288 114 304 90 418","#ff4000",14,.39)+
+    at(181,245,group("col-cost",light(113,"plasma"),.64))
+  ));
+
+  const hardlight = scene("hardlight",-3.3,svg(
+    at(210,68,group("light-lift",'<ellipse rx="127" ry="44" stroke="#adffff" stroke-width="6"/>'))+
+    at(210,198,group("light-lift",'<ellipse rx="208" ry="67" stroke="#bcffff" stroke-width="7"/>',.62))+
+    trace("M210 392 210 26","#4cdeff",20,-1.4)+
+    repeat(3,row=>repeat(row+3,col=>{
+      const x=209+61*(col-1-row/2),y=157+row*53;
+      return at(x,y,group("light-build",'<path d="M0-34 29-17 29 17 0 34 -29 17 -29-17Z" fill="#58eaff66" stroke="#dcffff" stroke-width="4"/>',
+        (2-row)*.31+Math.abs(x-209)*.002));
+    }))+
+    gleam(209,162,"ion",.94)
+  ));
+
+  const weaver = scene("hex-weaver",-1.12,svg(
+    at(222,212,group("fx-turn",ring(57,"#ffc8ff",4,"19 11")+ring(48,"#cf68ff",5,"48 27"))+
+      group("web-pulse",light(100,"void")))+
+    repeat(8,i=>{
+      const [x,y]=[[0,58],[95,0],[345,0],[418,67],[418,225],[395,355],[31,350],[0,223]][i];
+      return trace(`M222 212 L${x} ${y}`,"#e458ff",6,Math.abs(i-3.5)*.1-.55);
+    })+
+    group("web-send",path("M223 208Q97 144-18 207M223 208Q305 134 436 182","#ffa1ff",11))+
+    at(218,216,group("web-left",light(58,"void")+star)+group("web-right",light(58,"void")+star))
+  ));
+
+  const corrupt = scene("corrupt",-1.7,
+    svg(gleam(143,86,"toxic",-1.05,-11)+
+      at(133,240,group("virus-core",light(93,"toxic")))+
+      repeat(3,i=>trace(`M123 235l60 ${-55+i*45}h61l45 -42h148`,"#a4ff17",7,i*.19-.32)))+
+    repeat(4,i=>`<span class="fx-part fx-move virus-shift" style="--lag:${i*.11}s;--shift:${i%2?-19:26}px;clip-path:inset(${19+13*i}% 0 ${77-13*i}% 0)"></span>`)+
+    svg(repeat(5,i=>at(164,186+i*21,group("virus-bits",
+      '<path fill="#c4ff14" d="M0 0h14v10H0ZM31 0h8v8h-8ZM52 0h23v7H52ZM92 0h12v12H92Z"/>',i*.21),-27)))+
+    svg(group("virus-erase",path("M35 91H201M53 134H179M61 161H260M54 203H238M121 261H331","#73ff18",3))));
+
+  const ronin = scene("red-ronin",-2.3,
+    part("ronin-katana","130,418 175,361 286,335 418,275 418,355 248,418")+
+    svg(
+      trace("M-20 142C16-24 337-6 391 101","#ff1c3a",13,-1.25)+
+      at(367,87,group("dragon-eye",light(41,"plasma")+star,-.78),18)+
+      trace("M216 147 243 177 269 155","#ff143e",9,-.8)+
+      at(245,171,group("ronin-sight",light(56,"plasma")+star),8)+
+      group("ronin-duel",'<path fill="#ff1633" d="M-32 328Q258 221 460 10Q311 224-32 346Z"/><path fill="#fffece" d="M-32 338Q253 230 460 10Q270 230-32 338Z"/>')+
+      trace("M-7 43Q226 161 411 384","#ff4147",15,.3,"ronin-return")+
+      at(209,220,group("fx-burst",light(119,"plasma")+star,.27)+group("fx-wave",ring(73,"#ff9472"),.29))
+    ));
+
+  return {
+    "Neon Blade":blade, Bastion:bastion, "Arc Surge":surge, Razorhound:hound,
+    "Ghost Link":ghost, "Volt Drone":volt, Skyfall:sky, Haymaker:haymaker,
+    "Void Reaper":reaper, Patch:patch, Colossus:colossus, Hardlight:hardlight,
+    Longshot:longshot, "Hex Weaver":weaver, Corrupt:corrupt, "Red Ronin":ronin
+  };
+}
+if (typeof module !== "undefined") module.exports = streetEffects;
+
+</script>
+<script>
+"use strict";
+
 (() => {
   const R = Riftwire, $ = s=>document.querySelector(s);
   const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -1350,14 +1890,16 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
   }
   // The original sheets are grouped by level, with two core portraits first.
   // Additional sheets have one card per row and one level per column.
-  function art(i, tier=1) {
+  function art(i, tier=1, layers="") {
     const added = i-2-R.ORIGINAL_COUNT;
     const sheet = added<0 ? (i<9?"a":"b")+tier : "cdefghijklmn"[Math.floor(added/3)];
     const x = added<0 ? i%3 : tier-1;
     const y = added<0 ? Math.floor(i%9/3) : added%3;
-    return `<span class="art" style="--sheet:var(--grid-${sheet});--x:${x*50}%;--y:${y*50}%"></span>`;
+    return `<span class="art" style="--sheet:var(--grid-${sheet});--x:${x*50}%;--y:${y*50}%">${layers}</span>`;
   }
-  const cardArt = card => art(card.id+2,card.level);
+  const effects = streetEffects($("#longshot-fx").innerHTML);
+  const cardArt = card => art(card.id+2,card.level,
+    card.level===3 ? effects[R.catalog[card.id].name] : "");
   const level = card => `<span class="level l${card.level}" title="Level ${card.level}">${icon("upgrade")}${card.level}</span>`;
   const stat = (v,hp,base) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}">${icon(hp?"heart":"sword")}${v}</span>`;
   function stats(card) {
