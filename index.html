@@ -1128,9 +1128,9 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 <script>
 "use strict";
 
-// Vex deploys first. Search both plays, then let the pugs answer before combat.
+// Vex deploys first. Search both plays before committing the first card.
 // All branches use the live rules with private board copies and no battle log.
-function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS}) {
+function createTurnPlanner({play,targets,combat,shuffle,catalog,pugIds,HAND,LEVELS}) {
   function branch(g) {
     return {log:null,result:g.result,players:g.players.map(p=>({
       hp:p.hp,board:p.board.map(u=>u && {...u}),plays:p.plays,
@@ -1154,7 +1154,7 @@ function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS})
   // Reconstruct only what a spectator knows. Played copies return one level
   // higher next rank. Unseen discards are indistinguishable from unseen draws.
   function possibleHands(turn,rank,plays) {
-    const pool=ids.map(id=>({id,level:1}));
+    const pool=pugIds.map(id=>({id,level:1}));
     for (const card of plays) {
       const copy=pool.find(c=>c.id===card.id && c.level===card.level && c.used!==card.rank);
       if (copy) {
@@ -1167,26 +1167,29 @@ function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS})
     // shuffle keeps the samples identical across plans and never consumes a draw.
     let seed=137*turn;
     shuffle(unseen,()=> (seed=seed*16807%2147483647)/2147483647);
-    return Array.from({length:ids.length/HAND},(_,k)=>
+    return Array.from({length:pugIds.length/HAND},(_,k)=>
       Array.from({length:HAND},(_,i)=>unseen[(k*HAND+i)%unseen.length]));
   }
 
   function strength(p) {
-    let score=0;
+    let score=0, drones=0;
     for (const u of p.board) {
       if (!u) continue;
       const c=catalog[u.id], n=c.values[u.level-1]||0;
+      if (c.swarm) drones++;
       // Wounded attackers are easier to remove before they get another swing.
       const health=Math.min(1,u.hp/(u.level*3+3));
       score+=(u.atk*1.6+2)*(.45+.65*health)+u.hp*.82;
       switch(c.skill) {
+        case "reclaim": case "screen": score+=n*2; break;
         case "brunch": score+=n*3; break; // Each spell feeds the entire pack.
         case "nap": case "leech": case "grow": case "armor": case "rage":
         case "salvage": case "flux": score+=n*1.6; break;
         case "rush": case "duel": case "burst": case "venom": score+=n; break;
       }
     }
-    return score;
+    // Three surviving drones power up Ghostwing, Relay Wasp and Blackout.
+    return score+(drones>=3 ? 3 : 0);
   }
   function value(g) {
     const [p,v]=g.players;
@@ -1197,12 +1200,17 @@ function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS})
     return g.result ? {Victory:-200,Defeat:200,Draw:0}[g.result] : value(g);
   }
 
-  // Rank placements cheaply before trying replies. Spread out against The
-  // Last Wind and favor attackers that can live through Boop! and a blocker.
-  function potential(state,wind) {
-    const v=state.players[1], after=branch(state);
+  // The visible formation can change before combat. Value both positions.
+  function potential(state) {
+    const after=branch(state);
     combat(after);
-    let score=value(state)*.35+value(after)*.65;
+    return value(state)*.35+value(after)*.65;
+  }
+  // Spread out against The Last Wind and favor attackers that can live
+  // through Boop! and a blocker.
+  function pugPotential(state,wind) {
+    const v=state.players[1];
+    let score=potential(state);
     v.board.forEach((u,i)=>{
       if (!u) return;
       if (u.hp<=4) score--;
@@ -1235,9 +1243,7 @@ function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS})
     if (card.level===LEVELS) return 0;
     return priority.has(catalog[card.id].skill) ? 3 : 1;
   }
-  return function plan(root,turn,rank,plays) {
-    const samples=possibleHands(turn,rank,plays);
-    const wind=samples.some(hand=>hand.some(c=>catalog[c.id].skill==="toot"));
+  function plans(root,evaluate) {
     const candidates=new Map();
     let win=null;
     function search(state,steps,bonus) {
@@ -1250,13 +1256,31 @@ function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS})
       });
       // Keep the best order and targets per card combination, including pass.
       const pair=steps.map(m=>m.card.id).sort().join(",");
-      const score=potential(state,wind)+bonus;
+      const score=evaluate(state)+bonus;
       if (!candidates.has(pair) || score>candidates.get(pair).score)
         candidates.set(pair,{steps,state,score,bonus});
     }
     search(root,[],0);
+    return {win,sorted:[...candidates.values()].sort((a,b)=>b.score-a.score)};
+  }
+
+  function planChorus(root,random) {
+    const {win,sorted}=plans(root,potential);
     if (win) return win;
-    const sorted=[...candidates.values()].sort((a,b)=>b.score-a.score);
+    // Vary close card combinations only after finding their best targets
+    // and order. A guaranteed win during deployment always takes precedence.
+    let best=-Infinity, plan=[];
+    for (const {score,steps} of sorted) {
+      const total=score+random()*6;
+      if (total>best) { best=total; plan=steps; }
+    }
+    return plan;
+  }
+  function planPugs(root,turn,rank,plays) {
+    const samples=possibleHands(turn,rank,plays);
+    const wind=samples.some(hand=>hand.some(c=>catalog[c.id].skill==="toot"));
+    const {win,sorted}=plans(root,state=>pugPotential(state,wind));
+    if (win) return win;
     let best=-Infinity, plan=[];
     for (const {state,score,steps,bonus} of sorted.slice(0,6)) {
       let estimate=0;
@@ -1265,9 +1289,10 @@ function createPugPlanner({play,targets,combat,shuffle,catalog,ids,HAND,LEVELS})
       if (total>best) { best=total; plan=steps; }
     }
     return plan;
-  };
+  }
+  return {planPugs,planChorus};
 }
-if (typeof module!=="undefined") module.exports=createPugPlanner;
+if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
 </script>
 <script>
@@ -1693,7 +1718,17 @@ const Riftwire = (() => {
   function score(g,idx,lane) {
     const [enemy,cpu] = g.players, c = info(cpu.hand[idx]);
     const ally = cpu.board[lane], foe = enemy.board[lane];
-    const kill = (u,n) => u ? Math.min(n,u.hp) + (u.hp<=n ? u.atk+3 : 0) : 0;
+    const chorus = g.deck===SWARM_DECK && g.difficulty===1 && !c.swarm;
+    function kill(u,n) {
+      if (!u) return 0;
+      if (n<u.hp) return n;
+      // Remove Reclaimer before other drone deaths feed it. A linked
+      // formation also makes immediate removal more valuable than a block.
+      let value=u.hp+u.atk+3;
+      if (chorus && catalog[u.id].skill==="reclaim") value+=3;
+      if (chorus && swarmSize(enemy)>=3) value+=2;
+      return value;
+    }
     const adjacent = neighbors(lane).filter(n=>cpu.board[n]).length;
     if (c.target==="ally") {
       if (c.skill==="mesh") return c.value+swarmSize(cpu)*Math.ceil(c.value/3)+(foe?1:0);
@@ -1727,6 +1762,8 @@ const Riftwire = (() => {
       return value;
     }
     let value = c.atk+c.hp*0.55-(ally ? ally.atk+ally.hp*0.6+4 : 0);
+    // Armor and units that grow in combat can withstand repeated small hits.
+    if (chorus && ["grow","rage","armor"].includes(c.skill)) value+=1.75;
     if (c.swarm) {
       const size=swarmSize(cpu)+(isSwarm(ally)?0:1);
       if (c.skill==="consensus") value+=1.55*(size-1)*c.value;
@@ -1750,11 +1787,11 @@ const Riftwire = (() => {
     if (c.skill==="cost") value-=cpu.hp<=c.value ? 2000 : c.value*0.6;
     return value;
   }
-  const makePlanner = typeof module==="undefined" ? createPugPlanner : require("./focused.js");
-  const planPugs = makePlanner({play,targets,combat,shuffle,catalog,ids:decks[PUG_DECK].ids,HAND,LEVELS});
+  const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
+  const {planPugs,planChorus} = makePlanner({play,targets,combat,shuffle,catalog,pugIds:decks[PUG_DECK].ids,HAND,LEVELS});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
-  function focusedMove(g) {
+  function focusedMove(g,random) {
     const [player,cpu]=g.players;
     if (cpu.plays===1 && followUp.has(cpu.hand)) {
       const move=followUp.get(cpu.hand);
@@ -1767,23 +1804,26 @@ const Riftwire = (() => {
       {hp:player.hp,board:player.board,plays:PLAYS,hand:[],discard:[]},
       {hp:cpu.hp,board:cpu.board,plays:cpu.plays,hand:cpu.hand,discard:cpu.discard}
     ]};
-    const [first,second]=planPugs(root,g.turn,g.rank,g.pugPlays||[]);
+    const [first,second]=g.deck===SWARM_DECK ? planChorus(root,random) :
+      planPugs(root,g.turn,g.rank,g.pugPlays||[]);
     if (first && cpu.plays===PLAYS) followUp.set(cpu.hand,second||null);
     return first||null;
   }
   function computerPlay(g,random=Math.random) {
     const cpu=g.players[1];
     if (g.result || !cpu.plays || !cpu.hand.length) return null;
-    // Simulations can swap perspectives to have the ordinary AI play the pugs.
-    const vex=!isPug(cpu.hand[0]);
-    if (vex && focusedPugs(g)) {
-      const move=focusedMove(g);
+    // Simulations can swap perspectives to let the ordinary AI play the starter.
+    const pugs=g.deck===PUG_DECK && !isPug(cpu.hand[0]);
+    const chorus=g.deck===SWARM_DECK && !isSwarm(cpu.hand[0]);
+    if (g.difficulty===2 && (pugs || chorus)) {
+      const move=focusedMove(g,random);
       if (move) play(g,1,move.index,move.lane);
       return move;
     }
     // Easy still sees every legal move. More variation lets it miss good
     // trades without overriding lethal scores or changing the deal.
-    const variation = vex && easyPugs(g) ? 14 : [12,3,0.3][g.difficulty];
+    const easyVariation = chorus ? 21.5 : pugs ? 14 : 12;
+    const variation = [easyVariation,3,0.3][g.difficulty];
     let best = 0, move = null;
     g.players[1].hand.forEach((card,index)=>{
       for (const lane of targets(g,1,index)) {
@@ -2726,15 +2766,20 @@ if (typeof module !== "undefined") module.exports = pugEffects;
       }).join("")}</div>
       <label class="difficulty">Opponent
       <select id="difficulty">${["Easy","Standard","Focused"].map((mode,i)=>`<option value="${i}" ${game.difficulty===i?"selected":""}>${mode}</option>`).join("")}</select></label>
-      <p id="pug-tactics" class="fine" aria-live="polite" hidden></p>
+      <p id="opponent-tactics" class="fine" aria-live="polite" hidden></p>
       <button class="primary" data-action="start">Start new match ${icon("next")}</button>
       ${game.result?"":"<p class='fine'>Starting a new match replaces your current battle.</p>"}`);
     updateTactics();
     $('.deck-option[aria-pressed="true"]').scrollIntoView({block:"nearest"});
   }
   function updateTactics() {
-    const hint=$("#pug-tactics");
-    hint.textContent=R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
+    const hint=$("#opponent-tactics");
+    hint.textContent=setup.deck===R.SWARM_DECK ? [
+      "Vex-9 leaves more openings to link your drones.",
+      "Vex-9 targets Reclaimer and favors armored units.",
+      "Vex-9 plans both plays to break your drone link."
+    ][setup.difficulty] :
+      R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
       R.standardPugs(setup)?"Vex-9 uses Hardlight to protect its best attackers.":
       R.focusedPugs(setup)?"Vex-9 plans both plays to counter the Snort Squad.":"";
     hint.hidden=!hint.textContent;
@@ -2790,6 +2835,7 @@ if (typeof module !== "undefined") module.exports = pugEffects;
     const p=game.players[i];
     show("core",i?"Vex-9":swarmMode()?"Chorus Prime":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"Vex-9 plays first each turn.":"Deck · "+currentDeckName()}</p>
       ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks the pugs you play and plans for possible replies. Your hand stays hidden.</p>":""}
+      ${i && game.deck===R.SWARM_DECK && game.difficulty===2?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
       ${!i && swarmMode()?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
       <p>Rank ${game.rank} · Turn ${(game.turn-1)%4+1} of 4 before the next shuffle.</p>
       <p>${p.draw.length} in deck · ${p.hand.length} in hand · ${p.discard.length} discarded</p>
