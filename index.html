@@ -180,6 +180,16 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .piece:before,.portrait:before,.card:before{inset:0;background:#090d1b}
 .piece .art{top:0;mask-image:linear-gradient(black 60%,transparent 98%);clip-path:var(--cut)}
 .piece .name{font-size:1.65rem;line-height:2.6rem;text-shadow:0 2px 4px black}
+.unit-icon{width:1.15em;height:1.15em;stroke-width:2.5;vertical-align:-.2em;color:var(--ink)}
+.card .unit-icon{margin-right:.28em}
+.unit-badges{display:flex;justify-content:center;gap:.35rem;margin-bottom:.2rem}
+.unit-badge{display:inline-flex;align-items:center;gap:.3rem;white-space:nowrap;
+  font:700 1.58rem/1 var(--hud);background:#060d1bf5;padding:.28rem .48rem;border-radius:.45rem;
+  box-shadow:0 0 0 1px #a4c3e64f,0 .2rem .55rem #000b}
+.unit-badge span{font-size:1.38rem}
+.unit-badge .unit-icon{width:1.95rem;height:1.95rem}
+.mobile [data-trait="mobility"]{color:#041425;background:var(--cyan);box-shadow:0 0 .8rem #38f6ff66}
+.mobile [data-trait="mobility"] .unit-icon{color:inherit}
 .name{font:700 1.85rem/1.2 var(--hud);letter-spacing:-.015em;white-space:nowrap}
 .unit-stats{justify-content:space-between;padding:.25rem 1.05rem .6rem}
 .stat{gap:.4rem;font:700 2.15rem/1 var(--hud);font-variant-numeric:tabular-nums}
@@ -241,17 +251,18 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card-art{width:100%;height:11.95rem;overflow:hidden;position:relative;clip-path:var(--cut);flex:none;border-bottom:1px solid var(--color)}
 .card .art{top:-.65rem}
 .trait,.condition{position:absolute;background:#070e1df2;color:var(--cyan);font:700 1.4rem/1 var(--hud);letter-spacing:.025em;padding:.42rem .8rem}
-.trait{line-height:1.12;bottom:0;left:0;clip-path:polygon(0 0,calc(100% - .6rem) 0,100% .6rem,100% 100%,0 100%)}
+.trait{line-height:1.12;bottom:0;left:0;letter-spacing:0;padding-inline:.55rem;clip-path:polygon(0 0,calc(100% - .6rem) 0,100% .6rem,100% 100%,0 100%)}
+.trait .unit-icon{width:1.05em;height:1.05em;margin-right:.2em}
 .trait.guaranteed{color:var(--gold)}
 .condition{top:.6rem;right:.7rem;border-radius:.4rem;color:#c8d6ed;font-size:1.65rem}
-.mobile .condition,.usable .condition{background:var(--cyan);color:#041425;box-shadow:0 0 1rem #38f6ff66}
+.usable .condition{background:var(--cyan);color:#041425;box-shadow:0 0 1rem #38f6ff66}
 .usable .condition{font-size:1.35rem;padding:.55rem .65rem}
-.defender:not(.usable):not(.sleeping) .condition{padding:.5rem;font-size:1.35rem;color:#a5caff}
 .ability-text{font-size:1.55rem;max-width:17rem;margin:.8rem auto}
 .ability-text b{color:var(--cyan)}
 .sleeping .condition{color:var(--gold)}
 .sleeping .art{filter:saturate(.65) brightness(.82)}
-.slot.target .condition{visibility:hidden}
+.slot.target .condition{right:4.3rem}
+.slot.target.usable .condition{visibility:hidden}
 .slot.moving .piece{box-shadow:inset 0 0 1.8rem var(--cyan)}
 .slot.moving{transform:translateY(-.5rem);filter:drop-shadow(0 0 .8rem #38f6ffbb)}
 .card .level{top:.18rem;left:.18rem;padding:.55rem 1rem .65rem .6rem}
@@ -313,6 +324,13 @@ h3{margin:.7em 0 .4em;color:var(--cyan);letter-spacing:.05em;font-size:1.7rem}
 p{max-width:56rem;color:#cdd8ea;margin:0 0 1.15rem}
 p svg{vertical-align:middle;width:1.65rem;color:var(--gold)}
 p svg:last-child{color:#ff5577}
+.icon-key{max-width:56rem;margin:1.4rem 0;border-block:1px solid #384760;padding:.85rem 0}
+.icon-key summary{cursor:pointer;color:var(--cyan);font:700 1.08em var(--hud)}
+.icon-key p{margin:1rem 0}
+.icon-key div{display:grid;grid-template-columns:1.4em 5.4em 1fr;gap:.4em;align-items:start;padding:.5em 0;border-top:1px solid #273146}
+.icon-key .unit-icon{margin-top:.15em}
+.icon-key strong{font-family:var(--hud)}
+.icon-key div span{color:#cdd8ea}
 #content .primary,.quiet{width:100%;margin-top:1.75rem}
 .fine{margin:1rem 0 0;font-size:1.45rem;color:var(--muted)}
 .evolve{gap:1.6rem;text-align:center;margin-bottom:2rem}
@@ -388,7 +406,13 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   .row,#rail{gap:.9rem}
   .row{height:16.3rem}
   .piece .name{font-size:1.55rem}
-  .condition,.trait{font-size:1.75rem}
+  .unit-badges{gap:.3rem;margin-bottom:.1rem}
+  .unit-badge{font-size:1.75rem;padding:.2rem .25rem;gap:.18rem}
+  .unit-badge span{font-size:1.48rem}
+  .unit-badges:has(.unit-badge + .unit-badge) .unit-badge:not([data-trait="pierce"]) span{display:none}
+  .unit-badges:has(.unit-badge:nth-child(3)) .unit-badge{padding-inline:.17rem}
+  .trait{font-size:1.6rem}
+  .condition{font-size:1.75rem}
   .ability-text{font-size:2rem;max-width:20rem}
   .usable .condition{font-size:1.5rem}
   .prompt span{max-width:63rem}
@@ -406,6 +430,7 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   .card{width:20rem;height:29.5rem}
   .card .name{font-size:2.4rem}
   .card .text{font-size:1.9rem;line-height:1.12}
+  .card.spell .text{font-size:1.8rem;line-height:1.04}
   .card .unit-stats,.card .kind{height:4.4rem}
   .card .info{width:3.6rem;height:3.6rem;font-size:2.4rem;line-height:3.2rem}
   .card .kind{font-size:1.55rem}
@@ -4153,7 +4178,7 @@ function battleMotion({cell,cardFace,enabled}) {
       const color=side?"var(--pink)":"var(--cyan)";
       const piece=slot.querySelector(".piece").cloneNode(true);
       piece.querySelector(".art").replaceChildren();
-      piece.querySelector(".condition")?.remove();
+      piece.querySelectorAll(".condition,.unit-badges").forEach(el=>el.remove());
       piece.style.cssText=`position:absolute;--team:${color};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
       if (replaced) {
         transient(piece,[{opacity:1},{opacity:0,transform:"translateX(4rem) rotate(12deg) scale(.55)"}],255);
@@ -4273,6 +4298,94 @@ function battleMotion({cell,cardFace,enabled}) {
 <script>
 "use strict";
 
+// Board, card faces and the rules key all use the same glyphs.
+const UnitIcons = (() => {
+  const symbols={
+    mobility:["Mobility","#56edff","M2 12h20M7 6l-5 6 5 6M17 6l5 6-5 6",
+      "Move up to this many lanes once per turn."],
+    pierce:["Pierce","#ffac51","M3 20 21 3M11 4l10-1-1 10M4 8l3 3m6 6 3 3",
+      "Excess attack damage goes through a blocker to the enemy core."],
+    defender:["Defender","#8ebbff","M3 21V4h4v4h3V4h4v4h3V4h4v17h-6v-5a3 3 0 0 0-6 0v5Z",
+      "Strikes back when attacked but never starts combat."],
+    armor:["Armor","#8ebbff","M12 2 3 5v6q0 7 9 11 9-4 9-11V5ZM8 11h8",
+      "Reduces incoming combat damage."],
+    aggressive:["Aggressive","#ffd25e","M14 2 4 14h7l-1 8 10-12h-7Z",
+      "Can act immediately on deployment."],
+    activate:["Activate","#6effca","M12 2v10M6.5 5a9 9 0 1 0 11 0",
+      "Use the unit’s ability once per turn. The number shows its strength."],
+    leech:["Siphon","#65f4bb","M12 2C9 6 4 10 4 14a8 8 0 0 0 16 0c0-4-5-8-8-12ZM9 14h6m-3-3v6",
+      "Heals your core after dealing damage while attacking."],
+    duel:["Duel","#ffba62","M3 3l4 1 12 12-3 3L4 7ZM14 20l6-6m-2 4 3 3M15 8l3-4 3-1-1 3-4 4M3 21l6-6m-5-1 6 6",
+      "Bonus attack against units in combat."],
+    rush:["Open","#ffba62","M2 7h7m-5 5h9M2 17h7m5-14 8 9-8 9",
+      "Extra core damage when unblocked."],
+    venom:["Blocked","#bbf47c","M2 5q10 4 20 0l-4 15-3-12H9L6 20Z",
+      "Deals core damage when blocked."],
+    uplink:["Link","#77ffc4","M3 9q9-10 18 0M6 13q6-7 12 0M9 17q3-3 6 0M12 20v1",
+      "Extra core damage when attacking with three or more Swarm units."],
+    rage:["Rage","#ff875c","M12 22C4 22 1 15 6 8l2 5Q13 8 11 2C22 9 23 21 12 22ZM12 21v-5",
+      "Gains attack when it survives damage."],
+    grow:["Kill","#ff858a","M9 21v-4l-5-2V9a8 7 0 0 1 16 0v6l-5 2v4ZM8 10l2 2m6-2-2 2",
+      "Gains attack and health after surviving a kill in combat."],
+    death:["Death","#ffa2bc","M12 2l2 6 7-3-4 7 5 4-7 1-3 5-3-5-7-1 5-4-4-7 7 3Z",
+      "Triggers when this unit dies."],
+    loss:["Loss","#ff9aca","M3 18l9-8 9 8M3 10l9-8 9 8M12 11v11",
+      "Grows when a qualifying ally dies."],
+    survive:["Survive","#7effb1","M3 11C0 3 9 1 12 7 15 1 24 3 21 11L12 21 3 11ZM2 12h6l2-2 3 5 2-3h7",
+      "Heals after surviving combat."],
+    spell:["Spell","#d0a2ff","M11 3q0 9 9 10-9 0-9 9-1-9-9-9 9-1 9-10ZM19 2v5m-2.5-2.5h5",
+      "Triggers when you cast a spell."],
+    exploit:["Exploit","#ff91db","M7 5l-5 7 5 7M17 5l5 7-5 7M14 3l-4 18",
+      "Triggers when you cast an Exploit."]
+  };
+  // Only continuing effects belong on the board. Deployment and draw
+  // rules have already resolved, so they stay on the full card.
+  const effects={
+    pierce:"pierce",armor:"armor",leech:"leech",duel:"duel",rush:"rush",venom:"venom",uplink:"uplink",
+    rage:"rage",grow:"grow",burst:"death",ashes:"death",salvage:"loss",reclaim:"loss",
+    shelter:"survive",screen:"survive",nap:"survive",flux:"spell",brunch:"spell"
+  };
+  const effect=c=>c.attack && (c.rogue ? "exploit" : effects[c.skill]);
+  function glyph(key) {
+    const [,color,path]=symbols[key];
+    return `<svg class="unit-icon" style="--ink:${color}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  }
+  function badges(c,level) {
+    const entries=[];
+    if (c.aggressive) entries.push(["aggressive"]);
+    if (c.defender) entries.push(["defender"]);
+    if (c.mobility) entries.push(["mobility",c.mobility]);
+    if (c.ability) entries.push(["activate",level,c.activation]);
+    const key=effect(c);
+    if (key) entries.push([key,c.value,c.text]);
+    if (!entries.length) return "";
+    const items=entries.map(([id,value,detail])=>{
+      const [name,,,rule]=symbols[id];
+      const title=name+(value?" "+value:"")+" · "+(detail || rule);
+      let caption=value || "";
+      if (id==="activate" && entries.length===1) {
+        caption=`<span>${c.abilityLabel}</span>`;
+      } else if (entries.length===1 || (id===key && entries.length===2)) {
+        const plus=["grow","rage","loss","duel","survive"].includes(id);
+        caption=`<span>${name}</span>`+(plus?"+":"")+caption;
+      }
+      return `<span class="unit-badge" data-trait="${id}" title="${title}">${glyph(id)}${caption}</span>`;
+    });
+    return `<span class="unit-badges" aria-hidden="true">${items.join("")}</span>`;
+  }
+  function legend() {
+    return `<details class="icon-key"><summary>Battlefield icons</summary>
+      <p>Numbers show range or effect strength. A bright movement icon or Activate label means the action is available. A check mark means it was used this turn.</p>
+      ${Object.entries(symbols).map(([id,[name,,,rule]])=>`<div>${glyph(id)}<strong>${name}</strong><span>${rule}</span></div>`).join("")}</details>`;
+  }
+  return {badges,effect,glyph,legend};
+})();
+if (typeof module!=="undefined") module.exports=UnitIcons;
+
+</script>
+<script>
+"use strict";
+
 // Hands, evolution details, the builder and both preview surfaces use
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon) {
@@ -4301,15 +4414,17 @@ function createCardView(icon) {
   }
   function cardFace(card,{index,selected=false,draggable=false,fullText=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
-    const traits = [c.aggressive && "Aggressive",c.defender && "Defender",c.consistent && "Consistent",
-      c.mobility && "Mobility "+c.mobility,c.ability && "Activate · "+(fullText?c.activation:c.abilityLabel)].filter(Boolean);
-    const trait=traits.join("<br>");
+    const traits = [c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
+      c.consistent && [null,"Consistent"],c.mobility && ["mobility","Mobility "+c.mobility],
+      c.ability && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
+    const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
+    const effect=UnitIcons.effect(c);
     const tag = inHand ? "button" : "div";
     return `<${tag} class="card ${c.attack?"":"spell"} ${selected?"selected":""}" style="--color:${c.color}"
       ${inHand?`data-card="${index}" aria-pressed="${selected}" draggable="${draggable}"`:""}>
-      <span class="card-art">${cardArt(card)}${trait?`<span title="${c.activation||traits.join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
+      <span class="card-art">${cardArt(card)}${trait?`<span title="${c.activation||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name">${c.name}</span>
-      <span class="text">${c.text}</span>
+      <span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}</span>
       ${c.attack?stats(card,c):""}<span class="kind">${c.attack?(c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":"UNIT"):icon("bolt")+(c.rogue?" EXPLOIT":" SPELL")}</span>
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
     </${tag}>`;
@@ -4318,7 +4433,7 @@ function createCardView(icon) {
 
   function piece(card,c,badge,status) {
     const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
-    return `<span class="piece">${cardArt(card)}${level(card)}${condition}<span class="name">${c.name}</span>${stats(card,c)}</span>`;
+    return `<span class="piece">${cardArt(card)}${level(card)}${condition}${UnitIcons.badges(c,card.level)}<span class="name">${c.name}</span>${stats(card,c)}</span>`;
   }
 
   function evolution(card) {
@@ -4602,11 +4717,10 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
       const usable = !busy && !side && !tutorial && c?.ability && R.activateTargets(game,side,lane).length>0;
       const status = [c?.defender && "Defender", c?.aggressive && "Aggressive",
         card?.sleeping && "Summoning sickness · Can defend only", card?.moved && "Already moved",
-        ready && "Select to move · Mobility "+c.mobility,
-        c?.ability && (card.activated ? "Already activated" : (usable?"Select to activate · ":"Activate · ")+c.activation)
+        c?.mobility && (ready?"Select to move · ":"")+"Mobility "+c.mobility,
+        c?.ability && (card.activated ? "Already activated · " : usable?"Select to activate · ":"Activate · ")+c.activation
       ].filter(Boolean).join(" · ");
-      const badge = card?.sleeping ? "Zz" : usable ? "Activate" : c?.defender ? "Defender" :
-        card?.activated ? "✓" : card?.moved ? "↔ ✓" : c?.mobility ? "↔ "+c.mobility : c?.aggressive ? "⚡" : "";
+      const badge = card?.sleeping ? "Zz" : usable ? "Activate" : card?.activated || card?.moved ? "✓" : "";
       const classes=[
         "slot",card?"occupied":"empty",target && "target",c?.swarm && "drone",
         trigger && "trigger",card?.sleeping && "sleeping",ready && "mobile",
@@ -5230,6 +5344,7 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
       ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
+      ${UnitIcons.legend()}
       <h3>Summoning sickness · Zz</h3>
       <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat, move or activate until their owner’s next turn. Deploy, spell, death and survival effects still work.</p>
       <h3>Aggressive and Defender</h3>
