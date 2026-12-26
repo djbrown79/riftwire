@@ -1386,6 +1386,7 @@ const Riftwire = (() => {
   ];
   const PUG_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].pug));
   const easyPugs = g => g.difficulty===0 && g.deck===PUG_DECK;
+  const standardPugs = g => g.difficulty===1 && g.deck===PUG_DECK;
   const focusedPugs = g => g.difficulty===2 && g.deck===PUG_DECK;
   const isPug = u => Boolean(u && catalog[u.id].pug);
   const SWARM_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].swarm));
@@ -1704,7 +1705,13 @@ const Riftwire = (() => {
         const deathBonus = ["burst","ashes"].includes(info(ally).skill) ? info(ally).value : 0;
         return c.value+kill(foe,c.value)+deathBonus-ally.atk-ally.hp*0.5;
       }
-      return 2*c.value + (foe ? 3 : 0);
+      const buff = 2*c.value + (foe ? 3 : 0);
+      if (c.skill==="ally" && standardPugs(g)) {
+        // Favor Hardlight on strong attackers, especially those within
+        // range of a level 1 Boop! Cap the bonus so lane pressure still matters.
+        return buff + Math.min(ally.atk,6) + (ally.hp<=4 ? 2 : 0);
+      }
+      return buff;
     }
     if (c.target!=="lane") {
       const damage = spellDamage(c,cpu);
@@ -1788,7 +1795,7 @@ const Riftwire = (() => {
     return move;
   }
   return {create,play,targets,combat,deal,computerPlay,info:describe,catalog,decks,deckInfo,validDeck,ORIGINAL_COUNT,PUG_DECK,
-    SWARM_DECK,swarmSize,isSwarm,reinforcement,easyPugs,focusedPugs,
+    SWARM_DECK,swarmSize,isSwarm,reinforcement,easyPugs,standardPugs,focusedPugs,
     MAX_HP,PLAYS,LANES,LEVELS,DECK_SIZE,MAX_COPIES,NAME_LIMIT};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
@@ -2728,6 +2735,7 @@ if (typeof module !== "undefined") module.exports = pugEffects;
   function updateTactics() {
     const hint=$("#pug-tactics");
     hint.textContent=R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
+      R.standardPugs(setup)?"Vex-9 uses Hardlight to protect its best attackers.":
       R.focusedPugs(setup)?"Vex-9 plans both plays to counter the Snort Squad.":"";
     hint.hidden=!hint.textContent;
   }
