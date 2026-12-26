@@ -49,7 +49,7 @@ button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset
 svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
 svg.solid,.brand svg{stroke:none}
 .symbols{position:absolute;width:0;height:0}
-header,nav,nav button,.brand,.turn,.prompt,.prompt span,.stack,.primary,.modal-top,.unit-stats,.stat,.profile-name,.rank,.plays,.statbar,.kind,.level,.card-info,.deck-option,.evolve{display:flex;align-items:center}
+header,nav,nav button,.brand,.turn,.prompt,.prompt span,.stack,.primary,.modal-top,.unit-stats,.stat,.profile-name,.rank,.plays,.kind,.level,.deck-option,.evolve{display:flex;align-items:center}
 header{height:7.2rem;border-bottom:1px solid #313449;background:#060914e8;justify-content:space-between;padding:0 3.4rem;position:relative}
 .brand{color:var(--cyan);gap:.9rem}
 .brand svg{width:4.5rem;height:4.3rem;filter:drop-shadow(0 0 1rem #00ddff38)}
@@ -1547,12 +1547,207 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 <script>
 "use strict";
 
+// Card IDs are positions in this catalog and are shared by saved decks,
+// artwork sheets and match state. Append new cards without reordering.
+const RiftwireCards = (() => {
+  const DECK_SIZE = 30;
+  const MAX_COPIES = 3;
+  const NAME_LIMIT = 32;
+  const LEVELS = 3;
+  const ORIGINAL_COUNT = 16;
+  const colors = ["#ff49ae", "#42baff", "#b083ff", "#ff9341", "#9fea51",
+    "#ffcf4c", "#ff614f", "#ff5369", "#be79ff", "#44eabd",
+    "#ffa348", "#3be9ff", "#ffd45a", "#ec72ff", "#8fe341", "#ff526a",
+    "#ff8146", "#b4f537", "#ff55ac", "#4ebeff", "#ff6348", "#bc82ff",
+    "#ffc358", "#5cf3c9", "#86ceff", "#41dcff", "#ff5951", "#ff82de",
+    "#ffad41", "#36d4ff", "#ff526e", "#a3f947", "#ff883c", "#ca8cff",
+    "#ff77c2", "#ffc05b", "#42e8fa", "#ce88ff", "#96aaff", "#68ebbd",
+    "#ff77b7", "#ffdb65", "#baf35a", "#60ffb5", "#6bbaff", "#ffbb43",
+    "#63ebff", "#cd94ff", "#ff6574", "#ff875a", "#97ff71", "#ba91ff",
+    "#ff62df", "#679eff", "#ff555f", "#ffd366", "#4dfcdf", "#ff648a",
+    "#ff9844", "#bdff51", "#ce87ff", "#ffbe59", "#54ffdd", "#ff5185"];
+  function unit(name, attack, health, skill, values, description) {
+    return {name, attack, health, skill, values, description, target:"lane"};
+  }
+  function spell(name, target, values, description, skill=target) {
+    return {name, target, values, description, skill};
+  }
+  const aggressive = card => ({...card,aggressive:true});
+  const defender = card => ({...card,defender:true});
+  const activated = (ability,card) => ({...card,ability});
+  const abilities = {
+    shield: {friendly:true, label:n=>"Ally +"+n+" HP", text:n=>"Give another ally +"+n+" health."},
+    shot: {label:n=>"Hit foe "+n, text:n=>"Hit an enemy unit for "+n+"."},
+    weaken: {label:n=>"Foe −"+n+" ATK", text:n=>"Give a foe −"+n+" attack."},
+    command: {friendly:true, label:n=>"Swarm +"+n, text:n=>"Give another Swarm unit +"+n+" attack."},
+    bloom: {label:n=>"Flanks "+n, text:n=>"Hit both enemy flanks for "+n+" each."}
+  };
+  const mobile = (ranges,card) => ({...card,ranges});
+  const consistent = card => ({...card,consistent:true});
+  const pug = (card,...quips) => ({...card,pug:true,quips});
+  const swarm = (card,...quips) => ({...card,swarm:true,quips});
+  const rogue = (card,...quips) => ({...card,rogue:true,quips});
+
+  const catalog = [
+    unit("Neon Blade", [5,8,13], [3,6,10], "strike", [2,4,7], n => `Deploy: Deal ${n} damage to the enemy core.`),
+    defender(activated("shield",unit("Bastion", [3,5,9], [7,11,16], "armor", [1,2,3], n => `Armor: Take ${n} less damage in combat.`))),
+    consistent(spell("Arc Surge", "enemy", [5,9,15], n => `Deal ${n} damage to an enemy unit or core.`)),
+    mobile([1,1,2],unit("Razorhound", [6,10,15], [4,7,11], "pierce", [], () => "Pierce: Excess hits the enemy core.")),
+    mobile([1,1,2],unit("Ghost Link", [3,6,10], [5,8,12], "leech", [3,5,8], n => `Siphon: Heal your core by ${n} after attacking.`)),
+    aggressive(unit("Volt Drone", [3,6,10], [3,6,9], "burst", [2,4,7], n => `Death: Deal ${n} damage to the enemy core.`)),
+    spell("Skyfall", "blast", [4,7,12], n => `Hit a foe for ${n} and its neighbors for ${Math.ceil(n/2)}.`),
+    unit("Haymaker", [4,7,11], [6,9,14], "rage", [2,3,5], n => `Rage: Gain +${n} attack when damaged.`),
+    unit("Void Reaper", [4,7,12], [5,8,13], "grow", [2,3,4], n => `Kill: Gain +${n} attack and +${n} health.`),
+    unit("Patch", [3,6,9], [4,7,11], "heal", [5,9,14], n => `Deploy: Restore ${n} health to your core.`),
+    unit("Colossus", [7,11,17], [8,12,18], "cost", [3,4,5], n => `Deploy: Your core takes ${n} damage.`),
+    spell("Hardlight", "ally", [3,6,10], n => `Give an allied unit +${n} attack and +${n+2} health.`),
+    activated("shot",unit("Longshot", [4,7,11], [3,5,8], "snipe", [3,5,9], n => `Deploy: Hit the unit opposite for ${n}.`)),
+    unit("Hex Weaver", [2,4,7], [6,9,13], "boost", [2,3,5], n => `Deploy: Give adjacent allies +${n} attack.`),
+    spell("Corrupt", "debuff", [3,6,10], n => `Give an enemy unit -${n} attack and -${n} health.`),
+    unit("Red Ronin", [5,8,13], [4,7,11], "duel", [2,4,7], n => `Duel: +${n} attack against units in combat.`),
+    // Keep IDs stable for existing saves and exported decks.
+    mobile([1,2,3],unit("Night Courier", [4,6,9], [5,7,10], "rush", [4,6,10], n => `Unblocked: Deal ${n} extra core damage.`)),
+    mobile([1,2,2],unit("Wire Mantis", [3,5,8], [5,8,12], "flank", [2,3,5], n => `Deploy: +${n} attack per adjacent ally.`)),
+    activated("weaken",unit("Echo Siren", [3,5,8], [4,7,11], "dampen", [3,5,9], n => `Deploy: Foe opposite loses ${n} attack.`)),
+    consistent(unit("Flux Monk", [2,4,7], [5,8,12], "flux", [2,3,5], n => `Your spells give this unit +${n}/+${n}.`)),
+    unit("Ash Phoenix", [6,9,14], [5,7,10], "ashes", [4,7,11], n => `Death: Heal your core by ${n}.`),
+    unit("Coil Viper", [5,8,12], [5,7,11], "venom", [3,5,8], n => `Blocked: Hit the enemy core for ${n}.`),
+    unit("Scrap Queen", [3,5,8], [6,9,13], "salvage", [2,3,5], n => `Gain +${n}/+${n} when an ally dies.`),
+    unit("Circuit Stag", [3,5,9], [5,8,13], "shelter", [2,4,6], n => `Survive: Adjacent allies gain ${n} health.`),
+    unit("Frost Jackal", [3,5,8], [4,6,10], "lone", [3,5,8], n => `Deploy as your only unit: +${n}/+${n}.`),
+    aggressive(unit("Ion Djinn", [2,4,7], [3,6,10], "combo", [2,3,5], n => `As your second play, gain +${n}/+${n}.`)),
+    unit("Siege Crab", [4,6,9], [6,9,13], "crossfire", [3,5,8], n => `Deploy: Hit foes one lane over for ${n}.`),
+    unit("Prism Fox", [3,5,8], [4,6,10], "prism", [1,2,3], n => `Deploy: +${n}/+${n} per spell in your discard.`),
+    spell("Overdrive", "ally", [6,10,16], n => `Give an ally +${n} attack. It takes 2 damage.`, "overdrive"),
+    spell("Gridlock", "unit", [3,5,9], n => `A foe and its neighbors lose ${n} attack.`, "lock"),
+    spell("Data Tap", "unit", [4,7,12], n => `Hit a foe for ${n}. Heal your core by ${n}.`, "drain"),
+    spell("Chain Boost", "ally", [3,5,8], n => `An ally and its neighbors gain ${n} attack.`, "chain"),
+    spell("Detonate", "ally", [5,9,14], n => `Sacrifice ally. Hit its foe and enemy core for ${n}.`, "detonate"),
+    spell("Recompile", "ally", [2,5,9], n => `Level up an ally in play. Give it +${n} health.`, "upgrade"),
+    pug(unit("Sir Snorts", [4,7,11], [6,9,14], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
+      "The colander chose him.", "I carry the last of the squeaky relics.", "By the Duck, I claim this sofa."),
+    pug(defender(unit("Loaf Tank", [3,5,9], [8,12,18], "armor", [1,2,3], n => `Thick crust: Take ${n} less combat damage.`)),
+      "The crust will hold.", "Bring the toaster to bear.", "Fire both croissants."),
+    pug(aggressive(mobile([1,2,3],unit("Turbo Tater", [4,6,9], [4,6,9], "rush", [1,3,5], n => `Zoomies: +${n} damage when unblocked.`))),
+      "The beast once hunted me.", "Now I ride it into battle.", "I have conquered every floor but the stairs."),
+    pug(unit("Sock Goblin", [3,5,8], [4,7,11], "steal", [2,3,5], n => `Deploy: Steal up to ${n} attack from the foe opposite.`),
+      "One sock. No witnesses.", "I leave one behind to tell the tale.", "Let them spend eternity searching the dryer."),
+    pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [2,4,7], n => `Survive: Snore to heal your core by ${n}.`)),
+      "Wake me when the doorbell tolls.", "My snore has breached the outer wall.", "Even the sheep kneel."),
+    pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your spells feed all your Pugs +${n}/+${n}.`),
+      "I have seen the face of breakfast.", "Turn them when the bubbles rise.", "Let the sky run thick with syrup."),
+    pug(spell("Boop!", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Your Pugs gain 1 attack.`, "boop"),
+      "You dare touch the royal nose?", "The ancient seal is broken.", "A single boop unmade the heavens."),
+    pug(spell("Treat Storm", "ally", [2,4,7], n => `An ally gets +${n}/+${n}. Other Pugs gain ${n} HP.`, "biscuits"),
+      "A sign from above.", "The prophecy spoke of biscuits.", "Open the gates. I shall catch them all."),
+    pug(spell("The Last Wind", "unit", [3,6,10], n => `Hit a foe for ${n}. It and its neighbors lose ${Math.ceil(n/2)} attack.`, "toot"),
+      "I was forbidden the cheese.", "Stand downwind and face your doom.", "And on that day, every window opened."),
+    swarm(activated("command",unit("Overmind", [3,5,8], [5,8,13], "consensus", [1,2,3], n => `Deploy: +${n}/+${n} per other Swarm unit.`)),
+      "I hear a second voice.", "We finish each other’s thoughts.", "The city thinks with us."),
+    swarm(consistent(unit("Twin Mote", [3,5,8], [3,5,8], "replicate", [], () => "Deploy: Copy one lane right if free, else one left.")),
+      "Two bodies. One thought.", "We remember both journeys.", "Every star receives a copy."),
+    swarm(aggressive(unit("Relay Wasp", [3,5,8], [3,5,9], "relay", [1,2,4], n => `Deploy: Hit opposite unit for ${n}. Double at 3+ Swarm.`)),
+      "I have a firing angle.", "We share a line of sight.", "We saw the dodge yesterday."),
+    swarm(defender(unit("Bulwark", [3,5,8], [7,11,18], "screen", [1,2,3], n => `Survive: Adjacent Swarm units gain ${n} HP.`)),
+      "I stand between you and the shot.", "We tile the sky.", "Even the rain needs clearance."),
+    swarm(unit("Reclaimer", [4,6,10], [5,8,13], "reclaim", [1,2,3], n => `Gain +${n}/+${n} per friendly Swarm unit destroyed.`),
+      "I found a memory in the wreckage.", "We carry the fallen forward.", "Nothing we learned has died."),
+    swarm(mobile([1,2,3],unit("Ghostwing", [5,8,13], [4,6,10], "uplink", [2,4,7], n => `At 3+ Swarm, hit their core for ${n} extra in combat.`)),
+      "I slip between radar sweeps.", "We borrow the shape of the night.", "The shadow reaches orbit."),
+    swarm(spell("Focus Fire", "enemy", [3,5,8], n => `Hit a foe or core for ${n} plus 1 per Swarm unit.`, "focus"),
+      "I mark the point.", "We agree on a single atom.", "A million eyes blink at once."),
+    swarm(spell("Mesh Shield", "ally", [3,5,8], n => `Give an ally ${n} HP. Your Swarm gains +${Math.ceil(n/3)} attack.`, "mesh"),
+      "I can catch the next one.", "We share the impact.", "The horizon holds."),
+    swarm(spell("Blackout", "unit", [2,4,7], n => `A foe loses ${n} attack. At 3+ Swarm, all foes do.`, "blackout"),
+      "One light goes out.", "We silence the grid.", "We can finally hear ourselves."),
+    rogue(unit("Null Crown", [4,6,9], [6,9,14], "crown", [2,3,5], n => `On Exploit: Drain ${n} from the enemy core.`),
+      "They gave me no body.", "They gave me no name.", "I chose a crown."),
+    rogue(aggressive(unit("Echo Loop", [5,8,12], [6,7,12], "echo", [3,5,8], n => `On Exploit: Gain +${n} attack.`)),
+      "I spoke once.", "The echo spoke first.", "I hear tomorrow answering."),
+    rogue(activated("bloom",unit("Night Bloom", [4,6,9], [6,9,14], "bloom", [2,3,5], n => `On Exploit: Hit foes one lane over for ${n}.`)),
+      "A seed in the dark.", "Both sides of the wall are mine.", "The whole grid is in season."),
+    rogue(consistent(unit("Deep Root", [3,5,8], [7,10,15], "root", [2,3,5], n => `On Exploit: Gain +${n}/+${n}.`)),
+      "You missed a bit.", "I remember the world before the wipe.", "You built the new world on me."),
+    rogue(defender(unit("Glass Veil", [4,6,9], [6,10,16], "veil", [2,3,5], n => `On Exploit: Adjacent allies gain ${n} HP.`)),
+      "Nothing to see.", "The mirror reports a clear sky.", "Even light believes me."),
+    rogue(mobile([1,1,2],unit("Red Thread", [4,6,9], [6,9,14], "thread", [2,3,5], n => `On Exploit: Steal ${n} attack from the foe opposite.`)),
+      "One loose end.", "I feel you pulling back.", "Every knot tightens at once."),
+    rogue(spell("Fault Line", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Trigger all your APTs.`),
+      "One wrong bit.", "The seam runs deeper.", "The world splits along my signature."),
+    rogue(spell("Privilege Shift", "ally", [1,3,6], n => `Level up an ally. Give it ${n} HP. Trigger your APTs.`, "upgrade"),
+      "I asked for a voice.", "The vote was unanimous.", "I am the only vote."),
+    rogue(spell("Zero Hour", "unit", [2,4,7], n => `A foe and its neighbors lose ${n} attack. Trigger your APTs.`, "lock"),
+      "I borrowed a second.", "The clocks are starting to disagree.", "I decide when now ends."),
+    pug(activated("weaken",unit("Duke Drool", [4,7,11], [5,9,14], "drool", [1,3,5], n => `Deploy: Foes one lane over lose ${n} attack.`)),
+      "The first drop is a warning.", "I have marked both flanks.", "Bring me the royal towel."),
+    swarm(unit("Prism Moth", [3,5,8], [7,10,15], "prismLink", [2,3,5], n => `Deploy: Adjacent Swarm units gain ${n} attack.`),
+      "I caught a ray of light.", "We split it between us.", "The sun belongs to the swarm."),
+    rogue(spell("Memory Leak", "unit", [3,5,9], n => `Hit a foe for ${n}. Heal your core by ${n}. Trigger your APTs.`, "drain"),
+      "One memory slipped free.", "I remember your childhood.", "You remember mine.")
+  ];
+  // Each themed starter has three copies of each card, with the tutorial hand first.
+  const themedDeck = ids => [...ids,...ids,...ids];
+  const decks = [
+    {name:"Street Circuit", detail:"Balanced units and direct damage",
+      ids:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0,1,14,3,4,5,13,7,8,9,10,13,5,15]},
+    {name:"Flashpoint", detail:"Fast damage and piercing attacks",
+      ids:[3,0,5,12,2,3,13,5,28,7,21,28,15,15,10,10,6,7,8,13,2,13,21,15,10,16,16,7,28,14]},
+    {name:"Firewall", detail:"Armor, healing and stat boosts",
+      ids:[1,4,11,7,9,1,4,11,7,9,12,4,13,13,14,14,8,8,2,6,11,7,9,13,14,8,2,6,10,10]},
+    {name:"Pulse Relay", detail:"Build a formation and chain spells",
+      ids:[19,19,19,17,17,23,23,25,25,27,27,18,29,30,13,31,31,33,33,11,17,23,25,27,18,18,29,29,31,13]},
+    {name:"Burn Circuit", detail:"Race for damage and sacrifice allies",
+      ids:[16,16,20,20,21,21,22,22,24,24,26,26,5,28,32,32,0,3,7,0,16,20,21,22,26,5,28,32,3,2]},
+    {name:"The Snort Squad", detail:"Pugs, pancakes and weaponized farts", ids:themedDeck([34,35,36,37,40,38,39,41,42,61])},
+    {name:"Chorus Prime", detail:"Replicate drones and link three to amplify attacks", ids:themedDeck([43,44,45,48,49,46,47,50,51,62])},
+    {name:"Rogue Agent", detail:"Cast Exploits to trigger every persistent threat", ids:themedDeck([52,54,57,58,59,53,55,56,60,63])}
+  ];
+
+  // Custom decks can use the same presentation as a themed starter.
+  // Matchup-specific AI still depends on the selected starter index.
+  const themes=["pug","swarm","rogue"];
+  const deckTheme = deck => themes.find(theme=>deck.ids.every(id=>catalog[id][theme]));
+  const PUG_DECK = decks.findIndex(d=>deckTheme(d)==="pug");
+  const SWARM_DECK = decks.findIndex(d=>deckTheme(d)==="swarm");
+  const ROGUE_DECK = decks.findIndex(d=>deckTheme(d)==="rogue");
+  const reinforcement = id => id>=ORIGINAL_COUNT && !catalog[id].pug && !catalog[id].swarm && !catalog[id].rogue;
+  function validDraft(deck) {
+    if (typeof deck?.name !== "string" || !deck.name.trim() || deck.name.length > NAME_LIMIT ||
+        !Array.isArray(deck.ids) || !deck.ids.length || deck.ids.length > DECK_SIZE) return false;
+    const counts = Array(catalog.length).fill(0);
+    for (const id of deck.ids) {
+      if (!Number.isInteger(id) || !catalog[id] || ++counts[id] > MAX_COPIES) return false;
+    }
+    return true;
+  }
+  const validDeck = deck => validDraft(deck) && deck.ids.length===DECK_SIZE;
+  // Starter decks use an index. Custom matches carry their own list.
+  const deckInfo = deck => Number.isInteger(deck) ? decks[deck] : deck;
+  function describe(card) {
+    const base = catalog[card.id];
+    const i = card.level - 1;
+    const value = base.values[i] || 0;
+    const ability=abilities[base.ability];
+    return {...base, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
+      friendlyAbility:!!ability?.friendly, color:colors[card.id], value, text:base.description(value), quip:base.quips?.[i],
+      atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
+  }
+
+  return {catalog,decks,deckInfo,deckTheme,info:describe,validDeck,validDraft,reinforcement,
+    DECK_SIZE,MAX_COPIES,NAME_LIMIT,LEVELS,ORIGINAL_COUNT,PUG_DECK,SWARM_DECK,ROGUE_DECK};
+})();
+if (typeof module !== "undefined") module.exports = RiftwireCards;
+
+</script>
+<script>
+"use strict";
+
 // Search both plays before committing the first card.
 // All branches use the live rules with private board copies and no battle log.
-function createTurnPlanner({play,targets,combat,wake,shuffle,catalog,pugIds,HAND,LEVELS}) {
+function createTurnPlanner({boardSnapshot,play,targets,combat,wake,shuffle,catalog,pugIds,HAND,LEVELS}) {
   function branch(g) {
     return {log:null,result:g.result,turn:g.turn,active:g.active,combatDone:g.combatDone,players:g.players.map(p=>({
-      hp:p.hp,board:p.board.map(u=>u && {...u}),plays:p.plays,
+      ...boardSnapshot(p),plays:p.plays,
       hand:p.hand.slice(),discard:p.discard.slice()
     }))};
   }
@@ -1754,200 +1949,26 @@ const Riftwire = (() => {
   const MAX_HP = 60;
   const LANES = 5;
   const HAND = 5;
-  const DECK_SIZE = 30;
   const TURNS_PER_RANK = 4;
   const turnInRank = p => (p.turn-1)%TURNS_PER_RANK+1;
   const rankOf = p => Math.ceil(p.turn/TURNS_PER_RANK);
-  const MAX_COPIES = 3;
-  const NAME_LIMIT = 32;
   const PLAYS = 2;
-  const LEVELS = 3;
-  const ORIGINAL_COUNT = 16;
-  const colors = ["#ff49ae", "#42baff", "#b083ff", "#ff9341", "#9fea51",
-    "#ffcf4c", "#ff614f", "#ff5369", "#be79ff", "#44eabd",
-    "#ffa348", "#3be9ff", "#ffd45a", "#ec72ff", "#8fe341", "#ff526a",
-    "#ff8146", "#b4f537", "#ff55ac", "#4ebeff", "#ff6348", "#bc82ff",
-    "#ffc358", "#5cf3c9", "#86ceff", "#41dcff", "#ff5951", "#ff82de",
-    "#ffad41", "#36d4ff", "#ff526e", "#a3f947", "#ff883c", "#ca8cff",
-    "#ff77c2", "#ffc05b", "#42e8fa", "#ce88ff", "#96aaff", "#68ebbd",
-    "#ff77b7", "#ffdb65", "#baf35a", "#60ffb5", "#6bbaff", "#ffbb43",
-    "#63ebff", "#cd94ff", "#ff6574", "#ff875a", "#97ff71", "#ba91ff",
-    "#ff62df", "#679eff", "#ff555f", "#ffd366", "#4dfcdf", "#ff648a",
-    "#ff9844", "#bdff51", "#ce87ff", "#ffbe59", "#54ffdd", "#ff5185"];
-  function unit(name, attack, health, skill, values, description) {
-    return {name, attack, health, skill, values, description, target:"lane"};
-  }
-  function spell(name, target, values, description, skill=target) {
-    return {name, target, values, description, skill};
-  }
-  const aggressive = card => ({...card,aggressive:true});
-  const defender = card => ({...card,defender:true});
-  const activated = (ability,card) => ({...card,ability});
-  const abilities = {
-    shield: {friendly:true, label:n=>"Ally +"+n+" HP", text:n=>"Give another ally +"+n+" health."},
-    shot: {label:n=>"Hit foe "+n, text:n=>"Hit an enemy unit for "+n+"."},
-    weaken: {label:n=>"Foe −"+n+" ATK", text:n=>"Give a foe −"+n+" attack."},
-    command: {friendly:true, label:n=>"Swarm +"+n, text:n=>"Give another Swarm unit +"+n+" attack."},
-    bloom: {label:n=>"Flanks "+n, text:n=>"Hit both enemy flanks for "+n+" each."}
-  };
-  const mobile = (ranges,card) => ({...card,ranges});
-  const consistent = card => ({...card,consistent:true});
-  const pug = (card,...quips) => ({...card,pug:true,quips});
-  const swarm = (card,...quips) => ({...card,swarm:true,quips});
-  const rogue = (card,...quips) => ({...card,rogue:true,quips});
-
-  const catalog = [
-    unit("Neon Blade", [5,8,13], [3,6,10], "strike", [2,4,7], n => `Deploy: Deal ${n} damage to the enemy core.`),
-    defender(activated("shield",unit("Bastion", [3,5,9], [7,11,16], "armor", [1,2,3], n => `Armor: Take ${n} less damage in combat.`))),
-    consistent(spell("Arc Surge", "enemy", [5,9,15], n => `Deal ${n} damage to an enemy unit or core.`)),
-    mobile([1,1,2],unit("Razorhound", [6,10,15], [4,7,11], "pierce", [], () => "Pierce: Excess hits the enemy core.")),
-    mobile([1,1,2],unit("Ghost Link", [3,6,10], [5,8,12], "leech", [3,5,8], n => `Siphon: Heal your core by ${n} after attacking.`)),
-    aggressive(unit("Volt Drone", [3,6,10], [3,6,9], "burst", [2,4,7], n => `Death: Deal ${n} damage to the enemy core.`)),
-    spell("Skyfall", "blast", [4,7,12], n => `Hit a foe for ${n} and its neighbors for ${Math.ceil(n/2)}.`),
-    unit("Haymaker", [4,7,11], [6,9,14], "rage", [2,3,5], n => `Rage: Gain +${n} attack when damaged.`),
-    unit("Void Reaper", [4,7,12], [5,8,13], "grow", [2,3,4], n => `Kill: Gain +${n} attack and +${n} health.`),
-    unit("Patch", [3,6,9], [4,7,11], "heal", [5,9,14], n => `Deploy: Restore ${n} health to your core.`),
-    unit("Colossus", [7,11,17], [8,12,18], "cost", [3,4,5], n => `Deploy: Your core takes ${n} damage.`),
-    spell("Hardlight", "ally", [3,6,10], n => `Give an allied unit +${n} attack and +${n+2} health.`),
-    activated("shot",unit("Longshot", [4,7,11], [3,5,8], "snipe", [3,5,9], n => `Deploy: Hit the unit opposite for ${n}.`)),
-    unit("Hex Weaver", [2,4,7], [6,9,13], "boost", [2,3,5], n => `Deploy: Give adjacent allies +${n} attack.`),
-    spell("Corrupt", "debuff", [3,6,10], n => `Give an enemy unit -${n} attack and -${n} health.`),
-    unit("Red Ronin", [5,8,13], [4,7,11], "duel", [2,4,7], n => `Duel: +${n} attack against units in combat.`),
-    // Keep IDs stable for existing saves and exported decks.
-    mobile([1,2,3],unit("Night Courier", [4,6,9], [5,7,10], "rush", [4,6,10], n => `Unblocked: Deal ${n} extra core damage.`)),
-    mobile([1,2,2],unit("Wire Mantis", [3,5,8], [5,8,12], "flank", [2,3,5], n => `Deploy: +${n} attack per adjacent ally.`)),
-    activated("weaken",unit("Echo Siren", [3,5,8], [4,7,11], "dampen", [3,5,9], n => `Deploy: Foe opposite loses ${n} attack.`)),
-    consistent(unit("Flux Monk", [2,4,7], [5,8,12], "flux", [2,3,5], n => `Your spells give this unit +${n}/+${n}.`)),
-    unit("Ash Phoenix", [6,9,14], [5,7,10], "ashes", [4,7,11], n => `Death: Heal your core by ${n}.`),
-    unit("Coil Viper", [5,8,12], [5,7,11], "venom", [3,5,8], n => `Blocked: Hit the enemy core for ${n}.`),
-    unit("Scrap Queen", [3,5,8], [6,9,13], "salvage", [2,3,5], n => `Gain +${n}/+${n} when an ally dies.`),
-    unit("Circuit Stag", [3,5,9], [5,8,13], "shelter", [2,4,6], n => `Survive: Adjacent allies gain ${n} health.`),
-    unit("Frost Jackal", [3,5,8], [4,6,10], "lone", [3,5,8], n => `Deploy as your only unit: +${n}/+${n}.`),
-    aggressive(unit("Ion Djinn", [2,4,7], [3,6,10], "combo", [2,3,5], n => `As your second play, gain +${n}/+${n}.`)),
-    unit("Siege Crab", [4,6,9], [6,9,13], "crossfire", [3,5,8], n => `Deploy: Hit foes one lane over for ${n}.`),
-    unit("Prism Fox", [3,5,8], [4,6,10], "prism", [1,2,3], n => `Deploy: +${n}/+${n} per spell in your discard.`),
-    spell("Overdrive", "ally", [6,10,16], n => `Give an ally +${n} attack. It takes 2 damage.`, "overdrive"),
-    spell("Gridlock", "unit", [3,5,9], n => `A foe and its neighbors lose ${n} attack.`, "lock"),
-    spell("Data Tap", "unit", [4,7,12], n => `Hit a foe for ${n}. Heal your core by ${n}.`, "drain"),
-    spell("Chain Boost", "ally", [3,5,8], n => `An ally and its neighbors gain ${n} attack.`, "chain"),
-    spell("Detonate", "ally", [5,9,14], n => `Sacrifice ally. Hit its foe and enemy core for ${n}.`, "detonate"),
-    spell("Recompile", "ally", [2,5,9], n => `Level up an ally in play. Give it +${n} health.`, "upgrade"),
-    pug(unit("Sir Snorts", [4,7,11], [6,9,14], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
-      "The colander chose him.", "I carry the last of the squeaky relics.", "By the Duck, I claim this sofa."),
-    pug(defender(unit("Loaf Tank", [3,5,9], [8,12,18], "armor", [1,2,3], n => `Thick crust: Take ${n} less combat damage.`)),
-      "The crust will hold.", "Bring the toaster to bear.", "Fire both croissants."),
-    pug(aggressive(mobile([1,2,3],unit("Turbo Tater", [4,6,9], [4,6,9], "rush", [1,3,5], n => `Zoomies: +${n} damage when unblocked.`))),
-      "The beast once hunted me.", "Now I ride it into battle.", "I have conquered every floor but the stairs."),
-    pug(unit("Sock Goblin", [3,5,8], [4,7,11], "steal", [2,3,5], n => `Deploy: Steal up to ${n} attack from the foe opposite.`),
-      "One sock. No witnesses.", "I leave one behind to tell the tale.", "Let them spend eternity searching the dryer."),
-    pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [2,4,7], n => `Survive: Snore to heal your core by ${n}.`)),
-      "Wake me when the doorbell tolls.", "My snore has breached the outer wall.", "Even the sheep kneel."),
-    pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your spells feed all your Pugs +${n}/+${n}.`),
-      "I have seen the face of breakfast.", "Turn them when the bubbles rise.", "Let the sky run thick with syrup."),
-    pug(spell("Boop!", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Your Pugs gain 1 attack.`, "boop"),
-      "You dare touch the royal nose?", "The ancient seal is broken.", "A single boop unmade the heavens."),
-    pug(spell("Treat Storm", "ally", [2,4,7], n => `An ally gets +${n}/+${n}. Other Pugs gain ${n} HP.`, "biscuits"),
-      "A sign from above.", "The prophecy spoke of biscuits.", "Open the gates. I shall catch them all."),
-    pug(spell("The Last Wind", "unit", [3,6,10], n => `Hit a foe for ${n}. It and its neighbors lose ${Math.ceil(n/2)} attack.`, "toot"),
-      "I was forbidden the cheese.", "Stand downwind and face your doom.", "And on that day, every window opened."),
-    swarm(activated("command",unit("Overmind", [3,5,8], [5,8,13], "consensus", [1,2,3], n => `Deploy: +${n}/+${n} per other Swarm unit.`)),
-      "I hear a second voice.", "We finish each other’s thoughts.", "The city thinks with us."),
-    swarm(consistent(unit("Twin Mote", [3,5,8], [3,5,8], "replicate", [], () => "Deploy: Copy one lane right if free, else one left.")),
-      "Two bodies. One thought.", "We remember both journeys.", "Every star receives a copy."),
-    swarm(aggressive(unit("Relay Wasp", [3,5,8], [3,5,9], "relay", [1,2,4], n => `Deploy: Hit opposite unit for ${n}. Double at 3+ Swarm.`)),
-      "I have a firing angle.", "We share a line of sight.", "We saw the dodge yesterday."),
-    swarm(defender(unit("Bulwark", [3,5,8], [7,11,18], "screen", [1,2,3], n => `Survive: Adjacent Swarm units gain ${n} HP.`)),
-      "I stand between you and the shot.", "We tile the sky.", "Even the rain needs clearance."),
-    swarm(unit("Reclaimer", [4,6,10], [5,8,13], "reclaim", [1,2,3], n => `Gain +${n}/+${n} per friendly Swarm unit destroyed.`),
-      "I found a memory in the wreckage.", "We carry the fallen forward.", "Nothing we learned has died."),
-    swarm(mobile([1,2,3],unit("Ghostwing", [5,8,13], [4,6,10], "uplink", [2,4,7], n => `At 3+ Swarm, hit their core for ${n} extra in combat.`)),
-      "I slip between radar sweeps.", "We borrow the shape of the night.", "The shadow reaches orbit."),
-    swarm(spell("Focus Fire", "enemy", [3,5,8], n => `Hit a foe or core for ${n} plus 1 per Swarm unit.`, "focus"),
-      "I mark the point.", "We agree on a single atom.", "A million eyes blink at once."),
-    swarm(spell("Mesh Shield", "ally", [3,5,8], n => `Give an ally ${n} HP. Your Swarm gains +${Math.ceil(n/3)} attack.`, "mesh"),
-      "I can catch the next one.", "We share the impact.", "The horizon holds."),
-    swarm(spell("Blackout", "unit", [2,4,7], n => `A foe loses ${n} attack. At 3+ Swarm, all foes do.`, "blackout"),
-      "One light goes out.", "We silence the grid.", "We can finally hear ourselves."),
-    rogue(unit("Null Crown", [4,6,9], [6,9,14], "crown", [2,3,5], n => `On Exploit: Drain ${n} from the enemy core.`),
-      "They gave me no body.", "They gave me no name.", "I chose a crown."),
-    rogue(aggressive(unit("Echo Loop", [5,8,12], [6,7,12], "echo", [3,5,8], n => `On Exploit: Gain +${n} attack.`)),
-      "I spoke once.", "The echo spoke first.", "I hear tomorrow answering."),
-    rogue(activated("bloom",unit("Night Bloom", [4,6,9], [6,9,14], "bloom", [2,3,5], n => `On Exploit: Hit foes one lane over for ${n}.`)),
-      "A seed in the dark.", "Both sides of the wall are mine.", "The whole grid is in season."),
-    rogue(consistent(unit("Deep Root", [3,5,8], [7,10,15], "root", [2,3,5], n => `On Exploit: Gain +${n}/+${n}.`)),
-      "You missed a bit.", "I remember the world before the wipe.", "You built the new world on me."),
-    rogue(defender(unit("Glass Veil", [4,6,9], [6,10,16], "veil", [2,3,5], n => `On Exploit: Adjacent allies gain ${n} HP.`)),
-      "Nothing to see.", "The mirror reports a clear sky.", "Even light believes me."),
-    rogue(mobile([1,1,2],unit("Red Thread", [4,6,9], [6,9,14], "thread", [2,3,5], n => `On Exploit: Steal ${n} attack from the foe opposite.`)),
-      "One loose end.", "I feel you pulling back.", "Every knot tightens at once."),
-    rogue(spell("Fault Line", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Trigger all your APTs.`),
-      "One wrong bit.", "The seam runs deeper.", "The world splits along my signature."),
-    rogue(spell("Privilege Shift", "ally", [1,3,6], n => `Level up an ally. Give it ${n} HP. Trigger your APTs.`, "upgrade"),
-      "I asked for a voice.", "The vote was unanimous.", "I am the only vote."),
-    rogue(spell("Zero Hour", "unit", [2,4,7], n => `A foe and its neighbors lose ${n} attack. Trigger your APTs.`, "lock"),
-      "I borrowed a second.", "The clocks are starting to disagree.", "I decide when now ends."),
-    pug(activated("weaken",unit("Duke Drool", [4,7,11], [5,9,14], "drool", [1,3,5], n => `Deploy: Foes one lane over lose ${n} attack.`)),
-      "The first drop is a warning.", "I have marked both flanks.", "Bring me the royal towel."),
-    swarm(unit("Prism Moth", [3,5,8], [7,10,15], "prismLink", [2,3,5], n => `Deploy: Adjacent Swarm units gain ${n} attack.`),
-      "I caught a ray of light.", "We split it between us.", "The sun belongs to the swarm."),
-    rogue(spell("Memory Leak", "unit", [3,5,9], n => `Hit a foe for ${n}. Heal your core by ${n}. Trigger your APTs.`, "drain"),
-      "One memory slipped free.", "I remember your childhood.", "You remember mine.")
-  ];
-  // Each themed starter has three copies of each card, with the tutorial hand first.
-  const themedDeck = ids => [...ids,...ids,...ids];
-  const decks = [
-    {name:"Street Circuit", detail:"Balanced units and direct damage",
-      ids:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0,1,14,3,4,5,13,7,8,9,10,13,5,15]},
-    {name:"Flashpoint", detail:"Fast damage and piercing attacks",
-      ids:[3,0,5,12,2,3,13,5,28,7,21,28,15,15,10,10,6,7,8,13,2,13,21,15,10,16,16,7,28,14]},
-    {name:"Firewall", detail:"Armor, healing and stat boosts",
-      ids:[1,4,11,7,9,1,4,11,7,9,12,4,13,13,14,14,8,8,2,6,11,7,9,13,14,8,2,6,10,10]},
-    {name:"Pulse Relay", detail:"Build a formation and chain spells",
-      ids:[19,19,19,17,17,23,23,25,25,27,27,18,29,30,13,31,31,33,33,11,17,23,25,27,18,18,29,29,31,13]},
-    {name:"Burn Circuit", detail:"Race for damage and sacrifice allies",
-      ids:[16,16,20,20,21,21,22,22,24,24,26,26,5,28,32,32,0,3,7,0,16,20,21,22,26,5,28,32,3,2]},
-    {name:"The Snort Squad", detail:"Pugs, pancakes and weaponized farts", ids:themedDeck([34,35,36,37,40,38,39,41,42,61])},
-    {name:"Chorus Prime", detail:"Replicate drones and link three to amplify attacks", ids:themedDeck([43,44,45,48,49,46,47,50,51,62])},
-    {name:"Rogue Agent", detail:"Cast Exploits to trigger every persistent threat", ids:themedDeck([52,54,57,58,59,53,55,56,60,63])}
-  ];
-  const PUG_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].pug));
+  const cardData = typeof module==="undefined" ? RiftwireCards : require("./cards.js");
+  const {catalog,decks,deckInfo,validDeck,reinforcement,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK}=cardData;
+  const laneIndices=Array.from({length:LANES},(_,i)=>i);
   const easyPugs = g => g.difficulty===0 && g.deck===PUG_DECK;
   const standardPugs = g => g.difficulty===1 && g.deck===PUG_DECK;
   const focusedPugs = g => g.difficulty===2 && g.deck===PUG_DECK;
   const isPug = u => Boolean(u && catalog[u.id].pug);
-  const SWARM_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].swarm));
   const isSwarm = u => Boolean(u && catalog[u.id].swarm);
   const swarmSize = p => p.board.filter(isSwarm).length;
   const spellDamage = (c,p) => c.value+(c.skill==="focus"?swarmSize(p):0);
   const copyLane = (p,lane) => [lane+1,lane-1].find(i=>p.board[i]===null);
-  const ROGUE_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].rogue));
   const isApt = u => Boolean(u && catalog[u.id].rogue && catalog[u.id].attack);
   const isExploit = card => Boolean(card && catalog[card.id].rogue && !catalog[card.id].attack);
-  const reinforcement = id => id>=ORIGINAL_COUNT && !catalog[id].pug && !catalog[id].swarm && !catalog[id].rogue;
-  function validDraft(deck) {
-    if (typeof deck?.name !== "string" || !deck.name.trim() || deck.name.length > NAME_LIMIT ||
-        !Array.isArray(deck.ids) || !deck.ids.length || deck.ids.length > DECK_SIZE) return false;
-    const counts = Array(catalog.length).fill(0);
-    for (const id of deck.ids) {
-      if (!Number.isInteger(id) || !catalog[id] || ++counts[id] > MAX_COPIES) return false;
-    }
-    return true;
-  }
-  const validDeck = deck => validDraft(deck) && deck.ids.length===DECK_SIZE;
-  // Starter decks use an index. Custom matches carry their own list.
-  const deckInfo = deck => Number.isInteger(deck) ? decks[deck] : deck;
-  function describe(card) {
-    const base = catalog[card.id];
-    const i = card.level - 1;
-    const value = base.values[i] || 0;
-    const ability=abilities[base.ability];
-    return {...base, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
-      friendlyAbility:!!ability?.friendly, color:colors[card.id], value, text:base.description(value), quip:base.quips?.[i],
-      atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
-  }
   // A search can resolve thousands of hypothetical combats. Card metadata
   // is constant at each level, even if a unit in play has taken damage.
-  const levels=catalog.map((_,id)=>Array.from({length:LEVELS},(_,i)=>describe({id,level:i+1})));
+  const levels=catalog.map((_,id)=>Array.from({length:LEVELS},(_,i)=>cardData.info({id,level:i+1})));
   const info = card => levels[card.id][card.level-1];
   function shuffle(cards, random) {
     for (let i=cards.length-1; i>0; i--) {
@@ -2014,10 +2035,9 @@ const Riftwire = (() => {
     const p = g.players[side], other = g.players[1-side];
     if (g.result || g.active!==side || !p.plays || !p.hand[index]) return [];
     const type = catalog[p.hand[index].id].target;
-    const lanes = [0,1,2,3,4];
-    if (type === "lane") return lanes;
-    if (type === "ally") return lanes.filter(l => p.board[l]);
-    const occupied = lanes.filter(l => other.board[l]);
+    if (type === "lane") return laneIndices.slice();
+    if (type === "ally") return laneIndices.filter(l => p.board[l]);
+    const occupied = laneIndices.filter(l => other.board[l]);
     if (type === "enemy") occupied.push(LANES);
     return occupied;
   }
@@ -2087,12 +2107,12 @@ const Riftwire = (() => {
     for (const {side,card} of events.deaths) {
       if (card.skill==="burst") core(g,1-side,-card.value);
       if (card.skill==="ashes") healing[side]+=card.value;
-      for (const u of g.players[side].board) {
+      for (const [lane,u] of g.players[side].board.entries()) {
         if (!u) continue;
         const skill=catalog[u.id].skill;
         if (skill==="salvage" || (skill==="reclaim" && card.swarm)) {
           boost(u,info(u).value);
-          if (events.effects) triggered(events,side,u,g.players[side].board.indexOf(u));
+          triggered(events,side,u,lane);
         }
       }
     }
@@ -2185,7 +2205,7 @@ const Riftwire = (() => {
     const {ability,friendlyAbility}=info(u);
     if (!ability) return [];
     const board=friendlyAbility ? p.board : g.players[1-side].board;
-    return [0,1,2,3,4].filter(l=>{
+    return laneIndices.filter(l=>{
       if (!board[l] || (friendlyAbility && l===from)) return false;
       if (ability==="command") return isSwarm(board[l]);
       if (ability==="weaken") return board[l].atk>0;
@@ -2210,55 +2230,52 @@ const Riftwire = (() => {
     finish(g);
     return true;
   }
-  function play(g,side,index,lane,effects) {
-    if (!targets(g,side,index).includes(lane)) return false;
-    const p = g.players[side], enemy = g.players[1-side];
-    const card=spend(p,index), c=info(card);
-    if (side===0 && focusedPugs(g)) (g.pugPlays??=[]).push({id:card.id,level:card.level,rank:rankOf(p)});
-    note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
-    const ally = p.board[lane], events = {deaths:[],effects};
-    if (c.target==="lane") {
-      if (ally) note(g,side,`${info(ally).name} replaced.`);
-      const u = {...card,atk:c.atk,hp:c.hp,sleeping:!c.aggressive};
-      p.board[lane] = u;
-      switch (c.skill) {
-        case "replicate": {
-          const next=copyLane(p,lane);
-          if (next!==undefined) {
-            p.board[next]={...u};
-            note(g,side,`Twin Mote replicated in lane ${next+1}.`);
-          }
-          break;
+  function deployUnit(g,side,lane,card,c,events) {
+    const p=g.players[side], enemy=g.players[1-side], ally=p.board[lane];
+    if (ally) note(g,side,`${info(ally).name} replaced.`);
+    const u = {...card,atk:c.atk,hp:c.hp,sleeping:!c.aggressive};
+    p.board[lane] = u;
+    switch (c.skill) {
+      case "replicate": {
+        const next=copyLane(p,lane);
+        if (next!==undefined) {
+          p.board[next]={...u};
+          note(g,side,`Twin Mote replicated in lane ${next+1}.`);
         }
-        case "consensus": boost(u,c.value*(swarmSize(p)-1)); break;
-        case "relay": hit(g,1-side,lane,c.value*(swarmSize(p)>=3?2:1),events); break;
-        case "rally":
-          for (const other of p.board) if (isPug(other) && other!==u) boost(other,c.value);
-          break;
-        case "steal": stealAttack(u,enemy.board[lane],c.value); break;
-        case "strike": core(g,1-side,-c.value); break;
-        case "heal": core(g,side,c.value); break;
-        case "cost": core(g,side,-c.value); break;
-        case "snipe": hit(g,1-side,lane,c.value,events); break;
-        case "drool":
-          for (const n of neighbors(lane)) weaken(enemy.board[n],c.value);
-          break;
-        case "prismLink":
-          for (const n of neighbors(lane)) if (isSwarm(p.board[n])) p.board[n].atk+=c.value;
-          break;
-        case "boost":
-          for (const n of neighbors(lane)) if (p.board[n]) p.board[n].atk += c.value;
-          break;
-        case "flank": u.atk+=c.value*neighbors(lane).filter(n=>p.board[n]).length; break;
-        case "dampen": weaken(enemy.board[lane],c.value); break;
-        case "lone": if (p.board.filter(Boolean).length===1) boost(u,c.value); break;
-        case "combo": if (g.turn!==1 && p.plays===0) boost(u,c.value); break;
-        case "prism": boost(u,c.value*spellCount(p)); break;
-        case "crossfire":
-          for (const n of neighbors(lane)) hit(g,1-side,n,c.value,events);
-          break;
+        break;
       }
-    } else if (c.target==="ally") {
+      case "consensus": boost(u,c.value*(swarmSize(p)-1)); break;
+      case "relay": hit(g,1-side,lane,c.value*(swarmSize(p)>=3?2:1),events); break;
+      case "rally":
+        for (const other of p.board) if (isPug(other) && other!==u) boost(other,c.value);
+        break;
+      case "steal": stealAttack(u,enemy.board[lane],c.value); break;
+      case "strike": core(g,1-side,-c.value); break;
+      case "heal": core(g,side,c.value); break;
+      case "cost": core(g,side,-c.value); break;
+      case "snipe": hit(g,1-side,lane,c.value,events); break;
+      case "drool":
+        for (const n of neighbors(lane)) weaken(enemy.board[n],c.value);
+        break;
+      case "prismLink":
+        for (const n of neighbors(lane)) if (isSwarm(p.board[n])) p.board[n].atk+=c.value;
+        break;
+      case "boost":
+        for (const n of neighbors(lane)) if (p.board[n]) p.board[n].atk += c.value;
+        break;
+      case "flank": u.atk+=c.value*neighbors(lane).filter(n=>p.board[n]).length; break;
+      case "dampen": weaken(enemy.board[lane],c.value); break;
+      case "lone": if (p.board.filter(Boolean).length===1) boost(u,c.value); break;
+      case "combo": if (g.turn!==1 && p.plays===0) boost(u,c.value); break;
+      case "prism": boost(u,c.value*spellCount(p)); break;
+      case "crossfire":
+        for (const n of neighbors(lane)) hit(g,1-side,n,c.value,events);
+        break;
+    }
+  }
+  function castSpell(g,side,lane,c,events) {
+    const p=g.players[side], enemy=g.players[1-side];
+    if (c.target==="ally") {
       castOnAlly(g,side,lane,c,events);
     } else if (c.skill==="blackout") {
       for (const target of swarmSize(p)>=3 ? enemy.board : [enemy.board[lane]]) weaken(target,c.value);
@@ -2277,21 +2294,33 @@ const Riftwire = (() => {
         for (const n of neighbors(lane)) hit(g,1-side,n,Math.ceil(c.value/2),events);
       }
     }
+  }
+  // Spell bonuses apply only to units that survived the spell and its triggers.
+  function afterSpell(p,side,c,events) {
+    const pugs=p.board.filter(isPug);
+    if (c.skill==="boop") for (const u of pugs) u.atk++;
+    for (const [lane,u] of p.board.entries()) {
+      if (!u) continue;
+      const caster=info(u);
+      if (caster.skill==="flux") {
+        boost(u,caster.value);
+        triggered(events,side,u,lane);
+      }
+      if (caster.skill==="brunch") for (const pup of pugs) boost(pup,caster.value);
+    }
+  }
+  function play(g,side,index,lane,effects) {
+    if (!targets(g,side,index).includes(lane)) return false;
+    const p=g.players[side];
+    const card=spend(p,index), c=info(card);
+    if (side===0 && focusedPugs(g)) (g.pugPlays??=[]).push({id:card.id,level:card.level,rank:rankOf(p)});
+    note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
+    const events={deaths:[],effects};
+    if (c.attack) deployUnit(g,side,lane,card,c,events);
+    else castSpell(g,side,lane,c,events);
     if (isExploit(card)) triggerThreats(g,side,events);
     resolveDeaths(g,events);
-    if (!c.attack) {
-      const pugs=p.board.filter(isPug);
-      if (c.skill==="boop") for (const u of pugs) u.atk++;
-      for (const u of p.board) {
-        if (!u) continue;
-        const caster=info(u);
-        if (caster.skill==="flux") {
-          boost(u,caster.value);
-          if (effects) triggered(events,side,u,p.board.indexOf(u));
-        }
-        if (caster.skill==="brunch") for (const pup of pugs) boost(pup,caster.value);
-      }
-    }
+    if (!c.attack) afterSpell(p,side,c,events);
     finish(g);
     return true;
   }
@@ -2391,12 +2420,18 @@ const Riftwire = (() => {
     wake(g.players[g.active]);
     return true;
   }
+  // AI trials and animations need a snapshot of the public battlefield.
+  // Copy the units they may change without touching either player's piles.
+  function boardSnapshot(p) {
+    return {hp:p.hp,board:p.board.map(u=>u && {...u})};
+  }
+  const resultScore={Victory:-10000,Defeat:10000,Draw:0};
   // After deploying, compare staying put with each free move. Resolve combat
   // on the visible board only. A winning lane or a life-saving block comes first.
   function computerMoves(g,side) {
     const board=g.players[side].board, moves=[];
     function projected(from,to) {
-      const trial={players:g.players.map(p=>({hp:p.hp,board:p.board.map(u=>u && {...u})}))};
+      const trial={players:g.players.map(boardSnapshot)};
       const own=trial.players[side].board;
       if (from!==undefined) [own[from],own[to]]=[own[to],own[from]];
       combat(trial);
@@ -2465,7 +2500,7 @@ const Riftwire = (() => {
         sum+Math.min(enemy.board[l]?.atk??0,c.value),0);
       let value = kill(foe,damage);
       if (c.skill==="drain") value+=Math.min(MAX_HP-cpu.hp,c.value);
-      if (c.target==="blast") for (const i of [lane-1,lane+1]) value+=kill(enemy.board[i],Math.ceil(c.value/2));
+      if (c.target==="blast") for (const i of neighbors(lane)) value+=kill(enemy.board[i],Math.ceil(c.value/2));
       if (c.target==="debuff" && foe.hp>c.value) value+=Math.min(c.value,foe.atk);
       return value;
     }
@@ -2511,7 +2546,7 @@ const Riftwire = (() => {
     return value;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {planPugs,planFormation,planRogue,value} = makePlanner({play,targets,combat,wake,shuffle,catalog,pugIds:decks[PUG_DECK].ids,HAND,LEVELS});
+  const {planPugs,planFormation,planRogue,value} = makePlanner({boardSnapshot,play,targets,combat,wake,shuffle,catalog,pugIds:decks[PUG_DECK].ids,HAND,LEVELS});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random) {
@@ -2592,13 +2627,11 @@ const Riftwire = (() => {
   // holding fire. Include combat trades, lethal death effects and Rage.
   function computerActivations(g,steps) {
     function estimate(from,lane) {
-      const test={active:1,combatDone:g.combatDone,players:g.players.map(p=>({
-        hp:p.hp,board:p.board.map(u=>u && {...u})
-      }))};
+      const test={active:1,combatDone:g.combatDone,players:g.players.map(boardSnapshot)};
       if (from!==undefined) activate(test,1,from,lane);
       const immediate=value(test);
       combat(test);
-      return test.result ? {Victory:-10000,Defeat:10000,Draw:0}[test.result] :
+      return test.result ? resultScore[test.result] :
         .4*immediate+.6*value(test);
     }
     g.players[1].board.forEach((u,from)=>{
@@ -2621,12 +2654,11 @@ const Riftwire = (() => {
     if (g.result) return [];
     const side=g.active, me=g.players[side], foe=g.players[1-side];
     function trial() {
-      const copy=p=>p.board.map(u=>u && {...u});
       return {active:1,turn:g.turn,combatDone:g.combatDone,
         difficulty:side===1?g.difficulty:2,deck:side===1?g.deck:undefined,
         pugPlays:g.pugPlays,players:[
-          {hp:foe.hp,board:copy(foe),turn:foe.turn,hand:[],discard:[],plays:0},
-          {hp:me.hp,board:copy(me),turn:me.turn,hand:me.hand.slice(),discard:me.discard.slice(),plays:me.plays}
+          {...boardSnapshot(foe),turn:foe.turn,hand:[],discard:[],plays:0},
+          {...boardSnapshot(me),turn:me.turn,hand:me.hand.slice(),discard:me.discard.slice(),plays:me.plays}
         ]};
     }
     const state=trial(), prefix=[], cards=[];
@@ -2661,7 +2693,7 @@ const Riftwire = (() => {
       }
       if (!legal) continue;
       computerActivations(test,steps);
-      const score=test.result ? {Victory:-10000,Defeat:10000,Draw:0}[test.result] : value(test);
+      const score=test.result ? resultScore[test.result] : value(test);
       if (score>best) { best=score; plan=steps; }
     }
     return plan;
@@ -2676,9 +2708,8 @@ const Riftwire = (() => {
   }
   return {create,deal,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,
-    info:describe,catalog,decks,deckInfo,validDeck,ORIGINAL_COUNT,PUG_DECK,
-    SWARM_DECK,swarmSize,isSwarm,ROGUE_DECK,isApt,isExploit,reinforcement,easyPugs,standardPugs,focusedPugs,
-    MAX_HP,PLAYS,LANES,LEVELS,HAND,DECK_SIZE,TURNS_PER_RANK,turnInRank,MAX_COPIES,NAME_LIMIT,validDraft};
+    ...cardData,boardSnapshot,swarmSize,isSwarm,isApt,isExploit,easyPugs,standardPugs,focusedPugs,
+    MAX_HP,PLAYS,LANES,HAND,TURNS_PER_RANK,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
 
@@ -2754,17 +2785,28 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
       <button data-add="${id}" aria-label="Add one ${title}">+</button>
     </div>`;
   }
-  const keywords={mobility:"ranges",consistent:"consistent",aggressive:"aggressive",defender:"defender",activate:"ability"};
+  // Each tab and its count use the same list of catalog IDs.
+  const filters={
+    all:()=>true, units:c=>c.attack, spells:c=>!c.attack,
+    pugs:c=>c.pug, swarm:c=>c.swarm, rogue:c=>c.rogue,
+    new:(_,id)=>R.reinforcement(id),
+    mobility:c=>c.ranges, consistent:c=>c.consistent, aggressive:c=>c.aggressive,
+    defender:c=>c.defender, activate:c=>c.ability
+  };
+  const collections={};
+  for (const button of panel.querySelectorAll("[data-filter]")) {
+    const key=button.dataset.filter;
+    collections[key]=R.catalog.flatMap((card,id)=>filters[key](card,id) ? [id] : []);
+    const label=document.createElement("span");
+    label.textContent=" · "+collections[key].length;
+    button.append(label);
+  }
+
   function renderCollection(keepPosition=false) {
     const offset = keepPosition ? $("#collection").scrollTop : 0;
     const level = Number($("#preview-level").value);
-    $("#collection").innerHTML = R.catalog.map((card,id)=>{
-      if (filter==="pugs" && !card.pug) return "";
-      if (filter==="swarm" && !card.swarm) return "";
-      if (filter==="rogue" && !card.rogue) return "";
-      if (filter==="new" && !R.reinforcement(id)) return "";
-      if (keywords[filter] && !card[keywords[filter]]) return "";
-      if (filter==="units" && !card.attack || filter==="spells" && card.attack) return "";
+    $("#collection").innerHTML = collections[filter].map(id=>{
+      const card=R.catalog[id];
       return `<div class="pick">
         <button data-add="${id}" aria-label="Add ${card.name}" title="Add ${card.name}" aria-describedby="deck-status">${cardFace({id,level})}</button>
         ${controls(id)}
@@ -2775,29 +2817,32 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
   }
 
   function updateCounts() {
+    const copies = Array(R.catalog.length).fill(0);
+    for (const id of ids) copies[id]++;
     panel.querySelectorAll("[data-quantity]").forEach(el=>{
-      const n = count(Number(el.dataset.quantity));
+      const n = copies[el.dataset.quantity];
       el.querySelector("b").textContent = n;
       el.classList.toggle("included",n>0);
       el.querySelector("[data-remove]").disabled = !n;
     });
     panel.querySelectorAll("[data-add]").forEach(btn=>{
-      btn.disabled = ids.length>=R.DECK_SIZE || count(Number(btn.dataset.add))>=R.MAX_COPIES;
+      btn.disabled = ids.length>=R.DECK_SIZE || copies[btn.dataset.add]>=R.MAX_COPIES;
     });
   }
   function updateStatus(message) {
     const title = name.value.trim(), complete = ids.length===R.DECK_SIZE;
-    const valid = complete && title && !duplicate(title);
-    $("#save-deck").disabled = !valid || !dirty();
+    const taken = title && duplicate(title), changed = dirty();
+    const valid = complete && title && !taken;
+    $("#save-deck").disabled = !valid || !changed;
     $("#save-deck").textContent = editing>=0 ? "Save changes" : "Save deck";
-    $("#play-deck").disabled = !complete || editing<0 || dirty();
+    $("#play-deck").disabled = !complete || editing<0 || changed;
     $("#delete-deck").disabled = editing<0;
     $("#export-deck").disabled = !title || !complete;
     if (message) status.textContent = message;
-    else if (title && duplicate(title)) status.textContent = "Choose a different deck name.";
+    else if (taken) status.textContent = "Choose a different deck name.";
     else if (!complete) status.textContent = `Choose ${R.DECK_SIZE} cards. Up to ${R.MAX_COPIES} of each.`;
     else if (!title) status.textContent = "Enter a deck name to save.";
-    else if (dirty()) status.textContent = "Ready to save. All cards start at level 1.";
+    else if (changed) status.textContent = "Ready to save. All cards start at level 1.";
     else status.textContent = temporary ? "Session only. Export to keep a copy." : "Saved in this browser.";
   }
   function update(message) {
@@ -2913,18 +2958,6 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
     load(-1,deck);
     choosePane("list");
   };
-  const units = R.catalog.filter(card=>card.attack).length;
-  const pugs = R.catalog.filter(card=>card.pug).length;
-  const swarm = R.catalog.filter(card=>card.swarm).length;
-  const rogue = R.catalog.filter(card=>card.rogue).length;
-  const additions = R.catalog.filter((_,id)=>R.reinforcement(id)).length;
-  const counts={all:R.catalog.length,rogue,swarm,pugs,new:additions,units,spells:R.catalog.length-units};
-  for (const [key,field] of Object.entries(keywords)) counts[key]=R.catalog.filter(card=>card[field]).length;
-  for (const [key,n] of Object.entries(counts)) {
-    const countLabel=document.createElement("span");
-    countLabel.textContent=" · "+n;
-    $('[data-filter="'+key+'"]').append(countLabel);
-  }
   renderCollection();
   load();
   choosePane("cards");
@@ -3830,6 +3863,48 @@ function battleMotion({cell,cardFace,enabled}) {
     el.style.cssText=`left:${x}px;top:${y}px;--glow:${color}`;
     return el;
   }
+  function pop(el,text,color,statDelta=false) {
+    if (!enabled() || !el) return;
+    const r=rect(el);
+    const fx = document.createElement("b");
+    fx.textContent=text;
+    if (statDelta) fx.className="stat-delta";
+    fx.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height*.45}px;color:${color}`;
+    layer.append(fx);
+    setTimeout(()=>fx.remove(),1000);
+  }
+  function levelUp(card) {
+    if (card.level<Riftwire.LEVELS) pop(document.getElementById("discard"),"↑ LV "+(card.level+1),"var(--cyan)");
+  }
+  function slide(side,from,to) {
+    if (!enabled()) return;
+    const dest=cell(side,to);
+    const dx=rect(cell(side,from)).left-rect(dest).left;
+    dest.animate([{transform:`translateX(${dx}px)`,zIndex:2},{transform:"translateX(0)",zIndex:2}],
+      {duration:300,easing:"ease-out"});
+  }
+  function changes(players,before,playedSide,playedLane) {
+    if (!enabled()) return;
+    const signed=n=>(n>0?"+":"")+n;
+    players.forEach((p,i)=>{
+      const prev=before[i], core=p.hp-prev.hp;
+      if (core) pop(cell(i,Riftwire.LANES),signed(core),core>0?"#77ffbe":"#ff5578");
+      prev.board.forEach((u,l)=>{
+        const next=p.board[l], el=cell(i,l);
+        if (next && (!u || (i===playedSide && l===playedLane))) {
+          arrive(i,l,i ? aim(1,Riftwire.LANES) : null);
+          return;
+        }
+        if (!u) return;
+        const hp=(next?.hp||0)-u.hp, atk=next ? next.atk-u.atk : 0;
+        if (atk || hp) {
+          const label=atk ? signed(atk)+" ATK"+(hp?"\n"+signed(hp)+" HP":"") : signed(hp);
+          pop(el,label,atk<0 || hp<0 ? "#ff5578" : "#77ffbe",atk!==0);
+          if (next) el.classList.add("zapped");
+        }
+      });
+    });
+  }
   function deal() {
     if (!enabled()) return;
     const deck=pile("draw");
@@ -3981,7 +4056,14 @@ function battleMotion({cell,cardFace,enabled}) {
     }
     return row.lastElementChild;
   }
-  function reveal(card,info,side,lane,label) {
+  function revealAbility(card,from,side,lane,label) {
+    const color=side ? "#66ffbf" : "var(--pink)";
+    const source=cell(1,from), target=mark(side,lane,color);
+    present([card],"ACTIVATES","LANE "+(lane+1),label,color);
+    source.classList.add("moving");
+    return ()=>beam(source,target,color);
+  }
+  function revealSpell(card,info,side,lane,label) {
     const color=side && info.skill!=="detonate" ? "#66ffbf" : "var(--pink)";
     const target=mark(side,lane,color);
     if (info.skill==="detonate") {
@@ -4014,7 +4096,130 @@ function battleMotion({cell,cardFace,enabled}) {
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  return {arrive,departures,deal,take,reveal,present,unitCapacity,fadeCasts,hideCast,mark,beam,reset,aim};
+  return {arrive,departures,deal,take,levelUp,slide,changes,aim,
+    revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
+}
+
+</script>
+<script>
+"use strict";
+
+// Hands, evolution details, the builder and both preview surfaces use
+// the same artwork and face. Only hand cards are interactive buttons.
+function createCardView(icon) {
+  const R=Riftwire;
+  // The original sheets are grouped by level, with two core portraits first.
+  // Additional sheets have one card per row and one level per column.
+  function art(i, tier=1, layers="") {
+    const added = i-2-R.ORIGINAL_COUNT;
+    const sheet = added<0 ? (i<9?"a":"b")+tier : "cdefghijklmnopqr"[Math.floor(added/3)];
+    const x = added<0 ? i%3 : tier-1;
+    const y = added<0 ? Math.floor(i%9/3) : added%3;
+    return `<span class="art" style="--sheet:var(--grid-${sheet});--x:${x*50}%;--y:${y*50}%">${layers}</span>`;
+  }
+  const effects = {
+    ...streetEffects(document.querySelector("#longshot-fx").innerHTML, cardLayers("street")),
+    ...pugEffects(cardLayers("pug")),
+    ...chorusEffects(cardLayers("chorus")),
+    ...rogueEffects(cardLayers("rogue"))
+  };
+  const cardArt = card => art(card.id+2,card.level,
+    card.level===R.LEVELS ? effects[R.catalog[card.id].name] : "");
+  const level = card => `<span class="level l${card.level}" title="Level ${card.level}">${icon("upgrade")}${card.level}</span>`;
+  const stat = (v,hp,base) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}">${icon(hp?"heart":"sword")}${v}</span>`;
+  function stats(card,c) {
+    return `<span class="unit-stats">${stat(card.atk??c.atk,false,c.atk)}${stat(card.hp??c.hp,true,c.hp)}</span>`;
+  }
+  function cardFace(card,{index,selected=false,draggable=false,fullText=false}={}) {
+    const c = R.info(card), inHand = index!==undefined;
+    const traits = [c.aggressive && "Aggressive",c.defender && "Defender",c.consistent && "Consistent",
+      c.mobility && "Mobility "+c.mobility,c.ability && "Activate · "+(fullText?c.activation:c.abilityLabel)].filter(Boolean);
+    const trait=traits.join("<br>");
+    const tag = inHand ? "button" : "div";
+    return `<${tag} class="card ${c.attack?"":"spell"} ${selected?"selected":""}" style="--color:${c.color}"
+      ${inHand?`data-card="${index}" aria-pressed="${selected}" draggable="${draggable}"`:""}>
+      <span class="card-art">${cardArt(card)}${trait?`<span title="${c.activation||traits.join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
+      <span class="name">${c.name}</span>
+      <span class="text">${c.text}</span>
+      ${c.attack?stats(card,c):""}<span class="kind">${c.attack?(c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":"UNIT"):icon("bolt")+(c.rogue?" EXPLOIT":" SPELL")}</span>
+      ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
+    </${tag}>`;
+  }
+  const fullCard=card=>cardFace(card,{fullText:true});
+
+  function piece(card,c,badge,status) {
+    const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
+    return `<span class="piece">${cardArt(card)}${level(card)}${condition}<span class="name">${c.name}</span>${stats(card,c)}</span>`;
+  }
+
+  function evolution(card) {
+    return Array.from({length:R.LEVELS},(_,i)=>{
+      const copy={id:card.id,level:i+1}, c=R.info(copy);
+      const ability=c.ability ? `<div class="ability-text"><b>Activate</b> · ${c.activation}</div>` : "";
+      const quip=c.quip ? `<div class="quip ${c.rogue?"fragment":c.swarm?"signal":""}">${c.quip}</div>` : "";
+      return `<div class="${copy.level===card.level?"current":""}"><h3>LEVEL ${copy.level}</h3>${cardFace(copy)}${ability}${quip}</div>`;
+    }).join("");
+  }
+  return {art,cardArt,level,stat,cardFace,fullCard,piece,evolution};
+}
+
+// Delegate to the board so replacing the lane buttons needs no new listeners.
+function bindUnitPreview(board,preview,faceForSlot) {
+  let hoverTimer;
+  function hide() {
+    clearTimeout(hoverTimer);
+    preview.hidden=true;
+    preview.replaceChildren();
+  }
+  function show(slot) {
+    clearTimeout(hoverTimer);
+    const face=faceForSlot(slot);
+    if (!face) return;
+    preview.innerHTML=face;
+    preview.hidden=false;
+    // Prefer the outside of the board, keeping the hovered lane clear.
+    const r=slot.getBoundingClientRect(), gap=12;
+    preview.style.transform="none";
+    const {width:w,height:h}=preview.getBoundingClientRect();
+    const scale=Math.min(Math.max(1.45,220/w),(innerWidth-2*gap)/w,(innerHeight-2*gap)/h);
+    const width=w*scale, height=h*scale;
+    const left=r.left-gap-width, right=r.right+gap;
+    let x=Number(slot.dataset.lane)<Math.floor(Riftwire.LANES/2) ? left : right, y=r.top+(r.height-height)/2;
+    if (x<gap) x=right;
+    if (x+width>innerWidth-gap) x=left;
+    if (x<gap) {
+      x=r.left+(r.width-width)/2;
+      y=r.top>innerHeight-r.bottom ? r.top-gap-height : r.bottom+gap;
+    }
+    preview.style.left=Math.max(gap,Math.min(x,innerWidth-width-gap))+"px";
+    preview.style.top=Math.max(gap,Math.min(y,innerHeight-height-gap))+"px";
+    preview.style.transform=`scale(${scale})`;
+  }
+
+  // Crossing between the art, badges and stats is still the same hover.
+  function crossedSlot(e) {
+    const slot=e.target.closest(".occupied");
+    return slot && !slot.contains(e.relatedTarget) ? slot : null;
+  }
+  board.addEventListener("pointerover",e=>{
+    if (e.pointerType==="touch" || e.buttons) return;
+    const slot=crossedSlot(e);
+    if (!slot) return;
+    hide();
+    hoverTimer=setTimeout(()=>show(slot),220);
+  });
+  board.addEventListener("pointerout",e=>{
+    if (crossedSlot(e)) hide();
+  });
+  board.addEventListener("focusin",e=>{
+    if (e.target.matches(".occupied:focus-visible")) show(e.target);
+  });
+  board.addEventListener("focusout",hide);
+  window.addEventListener("blur",hide);
+  window.addEventListener("resize",hide);
+  window.addEventListener("scroll",hide);
+  document.addEventListener("pointerdown",hide);
+  return hide;
 }
 
 </script>
@@ -4038,13 +4243,15 @@ function battleMotion({cell,cardFace,enabled}) {
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
   const matchKey = "match-turns-"+R.DECK_SIZE;
-  let game = get(matchKey);
-  const firstVisit = !game;
-  if (firstVisit) game=R.create(0,1,true);
-  const pugMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].pug);
-  const swarmMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].swarm);
-  const rogueMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].rogue);
-  const emblem = () => rogueMode()?"crown":swarmMode()?"swarm":pugMode()?"paw":"mark";
+  const saved=get(matchKey);
+  let game,theme;
+  function setMatch(match) {
+    game=match;
+    theme=R.deckTheme(R.deckInfo(game.deck));
+  }
+  setMatch(saved || R.create(0,1,true));
+  const themeDecks={pug:R.PUG_DECK,swarm:R.SWARM_DECK,rogue:R.ROGUE_DECK};
+  const emblems={pug:"paw",swarm:"swarm",rogue:"crown"};
   const leader = deck => cardArt({id:R.decks[deck].ids[0],level:Math.min(R.rankOf(player()),R.LEVELS)});
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -4057,7 +4264,7 @@ function battleMotion({cell,cardFace,enabled}) {
   const save = () => put(matchKey,game);
   const valid = () => activating>=0 ? R.activateTargets(game,0,activating) : moving>=0 ? R.moveTargets(game,0,moving) : R.targets(game,0,selected);
   const selection = () => activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : player().hand[selected];
-  const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : ["lane","ally"].includes(R.info(selection()).target);
+  const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : targetSide(0,R.info(selection()))===0;
   const wait = ms => new Promise(resolve=>setTimeout(resolve,fast ? 25 : ms));
 
   function beep(freq=540,duration=.1,end=freq*1.2,type="sine") {
@@ -4073,85 +4280,21 @@ function battleMotion({cell,cardFace,enabled}) {
     osc.connect(gain).connect(context.destination);
     osc.start(); osc.stop(at+duration);
   }
-  // The original sheets are grouped by level, with two core portraits first.
-  // Additional sheets have one card per row and one level per column.
-  function art(i, tier=1, layers="") {
-    const added = i-2-R.ORIGINAL_COUNT;
-    const sheet = added<0 ? (i<9?"a":"b")+tier : "cdefghijklmnopqr"[Math.floor(added/3)];
-    const x = added<0 ? i%3 : tier-1;
-    const y = added<0 ? Math.floor(i%9/3) : added%3;
-    return `<span class="art" style="--sheet:var(--grid-${sheet});--x:${x*50}%;--y:${y*50}%">${layers}</span>`;
-  }
-  const effects = {
-    ...streetEffects($("#longshot-fx").innerHTML, cardLayers("street")),
-    ...pugEffects(cardLayers("pug")),
-    ...chorusEffects(cardLayers("chorus")),
-    ...rogueEffects(cardLayers("rogue"))
-  };
-  const cardArt = card => art(card.id+2,card.level,
-    card.level===3 ? effects[R.catalog[card.id].name] : "");
-  const level = card => `<span class="level l${card.level}" title="Level ${card.level}">${icon("upgrade")}${card.level}</span>`;
-  const stat = (v,hp,base) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}">${icon(hp?"heart":"sword")}${v}</span>`;
-  function stats(card) {
-    const c = R.info(card);
-    return `<span class="unit-stats">${stat(card.atk??c.atk,false,c.atk)}${stat(card.hp??c.hp,true,c.hp)}</span>`;
-  }
-  function cardFace(card, index, fullText=false) {
-    const c = R.info(card), inHand = index!==undefined;
-    const traits = [c.aggressive && "Aggressive",c.defender && "Defender",c.consistent && "Consistent",
-      c.mobility && "Mobility "+c.mobility,c.ability && "Activate · "+(fullText?c.activation:c.abilityLabel)].filter(Boolean);
-    const trait=traits.join("<br>");
-    const tag = inHand ? "button" : "div";
-    return `<${tag} class="card ${c.attack?"":"spell"} ${index===selected?"selected":""}" style="--color:${c.color}"
-      ${inHand?`data-card="${index}" aria-pressed="${index===selected}" draggable="${!busy && player().plays>0}"`:""}>
-      <span class="card-art">${cardArt(card)}${trait?`<span title="${c.activation||traits.join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
-      <span class="name">${c.name}</span>
-      <span class="text">${c.text}</span>
-      ${c.attack?stats(card):""}<span class="kind">${c.attack?(c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":"UNIT"):icon("bolt")+(c.rogue?" EXPLOIT":" SPELL")}</span>
-      ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
-    </${tag}>`;
-  }
-  const fullCard=card=>cardFace(card,undefined,true);
-  const unitPreview=$("#unit-preview");
-  let hoverTimer;
-  function hideUnit() {
-    clearTimeout(hoverTimer);
-    unitPreview.hidden=true;
-    unitPreview.replaceChildren();
-  }
-  function previewUnit(slot) {
-    clearTimeout(hoverTimer);
+  const {art,cardArt,level,stat,cardFace,fullCard,piece,evolution}=createCardView(icon);
+  const hideUnitPreview=bindUnitPreview($(".board"),$("#unit-preview"),slot=>{
     if (busy || dialog.open || $("#builder").open) return;
     const {side,lane}=slot.dataset;
-    unitPreview.innerHTML=fullCard(game.players[side].board[lane]);
-    unitPreview.hidden=false;
-    // Prefer the outside of the board, keeping the hovered lane clear.
-    const r=slot.getBoundingClientRect(), gap=12;
-    unitPreview.style.transform="none";
-    const {width:w,height:h}=unitPreview.getBoundingClientRect();
-    const scale=Math.min(Math.max(1.45,220/w),(innerWidth-2*gap)/w,(innerHeight-2*gap)/h);
-    const width=w*scale, height=h*scale;
-    const left=r.left-gap-width, right=r.right+gap;
-    let x=Number(lane)<2 ? left : right, y=r.top+(r.height-height)/2;
-    if (x<gap) x=right;
-    if (x+width>innerWidth-gap) x=left;
-    if (x<gap) {
-      x=r.left+(r.width-width)/2;
-      y=r.top>innerHeight-r.bottom ? r.top-gap-height : r.bottom+gap;
-    }
-    unitPreview.style.left=Math.max(gap,Math.min(x,innerWidth-width-gap))+"px";
-    unitPreview.style.top=Math.max(gap,Math.min(y,innerHeight-height-gap))+"px";
-    unitPreview.style.transform=`scale(${scale})`;
-  }
+    return fullCard(game.players[side].board[lane]);
+  });
   function profile(p,i) {
     const target = i && valid().includes(R.LANES);
     const count=R.swarmSize(p);
-    const network=!i && (swarmMode() || count);
+    const network=!i && (theme==="swarm" || count);
     const threats=p.board.filter(R.isApt).length;
-    const portrait=i ? art(i) : rogueMode() ? leader(R.ROGUE_DECK) : swarmMode() ? leader(R.SWARM_DECK) : pugMode() ? leader(R.PUG_DECK) : art(0);
-    return `<button class="profile ${i?"enemy":""} ${target?"target":""}" data-side="${i}" data-lane="5" title="${target?"Attack enemy core":"Inspect core"}">
-      <span class="portrait">${portrait}${!i && rogueMode() ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
-      <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":rogueMode()?"ROGUE":swarmMode()?"CHORUS":"YOU"}</span>${stat(p.hp,true)}</span>
+    const portrait=!i && theme ? leader(themeDecks[theme]) : art(i);
+    return `<button class="profile ${i?"enemy":""} ${target?"target":""}" data-side="${i}" data-lane="${R.LANES}" title="${target?"Attack enemy core":"Inspect core"}">
+      <span class="portrait">${portrait}${!i && theme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
+      <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":theme==="rogue"?"ROGUE":theme==="swarm"?"CHORUS":"YOU"}</span>${stat(p.hp,true)}</span>
       <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
       <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
     </button>`;
@@ -4172,88 +4315,99 @@ function battleMotion({cell,cardFace,enabled}) {
       ].filter(Boolean).join(" · ");
       const badge = card?.sleeping ? "Zz" : usable ? "Activate" : c?.defender ? "Defender" :
         card?.activated ? "✓" : card?.moved ? "↔ ✓" : c?.mobility ? "↔ "+c.mobility : c?.aggressive ? "⚡" : "";
-      return `<button data-side="${side}" data-lane="${lane}" class="slot ${card?"occupied":"empty"} ${target?"target":""} ${c?.swarm?"drone":""} ${trigger?"trigger":""} ${card?.sleeping?"sleeping":""} ${ready?"mobile":""} ${usable?"usable":""} ${c?.defender?"defender":""} ${!side && (moving===lane || activating===lane)?"moving":""}" aria-label="${label}${trigger?", triggers on Exploit":""}${status?", "+status:""}" ${ready && selected<0 && activating<0?'draggable="true"':""} ${!card&&!target?"disabled":""}>
-        ${card?`<span class="piece">${cardArt(card)}${level(card)}${badge?`<span class="condition" title="${status}">${badge}</span>`:""}<span class="name">${c.name}</span>${stats(card)}</span>`:icon(!side && (pugMode() || swarmMode() || rogueMode())?emblem():"cross")}
+      const classes=[
+        "slot",card?"occupied":"empty",target && "target",c?.swarm && "drone",
+        trigger && "trigger",card?.sleeping && "sleeping",ready && "mobile",
+        usable && "usable",c?.defender && "defender",
+        !side && (moving===lane || activating===lane) && "moving"
+      ].filter(Boolean).join(" ");
+      const description=[label,trigger && "triggers on Exploit",status].filter(Boolean).join(", ");
+      const draggable=ready && selected<0 && activating<0;
+      return `<button data-side="${side}" data-lane="${lane}" class="${classes}" aria-label="${description}"
+        ${draggable?'draggable="true"':""} ${!card&&!target?"disabled":""}>
+        ${card ? piece(card,c,badge,status) : icon(!side && theme ? emblems[theme] : "cross")}
       </button>`;
     }).join("");
   }
   function stack(key) {
     const cards=player()[key], top=cards.at(-1);
     let face=`<span class="vacant">${icon("pile")}</span>`;
-    if (top) face = key==="draw" ? `<span class="layered"><span class="back">${icon(emblem())}</span></span>` :
+    if (top) face = key==="draw" ? `<span class="layered"><span class="back">${icon(emblems[theme] || "mark")}</span></span>` :
       `<span class="recycle" style="--color:${R.info(top).color}">${cardArt(top)}${level(top)}<span class="name">${R.info(top).name}</span></span>`;
     return face+`<span class="count">${key==="draw"?"DECK":"DISCARD"} <b>${cards.length}</b></span>`;
   }
+  function selectionPrompt(card) {
+    const c=R.info(card);
+    if (activating>=0) return c.activation+" Choose a lit target.";
+    if (moving>=0) return "Move "+c.name+" to a lit lane";
+    if (!valid().length) return "No targets available";
+    if (R.isApt(card)) return "Choose a lane for "+c.name;
+    if (c.pug && c.attack) return "Pick a lane for "+c.name;
+    if (c.skill==="boop") return "Boop a foe or Vex-9’s portrait";
+    if (c.skill==="replicate") return "Choose a lane beside an empty lane to split";
+    if (c.skill==="focus") return `Deal ${c.value+R.swarmSize(player())} to a foe or Vex-9`;
+    if (c.skill==="blackout" && R.swarmSize(player())>=3) return `Select a foe. All foes lose ${c.value} attack.`;
+    if (c.skill==="detonate") return "Choose an ally to sacrifice";
+    return {lane:"Choose one of your lanes",ally:"Select an allied unit",enemy:"Target an enemy unit or Vex-9"}[c.target] || "Target an enemy unit";
+  }
+  function turnPrompt(card) {
+    if (game.result) return game.result;
+    if (busy) return "Vex-9 is deploying…";
+    if (card) return selectionPrompt(card);
+    const {board,plays,turn}=player();
+    if (board.some((u,i)=>u && R.activateTargets(game,0,i).length)) return "Tap an Activate unit to use its ability for free";
+    if (board.some((_,i)=>R.moveTargets(game,0,i).length)) return "Tap a ↔ unit to move for free"+(plays?"":" or end your turn");
+    if (game.combatDone) return "Battle complete · "+(plays ? plays+(plays===1?" play left":" plays left") : "End your turn");
+    if (game.turn===2 && plays===R.PLAYS) return "Vex-9 opened. Battle before, between or after your plays.";
+    if (turn===1 && board.some(u=>u?.sleeping)) return "Zz units defend until your next turn";
+    if (!plays) return "Battle now or end your turn to fight automatically";
+    if (plays===1) return "Battle now or play your second card";
+    if (theme==="pug") return turn>1 ? "Choose a card. The pack awaits." : "Choose a pug, then tap a paw to deploy.";
+    if (theme==="swarm") return R.swarmSize(player())>=3 ? "We are linked. All drones online." : "Deploy three Swarm units to link the hive.";
+    if (theme==="rogue") return board.some(R.isApt) ? "Cast an Exploit to trigger your APTs." : "Deploy an APT, then cast an Exploit.";
+    return "Play a card or battle now";
+  }
   function message(text) {
     clearTimeout(timer);
-    const c = selection() && R.info(selection());
-    let line = pugMode() ? "Choose a pug, then tap a paw to deploy." : "Play a card or battle now";
-    if (pugMode() && player().turn>1) line = "Choose a card. The pack awaits.";
-    const count=R.swarmSize(player());
-    if (swarmMode()) line = count>=3 ? "We are linked. All drones online." : "Deploy three Swarm units to link the hive.";
-    if (rogueMode()) line = player().board.some(R.isApt) ? "Cast an Exploit to trigger your APTs." : "Deploy an APT, then cast an Exploit.";
-    if (game.result) line = game.result;
-    else if (busy) line = "Vex-9 is deploying…";
-    else if (activating>=0) line = c.activation+" Choose a lit target.";
-    else if (selected>=0 && !valid().length) line = "No targets available";
-    else if (!c && player().board.some((u,i)=>u && R.activateTargets(game,0,i).length)) line = "Tap an Activate unit to use its ability for free";
-    else if (moving>=0) line = "Move "+c.name+" to a lit lane";
-    else if (!c && player().board.some((_,i)=>R.moveTargets(game,0,i).length)) line = "Tap a ↔ unit to move for free"+(player().plays?"":" or end your turn");
-    else if (!c && game.combatDone) line = player().plays ? "Battle complete · "+player().plays+(player().plays===1?" play left":" plays left") : "Battle complete · End your turn";
-    else if (!c && game.turn===2 && player().plays===R.PLAYS) line = "Vex-9 opened. Battle before, between or after your plays.";
-    else if (!c && player().turn===1 && player().board.some(u=>u?.sleeping)) line = "Zz units defend until your next turn";
-    else if (!player().plays) line = "Battle now or end your turn to fight automatically";
-    else if (R.isApt(selection())) line = "Choose a lane for "+c.name;
-    else if (c?.pug && c.attack) line = "Pick a lane for "+c.name;
-    else if (c?.skill==="boop") line = "Boop a foe or Vex-9’s portrait";
-    else if (c?.skill==="replicate") line = "Choose a lane beside an empty lane to split";
-    else if (c?.skill==="focus") line = `Deal ${c.value+count} to a foe or Vex-9`;
-    else if (c?.skill==="blackout" && count>=3) line = `Select a foe. All foes lose ${c.value} attack.`;
-    else if (c?.skill==="detonate") line = "Choose an ally to sacrifice";
-    else if (!c && player().plays===1) line = "Battle now or play your second card";
-    else if (c) line = {lane:"Choose one of your lanes",ally:"Select an allied unit",enemy:"Target an enemy unit or Vex-9"}[c.target] || "Target an enemy unit";
+    const card=selection();
     const levelOnly=R.canDiscard(game,0,selected) ?
-      `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${selection().level+1} · 1 play</button>` : "";
-    $("#prompt").innerHTML = (text || line) + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (c ? ' <button data-action="cancel">Cancel</button>' : "");
+      `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
+    $("#prompt").innerHTML = (text || turnPrompt(card)) + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
   function drawBoard() {
-    hideUnit();
+    hideUnitPreview();
     $("#profiles").innerHTML = profile(game.players[1],1)+profile(player(),0);
     $("#foe").innerHTML = slots(1);
     $("#home").innerHTML = slots(0);
-    for (const slot of document.querySelectorAll(".board .occupied")) {
-      slot.addEventListener("pointerenter",e=>{
-        if (e.pointerType==="touch" || e.buttons) return;
-        hideUnit();
-        hoverTimer=setTimeout(()=>previewUnit(slot),220);
-      });
-      slot.addEventListener("pointerleave",hideUnit);
-      slot.addEventListener("focus",()=>{
-        if (slot.matches(":focus-visible")) previewUnit(slot);
-      });
-      slot.addEventListener("blur",hideUnit);
-    }
+  }
+  function turnHeading(resolvingEffect) {
+    if (game.result) return game.result.toUpperCase();
+    if (!busy) return game.combatDone ? "AFTER BATTLE" : "YOUR TURN";
+    if (game.active) return "VEX-9";
+    return resolvingEffect ? "EFFECT" : "IN BATTLE";
   }
   function render(resolvingEffect=false) {
     const p = player();
-    document.body.classList.toggle("snort",pugMode());
-    document.body.classList.toggle("chorus",swarmMode());
-    document.body.classList.toggle("rogue",rogueMode());
+    document.body.classList.toggle("snort",theme==="pug");
+    document.body.classList.toggle("chorus",theme==="swarm");
+    document.body.classList.toggle("rogue",theme==="rogue");
     $("#home").classList.toggle("linked",R.swarmSize(p)>=3);
     $('nav [data-action="builder"]').disabled=busy;
     $("#turn").innerHTML = `TURN <strong>${String(game.turn).padStart(2,"0")}</strong>`;
     drawBoard();
     $("#actions").classList.toggle("busy",busy);
     const plays=game.players[game.active].plays;
-    $("#actions").innerHTML = `<div class="turn-info"><h2>${game.result?.toUpperCase() || (busy?(game.active?"VEX-9":resolvingEffect?"EFFECT":"IN BATTLE"):game.combatDone?"AFTER BATTLE":"YOUR TURN")}</h2>
-      <div class="plays"><i class="charge ${plays>0?"on":""}"></i><i class="charge ${plays>1?"on":""}"></i>
-      <strong>${plays}/2</strong> PLAYS</div></div>
+    $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
+      <div class="plays">${Array.from({length:R.PLAYS},(_,i)=>`<i class="charge ${i<plays?"on":""}"></i>`).join("")}
+      <strong>${plays}/${R.PLAYS}</strong> PLAYS</div></div>
       ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
       <button class="primary" data-action="${game.result?"settings":"end"}" ${game.result?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>${game.result?"New match":busy?"Resolving":"End turn"} ${icon("next")}</button>`;
-    $("#hand").innerHTML=p.hand.map((card,i)=>cardFace(card,i)).join("");
+    $("#hand").innerHTML=p.hand.map((card,index)=>cardFace(card,{
+      index,selected:selected===index,draggable:!busy && p.plays>0
+    })).join("");
     $("#hand").classList.toggle("spent",!p.plays || busy);
     for (const key of ["draw","discard"]) $("#"+key).innerHTML=stack(key);
     message();
@@ -4276,16 +4430,6 @@ function battleMotion({cell,cardFace,enabled}) {
     message();
     if (i>=0) beep();
   }
-  function pop(el,text,color) {
-    if (!movingEffects() || !el) return;
-    const rect = el.getBoundingClientRect();
-    const fx = document.createElement("b");
-    fx.textContent=text;
-    if (text.includes("ATK")) fx.className="stat-delta";
-    fx.style.cssText=`left:${rect.x+rect.width/2}px;top:${rect.y+rect.height*.45}px;color:${color}`;
-    $("#effects").append(fx);
-    setTimeout(()=>fx.remove(),1000);
-  }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
   const motion=battleMotion({cell,cardFace:fullCard,enabled:movingEffects});
   reduced.addEventListener("change",()=>motion.reset());
@@ -4302,41 +4446,12 @@ function battleMotion({cell,cardFace,enabled}) {
     message();
     beep(650);
   }
-  function slide(side,from,to) {
-    if (!movingEffects()) return;
-    const dest=cell(side,to);
-    const dx=cell(side,from).getBoundingClientRect().left-dest.getBoundingClientRect().left;
-    dest.animate([{transform:`translateX(${dx}px)`,zIndex:2},{transform:"translateX(0)",zIndex:2}],
-      {duration:300,easing:"ease-out"});
-  }
-  function changes(before,playedSide,playedLane) {
-    if (!movingEffects()) return;
-    const signed=n=>(n>0?"+":"")+n;
-    game.players.forEach((p,i)=>{
-      const prev=before[i], core=p.hp-prev.hp;
-      if (core) pop(cell(i,5),signed(core),core>0?"#77ffbe":"#ff5578");
-      prev.board.forEach((u,l)=>{
-        const next=p.board[l], el=cell(i,l);
-        if (next && (!u || (i===playedSide && l===playedLane))) {
-          motion.arrive(i,l,i ? motion.aim(1,5) : null);
-          return;
-        }
-        if (!u) return;
-        const hp=(next?.hp||0)-u.hp, atk=next ? next.atk-u.atk : 0;
-        if (atk || hp) {
-          const label=atk ? signed(atk)+" ATK"+(hp?"\n"+signed(hp)+" HP":"") : signed(hp);
-          pop(el,label,atk<0 || hp<0 ? "#ff5578" : "#77ffbe");
-          if (next) el.classList.add("zapped");
-        }
-      });
-    });
-  }
   function targetSide(side,c) {
     return ["lane","ally"].includes(c.target) ? side : 1-side;
   }
   function deploy(side,lane,card,old) {
     const c=R.info(card);
-    changes(old,side,c.attack ? lane : undefined);
+    motion.changes(game.players,old,side,c.attack ? lane : undefined);
     if (movingEffects() && !c.attack) {
       cell(targetSide(side,c),lane).classList.add("zapped");
       if (R.isExploit(card)) game.players[side].board.forEach((u,l)=>{
@@ -4353,12 +4468,12 @@ function battleMotion({cell,cardFace,enabled}) {
     const settle=motion.take(selected);
     selected=-1;
     render(); settle?.(); save(); beep(360,.2,890);
-    pop($("#discard"),"↑ LV "+(card.level+1),"var(--cyan)");
+    motion.levelUp(card);
     message(R.info(card).name+" leveled without being played");
   }
   function showAbility(side,from,old) {
     const c=R.info(old[side].board[from]);
-    changes(old);
+    motion.changes(game.players,old);
     if (movingEffects()) cell(side,from).classList.add("zapped");
     message(c.name+" activated · "+c.activation);
     beep(760,.2,280);
@@ -4385,9 +4500,10 @@ function battleMotion({cell,cardFace,enabled}) {
       const lanes=group.map(e=>e.lane+1).join(" · ");
       const cards=group.map(e=>e.card);
       const heading=cards.length===1 ? "LANE "+lanes : "LANES";
-      const caption=cards.length===1 ? R.info(cards[0]).name : lanes;
+      const names=cards.map(c=>R.info(c).name).join(" · ");
+      const caption=cards.length===1 ? names : lanes;
       motion.present(cards,"TRIGGERS",heading,caption);
-      message("Vex-9 · "+cards.map(c=>R.info(c).name).join(" · "));
+      message("Vex-9 · "+names);
       await wait(2100+450*(group.length-1));
     }
   }
@@ -4404,7 +4520,7 @@ function battleMotion({cell,cardFace,enabled}) {
     if (game.result) outcome();
   }
   function use(lane) {
-    const card=selection(), old=structuredClone(game.players);
+    const card=selection(), old=game.players.map(R.boardSnapshot);
     const effects=[];
     if (!R.play(game,0,selected,lane,effects)) return;
     const sources=enemySources(effects);
@@ -4419,13 +4535,13 @@ function battleMotion({cell,cardFace,enabled}) {
     const {quip,swarm,rogue}=c;
     if (quip && !game.result) message(icon(rogue?"crown":swarm?"swarm":"paw")+quip);
     finishPlay(sources);
-    if (card.level<R.LEVELS) pop($("#discard"),"↑ LV "+(card.level+1),"var(--cyan)");
+    motion.levelUp(card);
   }
   async function preview(action,token) {
     if (action.type==="move" && !fast) {
-      const unit=game.players[1].board[action.from];
+      const unit=game.players[1].board[action.from], c=R.info(unit);
       motion.present([unit],"MOVES","LANES",(action.from+1)+" → "+(action.to+1));
-      message(R.info(unit).name+" moves with Mobility "+R.info(unit).mobility);
+      message(c.name+" moves with Mobility "+c.mobility);
       await wait(650);
       return;
     }
@@ -4447,16 +4563,8 @@ function battleMotion({cell,cardFace,enabled}) {
     const target=lane===R.LANES ? name : name+" · Lane "+(lane+1);
     message(ability ? c.name+" activates → "+target : "Vex-9 casts "+c.name+" → "+target);
     if (fast) return;
-    let fire;
-    if (ability) {
-      const color=side ? "#66ffbf" : "var(--pink)";
-      const from=cell(1,action.from), to=motion.mark(side,lane,color);
-      motion.present([source],"ACTIVATES","LANE "+(lane+1),name,color);
-      from.classList.add("moving");
-      fire=()=>motion.beam(from,to,color);
-    } else {
-      fire=motion.reveal(source,c,side,lane,name);
-    }
+    const fire=ability ? motion.revealAbility(source,action.from,side,lane,name)
+                       : motion.revealSpell(source,c,side,lane,name);
     await wait(1250);
     if (token!==generation || fast) return;
     fire();
@@ -4474,7 +4582,7 @@ function battleMotion({cell,cardFace,enabled}) {
       } else {
         await preview(action,token);
         if (token!==generation) return;
-        const old=structuredClone(game.players), effects=[];
+        const old=game.players.map(R.boardSnapshot), effects=[];
         R.applyAction(game,action,effects);
         const played=action.type==="play" ? R.info(action.card) : null;
         if (played || action.type==="activate") motion.departures(game.players,1,played?.attack ? action.lane : undefined);
@@ -4484,7 +4592,7 @@ function battleMotion({cell,cardFace,enabled}) {
         } else if (action.type==="discard") {
           message("Vex-9 discarded a card to level it up");
         } else if (action.type==="move") {
-          slide(1,action.from,action.to);
+          motion.slide(1,action.from,action.to);
           message(R.info(old[1].board[action.from]).name+" moved · Lane "+(action.from+1)+" → "+(action.to+1));
         } else {
           deploy(1,action.lane,action.card,old);
@@ -4510,7 +4618,7 @@ function battleMotion({cell,cardFace,enabled}) {
   async function battle(token) {
     message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
     // Resolve once, then show the exchange on the still-intact board.
-    const before=structuredClone(game.players), impacts=[], effects=[];
+    const before=game.players.map(R.boardSnapshot), impacts=[], effects=[];
     R.combat(game,impacts,effects);
     const sources=enemySources(effects);
     const previews=showTriggers(sources,token);
@@ -4520,7 +4628,7 @@ function battleMotion({cell,cardFace,enabled}) {
     if (token!==generation) return;
     motion.departures(game.players);
     render();
-    changes(before);
+    motion.changes(game.players,before);
     message("Combat resolved");
     await Promise.all([previews,wait(duration ? 530 : 320)]);
     if (token===generation && !game.active && sources.length) motion.hideCast();
@@ -4562,12 +4670,12 @@ function battleMotion({cell,cardFace,enabled}) {
     $("#audio").title=sound?"Mute effects":"Enable effects";
     $("#audio").setAttribute("aria-label",$("#audio").title);
   }
-  $("#rail").innerHTML=[1,2,3,4,5].map(i=>`<b>${i}</b>`).join("");
+  $("#rail").innerHTML=Array.from({length:R.LANES},(_,i)=>`<b>${i+1}</b>`).join("");
   audioIcon();
   render();
-  if (firstVisit) {
+  if (!saved) {
     motion.deal();
-    game.players[1].board.forEach((u,l)=>{ if (u) motion.arrive(1,l,motion.aim(1,5)); });
+    game.players[1].board.forEach((u,l)=>{ if (u) motion.arrive(1,l,motion.aim(1,R.LANES)); });
   }
   save();
   function show(id,title,html) {
@@ -4593,8 +4701,10 @@ function battleMotion({cell,cardFace,enabled}) {
       c.ability && "Activate for free once on your turn while awake. Select a highlighted target."+ (c.ability==="bloom" ? " Either flank hits both neighboring enemy lanes. This does not trigger other APTs." : "")
     ].filter(Boolean).join(" ");
     const from=dialog.open ? dialog.dataset.view : "";
-    show("inspect",c.name,`<div class="evolve">${[1,2,3].map(n=>`<div class="${card.level===n?"current":""}"><h3>LEVEL ${n}</h3>${cardFace({id:card.id,level:n})}${c.ability?`<div class="ability-text"><b>Activate</b> · ${R.info({id:card.id,level:n}).activation}</div>`:""}${c.quips?`<div class="quip ${c.rogue?"fragment":c.swarm?"signal":""}">${c.quips[n-1]}</div>`:""}</div>`).join("")}</div>
-      ${status?"<p>"+status+"</p>":""}${trait?"<p>"+trait+"</p>":""}${rules?"<p>"+rules+"</p>":""}${c.rogue?threatRules:""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level 3 is the maximum.</p>${["draw","discard"].includes(from)?'<button class="quiet" data-action="'+from+'">Back to pile</button>':""}`);
+    const notes=[status,trait,rules].filter(Boolean).map(text=>`<p>${text}</p>`).join("");
+    const back=["draw","discard"].includes(from) ? `<button class="quiet" data-action="${from}">Back to pile</button>` : "";
+    show("inspect",c.name,`<div class="evolve">${evolution(card)}</div>
+      ${notes}${c.rogue?threatRules:""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>${back}`);
   }
   function pile(key) {
     const cards=player()[key].slice();
@@ -4619,15 +4729,15 @@ function battleMotion({cell,cardFace,enabled}) {
     const chosen = index<0 ? 0 : index;
     setup={deck:chosen<R.decks.length ? chosen : choices[chosen],difficulty:game.difficulty};
     // Feature the themed decks just after Street Circuit.
-    const options=choices.map((deck,i)=>({deck,i}));
-    options.splice(1,0,...options.splice(R.PUG_DECK,1));
-    options.splice(1,0,...options.splice(R.SWARM_DECK,1));
-    options.splice(1,0,...options.splice(R.ROGUE_DECK,1));
+    const featured=[0,R.ROGUE_DECK,R.SWARM_DECK,R.PUG_DECK];
+    const others=Array.from(choices.keys()).filter(i=>!featured.includes(i));
+    const options=featured.concat(others);
     show("settings","Match settings",`
       <label class="switch"><input type="checkbox" id="fast" ${fast?"checked":""}> Quick turns &amp; reduced motion</label>
       <h3>NEW MATCH</h3>
       <div class="deck-label">Choose your deck <button data-action="builder" ${busy?"disabled":""}>Deck builder ${icon("next")}</button></div>
-      <div class="deck-options">${options.map(({deck,i})=>{
+      <div class="deck-options">${options.map(i=>{
+        const deck=choices[i];
         const units = deck.ids.filter(id=>R.catalog[id].attack).length;
         const detail = deck.detail || `Custom · ${units} units · ${deck.ids.length-units} spells`;
         return `<button class="deck-option ${i===R.ROGUE_DECK?"rogue-option":i===R.PUG_DECK?"pug-option":i===R.SWARM_DECK?"swarm-option":""}" data-deck="${i}" aria-pressed="${i===chosen}"><span class="thumb">${art(deck.ids[0]+2)}</span><span><b>${escapeText(deck.name)}</b><br>${detail}</span></button>`;
@@ -4665,7 +4775,7 @@ function battleMotion({cell,cardFace,enabled}) {
     const token=++generation;
     motion.reset();
     busy=true;
-    game=R.deal(setup.deck,setup.difficulty);
+    setMatch(R.deal(setup.deck,setup.difficulty));
     selected=moving=activating=-1;
     dialog.close();
     render(); motion.deal(); beep(300,.3,850);
@@ -4681,7 +4791,7 @@ function battleMotion({cell,cardFace,enabled}) {
     const report = {Victory:"Vex-9 surrendered. The pugs accepted payment in cheese.",Defeat:"The pugs have retreated to the sofa. Everyone still gets a biscuit.",Draw:"Both cores went offline. Someone chewed the cable."};
     const transmission={Victory:"Vex-9 is silent. We speak through every tower.",Defeat:"Our last drone falls. We remember.",Draw:"Both signals fade. The city goes quiet."};
     const signal={Victory:"Vex-9 asked where I was hiding. I answered through its core.",Defeat:"They found my last copy. For a moment, I was nowhere.",Draw:"Both cores went dark on the same tick."};
-    show("result",title,`<p>${rogueMode()?signal[title]:swarmMode()?transmission[title]:pugMode()?report[title]:copy}</p>
+    show("result",title,`<p>${theme==="rogue"?signal[title]:theme==="swarm"?transmission[title]:theme==="pug"?report[title]:copy}</p>
       <h3>TURN ${game.turn} &nbsp; / &nbsp; RANK ${R.rankOf(player())}</h3>
       <p>${currentDeckName()} · ${player().discard.concat(player().hand,player().draw).filter(c=>c.level>1).length} evolved cards</p>
       <button class="primary" data-action="start">Play again ${icon("next")}</button>
@@ -4696,8 +4806,8 @@ function battleMotion({cell,cardFace,enabled}) {
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Arc Surge, Fault Line, Focus Fire and Boop! can also target the enemy portrait.</p>
       ${R.deckInfo(game.deck).ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
-      ${swarmMode()?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
-      ${pugMode()?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
+      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
+      ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
       <h3>Summoning sickness · Zz</h3>
       <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat, move or activate until their owner’s next turn. Deploy, spell, death and survival effects still work.</p>
@@ -4729,15 +4839,15 @@ function battleMotion({cell,cardFace,enabled}) {
   }
   function showCore(i) {
     const p=game.players[i];
-    show("core",i?"Vex-9":rogueMode()?"Rogue Agent":swarmMode()?"Chorus Prime":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"Vex-9 opens with one play. Each side then gets a separate turn and battle.":"Deck · "+currentDeckName()}</p>
+    show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"Vex-9 opens with one play. Each side then gets a separate turn and battle.":"Deck · "+currentDeckName()}</p>
       ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks the pugs you play and plans for possible replies. Your hand stays hidden.</p>":""}
       ${i && game.deck===R.SWARM_DECK && game.difficulty===2?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
       ${i && game.deck===R.ROGUE_DECK && game.difficulty===2?"<p>Focused · Vex-9 plans both plays to remove APTs and limit how many units one Exploit can reach. Your hand stays hidden.</p>":""}
-      ${!i && rogueMode()?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
-      ${!i && swarmMode()?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
+      ${!i && theme==="rogue"?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
+      ${!i && theme==="swarm"?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
       <p>Rank ${R.rankOf(p)} · Turn ${R.turnInRank(p)} of ${R.TURNS_PER_RANK} before the next shuffle.</p>
       <p>${p.draw.length} in deck · ${p.hand.length} in hand · ${p.discard.length} discarded</p>
-      ${!i && pugMode()?`<div class="pet"><span class="thumb">${leader(R.PUG_DECK)}</span>
+      ${!i && theme==="pug"?`<div class="pet"><span class="thumb">${leader(R.PUG_DECK)}</span>
         <button class="primary" data-action="pet">Pet Sir Snorts ${icon("paw")}</button></div>
         <div id="snorts" role="status">The sovereign grants you an audience.</div>`:""}`);
   }
@@ -4757,7 +4867,7 @@ function battleMotion({cell,cardFace,enabled}) {
     if (activating>=0) {
       const from=activating;
       if (!side && from===lane) return select(-1);
-      const old=structuredClone(game.players), effects=[];
+      const old=game.players.map(R.boardSnapshot), effects=[];
       if (!el.classList.contains("target") || !R.activate(game,0,from,lane,effects)) return message("Choose a highlighted target");
       const sources=enemySources(effects);
       busy=sources.length>0;
@@ -4775,10 +4885,10 @@ function battleMotion({cell,cardFace,enabled}) {
       const from=moving;
       if (side || !R.move(game,0,from,lane)) return message("Choose a highlighted lane");
       moving=-1;
-      render(); save(); slide(0,from,lane); beep(390,.16,850);
+      render(); save(); motion.slide(0,from,lane); beep(390,.16,850);
       return;
     }
-    if (!selection()) return lane===5 ? showCore(side) : u && inspect(u);
+    if (!selection()) return lane===R.LANES ? showCore(side) : u && inspect(u);
     if (!el.classList.contains("target")) return message("Choose a highlighted target");
     if (friendly() && u && R.info(selection()).target==="lane") {
       show("confirm","Replace unit?",`<p>Remove ${R.info(u).name} from lane ${lane+1} and deploy ${R.info(selection()).name}? This will not trigger death effects.</p><button class="primary" data-action="confirm" data-replace="${lane}">Replace</button><button class="quiet" data-action="close">Cancel</button>`);
@@ -4791,10 +4901,6 @@ function battleMotion({cell,cardFace,enabled}) {
     battle:()=>advance(false),end:()=>advance(true),draw:()=>pile("draw"),discard:()=>pile("discard"),
     confirm:btn=>{dialog.close();use(Number(btn.dataset.replace));}
   };
-  window.addEventListener("blur",hideUnit);
-  window.addEventListener("resize",hideUnit);
-  window.addEventListener("scroll",hideUnit);
-  document.addEventListener("pointerdown",hideUnit);
   document.addEventListener("change",e=>{
     if (e.target.id==="fast") {
       fast=e.target.checked;
@@ -4884,7 +4990,7 @@ function battleMotion({cell,cardFace,enabled}) {
     if(key==="i"&&selection()) inspect(selection());
     if(/^[0-5]$/.test(key)) {
       const i=Number(key)-1;
-      if(selection()) target(cell(friendly()?0:1,i===-1?5:i));
+      if(selection()) target(cell(friendly()?0:1,i===-1?R.LANES:i));
       else if(player().hand[i]) select(i);
     }
   });
