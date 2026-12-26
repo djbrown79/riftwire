@@ -740,6 +740,43 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .zapped{animation-name:hit-fade}
   @keyframes hit-fade{30%{opacity:.6}}
 }
+
+/* Chorus hints use a steady gold outline so the suggested lane stands
+   apart from the moving cyan markers for all legal targets. */
+#hint{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:0 auto 1.2rem;
+  min-height:4.6rem;width:100%;font:700 1.85rem var(--hud);color:var(--gold);
+  background:#231e1b;border:1px solid #bd8a3c;border-radius:.55rem;letter-spacing:.04em}
+#hint[aria-pressed=true],#hint:enabled:hover{background:var(--gold);color:#191522}
+#hint:disabled{color:#90a29e;background:#0b1a20;border-color:#293d43}
+.chorus .suggested{outline:max(2px,.32rem) solid var(--gold);outline-offset:.3rem;z-index:2;clip-path:none}
+.chorus .suggested:focus-visible{outline-offset:.5rem}
+.chorus .slot.target.suggested:after,.chorus .profile.target.suggested .portrait:after{display:none}
+.chorus #hand .suggested,.chorus #hand .suggested.selected{background:var(--gold)}
+.chorus .slot.empty.suggested{opacity:1;--line:var(--gold)}
+.chorus .slot.empty.suggested svg{color:var(--gold)}
+.prompt.advising:before,.prompt.advising:after{display:none}
+.prompt.advising{margin-block:.6rem 1.8rem}
+.advising #prompt{max-width:min(98vw,105rem);padding:.9rem 2rem;gap:1.6rem;
+  border-left:.35rem solid var(--gold);background:linear-gradient(100deg,#29231cef,#091c23ec);
+  text-align:left;font-size:1.65rem}
+#prompt .hint-copy{display:block;line-height:1.25;flex:1}
+.hint-copy strong{display:block;color:var(--gold);font:700 1.95rem/1.25 var(--hud);margin-bottom:.2rem}
+.advising #prompt button{flex:none}
+@media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
+  #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
+  .chorus .actions:has(#hint) :is(.primary,.battle){width:22rem}
+  .advising #prompt{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
+  .hint-copy strong{font-size:2.6rem}
+}
+@media(max-width:700px) and (max-aspect-ratio:11/10){
+  #hint{width:11rem;font-size:2.2rem;gap:.45rem}
+  .chorus .actions:has(#hint) .turn-info{min-width:16rem}
+  .chorus .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
+  .advising #prompt{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
+  #prompt .hint-copy{flex-basis:100%}
+  .hint-copy strong{font-size:2.4rem}
+}
+.advising #prompt button[data-action="level"]:not(.suggested){color:var(--muted);border-color:#587177;background:none}
 </style>
   <style>/* Direct strike. The blade follows the lead arm through the slash. */
 .blade-arm{animation-name:blade-draw;transform-origin:53% 52%}
@@ -3395,6 +3432,217 @@ if (typeof module !== "undefined") module.exports = Riftwire;
 <script>
 "use strict";
 
+// Advice uses the same actions as a human turn. Copy only the open board and
+// our current hand. Neither draw order nor any of Vex's piles are inputs.
+const ChorusAdvisor=(()=>{
+  const R=typeof module==="undefined" ? Riftwire : require("./game.js");
+  function copy(g) {
+    const [p,v]=g.players;
+    return {active:0,turn:g.turn,combatDone:g.combatDone,players:[
+      {...R.boardSnapshot(p),plays:p.plays,hand:p.hand.slice(),discard:[]},
+      R.boardSnapshot(v)
+    ]};
+  }
+
+  function actions(g) {
+    const p=g.players[0], choices=[];
+    if (!g.combatDone) choices.push({type:"battle"});
+    for (let from=0;from<R.LANES;from++) {
+      for (const lane of R.activateTargets(g,0,from)) choices.push({type:"activate",from,lane});
+      for (const to of R.moveTargets(g,0,from)) choices.push({type:"move",from,to});
+    }
+    if (p.plays) p.hand.forEach((card,index)=>{
+      if (p.hand.some((other,i)=>i<index && other.id===card.id && other.level===card.level)) return;
+      const lanes=R.targets(g,0,index);
+      // Linked Blackout hits every enemy regardless of which one we tap.
+      if (R.info(card).skill==="blackout" && R.swarmSize(p)>=3) lanes.splice(1);
+      for (const lane of lanes) choices.push({type:"play",index,lane});
+      if (R.canDiscard(g,0,index)) choices.push({type:"discard",index});
+    });
+    return choices;
+  }
+
+  function formation(p) {
+    const drones=R.swarmSize(p);
+    let score=drones>=3 ? 4 : drones;
+    p.board.forEach((u,lane)=>{
+      if (!u) return;
+      const c=R.info(u), health=Math.min(1,u.hp/(3+3*u.level));
+      // Arc Surge and Longshot can pick off wounded units before they act.
+      score+=(u.atk*(.8+.85*health)+u.hp*.8+1)*(c.defender ? .55 : 1);
+      switch (c.skill) {
+        case "reclaim": score+=c.value*Math.min(3,drones-1); break;
+        case "screen":
+          for (const n of [lane-1,lane+1]) if (R.isSwarm(p.board[n])) score+=c.value*1.7;
+          break;
+        case "consensus": if (drones>1) score+=1.5*u.level; break;
+        case "uplink": score+=drones>=3 ? c.value*1.4 : 1; break;
+        case "armor": case "rage": case "grow": case "leech": case "salvage":
+          score+=c.value*1.6; break;
+      }
+    });
+    return score;
+  }
+  function value(g) {
+    const [p,v]=g.players;
+    return p.hp-v.hp+formation(p)-formation(v)*1.08;
+  }
+  function evaluate(g) {
+    if (g.result) return {Victory:10000,Defeat:-10000,Draw:0}[g.result];
+    // Vex's sleepers wake next. Test whether the line holds for a second
+    // fight, without assuming which cards Vex will play in the meantime.
+    const next=copy(g);
+    next.combatDone=false;
+    for (const u of next.players[1].board) if (u) u.sleeping=false;
+    R.combat(next);
+    const risk=next.result==="Defeat" ? -55 : next.result==="Victory" ? 20 : 0;
+    return value(g)*.42+value(next)*.58+risk;
+  }
+  function evolution(card) {
+    if (card.level===R.LEVELS) return 0;
+    const c=R.info(card);
+    if (c.consistent) return 4;
+    if (["relay","blackout","mesh","consensus"].includes(c.skill)) return 2.5;
+    return 1;
+  }
+
+  // Search complete turns, including free moves and battle in any order.
+  // Limit the frontier so multiple Overminds don't multiply work on phones.
+  function suggest(game) {
+    if (game.result || game.active!==0 || R.deckTheme(R.deckInfo(game.deck))!=="swarm") return null;
+    const root=copy(game);
+    let best={score:root.combatDone ? evaluate(root) : -Infinity,action:{type:"end"}};
+    let frontier=[{state:root,bonus:0}];
+    while (frontier.length) {
+      const candidates=[];
+      for (const node of frontier) {
+        const p=node.state.players[0];
+        for (const step of actions(node.state)) {
+          const state=copy(node.state);
+          R.applyAction(state,step);
+          const action=node.action || step;
+          if (state.result==="Victory") return describe(root,action,true);
+          const bonus=node.bonus+(step.index===undefined ? 0 : evolution(p.hand[step.index]));
+          let score;
+          if (state.combatDone || state.result) {
+            score=evaluate(state)+(state.result ? 0 : bonus);
+            if (score>best.score) best={action,score};
+          } else {
+            const battle=copy(state);
+            R.combat(battle);
+            score=value(state)*.3+evaluate(battle)*.7+bonus;
+          }
+          if (!state.result) candidates.push({state,action,score,bonus});
+        }
+      }
+      candidates.sort((a,b)=>b.score-a.score);
+      frontier=candidates.slice(0,32);
+    }
+    return describe(root,best.action,false);
+  }
+  // Explain the actual change on the board, including the copy location,
+  // buff amount and link threshold. Keep the rest of the plan optional.
+  function describe(g,action,winning) {
+    const [p,v]=g.players, {type,index,lane,from,to}=action;
+    const advice=(title,why)=>({action,title,why,winning});
+    if (type==="end") return advice("End your turn",p.plays
+      ? "Keep this formation. The remaining plays would not improve it."
+      : "Battle is over and both plays are spent. Draw a new hand.");
+    const next=copy(g);
+    R.applyAction(next,action);
+    const [us,them]=next.players;
+    if (type==="battle") {
+      const dealt=v.hp-them.hp, lost=p.hp-us.hp;
+      const kills=v.board.filter((u,i)=>u && !them.board[i]).length;
+      const changes=[];
+      if (dealt>0) changes.push("Vex loses "+dealt+" HP");
+      if (lost>0) changes.push("you lose "+lost+" HP");
+      if (kills) changes.push(kills+" "+(kills===1?"foe falls":"foes fall"));
+      const summary=changes.join(", ");
+      const outcome=summary ? summary[0].toUpperCase()+summary.slice(1)+"." : "";
+      if (next.result==="Victory") return advice("Battle now",outcome);
+      if (next.result==="Draw") return advice("Battle for a draw","Both cores fall in this fight.");
+      if (next.result==="Defeat") return advice("Battle","I couldn't find a way to save your core.");
+      const remaining=p.plays ? "You can still play "+(p.plays===1?"one card.":"two cards.") : "";
+      return advice("Battle now",[outcome,remaining].filter(Boolean).join(" ") ||
+        "Resolve combat before handing the turn to Vex-9.");
+    }
+    if (type==="move") {
+      const ghost=p.board[from];
+      return advice(`Move Ghostwing from lane ${from+1} to ${to+1}`,
+        v.board[to] ? `Face ${R.info(v.board[to]).name} without spending a play.` :
+        g.combatDone ? "Take an open lane for free before Vex plays." :
+        `The lane is clear for ${ghost.atk+(R.swarmSize(p)>=3?R.info(ghost).value:0)} core damage.`);
+    }
+    if (type==="activate") {
+      return advice(`Activate Overmind in lane ${from+1} → lane ${lane+1}`,
+        `Give ${R.info(p.board[lane]).name} +${p.board[from].level} attack for free.`);
+    }
+    const card=p.hand[index], c=R.info(card);
+    const name=c.name+" Lv."+card.level;
+    if (type==="discard") return advice(`Discard ${name} to level it`,
+      R.targets(g,0,index).length ? "Save the upgrade for a future hand and keep this formation." :
+        "There’s no legal target. Spend a play to upgrade it for a future hand.");
+    const ally=p.board[lane], foe=v.board[lane];
+    const target=c.target==="ally" ? ally : foe;
+    const title=c.attack
+      ? (ally ? `Replace ${R.info(ally).name} in lane ${lane+1} with ${name}` : `Play ${name} in lane ${lane+1}`)
+      : `Cast ${name} on ${lane===R.LANES?"Vex-9’s core":R.info(target).name+" in lane "+(lane+1)}`;
+    const drones=R.swarmSize(us);
+    const neighbors=[lane-1,lane+1].filter(i=>R.isSwarm(p.board[i]));
+    const linked=drones>=3;
+    const n=c.value;
+    let why;
+    switch (c.skill) {
+      case "replicate": {
+        const copyLane=us.board.findIndex((u,i)=>i!==lane && u && !p.board[i]);
+        if (copyLane>=0) why=`Get a second drone in lane ${copyLane+1} for free.`;
+        break;
+      }
+      case "focus":
+        why=`Deal ${n+drones} damage (${n} base + ${drones} from your Swarm).`;
+        break;
+      case "mesh":
+        why=`Give it ${n} HP and all your drones +${Math.ceil(n/3)} attack.`;
+        break;
+      case "blackout":
+        why=linked ? `Your link cuts every enemy’s attack by up to ${n}.` :
+          `Reduce its attack from ${foe.atk} to ${them.board[lane].atk}.`;
+        break;
+      case "relay":
+        if (foe) why=`${linked?"Your link doubles the hit to":"Deal"} ${linked?2*n:n} damage on arrival.`;
+        else if (!g.combatDone) why=`Aggressive lets it attack for ${c.atk} this turn.`;
+        break;
+      case "consensus":
+        if (drones>1) why=`Your other drones give it +${n*(drones-1)}/+${n*(drones-1)} on arrival.`;
+        break;
+      case "prismLink":
+        if (neighbors.length) why=`Give ${neighbors.length===2?"both neighbors":"the adjacent drone"} +${n} attack.`;
+        break;
+      case "screen":
+        if (neighbors.length) why=`If Bulwark survives combat, adjacent drones gain ${n} HP.`;
+        break;
+      case "reclaim":
+        why=`It gains +${n}/+${n} each time another friendly drone is destroyed.`;
+        break;
+      case "uplink":
+        why=linked ? `Once awake, it can deal ${n} extra core damage while linked.` :
+          "Once awake, it can move to an open lane before battle.";
+        break;
+    }
+    if (!why) why=foe ? `Block ${R.info(foe).name} in this lane.` :
+      `Build your Swarm here with a ${c.atk}/${c.hp} unit.`;
+    if (linked && R.swarmSize(p)<3 && !["relay","uplink"].includes(c.skill)) why+=" That links your Swarm.";
+    return advice(title,why);
+  }
+  return {suggest};
+})();
+if (typeof module!=="undefined") module.exports=ChorusAdvisor;
+
+</script>
+<script>
+"use strict";
+
 function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   const R = Riftwire;
   const panel = document.querySelector("#builder");
@@ -5593,6 +5841,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   const emblems={pug:"paw",swarm:"swarm",rogue:"crown"};
   const leader = (deck,defer=false) => cardArt({id:R.decks[deck].ids[0],level:Math.min(R.rankOf(player()),R.LEVELS)},defer);
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
+  let hint=null;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let fast = get("fast") ?? reduced.matches;
   const mobile=matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
@@ -5731,13 +5980,49 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (theme==="rogue") return board.some(R.isApt) ? "Cast an Exploit to trigger your APTs." : "Deploy an APT, then cast an Exploit.";
     return "Play a card or battle now";
   }
+  function clearHint() {
+    if (!hint) return;
+    hint=null;
+    $("#hint")?.setAttribute("aria-pressed","false");
+    $(".prompt").classList.remove("advising");
+    for (const el of document.querySelectorAll(".suggested")) el.classList.remove("suggested");
+  }
+  function matchesHint(action) {
+    if (action.type==="move") return moving===action.from;
+    if (action.type==="activate") return activating===action.from;
+    return selected===action.index;
+  }
+  function toggleHint() {
+    if (theme!=="swarm" || busy || tutorial || game.result || game.active!==0) return;
+    if (hint) {
+      clearHint();
+      return message();
+    }
+    const advice=ChorusAdvisor.suggest(game);
+    if (selection() && !matchesHint(advice.action)) select(-1);
+    hint=advice;
+    $("#hint").setAttribute("aria-pressed","true");
+    $(".prompt").classList.add("advising");
+    const {type,index,lane,from,to}=hint.action;
+    const mark=el=>el.classList.add("suggested");
+    if (type==="battle" || type==="end") mark($(`#actions [data-action="${type}"]`));
+    if (index!==undefined) mark($(`#hand [data-card="${index}"]`));
+    if (from!==undefined) mark(cell(0,from));
+    if (type==="play") mark(cell(targetSide(0,R.info(player().hand[index])),lane));
+    if (type==="move" || type==="activate") mark(cell(0,to??lane));
+    message();
+  }
   function message(text,lesson) {
     clearTimeout(timer);
     const card=selection();
     if (tutorial) return guide(card,text,lesson);
     const levelOnly=R.canDiscard(game,0,selected) ?
       `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
-    $("#prompt").innerHTML = (text || turnPrompt(card)) + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
+    if (hint && card && !matchesHint(hint.action)) clearHint();
+    const prompt=hint ? `<span class="hint-copy"><strong>${hint.winning?"Win this turn · ":""}${escapeText(hint.title)}</strong>${escapeText(hint.why)}</span>` :
+      text || turnPrompt(card);
+    $("#prompt").innerHTML = prompt + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
+    if (hint?.action.type==="discard" && levelOnly) $('#prompt [data-action="level"]').classList.add("suggested");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
   function drawBoard() {
@@ -5785,6 +6070,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     return resolvingEffect ? "EFFECT" : "IN BATTLE";
   }
   function render(resolvingEffect=false) {
+    clearHint();
     const p = player();
     document.body.classList.toggle("snort",theme==="pug");
     document.body.classList.toggle("chorus",theme==="swarm");
@@ -5799,6 +6085,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
       <div class="plays">${Array.from({length:R.PLAYS},(_,i)=>`<i class="charge ${i<plays?"on":""}"></i>`).join("")}
       <strong>${plays}/${R.PLAYS}</strong> PLAYS</div></div>
+      ${theme==="swarm" && !game.result && !tutorial ? `<button id="hint" data-action="hint"
+        aria-keyshortcuts="H" aria-pressed="false" title="Suggest my next move (H)" ${busy || game.active?"disabled":""}>
+        ${icon("swarm")} Hint</button>` : ""}
       ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
@@ -6394,7 +6683,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Arc Surge, Fault Line, Focus Fire and Boop! can also target the enemy portrait.</p>
       ${R.deckInfo(game.deck).ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
-      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
+      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move and why it helps. Follow the gold outlines, or play your own way. Ask again after each move.</p><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
       ${UnitIcons.legend()}
@@ -6490,8 +6779,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   const actions={
     tutorial:beginTutorial,restart:beginTutorial,leave:exitTutorial,graduation,
     practice:()=>{exitTutorial();settings(R.PUG_DECK);},
-    help,log,level:levelOnly,settings:()=>settings(),start,builder:openBuilder,pet,
-    close:()=>dialog.close(),cancel:()=>select(-1),inspect:()=>inspect(selection()),
+    help,log,level:levelOnly,settings:()=>settings(),start,builder:openBuilder,pet,hint:toggleHint,
+    close:()=>dialog.close(),cancel:()=>{clearHint();select(-1);},inspect:()=>inspect(selection()),
     audio:()=>{sound=!sound;put("sound",sound);put("music",music);audioIcon();beep();},
     music:()=>setMusic(!music),skip:nextTrack,
     battle:()=>advance(false),end:()=>advance(true),draw:()=>pile("draw"),discard:()=>pile("discard"),
@@ -6597,7 +6886,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       else if (R.moveTargets(game,0,from).length) { select(-1); chooseMover(from); }
       return;
     }
-    if(key==="escape") select(-1);
+    if(key==="escape") actions.cancel();
+    if(key==="h") toggleHint();
     if(key==="d") levelOnly();
     if(key==="b") advance(false);
     if(key==="e") advance(true);
