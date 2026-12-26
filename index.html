@@ -80,6 +80,20 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .slot.target,.profile.target{cursor:crosshair;filter:drop-shadow(0 0 .9rem #25efff70);--team:var(--cyan)}
 .slot.empty.target{opacity:1;--line:var(--cyan)}
 .slot.empty.target:before{background:linear-gradient(160deg,#103950,#0b1a30)}
+.slot.empty.target svg{color:#d4ffff;filter:drop-shadow(0 0 .65rem var(--cyan))}
+/* Pulse the rim and marker independently of the artwork and hover transform. */
+.slot.target:after,.profile.target .portrait:after{
+  content:"";position:absolute;inset:0;pointer-events:none;clip-path:var(--cut);
+  box-shadow:inset 0 0 0 max(2px,.28rem) #baffff,inset 0 0 2.8rem .3rem #12dfefba}
+.profile.target .portrait:after{clip-path:var(--corner)}
+@keyframes target-glow{50%{opacity:.2}}
+@keyframes target-pulse{0%,100%{scale:1.3}50%{scale:1}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .slot.target:after,body:not(.quick) .profile.target .portrait:after{
+    animation:target-glow 1.5s ease-in-out infinite}
+  body:not(.quick) .slot.empty.target svg,body:not(.quick) .slot.target .piece:after,body:not(.quick) .profile.target:after{
+    animation:target-pulse 1.5s ease-in-out infinite}
+}
 .slot.target:hover,.profile.target:hover,.slot.occupied:hover{transform:translateY(-.4rem);filter:brightness(1.24) drop-shadow(0 0 .8rem #4fddff65)}
 .art{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%;width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1}
 .piece,.portrait,.card{clip-path:var(--cut);background:var(--team)}
@@ -228,6 +242,7 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   .profiles{width:86rem;display:flex;flex-direction:row-reverse;justify-content:space-between;gap:2rem}
   .profile{display:grid;grid-template-columns:11rem 1fr;grid-template-rows:auto 1rem auto;align-items:center;column-gap:1.4rem;width:37rem;height:11rem}
   .portrait{grid-row:1/4;height:11rem}
+  .profile.target:after{left:7rem;right:auto}
   .portrait .art{top:0;clip-path:var(--corner)}
   .profile-name,.stat{font-size:2.6rem}
   .rank{font-size:1.7rem}
@@ -1215,6 +1230,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
   const captain = () => cardArt({id:R.decks[R.PUG_DECK].ids[0],level:Math.min(game.rank,R.LEVELS)});
   let selected = -1, busy = false, sound = get("sound") ?? true;
   let fast = get("fast") ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.body.classList.toggle("quick",fast);
   let context, timer, setup, generation = 0;
   const sides = ["You","Vex-9","System"];
   const player = () => game.players[0];
@@ -1574,7 +1590,11 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
     confirm:btn=>{dialog.close();use(Number(btn.dataset.replace));}
   };
   document.addEventListener("change",e=>{
-    if (e.target.id==="fast") {fast=e.target.checked;put("fast",fast);}
+    if (e.target.id==="fast") {
+      fast=e.target.checked;
+      document.body.classList.toggle("quick",fast);
+      put("fast",fast);
+    }
     if (e.target.id==="difficulty") setup.difficulty=Number(e.target.value);
   });
   document.addEventListener("click",e=>{
