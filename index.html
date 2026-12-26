@@ -761,7 +761,14 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   text-align:left;font-size:1.65rem}
 #prompt .hint-copy{display:block;line-height:1.25;flex:1}
 .hint-copy strong{display:block;color:var(--gold);font:700 1.95rem/1.25 var(--hud);margin-bottom:.2rem}
+#prompt .hint-strategy{display:block;margin-top:.35rem;color:var(--white)}
+.hint-strategy b{color:var(--cyan);font:700 .9em var(--hud);text-transform:uppercase;letter-spacing:.06em;margin-right:.35em}
 .advising #prompt button{flex:none}
+@media(min-aspect-ratio:4/3){
+  main:has(.prompt.advising){padding-block:1.4rem .4rem}
+  .advising #prompt{padding-block:.65rem}
+  .hint-copy strong{display:inline;margin-right:1rem}
+}
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
   #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
   .chorus .actions:has(#hint) :is(.primary,.battle){width:22rem}
@@ -3698,14 +3705,15 @@ const ChorusAdvisor=(()=>{
     if (game.result || game.active!==0 || R.deckTheme(R.deckInfo(game.deck))!=="swarm") return null;
     const root=copy(game);
     const plans=new Map();
-    function consider(state,action,score,bonus) {
+    function consider(plan) {
+      const {state,score}=plan;
       // Preserve different lane arrangements of the same cards. A tightly
       // packed link can be much more vulnerable to Skyfall.
       const {hand,board}=state.players[0];
       const key=state.result || hand.map(c=>c.id+":"+c.level).join(",")+"|"+board.map(u=>u?.id).join(",");
-      if (!plans.has(key) || score>plans.get(key).score) plans.set(key,{state,action,score,bonus});
+      if (!plans.has(key) || score>plans.get(key).score) plans.set(key,plan);
     }
-    if (root.combatDone) consider(root,{type:"end"},evaluate(root),0);
+    if (root.combatDone) consider({state:root,action:{type:"end"},score:evaluate(root),bonus:0});
     let frontier=[{state:root,bonus:0}];
     while (frontier.length) {
       const candidates=[];
@@ -3715,18 +3723,20 @@ const ChorusAdvisor=(()=>{
           const state=copy(node.state);
           R.applyAction(state,step);
           const action=node.action || step;
-          if (state.result==="Victory") return describe(root,action,true);
           const bonus=node.bonus+(step.index===undefined ? 0 : evolution(p.hand[step.index]));
-          let score;
+          // Retain the path so the hint can explain the exact continuation,
+          // including hand indices that change after each play.
+          const plan={state,action,bonus,previous:node,step};
+          if (state.result==="Victory") return explain(root,plan);
           if (state.combatDone || state.result) {
-            score=evaluate(state)+(state.result ? 0 : bonus);
-            consider(state,action,score,bonus);
+            plan.score=evaluate(state)+(state.result ? 0 : bonus);
+            consider(plan);
           } else {
             const battle=copy(state);
             R.combat(battle);
-            score=value(state)*.3+evaluate(battle)*.7+bonus;
+            plan.score=value(state)*.3+evaluate(battle)*.7+bonus;
           }
-          if (!state.result) candidates.push({state,action,score,bonus});
+          if (!state.result) candidates.push(plan);
         }
       }
       candidates.sort((a,b)=>b.score-a.score);
@@ -3734,14 +3744,169 @@ const ChorusAdvisor=(()=>{
     }
     const finalists=[...plans.values()].sort((a,b)=>b.score-a.score).slice(0,8);
     if (finalists.every(plan=>plan.action===finalists[0].action))
-      return describe(root,finalists[0].action,false);
+      return explain(root,finalists[0]);
     let best=-Infinity, choice;
-    for (const {state,action,score,bonus} of finalists) {
+    for (const plan of finalists) {
+      const {state,score,bonus}=plan;
       const total=state.result ? score : score*.3+(replyScore(state)+bonus)*.7;
-      if (total>best) { best=total; choice=action; }
+      if (total>best) { best=total; choice=plan; }
     }
-    return describe(root,choice,false);
+    return explain(root,choice);
   }
+  function explain(root,plan) {
+    const line=[];
+    for (let node=plan;node.step;node=node.previous) line.unshift(node);
+    const hint=describe(root,plan.action,plan.state.result==="Victory");
+    hint.strategy=strategy(root,line,plan.state);
+    return hint;
+  }
+
+  function playedCard(node) {
+    return node?.step.type==="play" ? R.info(node.previous.state.players[0].hand[node.step.index]) : null;
+  }
+  function followUp(node) {
+    const {type,index,lane,from,to}=node.step;
+    if (type==="battle") return "battle";
+    if (type==="move") return `move Ghostwing to lane ${to+1}`;
+    if (type==="activate") return `use Overmind in lane ${from+1} to boost lane ${lane+1}`;
+    if (type==="discard") return "discard "+R.info(node.previous.state.players[0].hand[index]).name;
+    const c=playedCard(node);
+    if (c.attack) return `play ${c.name} in lane ${lane+1}`;
+    return `cast ${c.name} on ${lane===R.LANES ? "Vex’s core" : "lane "+(lane+1)}`;
+  }
+
+  // Compare the selected line with fighting immediately. After battle,
+  // compare the next fight on the visible board if Vex makes no changes.
+  function fight(g) {
+    const test=g.combatDone ? vexTurn(g) : copy(g);
+    R.combat(test);
+    return test.players;
+  }
+  function outlook(end) {
+    const [us,them]=end.players, [after,foe]=fight(end);
+    const risk=us.hp-after.hp, pressure=them.hp-foe.hp;
+    if (risk>0)
+      return `On the current board you’ll take ${risk} core damage in Vex’s battle. Watch for extra damage from Arc Surge.`;
+    if (pressure>0)
+      return `Unless Vex changes the board, its own battle will cost it ${pressure} more HP.`;
+    const covered=them.board.findIndex((u,i)=>u && us.board[i] && !R.info(u).defender);
+    if (covered>=0)
+      return `${R.info(us.board[covered]).name} covers lane ${covered+1}. If Vex clears it, ${R.info(them.board[covered]).name} can attack your core.`;
+    const sleeping=us.board.filter(u=>u?.sleeping && !R.info(u).defender);
+    if (sleeping.length) {
+      const power=sleeping.reduce((sum,u)=>sum+u.atk,0);
+      return `Your sleeping drones have ${power} attack waiting to wake up. Protect them until your next turn.`;
+    }
+    return "Use the fresh hand to rebuild your link. Twin Mote can fill two adjacent lanes with one play.";
+  }
+  function strategy(root,line,end) {
+    const [p,v]=root.players, [us,them]=end.players;
+    const [first,next]=line;
+    const card=playedCard(first), later=playedCard(next);
+    const drones=R.swarmSize(us);
+    if (!first) return outlook(end);
+    if (end.result==="Victory") {
+      if (!next) return first.step.type==="battle" ?
+        "Your attackers already have enough damage to win. Vex can’t play a blocker during your battle." :
+        `Vex has only ${v.hp} HP. Bypass its blockers and finish the game now.`;
+      if (line.length===2 && later?.skill==="focus")
+        return `Then cast Focus Fire on the core. With ${drones} ${drones===1?"drone":"drones"}, it deals ${later.value+drones} damage, enough to win.`;
+      return "Then "+line.slice(1).map(followUp).join(" → ")+" to finish Vex this turn.";
+    }
+    if (end.result==="Draw") return "Take the draw here. I couldn’t find a winning line this turn.";
+    if (end.result==="Defeat") return "The mandatory battle still takes your last HP in every line I checked.";
+
+    if (first.step.type==="discard") {
+      const evolved=first.state.players[0].discard[0], upgrade=R.info(evolved);
+      return `Look for ${upgrade.name} Lv.${evolved.level} after the reshuffle. ${upgrade.text}`;
+    }
+    if (first.step.type==="battle" && !next) {
+      const lane=v.board.findIndex((u,i)=>u && !them.board[i]);
+      if (lane>=0) {
+        const lost=p.board[lane] && !us.board[lane];
+        const trade=lost ? `Trade ${R.info(p.board[lane]).name} for ${R.info(v.board[lane]).name}` :
+          `Clear ${R.info(v.board[lane]).name} from lane ${lane+1}`;
+        return trade+(drones>=3 ? " and keep the link active." : " before Vex can reinforce it.");
+      }
+      if (drones>=3) return `All ${drones} surviving drones count toward your link. Vex has to remove ${drones-2} to break it.`;
+      return outlook(end);
+    }
+    if (first.step.type==="battle" && later?.attack) {
+      const lane=next.step.lane;
+      const opened=first.state.players[0].board.findIndex((u,i)=>!u && p.board[i] && next.state.players[0].board[i]);
+      if (opened>=0) {
+        if (later.skill==="replicate" && R.swarmSize(next.state.players[0])>R.swarmSize(first.state.players[0])+1)
+          return `Fighting first makes room for both copies of Twin Mote. Deploy it in lane ${lane+1}.`;
+        return `Fighting first frees lane ${opened+1} for ${later.name} so it can enter at full health.`;
+      }
+      const foe=first.state.players[1].board[lane];
+      if (foe && !R.info(foe).defender)
+        return `Then ${followUp(next)} to block ${R.info(foe).name} when Vex attacks next.`;
+      return `Then ${followUp(next)}. Deploying after battle keeps it out of this fight.`;
+    }
+    if (later) {
+      const count=R.swarmSize(next.state.players[0]);
+      const then="Then "+followUp(next);
+      if (later.skill==="focus")
+        return `${then}. With ${count} drones it hits for ${later.value+count}.`;
+      if (later.skill==="blackout" && count>=3)
+        return "Cast Blackout while the link is active to weaken every enemy at once.";
+      if (later.skill==="relay" && count>=3 && first.state.players[1].board[next.step.lane])
+        return `${then}. The link doubles its arrival hit to ${2*later.value}.`;
+      if (later.skill==="consensus" && count>1) {
+        const boost=later.value*(count-1), foe=first.state.players[1].board[next.step.lane];
+        const goal=foe ? ` against ${R.info(foe).name}` : "";
+        return `${then}. Your drones give it +${boost}/+${boost}${goal}.`;
+      }
+      if (later.skill==="mesh" && count>1)
+        return `${then} so ${count===2?"both":"all "+count} drones get the attack boost.`;
+      if (later.attack && count>=3 && R.swarmSize(first.state.players[0])<3)
+        return `${then} to bring the link online and power up your Swarm cards.`;
+    }
+
+    const [before,enemyBefore]=fight(root);
+    const [after,enemyAfter]=root.combatDone ? fight(end) : line.find(n=>n.step.type==="battle").state.players;
+    const saved=after.hp-before.hp;
+    if (saved>0) {
+      const foe=v.board[first.step.lane];
+      if (card?.skill==="mesh" && foe && R.info(foe).skill==="pierce" && line.length===(root.combatDone?1:2))
+        return `The shield absorbs ${saved} damage that Razorhound’s Pierce could send through to your core.`;
+      const timing=root.combatDone ? "If the board holds, you’ll" :
+        next && next.step.type!=="battle" ? `Then ${followUp(next)}. You’ll` : "Compared with fighting immediately, you";
+      return `${timing} save ${saved} core HP${before.hp===0 ? " and stay alive" : ""} in battle.`;
+    }
+    if (next?.step.type==="battle" && enemyAfter.hp<enemyBefore.hp)
+      return `Battle next. This setup deals ${enemyBefore.hp-enemyAfter.hp} more core damage than fighting immediately.`;
+    if (next && next.step.type!=="battle") {
+      const foe=first.state.players[1].board[next.step.lane];
+      if (later?.attack && foe && !R.info(foe).defender)
+        return `Then ${followUp(next)} to contest ${R.info(foe).name}’s lane.`;
+      if (next.step.type==="activate")
+        return `Then ${followUp(next)}. You can strengthen the attack without spending a play.`;
+    }
+
+    const kill=v.board.findIndex((u,i)=>u && !them.board[i] && enemyBefore.board[i]);
+    if (kill>=0)
+      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can strengthen it with Hardlight.`;
+    const spaced=us.board.every((u,i)=>!u || !us.board[i-1]);
+    if (spaced && drones>=2)
+      return `The gaps limit Skyfall to one drone per cast.${drones>=3 ? " Your link still works across lanes." : ""}`;
+    const ghost=us.board.find(u=>u && R.info(u).skill==="uplink");
+    if (drones>=3 && ghost)
+      return `Keep three drones alive so Ghostwing can hit the core for ${R.info(ghost).value} even when blocked.`;
+    if (drones>=3) {
+      if (drones>3) return `You can lose ${drones-3} ${drones===4?"drone":"drones"} and still have enough for a linked Blackout.`;
+      return "Protect all three drones. Losing even one switches off Blackout’s ability to weaken every foe.";
+    }
+    if (card?.attack && us.board[first.step.lane] && them.board[first.step.lane])
+      return `Holding lane ${first.step.lane+1} puts a blocker in front of ${R.info(them.board[first.step.lane]).name} for Vex’s turn.`;
+    const attacker=them.board.findIndex((u,i)=>u && !R.info(u).defender && !us.board[i]);
+    if (attacker>=0)
+      return `Watch lane ${attacker+1}. ${R.info(them.board[attacker]).name} has a clear path to your core next battle.`;
+    if (drones===2) return "One more drone links the Swarm. Relay Wasp can be that third drone and double its own arrival hit.";
+    return "Leave adjacent lanes open for Twin Mote. Its free copy helps you reach the three-drone link.";
+  }
+
   // Explain the actual change on the board, including the copy location,
   // buff amount and link threshold. Keep the rest of the plan optional.
   function describe(g,action,winning) {
@@ -6221,7 +6386,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     const levelOnly=R.canDiscard(game,0,selected) ?
       `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
     if (hint && card && !matchesHint(hint.action)) clearHint();
-    const prompt=hint ? `<span class="hint-copy"><strong>${hint.winning?"Win this turn · ":""}${escapeText(hint.title)}</strong>${escapeText(hint.why)}</span>` :
+    const prompt=hint ? `<span class="hint-copy">
+      <strong>${hint.winning?"Win this turn · ":""}${escapeText(hint.title)}</strong>${escapeText(hint.why)}
+      <span class="hint-strategy"><b>Plan</b> ${escapeText(hint.strategy)}</span></span>` :
       text || turnPrompt(card);
     $("#prompt").innerHTML = prompt + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
     if (hint?.action.type==="discard" && levelOnly) $('#prompt [data-action="level"]').classList.add("suggested");
@@ -6885,7 +7052,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Arc Surge, Fault Line, Focus Fire and Boop! can also target the enemy portrait.</p>
       ${R.deckInfo(game.deck).ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
-      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move and why it helps. Follow the gold outlines, or play your own way. Ask again after each move.</p><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
+      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
       ${UnitIcons.legend()}
