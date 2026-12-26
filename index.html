@@ -1296,6 +1296,97 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   52%{opacity:1}
   78%,100%{opacity:0;transform:translateY(-279px) scaleX(.12)}}
 </style>
+  <style>/* The guide uses the normal prompt space so the board stays interactive. */
+nav{gap:1.8rem}
+#tutorial,nav [data-action="leave"]{color:var(--gold);border:1px solid #ad8344;background:#ffb93b10;
+  padding:.7rem 1.25rem;clip-path:var(--cut)}
+#tutorial:hover,nav [data-action="leave"]:hover{background:#ffcb6826;color:#ffecbc}
+#tutorial:disabled{opacity:.55}
+body:not(.training) .lesson-only,.training :is(#tutorial,nav [data-action="settings"],nav [data-action="builder"]){display:none}
+#content .lesson-link{display:flex;align-items:center;gap:1.5rem;padding:1rem 1.5rem;width:100%;text-align:left;
+  background:linear-gradient(110deg,#34222c,#171927);border:1px solid #85603f;margin-bottom:2rem}
+.lesson-link b{display:block;color:var(--gold);font-family:var(--hud)}
+.lesson-link svg{margin-left:auto;color:var(--gold)}
+.lesson-link:hover{border-color:var(--gold)}
+.training .prompt:before,.training .prompt:after{display:none}
+.training .prompt{margin:1.55rem 0 2rem}
+.training #prompt{display:flex;justify-content:flex-start;gap:1.8rem;text-align:left;
+  width:min(108rem,96vw);min-height:10.4rem;padding:1rem 2.2rem 1rem 1.3rem;
+  border-block:1px solid #ba894966;border-left:.4rem solid var(--gold);
+  background:linear-gradient(100deg,#322530,#141827 42%,#101728ed);color:#dbe1f1;
+  clip-path:var(--cut);font:500 1.85rem/1.24 Barlow,Arial,sans-serif;letter-spacing:0}
+.coach,.medal{position:relative;display:block;isolation:isolate;flex:none;overflow:hidden;
+  width:8rem;aspect-ratio:1;clip-path:var(--corner)}
+.coach .art,.medal .art{display:block}
+.lesson-copy{flex:1}
+.lesson-step{display:flex;align-items:center;gap:.45rem;color:var(--gold);letter-spacing:.13em;
+  font:700 1.38rem/1.2 var(--hud);text-transform:uppercase}
+.lesson-step i{display:block;width:1.85rem;height:.75rem;background:#595568;transform:skew(-20deg)}
+.lesson-step i.lit{background:var(--gold);box-shadow:0 0 .8rem #ffbc5040}
+.lesson-step i:last-child{margin-right:.9rem}
+.lesson-copy strong{display:block;color:white;font:700 2.25rem/1.2 var(--hud);margin:.32rem 0}
+.training #prompt button{font-size:1.7rem}
+.training #prompt [data-action="level"]{background:var(--gold);color:#1d1724}
+.training #hand:not(.dimmed) .card:not(.guided,.selected){filter:brightness(.67) saturate(.75);cursor:default}
+.training .guided{scroll-margin-block:2rem}
+.training #hand .guided,.training .actions .guided,.training .guided.slot,.training .guided.profile .portrait,
+.training #prompt .guided{clip-path:none;outline:.33rem solid var(--gold);outline-offset:.35rem;
+  box-shadow:0 0 2rem #ffa51075;z-index:2}
+.training #hand .guided:before,.training .guided.slot.empty:before,.training .guided.profile .portrait:before{clip-path:var(--cut)}
+.training .guided.slot.empty{--line:var(--gold)}
+.training .guided.slot.empty svg{color:var(--gold)}
+.training .guided.slot.target:after,.training .guided.profile .portrait:after{display:none}
+@media(prefers-reduced-motion:no-preference){
+  .training:not(.quick) .guided{animation:lesson-light 1.6s ease-in-out infinite alternate}
+  @keyframes lesson-light{to{box-shadow:0 0 2.6rem #ffbd50b0;outline-color:#fff4c6}}
+}
+dialog[data-view="graduation"]{border-top-color:var(--gold);text-align:center}
+.medal{width:17rem;margin:1rem auto;border-radius:50%;clip-path:none;border:.3rem solid var(--gold);box-shadow:0 0 3rem #ffaa3a30}
+.medal .art{width:100%;height:100%}
+[data-view="graduation"] h3{color:var(--gold);font-size:2.7rem}
+#content [data-action="practice"]{background:var(--gold)}
+@media(min-aspect-ratio:4/3){
+  :root:has(body.training){font-size:min(.73vw,1.04vh)}
+}
+@media(max-aspect-ratio:17/10){
+  nav button[data-action="log"] span{display:none}
+}
+@media(max-aspect-ratio:4/3){
+  .turn{left:46%}
+}
+@media(max-aspect-ratio:11/10){
+  nav{gap:1.5rem}
+  .turn{position:static;transform:none;white-space:nowrap}
+  .turn:before,.turn:after{display:none}
+  nav [data-action="builder"] span{display:none}
+  #tutorial span{display:inline}
+  .training #prompt{width:86rem;font-size:2.2rem}
+  .lesson-step{font-size:1.75rem}
+  .lesson-copy strong{font-size:2.8rem}
+  .training #prompt button{font-size:2.2rem}
+}
+@media(max-width:700px) and (max-aspect-ratio:11/10){
+  nav{gap:1.55rem}
+  nav button{font-size:2rem}
+  #tutorial{gap:.6rem;padding:.8rem}
+  #tutorial svg{display:none}
+  .turn{letter-spacing:.05em;gap:.4rem}
+  .training .turn{display:none}
+  .training main{padding-block:1.7rem}
+  .training .prompt{margin:1.8rem 0 2.4rem}
+  .training #prompt{width:63rem;gap:1rem 1.5rem;flex-wrap:wrap;padding:1.4rem 1.25rem;
+    font-size:max(2.35rem,13px);min-height:18rem}
+  .lesson-copy{flex:1 1 47rem}
+  .lesson-copy strong{font-size:max(2.8rem,16px)}
+  .lesson-step{font-size:max(1.8rem,10px)}
+  .lesson-step i{width:1.4rem}
+  .training #prompt button{font-size:max(2.35rem,13px);margin-left:auto}
+  .training #prompt .guided{margin:.7rem auto .7rem 10rem}
+  .training .tray{gap:2rem}
+  .training .tray #hand{gap:1.4rem}
+  #content .lesson-link{font-size:2.4rem}
+}
+</style>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -1450,12 +1541,15 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
     <div class="turn" id="turn"></div>
     <nav aria-label="Game controls">
+      <button data-action="tutorial" id="tutorial" title="Play the Snort Squad tutorial"><svg class="solid"><use href="#paw"/></svg><span>Tutorial</span></button>
+      <button data-action="restart" class="lesson-only">Restart</button>
       <button data-action="builder" title="Deck builder" aria-label="Deck builder"><svg><use href="#pile"/></svg><span>Deck builder</span></button>
       <button data-action="log" aria-label="Battle log"><svg><use href="#history"/></svg><span>Battle log</span></button>
       <button data-action="help" aria-label="How to play"><svg><use href="#help"/></svg><span>How to play</span></button>
       <i></i>
       <button data-action="audio" id="audio"></button>
       <button data-action="settings" title="Settings and new match" aria-label="Settings and new match"><svg><use href="#gear"/></svg></button>
+      <button data-action="leave" class="lesson-only">Exit tutorial</button>
     </nav>
   </header>
   <main>
@@ -4226,6 +4320,123 @@ function bindUnitPreview(board,preview,faceForSlot) {
 <script>
 "use strict";
 
+// A practice match with a fixed deal. All cards, including the returning
+// level 2 copies, come from the normal decks and use the live rules.
+function createPugTutorial(R) {
+  const fixed=()=>.999999;
+  const game=R.create(R.PUG_DECK,0,true,fixed);
+  const [p,v]=game.players;
+  const sir=34, loaf=35, tater=36, sock=37, nap=38, chef=39, boop=40, treats=41, wind=42, duke=61;
+  function arrange(player,ids,level=1) {
+    const pile=player.hand.concat(player.draw);
+    const top=ids.map(id=>{
+      const i=pile.findIndex(card=>card.id===id && card.level===level);
+      if (i<0) throw Error("Missing tutorial card: "+R.catalog[id].name);
+      return pile.splice(i,1)[0];
+    });
+    const ordered=top.concat(pile);
+    player.hand=ordered.splice(0,R.HAND);
+    player.draw=ordered;
+  }
+  // Keep all Consistent copies in the first four hands of the rank.
+  arrange(p,[
+    sir,loaf,tater,sock,boop,
+    nap,wind,sock,duke,treats,
+    chef,loaf,boop,nap,tater,
+    duke,nap,sir,treats,chef
+  ]);
+  arrange(v,[0,10,2,1,13, 11,3,0,19,8, 7,12,6,4,2]);
+
+  function endTurn() {
+    R.endTurn(game,fixed);
+    if (game.active===1 && p.turn===5) arrange(p,[loaf,tater,boop,treats,wind],2);
+  }
+  // The same battle and play actions used by the opponent's regular plan.
+  // Indices refer to the hand after all preceding actions have resolved.
+  function opponentPlan() {
+    const hand=v.hand.slice();
+    const battle={type:"battle"};
+    function play(id,lane) {
+      const index=hand.findIndex(card=>card.id===id);
+      if (index<0) throw Error("Missing tutorial opponent: "+R.catalog[id].name);
+      const [card]=hand.splice(index,1);
+      return {type:"play",index,card,lane};
+    }
+    switch (p.turn) {
+      case 2: return [battle,play(0,2),play(10,3)];
+      case 3: return [battle,play(3,4),play(0,1)];
+      case 4: return [play(7,0),battle,play(12,1)];
+      case 5: return [battle,play(8,2),play(15,3)];
+    }
+  }
+
+  // Each step describes one real action. Selecting, inspecting or cancelling
+  // changes the hint but never advances the lesson.
+  const play=(id,lane,title,why,aim,detail)=>({type:"play",id,lane,title,why,aim,detail});
+  const battle=(title,why)=>({type:"battle",title,why});
+  const end=(title,why)=>({type:"end",title,why});
+  function instruction() {
+    const {plays,board}=p;
+    switch (p.turn) {
+      case 1:
+        if (plays===2) return play(loaf,1,"Select Loaf Tank","I’m Sir Snorts. VEX-9 opened. We get two plays and one battle per turn. Bring their core down from 60 to zero.",
+          "Block Void Reaper in lane 2","Your pugs go on the bottom row. Loaf Tank is a Defender. He strikes back when attacked but never attacks first.");
+        if (plays===1) return play(tater,3,"Select Turbo Tater","Loaf Tank can defend right away. See Discard? You also earned a level 2 copy for a future hand.",
+          "Deploy Turbo Tater in lane 4","Most new units sleep until your next turn. Aggressive units like Tater can attack immediately.");
+        if (!game.combatDone) return battle("Press Battle to unleash the zoomies","All five lanes fight together. With nobody opposite, Tater hits the core for 4 plus 1 bonus damage.");
+        return end("End your turn","VEX-9 lost 5 health. We’ll draw five fresh cards. When Void Reaper wakes up, Loaf Tank will fight back.");
+      case 2:
+        if (!board[4]) return {type:"move",from:3,lane:4,title:"Select Turbo Tater on the board",why:"Colossus blocks Tater. Mobility 1 lets him move one lane for free, once each turn.",
+          aim:"Move Tater to lane 5",detail:"Choose the empty paw on the right. We’ll keep both card plays and get a clear shot at the core."};
+        if (plays===2) return play(wind,2,"Select The Last Wind","We have permission to deploy the forbidden cheese. Spells resolve as soon as you choose a target.",
+          "Aim at Neon Blade in lane 3","Three damage will destroy it. The blast also lowers the attack of nearby enemies, including Colossus.");
+        if (plays===1) return play(sock,3,"Select Sock Goblin","Colossus is down to 5 attack. Let’s steal two more. And possibly a sock.",
+          "Deploy opposite Colossus in lane 4","Deploy effects happen immediately. Goblin will gain the attack he steals, even while asleep.");
+        return end("End turn to battle automatically","Both plays are spent. End turn fights for you if you haven’t pressed Battle yet.");
+      case 3:
+        if (plays===2) return play(chef,2,"Select Chef Waffles","Five lanes, one very hungry squad. Play Chef before your spell.",
+          "Put Chef Waffles in lane 3","Each spell you cast while Chef is on the board gives all your pugs +1 attack and +1 health.");
+        if (plays===1) return play(boop,R.LANES,"Select Boop!","Boop! hits a unit or the enemy core for 4. It gives every pug 1 attack, and Chef adds his breakfast bonus.",
+          "Boop VEX-9’s portrait","Select the enemy portrait to hit the core directly. Even Chef gets a serving of his own pancakes.");
+        if (!game.combatDone) return battle("Press Battle","Chef is now 6/7. The sword shows attack and the heart shows health. Watch both sides deal damage at once.");
+        return end("End turn to wake Chef","A sleeping unit can fight back, but needs your next turn to start an attack. Chef is nearly ready.");
+      case 4:
+        if (plays===2) return play(sir,1,"Select Sir Snorts","At last, my finest hour. My arrival gives every other pug +1 attack and +1 health.",
+          "Send me to lane 2","I can block Longshot even with summoning sickness. Chef has a clear lane to hit the core.");
+        if (!game.combatDone) return battle("Battle before your second play","You can fight before, between or after your plays. Chef hits for 7 and you’ll still have a play left.");
+        if (plays===1) return {type:"level",id:treats,title:"Select Treat Storm",why:"Save the biscuits for a stronger attack. You can spend a play to level a card without casting it.",
+          aim:"Choose Discard to Lv. 2",detail:"The upgraded copy goes into Discard. Cards left in hand at turn end stay at their current level."};
+        return end("End turn to rank up","Every four turns, your discards and undrawn cards shuffle together. Watch for the cards you leveled.");
+      case 5:
+        if (plays===2) return play(tater,4,"Select level 2 Turbo Tater","Rank 2! You earned this copy on turn one. Tater now has 6 attack and gets 3 bonus damage unblocked.",
+          "Take the open lane 5","VEX-9 has 19 health. Tater and Sir Snorts can hit for 13 together. We need a spell to finish the job.");
+        if (plays===1) return {type:"play",id:boop,alternative:treats,lane:R.LANES,title:"Choose Boop! or Treat Storm",
+          why:"Both are level 2. Hit the core directly or boost Tater. Chef will feed the squad either way.",
+          aim:"Boop VEX-9’s portrait",detail:"Deal 7 now and boost both attackers. The nose shall have its revenge.",
+          alternativeAim:"Give Treat Storm to Turbo Tater in lane 5",alternativeDetail:"Tater gains 4 attack, then Chef gives both attackers 1 more. Exactly 19 damage!"};
+        return battle("Press Battle to claim the sofa",v.hp===19 ? "Tater hits for 14 and Sir Snorts for 5. The prophecy of biscuits is fulfilled." :
+          "VEX-9 has 12 health. Tater hits for 11 and Sir Snorts for 6. Commence the final zoomies.");
+    }
+  }
+  function step(card) {
+    const hint=instruction();
+    if (card && card.id===hint.alternative) {
+      return {...hint,lane:4,aim:hint.alternativeAim,detail:hint.alternativeDetail};
+    }
+    return hint;
+  }
+  function canSelect(card) {
+    const hint=step();
+    return !!card && (card.id===hint.id || card.id===hint.alternative);
+  }
+  return {game,step,canSelect,opponentPlan,endTurn};
+}
+if (typeof module!=="undefined") module.exports=createPugTutorial;
+
+</script>
+<script>
+"use strict";
+
 (() => {
   const R = Riftwire, $ = s=>document.querySelector(s);
   const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm","crown"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -4244,7 +4455,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
   const matchKey = "match-turns-"+R.DECK_SIZE;
   const saved=get(matchKey);
-  let game,theme;
+  let game,theme,tutorial,pausedMatch;
   function setMatch(match) {
     game=match;
     theme=R.deckTheme(R.deckInfo(game.deck));
@@ -4261,8 +4472,14 @@ function bindUnitPreview(board,preview,faceForSlot) {
   let context, timer, setup, generation = 0;
   const sides = ["You","Vex-9","System"];
   const player = () => game.players[0];
-  const save = () => put(matchKey,game);
-  const valid = () => activating>=0 ? R.activateTargets(game,0,activating) : moving>=0 ? R.moveTargets(game,0,moving) : R.targets(game,0,selected);
+  const save = () => !tutorial && put(matchKey,game);
+  function valid() {
+    const lanes=activating>=0 ? R.activateTargets(game,0,activating) :
+      moving>=0 ? R.moveTargets(game,0,moving) : R.targets(game,0,selected);
+    if (!tutorial || !lanes.length) return lanes;
+    const {lane}=tutorial.step(selection());
+    return lanes.filter(l=>l===lane);
+  }
   const selection = () => activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : player().hand[selected];
   const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : targetSide(0,R.info(selection()))===0;
   const wait = ms => new Promise(resolve=>setTimeout(resolve,fast ? 25 : ms));
@@ -4306,8 +4523,8 @@ function bindUnitPreview(board,preview,faceForSlot) {
       const c = card && R.info(card);
       const trigger = !side && R.isApt(card) && R.isExploit(selection());
       const label = `${side?"Enemy":"Your"} lane ${lane+1}`+(card?`, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}`:", empty");
-      const ready = !side && !busy && c?.mobility && R.moveTargets(game,side,lane).length>0;
-      const usable = !busy && !side && c?.ability && R.activateTargets(game,side,lane).length>0;
+      const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
+      const usable = !busy && !side && !tutorial && c?.ability && R.activateTargets(game,side,lane).length>0;
       const status = [c?.defender && "Defender", c?.aggressive && "Aggressive",
         card?.sleeping && "Summoning sickness · Can defend only", card?.moved && "Already moved",
         ready && "Select to move · Mobility "+c.mobility,
@@ -4370,6 +4587,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
   function message(text) {
     clearTimeout(timer);
     const card=selection();
+    if (tutorial) return guide(card,text);
     const levelOnly=R.canDiscard(game,0,selected) ?
       `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
     $("#prompt").innerHTML = (text || turnPrompt(card)) + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
@@ -4394,6 +4612,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
     document.body.classList.toggle("rogue",theme==="rogue");
     $("#home").classList.toggle("linked",R.swarmSize(p)>=3);
     $('nav [data-action="builder"]').disabled=busy;
+    $("#tutorial").disabled=busy;
     $("#turn").innerHTML = `TURN <strong>${String(game.turn).padStart(2,"0")}</strong>`;
     drawBoard();
     $("#actions").classList.toggle("busy",busy);
@@ -4404,7 +4623,9 @@ function bindUnitPreview(board,preview,faceForSlot) {
       ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
-      <button class="primary" data-action="${game.result?"settings":"end"}" ${game.result?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>${game.result?"New match":busy?"Resolving":"End turn"} ${icon("next")}</button>`;
+      <button class="primary" data-action="${game.result?(tutorial?"graduation":"settings"):"end"}"
+        ${game.result?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>
+        ${game.result?(tutorial?"Results":"New match"):busy?"Resolving":"End turn"} ${icon("next")}</button>`;
     $("#hand").innerHTML=p.hand.map((card,index)=>cardFace(card,{
       index,selected:selected===index,draggable:!busy && p.plays>0
     })).join("");
@@ -4414,6 +4635,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
   }
   function select(i,drag=false) {
     if (busy) return;
+    if (tutorial && i>=0 && !tutorial.canSelect(player().hand[i])) return remind();
     if (i>=0 && (!player().plays || game.result)) return inspect(player().hand[i]);
     if (i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
@@ -4434,6 +4656,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
   const motion=battleMotion({cell,cardFace:fullCard,enabled:movingEffects});
   reduced.addEventListener("change",()=>motion.reset());
   function chooseMover(from) {
+    if (tutorial && tutorial.step().from!==from) return remind();
     moving=from;
     // Update in place so starting a drag keeps its source element.
     const lanes=valid();
@@ -4463,6 +4686,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
     else beep(c.attack?180:700,.35,c.attack?45:85,"triangle");
   }
   function levelOnly() {
+    if (tutorial && tutorial.step().type!=="level") return remind();
     const card=selection();
     if (busy || !R.discardToLevel(game,0,selected)) return;
     const settle=motion.take(selected);
@@ -4479,6 +4703,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
     beep(760,.2,280);
   }
   function chooseAbility(lane) {
+    if (tutorial) return remind();
     select(-1);
     activating=lane;
     drawBoard(); message(); beep(650);
@@ -4576,7 +4801,8 @@ function bindUnitPreview(board,preview,faceForSlot) {
     await wait(520);
     if (token!==generation) return;
     let readUntil=0;
-    for (const action of R.computerPlan(game)) {
+    const plan=tutorial ? tutorial.opponentPlan() : R.computerPlan(game);
+    for (const action of plan) {
       if (action.type==="battle") {
         await battle(token);
       } else {
@@ -4613,7 +4839,11 @@ function bindUnitPreview(board,preview,faceForSlot) {
     if (motion.fadeCasts()) await wait(240);
     if (token!==generation) return;
     motion.hideCast();
-    if (!game.result) R.endTurn(game);
+    if (!game.result) finishTurn();
+  }
+  function finishTurn() {
+    if (tutorial) tutorial.endTurn();
+    else R.endTurn(game);
   }
   async function battle(token) {
     message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
@@ -4635,6 +4865,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
   }
   async function advance(endTurn) {
     if (busy || game.result || (!endTurn && game.combatDone)) return;
+    if (tutorial && tutorial.step().type!==(endTurn?"end":"battle")) return remind();
     const token=++generation;
     busy=true; selected=moving=activating=-1;
     render();
@@ -4648,7 +4879,7 @@ function bindUnitPreview(board,preview,faceForSlot) {
         await wait(320);
         if (token!==generation) return;
       }
-      R.endTurn(game);
+      finishTurn();
       render();
       motion.deal();
       await vexTurn(token);
@@ -4785,7 +5016,95 @@ function bindUnitPreview(board,preview,faceForSlot) {
     render(); save();
     if (game.result) outcome();
   }
+  // Practice is isolated from the saved match. Invalidate pending animation
+  // callbacks even if the player leaves in the middle of Vex-9's turn.
+  function switchPractice(session) {
+    generation++;
+    motion.reset();
+    if (dialog.open) dialog.close();
+    tutorial=session;
+    document.body.classList.toggle("training",!!session);
+    busy=false;
+    selected=moving=activating=-1;
+    setMatch(session ? session.game : pausedMatch);
+    render();
+  }
+  function beginTutorial() {
+    if (!tutorial) {
+      if (busy) return;
+      pausedMatch=game;
+    }
+    switchPractice(createPugTutorial(R));
+    motion.deal();
+  }
+  function exitTutorial() {
+    switchPractice(null);
+    pausedMatch=null;
+  }
+  function remind() {
+    $(".lesson-step").textContent="Follow the gold highlight";
+    if (movingEffects()) $("#prompt").animate([{opacity:.6},{opacity:1}],220);
+  }
+  const chapters=["Hold the line","The forbidden cheese","Battle brunch","Time your attack","The final zoomies"];
+  function guide(card,text) {
+    const done=!!game.result;
+    const number=player().turn-game.active;
+    const hint=!busy && !done ? tutorial.step(card) : null;
+    const title=hint ? (card ? hint.aim : hint.title) :
+      done ? "The sofa is ours!" : text || (game.active ? "VEX-9 is deploying…" : "Resolving battle…");
+    const detail=hint ? (card ? hint.detail : hint.why) :
+      done ? "Sir Snorts requests your presence at the victory ceremony." :
+      game.active ? "Watch VEX-9’s cards and targets. Both sides fight in each battle." : "Units in open lanes hit the opposing core.";
+    const progress=chapters.map((_,i)=>`<i class="${i<number?"lit":""}"></i>`).join("");
+    const levelButton=card && hint?.type==="level" ?
+      `<button data-action="level" aria-keyshortcuts="D">Discard to Lv. ${card.level+1}</button>` : "";
+    $("#prompt").innerHTML=`
+      <div class="coach">${cardArt({id:R.decks[R.PUG_DECK].ids[0],level:done?3:1})}</div>
+      <div class="lesson-copy">
+        <div class="lesson-step">${progress} ${number}/${chapters.length} · ${chapters[number-1]}</div>
+        <strong>${title}</strong>
+        <div>${detail}</div>
+      </div>
+      ${levelButton}
+      ${card?'<button data-action="cancel">Cancel</button>':""}`;
+
+    for (const el of document.querySelectorAll(".guided")) {
+      el.classList.remove("guided");
+      el.removeAttribute("aria-describedby");
+    }
+    function mark(el) {
+      el.classList.add("guided");
+      el.setAttribute("aria-describedby","prompt");
+      const rect=el.getBoundingClientRect();
+      if (rect.top<0 || rect.bottom>innerHeight) el.scrollIntoView({block:"nearest"});
+    }
+    for (const action of ["battle","end"]) {
+      const button=$(`#actions [data-action="${action}"]`);
+      if (button) button.disabled=hint?.type!==action;
+    }
+    if (!hint) return;
+    if (levelButton) mark($('#prompt [data-action="level"]'));
+    else if (card) mark(cell(friendly()?0:1,hint.lane));
+    else if (hint.type==="move") mark(cell(0,hint.from));
+    else if (hint.id!==undefined) {
+      player().hand.forEach((c,i)=>{
+        if (tutorial.canSelect(c)) mark($(`#hand [data-card="${i}"]`));
+      });
+    } else mark($(`#actions [data-action="${hint.type}"]`));
+  }
+  function graduation() {
+    show("graduation","Tutorial complete",`
+      <div class="medal">${leader(R.PUG_DECK)}</div>
+      <h3>The sofa is ours!</h3>
+      <p>You won in five turns with ${R.info(player().discard.at(-1)).name} as your final spell. Sir Snorts awards you the Order of the Golden Biscuit.</p>
+      <p>You practiced against a scripted opponent. In a regular match, the hands shuffle and VEX-9 chooses its own moves.</p>
+      <button class="primary" data-action="practice">${icon("paw")} Set up a Snort Squad match</button>
+      <button class="quiet" data-action="leave">Return to my match</button>
+      <button class="quiet" data-action="restart">Replay tutorial</button>`);
+    beep(400,.6,1100);
+  }
   function outcome() {
+    if (tutorial) return graduation();
     const title=game.result;
     const copy=title==="Victory"?"You destroyed Vex-9’s core.":title==="Draw"?"Both cores went offline.":"Vex-9 destroyed your core.";
     const report = {Victory:"Vex-9 surrendered. The pugs accepted payment in cheese.",Defeat:"The pugs have retreated to the sofa. Everyone still gets a biscuit.",Draw:"Both cores went offline. Someone chewed the cable."};
@@ -4801,6 +5120,8 @@ function bindUnitPreview(board,preview,faceForSlot) {
   }
   function help() {
     show("help","How to play",`
+      ${!tutorial && !busy ? `<button class="lesson-link" data-action="tutorial"><span class="thumb">${leader(R.PUG_DECK)}</span>
+        <span><b>Play the Snort Squad tutorial</b>Five guided turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
       <h3>Destroy Vex-9’s core</h3>
       <p>Both cores start at 60 health. Vex-9 opens with one card play and a battle. Then you alternate turns. Each player gets two card plays and one battle on their own turn. The other player cannot interrupt.</p>
       <h3>Play up to two cards</h3>
@@ -4864,6 +5185,10 @@ function bindUnitPreview(board,preview,faceForSlot) {
     if (busy) return;
     const side=Number(el.dataset.side), lane=Number(el.dataset.lane);
     const u=game.players[side].board[lane];
+    if (tutorial && selection() && !el.classList.contains("target")) {
+      if (!side && moving===lane) return select(-1);
+      return remind();
+    }
     if (activating>=0) {
       const from=activating;
       if (!side && from===lane) return select(-1);
@@ -4895,6 +5220,8 @@ function bindUnitPreview(board,preview,faceForSlot) {
     } else use(lane);
   }
   const actions={
+    tutorial:beginTutorial,restart:beginTutorial,leave:exitTutorial,graduation,
+    practice:()=>{exitTutorial();settings(R.PUG_DECK);},
     help,log,level:levelOnly,settings:()=>settings(),start,builder:openBuilder,pet,
     close:()=>dialog.close(),cancel:()=>select(-1),inspect:()=>inspect(selection()),
     audio:()=>{sound=!sound;put("sound",sound);audioIcon();beep();},
