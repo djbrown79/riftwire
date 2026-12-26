@@ -100,6 +100,38 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .slot.target:hover,.profile.target:hover,.slot.occupied:hover{transform:translateY(-.4rem);filter:brightness(1.24) drop-shadow(0 0 .8rem #4fddff65)}
 .art,.ls-stage,.ls-gun:before{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%}
 .art{width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1;overflow:hidden}
+/* Level 3 artwork. The original, still .art remains visible without motion.
+   Phase offsets keep neighboring cards from firing in unison. */
+.card-fx,.fx-part,.card-fx svg{position:absolute;inset:0;pointer-events:none}
+.fx-part{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%}
+.card-fx{display:none;--phase:var(--idle);--period:4.8s}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .card-fx{display:block}
+}
+.card-fx svg{width:100%;height:100%;overflow:visible;fill:none;stroke:none;stroke-linecap:round}
+.card-fx .fx-move{
+  animation-duration:var(--period);animation-iteration-count:infinite;
+  animation-delay:calc(var(--phase) + var(--lag,0s))}
+.arrive .card-fx{--phase:-2.13s}
+.fx-turn{animation-name:fx-turn;animation-timing-function:linear}
+.fx-burst{animation-name:fx-burst}
+.fx-gleam{animation-name:fx-gleam}
+.fx-wave{animation-name:fx-wave}
+.fx-trace{animation-name:fx-trace;stroke-dasharray:.32 1.04}
+@keyframes fx-turn{to{transform:rotate(360deg)}}
+@keyframes fx-burst{
+  0%,41%,68%,100%{opacity:0;transform:scale(.4)}
+  49%,52%{opacity:1;transform:scale(1.12)}
+  63%{opacity:.1;transform:scale(1.56)}}
+@keyframes fx-gleam{
+  0%,27%,72%,100%{opacity:0;transform:scale(.15)}
+  47%,52%{opacity:1;transform:scale(1.3,1)}}
+@keyframes fx-wave{
+  0%,46%{opacity:0;transform:scale(.2)}
+  50%{opacity:.97}
+  71%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes fx-trace{0%,25%{stroke-dashoffset:.34}59%,100%{stroke-dashoffset:-1.01}}
+
 /* Longshot III. Keep the original sprite underneath for reduced motion.
    A single clock synchronizes acquisition, charge, fire and recovery. */
 .ls-stage,.ls-gun,.ls-gun:before,.ls-stage svg{position:absolute;inset:0;pointer-events:none}
@@ -497,40 +529,8 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .file-actions button{height:6rem}
   #play-deck,#save-deck{height:8rem;padding:0 3.5rem}
 }
-
-/* Street Circuit III. The original, still .art remains visible without motion.
-   Phase offsets keep neighboring cards from firing in unison. */
-.street-fx,.fx-part,.street-fx svg{position:absolute;inset:0;pointer-events:none}
-.fx-part{background-image:var(--sheet);background-position:var(--x) var(--y);background-size:300% 300%}
-.street-fx{display:none;--phase:var(--idle);--period:4.8s}
-@media(prefers-reduced-motion:no-preference){
-  body:not(.quick) .street-fx{display:block}
-}
-.street-fx svg{width:100%;height:100%;overflow:visible;fill:none;stroke:none;stroke-linecap:round}
-.street-fx .fx-move{
-  animation-duration:var(--period);animation-iteration-count:infinite;
-  animation-delay:calc(var(--phase) + var(--lag,0s))}
-.arrive .street-fx{--phase:-2.13s}
-.fx-turn{animation-name:fx-turn;animation-timing-function:linear}
-.fx-burst{animation-name:fx-burst}
-.fx-gleam{animation-name:fx-gleam}
-.fx-wave{animation-name:fx-wave}
-.fx-trace{animation-name:fx-trace;stroke-dasharray:.32 1.04}
-@keyframes fx-turn{to{transform:rotate(360deg)}}
-@keyframes fx-burst{
-  0%,41%,68%,100%{opacity:0;transform:scale(.4)}
-  49%,52%{opacity:1;transform:scale(1.12)}
-  63%{opacity:.1;transform:scale(1.56)}}
-@keyframes fx-gleam{
-  0%,27%,72%,100%{opacity:0;transform:scale(.15)}
-  47%,52%{opacity:1;transform:scale(1.3,1)}}
-@keyframes fx-wave{
-  0%,46%{opacity:0;transform:scale(.2)}
-  50%{opacity:.97}
-  71%,100%{opacity:0;transform:scale(2.4)}}
-@keyframes fx-trace{0%,25%{stroke-dashoffset:.34}59%,100%{stroke-dashoffset:-1.01}}
-
-/* Direct strike. The blade follows the lead arm through the slash. */
+</style>
+  <style>/* Direct strike. The blade follows the lead arm through the slash. */
 .blade-arm{animation-name:blade-draw;transform-origin:53% 52%}
 .blade-slash{animation-name:blade-cut}
 @keyframes blade-draw{0%,20%,79%,100%{transform:none}44%{transform:rotate(5deg)}51%{transform:rotate(-6deg)}}
@@ -696,10 +696,232 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   48%,57%{opacity:1;transform:none}67%,100%{opacity:0;transform:translateY(-60px)}}
 @keyframes ronin-return{0%,42%{stroke-dashoffset:.65}58%,100%{stroke-dashoffset:-1}}
 </style>
+  <style>/* The Snort Squad III. Time the main event at mid-cycle, like Street Circuit. */
+.pug-fx .fx-move{animation-fill-mode:backwards}
+/* Leave headroom for the goggles and the expanding nose bubble. */
+.card .art:has(.turbo-tater,.nap-captain){top:0}
+
+/* The sovereign rallies his subjects with both ceremonial ducks. */
+.snorts-sun{animation-name:snorts-sun}
+.duck-left,.duck-right{animation-name:duck-salute;transform-origin:28% 53%;--tilt:-15deg}
+.duck-right{transform-origin:84% 55%;--tilt:15deg}
+.duck-call{animation-name:duck-call}
+@keyframes snorts-sun{
+  0%,84%,100%{opacity:0;transform:scale(.6) rotate(-11deg)}
+  38%{opacity:.63;transform:scale(1.33) rotate(9deg)}
+  61%{opacity:.18;transform:scale(.95) rotate(15deg)}}
+@keyframes duck-salute{
+  0%,39%,75%,100%{transform:none}
+  47%{transform:scale(1.23,.8)}
+  53%{transform:translateY(-1%) rotate(var(--tilt)) scale(1.27)}
+  64%{transform:scale(1.15,.95)}}
+@keyframes duck-call{
+  0%,48%{opacity:0;transform:scale(.52)}
+  53%{opacity:1}70%,100%{transform:translateX(60px) scale(1.7);opacity:0}}
+
+/* Fire both croissants. The butter takes a ballistic trajectory. */
+.loaf-left,.loaf-right{animation-name:loaf-kick;transform-origin:50% 35%}
+.loaf-left{--lag:-.95s}
+.loaf-right{--lag:-.43s;transform-origin:71% 37%}
+.loaf-fire{animation-name:loaf-fire}
+.loaf-smoke{animation-name:loaf-smoke}
+.loaf-crumbs{animation-name:loaf-crumbs}
+.loaf-butter{animation-name:loaf-butter}
+.loaf-round{animation-name:loaf-round;stroke-dasharray:.32 1.1}
+@keyframes loaf-kick{
+  0%,46%,61%,100%{transform:none}
+  50%{transform:translate(-3%,1.5%) rotate(-3deg)}}
+@keyframes loaf-fire{
+  0%,46%,60%,100%{transform:scale(.12);opacity:0}
+  50%{transform:scale(1.42);opacity:1}}
+@keyframes loaf-smoke{
+  0%,49%{transform:scale(.15);opacity:0}
+  53%{opacity:.95}67%,100%{transform:translate(46px,-12px) scale(1.9);opacity:0}}
+@keyframes loaf-round{0%,46%{stroke-dashoffset:.34}54%,100%{stroke-dashoffset:-1.03}}
+@keyframes loaf-crumbs{
+  0%,48%{opacity:0;transform:scale(.02)}
+  52%{opacity:1}74%,100%{transform:translateY(73px) scale(2.1) rotate(55deg);opacity:0}}
+@keyframes loaf-butter{
+  0%,49%{opacity:0;transform:translate(172px,176px) scale(.1)}
+  54%{opacity:1;animation-timing-function:ease-out;transform:translate(202px,128px) rotate(45deg)}
+  65%{opacity:1;animation-timing-function:ease-in;transform:translate(277px,66px) rotate(215deg)}
+  83%,100%{opacity:0;transform:translate(437px,282px) rotate(560deg)}}
+
+/* Turbo Tater ignites three vacuum thrusters, then banks into the storm. */
+.tater-lift{animation-name:tater-lift;transform-origin:50% 55%}
+.tater-jet{animation-name:tater-jet}
+.tater-power{animation-name:tater-power}
+.tater-thunder{animation-name:tater-thunder}
+.tater-streak{animation-name:tater-streak}
+@keyframes tater-lift{
+  0%,19%,90%,100%{transform:none}
+  31%{transform:translateY(1%)}
+  51%{transform:translateY(-1.7%) rotate(-1.5deg)}
+  69%{transform:translateY(-1%) rotate(1deg)}}
+@keyframes tater-jet{
+  0%,19%,89%,100%{opacity:0;transform:scale(.37)}
+  38%,64%{opacity:.7;transform:scale(.87)}
+  51%{opacity:.94;transform:scale(1.12)}}
+@keyframes tater-thunder{0%,25%,49%,100%{opacity:0}33%{opacity:.96;filter:drop-shadow(0 0 8px cyan)}}
+@keyframes tater-power{0%,12%,75%,100%{opacity:0}27%,54%{opacity:1}}
+@keyframes tater-streak{
+  0%,26%{opacity:0;transform:translateY(-104px)}
+  33%,49%{opacity:.96}55%,100%{opacity:0;transform:translateY(495px)}}
+
+/* The sock vanishes into the clasp, leaving the throne unchallenged. */
+.sock-storm{animation-name:sock-storm}
+.sock-gate{animation-name:sock-gate}
+.sock-heist{animation-name:sock-heist}
+@keyframes sock-storm{0%,11%,38%,100%{opacity:0}21%{opacity:1;filter:drop-shadow(0 0 8px violet)}}
+@keyframes sock-gate{
+  0%,12%{opacity:0;transform:scale(.18) rotate(-230deg)}
+  42%{opacity:.86;transform:scale(.94) rotate(28deg)}
+  55%{opacity:1;transform:scale(.3) rotate(190deg)}
+  68%,100%{opacity:0;transform:scale(.09) rotate(271deg)}}
+@keyframes sock-heist{
+  0%,11%{opacity:0;transform:translate(462px,62px) rotate(50deg) scale(.83)}
+  22%{opacity:1;transform:translate(355px,111px) rotate(5deg)}
+  34%{transform:translate(293px,213px) rotate(-48deg) scale(1.03)}
+  46%{opacity:1;transform:translate(182px,200px) rotate(-220deg) scale(.73)}
+  54%,100%{opacity:0;transform:translate(176px,179px) rotate(-390deg) scale(.03)}}
+
+/* A snore of cosmic significance. */
+.nap-breathe{animation-name:nap-breathe;transform-origin:51% 41%}
+.nap-heart{animation-name:nap-heart}
+.nap-bubble{animation-name:nap-bubble}
+.nap-heal{animation-name:nap-heal}
+@keyframes nap-breathe{0%,61%,100%{transform:none}42%{transform:scale(1.045) translateY(-.5%)}}
+@keyframes nap-heart{0%,36%,88%,100%{opacity:0}61%{opacity:.96}}
+@keyframes nap-bubble{
+  0%,6%,51%,100%{opacity:0;transform:scale(0)}
+  18%{opacity:.85;transform:scale(.68)}
+  25%{transform:scale(.52)}
+  42%{transform:scale(.98) rotate(-8deg)}
+  48%{opacity:1;transform:scale(1.08) rotate(-3deg)}
+  50%{opacity:0;transform:scale(1.19)}}
+@keyframes nap-heal{
+  0%,47%{transform:scale(.1);opacity:0}
+  55%{transform:translateY(-25px);opacity:.96}
+  79%,100%{transform:translateY(-127px) scale(.65);opacity:0}}
+
+/* Pancakes turn edge-on halfway through their flight over the toque. */
+.chef-cast{animation-name:chef-cast;animation-timing-function:linear}
+.chef-flip{animation-name:chef-flip;animation-timing-function:linear}
+.chef-syrup{animation-name:chef-syrup}
+@keyframes chef-cast{
+  0%,14%{opacity:0;transform:translate(46px,209px) scale(.3)}
+  21%{opacity:1;transform:translate(67px,122px) scale(.78)}
+  28%{transform:translate(115px,67px)}
+  36%{transform:translate(206px,39px) scale(.87)}
+  44%{transform:translate(302px,65px)}
+  51%{opacity:1;transform:translate(359px,123px) scale(.92)}
+  60%,100%{opacity:0;transform:translate(374px,210px) scale(.32)}}
+@keyframes chef-flip{
+  0%,14%{transform:rotate(-32deg) scaleY(.4)}
+  22%{transform:rotate(-15deg) scaleY(1)}
+  32%{transform:rotate(0) scaleY(.15)}
+  41%{transform:rotate(19deg) scaleY(-1)}
+  50%{transform:rotate(28deg) scaleY(.15)}
+  60%,100%{transform:rotate(3deg) scaleY(.89)}}
+@keyframes chef-syrup{
+  0%,24%{opacity:0;transform:scale(.2)}
+  38%{opacity:1;transform:scale(.78,1.26)}
+  59%,100%{opacity:0;transform:translateY(127px) scale(.65,.47)}}
+
+/* The finger hovers for a beat before the boop breaks the sound barrier. */
+.boop-gauntlet{animation-name:boop-press}
+.boop-rift{animation-name:boop-rift}
+.boop-contact{animation-name:boop-contact}
+.boop-echo{animation-name:boop-echo}
+.boop-rays{animation-name:boop-rays}
+@keyframes boop-press{
+  0%,8%,86%,100%{transform:none}
+  33%,41%{transform:translate(15%,-3%)}
+  48%{transform:translate(-2%,.6%)}
+  56%{transform:translate(3%,-1%)}}
+@keyframes boop-rift{0%,7%,50%,100%{opacity:0}15%,45%{opacity:1}}
+@keyframes boop-contact{
+  0%,42%,71%,100%{transform:scale(.12);opacity:0}
+  49%{transform:scale(1.31);opacity:1}}
+@keyframes boop-echo{
+  0%,46%{transform:scale(.14);opacity:0}
+  49%{opacity:.98}
+  73%,100%{transform:scale(4.15);opacity:0}}
+@keyframes boop-rays{
+  0%,47%{transform:scale(.1);opacity:0}
+  51%{opacity:1}
+  61%,100%{transform:scale(1.99);opacity:0}}
+
+/* Foreshortened, tumbling bone-shaped meteors fan out over three infantry pugs. */
+.treat-portal{animation-name:treat-portal}
+.treat-drop{animation-name:treat-drop;animation-timing-function:ease-in}
+.treat-spin{animation-name:treat-spin;animation-timing-function:linear}
+.treat-guard{animation-name:treat-guard}
+@keyframes treat-portal{
+  0%,80%,100%{transform:scale(.3);opacity:.18}
+  31%,55%{transform:scale(1.13);opacity:.97}}
+@keyframes treat-drop{
+  0%,5%{opacity:0;transform:translateY(0) scale(.05)}
+  12%{opacity:1}29%{opacity:1;transform:translateY(136px) scale(.73)}
+  36%,100%{opacity:0;transform:translateY(221px) scale(1.07)}}
+@keyframes treat-spin{0%{transform:rotate(-90deg)}36%,100%{transform:rotate(121deg)}}
+@keyframes treat-guard{
+  0%,41%{opacity:0;transform:scale(.57)}
+  51%{opacity:.96;transform:scale(1)}
+  74%,100%{opacity:0;transform:scale(1.38)}}
+
+/* The commander stays perfectly composed as the city is evacuated. */
+.wind-cloud{animation-name:wind-cloud;transform-origin:51% 36%}
+.wind-critical{animation-name:wind-critical}
+.wind-eyes{animation-name:wind-eyes}
+.wind-shock{animation-name:wind-shock}
+.wind-debris{animation-name:wind-debris}
+.wind-cape{animation-name:wind-cape;stroke-dasharray:.23 1.2}
+.wind-paper{animation-name:wind-paper}
+@keyframes wind-cloud{
+  0%,18%,100%{transform:none}
+  43%{transform:scale(1.04,1.02)}
+  58%{transform:scale(1.23,1.08)}
+  79%{transform:scale(1.12,1.04)}}
+@keyframes wind-critical{
+  0%,18%,100%{opacity:.08;transform:scale(.34)}
+  46%{opacity:.99;transform:scale(.8)}
+  59%{opacity:.92;transform:scale(1.9)}
+  79%{opacity:.13;transform:scale(2.22)}}
+@keyframes wind-eyes{0%,18%,50%,100%{opacity:0}36%,42%{opacity:1}}
+@keyframes wind-shock{
+  0%,46%{opacity:0;transform:scale(.13)}
+  51%{opacity:1}68%,100%{opacity:0;transform:scale(3.5)}}
+@keyframes wind-debris{
+  0%,47%{opacity:0;transform:scale(.25)}
+  52%{opacity:1}72%,100%{opacity:0;transform:translateY(-208px) scale(1.7) rotate(217deg)}}
+@keyframes wind-cape{0%,49%{stroke-dashoffset:.3}63%,100%{stroke-dashoffset:-1.05}}
+@keyframes wind-paper{
+  0%,51%{opacity:0;transform:translate(99px,296px) scale(.15)}
+  59%{opacity:1;transform:translate(104px,203px) rotate(140deg) scale(.48)}
+  67%{transform:translate(32px,161px) rotate(306deg)}
+  81%,100%{opacity:1;transform:translate(-107px,92px) rotate(530deg) scale(1.42)}}
+</style>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
+      <radialGradient id="fx-gold">
+        <stop stop-color="#ffffed"/><stop offset=".22" stop-color="#fff9b3"/>
+        <stop offset=".62" stop-color="#ffbc35" stop-opacity=".57"/><stop offset="1" stop-color="#ff9212" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="fx-baked" x2=".18" y2="1">
+        <stop stop-color="#ffdc89"/><stop offset=".32" stop-color="#e69633"/>
+        <stop offset=".69" stop-color="#a9480a"/><stop offset="1" stop-color="#5d2405"/>
+      </linearGradient>
+      <linearGradient id="fx-wool">
+        <stop stop-color="#622451"/><stop offset=".32" stop-color="#ff569e"/>
+        <stop offset=".68" stop-color="#b01b5d"/><stop offset="1" stop-color="#4d0c42"/>
+      </linearGradient>
+      <radialGradient id="fx-bubble" cx=".37" cy=".3" r=".73">
+        <stop stop-color="#fff" stop-opacity=".08"/><stop offset=".62" stop-color="#60a3ff" stop-opacity=".22"/>
+        <stop offset=".87" stop-color="#91fbff" stop-opacity=".52"/><stop offset="1" stop-color="#ffe9fd"/>
+      </radialGradient>
       <radialGradient id="fx-light">
         <stop stop-color="white"/><stop offset=".2" stop-color="#fff" stop-opacity=".8"/>
         <stop offset="1" stop-color="#fff" stop-opacity="0"/>
@@ -1631,11 +1853,11 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
 
 // All paths and pivots use the original 418 by 418 sprite coordinates.
 // Build the markup once. Each copy has its own animation clock and no duplicate IDs.
-function streetEffects(longshot) {
+function cardLayers(deck) {
   const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join("");
   const svg = layers => `<svg viewBox="0 0 418 418">${layers}</svg>`;
   const scene = (name,phase,layers) =>
-    `<span class="street-fx ${name}" aria-hidden="true" style="--idle:${phase}s">${layers}</span>`;
+    `<span class="${deck}-fx card-fx ${name}" aria-hidden="true" style="--idle:${phase}s">${layers}</span>`;
   const at = (x,y,content,angle=0) => `<g transform="translate(${x} ${y}) rotate(${angle})">${content}</g>`;
   const group = (motion,content,delay=0) =>
     `<g class="fx-move ${motion}" style="--lag:${delay}s">${content}</g>`;
@@ -1652,7 +1874,16 @@ function streetEffects(longshot) {
     const poly=outline.split(" ").map(pair=>pair.split(",").map(n=>(n/418*100).toFixed(2)+"%").join(" ")).join(",");
     return `<span class="fx-part fx-move ${name}" style="clip-path:polygon(${poly})"></span>`;
   };
+  return {repeat,svg,scene,at,group,light,star,gleam,path,trace,ring,part};
+}
+if (typeof module !== "undefined") module.exports = cardLayers;
 
+</script>
+<script>
+"use strict";
+
+function streetEffects(longshot, layers) {
+  const {repeat,svg,scene,at,group,light,star,gleam,path,trace,ring,part} = layers;
   const blade = scene("neon-blade",-1.25,
     part("blade-arm","43,244 67,234 75,214 111,221 144,188 174,187 193,218 227,196 240,214 195,245 145,271 132,289 181,313 418,397 418,418 303,418 118,326 83,331 39,290")+
     svg(
@@ -1841,6 +2072,151 @@ if (typeof module !== "undefined") module.exports = streetEffects;
 <script>
 "use strict";
 
+// The Snort Squad, level III. Keep the paintings underneath each effect.
+function pugEffects(layers) {
+  const {repeat,svg,scene,at,group,light,star,gleam,path,trace,ring,part} = layers;
+  const halo = (r,color) => group("fx-wave",ring(r,color,4));
+  const spark = (r,color,delay=0) => group("fx-burst",light(r,color)+star,delay);
+
+  // Each rubber duck receives the imperial signal and broadcasts it outwards.
+  const snorts = scene("sir-snorts",-1.12,
+    svg(at(216,68,group("snorts-sun",repeat(13,i=>
+      at(0,0,'<path fill="#ffe89c" d="M-1-51 -12-224 10-224 3-56Z"/>',i*14-84))))+
+      gleam(226,53,"gold",-.88,-8)+
+      trace("M170 67Q94 46 45 134Q24 185 113 201","#ffc34e",7,-.52)+
+      trace("M269 66Q358 53 396 140Q421 202 353 212","#ffc34e",7,-.42)+
+      at(113,204,spark(62,"gold"))+at(351,210,spark(62,"gold",.12)))+
+    part("duck-left","90,204 104,199 104,190 110,182 120,180 129,186 136,188 136,194 128,196 127,200 139,207 138,216 129,221 103,221 91,215")+
+    part("duck-right","330,217 341,206 340,197 345,189 353,188 362,194 363,201 357,208 374,213 372,226 345,230 332,225")+
+    svg([[-1,116,203],[1,352,211]].map(([dir,x,y])=>
+      at(x,y,`<g transform="scale(${dir} 1)">`+repeat(3,i=>group("duck-call",
+        path("M19-25Q46-1 19 23","#ffed98",5),i*.14))+'</g>')).join("")+
+      gleam(202,233,"gold",1.08,20)));
+
+  // Both pastry barrels recoil. The return round cracks the crust and ejects butter.
+  const loaf = scene("loaf-tank",-1.92,
+    part("loaf-left","183,135 193,102 222,77 251,66 283,70 303,64 320,73 309,101 276,137 237,159 201,154")+
+    part("loaf-right","273,155 291,124 329,104 366,103 392,101 401,113 383,137 340,173 303,176")+
+    svg([[309,78,-.95],[393,113,-.43]].map(([x,y,t])=>at(x,y,
+      group("loaf-fire",light(84,"plasma")+'<path d="M-4 1 65-22 44-6 163-1 32 12 56 23Z" fill="#fff8a1"/>',t)+
+      group("loaf-smoke",ring(28,"#ffe6ac",5),t),-27)).join("")+
+      trace("M-20 75 171 172","#ff671e",12,-.18,"loaf-round")+
+      trace("M171 172 -14 273","#ffc053",9,.16,"loaf-round")+
+      at(171,172,spark(99,"gold")+group("loaf-crumbs",repeat(15,i=>at(0,0,
+        `<path d="M-6 -${41+i%4*18}l7 -13 6 11 -8 8Z" fill="${i%2?"#ffdb83":"#d28030"}" stroke="#643111" stroke-width="2"/>`,i*24))))+
+      group("loaf-butter",'<path d="M-20-10 19-10 23 9 -18 13Z" fill="#ffdf5d" stroke="#a04e0b" stroke-width="3"/><path fill="#fff6ad" d="M-20-10 19-10 24 1 -13 5Z"/>')));
+
+  // Vacuum cleaner on afterburner. The hull rises before the sky streaks past.
+  const turbo = scene("turbo-tater",-.65,
+    svg(group("tater-thunder",path("M95 5 69 52 49 56 54 84 12 123 45 109 23 156 9 207M318 0 357 52 345 59 397 102 383 95 414 152","#b9f9ff",5))+
+      repeat(9,i=>at([23,47,91,124,163,329,353,391,405][i],0,
+        group("tater-streak",path("M0 -55v"+(42+i%4*28),"#a6faff",i%3+2),i*.15-.68),11)))+
+    part("tater-lift","18,278 26,239 67,204 102,186 117,149 132,122 146,104 164,86 197,66 188,36 206,19 245,8 272,12 302,30 310,68 296,100 304,139 313,193 356,216 386,248 391,291 378,314 299,342 94,336 34,311")+
+    svg([[97,296],[206,280],[297,297]].map(([x,y],i)=>at(x,y,
+      group("tater-jet",'<path fill="#51eaff" opacity=".62" d="M-25 5Q0-8 24 4L12 82 9 43 -3 139 -21 36Z"/><path fill="#f1ffff" d="M-13 0Q0-5 15 0L3 85Z"/>'+light(i===1?65:44,"ion")),16)).join("")+
+      trace("M39 249Q144 183 345 226","#5dfcff",9,-.92)+
+      gleam(251,20,"ion",.14,-13)+at(267,125,group("tater-power",light(43,"ion")))));
+
+  // A single striped sock crosses the event horizon at the royal clasp.
+  const sock = `<path fill="url(#fx-wool)" stroke="#300d38" stroke-width="3" d="M-21-51H20V5Q23 20 9 28L-26 49C-48 62-64 31-44 20L-21 5Z"/>
+    <path fill="#f5dae9" d="M-22-49H20V-39H-22ZM-21-26H20V-14H-21ZM-21-2H20L20 9H-26L-21 5ZM-39 16l17 30 -10 6 -18-29Z"/>
+    <path stroke="#fff1dd" stroke-width="2" opacity=".55" d="M-13-47V6L-45 31M-8-47V5"/> `;
+  const goblin = scene("sock-goblin",-2.87,svg(
+    group("sock-storm",path("M15 0 40 45 24 77 43 70 10 134M342 0 392 59 372 51 405 122","#eeceff",5))+
+    at(176,179,group("sock-gate",light(116,"void")+ring(68,"#e787ff",5,"66 16 11 12")+
+      '<path d="M-72 5C-14-148 135-21 32 35S-47-53 2-4" stroke="#fff3ff" stroke-width="4"/>'))+
+    trace("M426 59C345 212 211 94 176 179","#c178ff",6,-.53)+
+    group("sock-heist",sock)+
+    at(176,179,spark(82,"void",.16))+gleam(222,55,"void",1.1,-10)
+  ));
+
+  // A long inhale, a single expanding nose bubble, then a healing shockwave.
+  const captain = scene("nap-captain",-1.62,
+    part("nap-breathe","140,103 154,77 196,44 234,35 277,42 298,69 309,104 328,117 317,132 291,122 269,130 259,155 214,184 162,142")+
+    svg(at(214,155,group("nap-heart",light(56,"gold")))+
+      at(199,78,group("nap-bubble",
+        '<circle cx="-29" cy="-28" r="41" fill="url(#fx-bubble)" stroke="#fff7ef" stroke-width="2"/><path d="M-58-39Q-52-55-39-57" stroke="white" stroke-width="6"/><circle cx="-28" cy="-58" r="3" fill="white"/>'))+
+      at(165,49,halo(73,"#a1edff"))+
+      repeat(5,i=>at([74,142,213,285,345][i],i%2?180:222,group("nap-heal",
+        light(43,"ion")+'<path fill="#e4fff8" stroke="#76ffe9" stroke-width="2" d="M-5-16H5V-5H16V5H5V16H-5V5H-16V-5H-5Z"/>',i*.08)))+
+      gleam(211,155,"ion",.66)
+    ));
+
+  // Cast iron, maple syrup and a perfectly synchronized three-pancake volley.
+  const pancake = `<ellipse rx="48" ry="27" cy="6" fill="#77340c" stroke="#ffca54" stroke-width="3"/>
+    <ellipse rx="48" ry="26" fill="url(#fx-baked)" stroke="#fff5b9" stroke-width="3"/>
+    <ellipse rx="38" ry="20" fill="none" stroke="#ffbf44" stroke-width="2" stroke-dasharray="6 3 21 9"/>
+    <path d="M-23-2Q4-17 26-6L18 16 6 13 -9 18Z" fill="#994110"/>
+    <path d="M-17-6 4-12 17 0 -6 6Z" fill="#fff3a4" stroke="#ffcc35" stroke-width="2"/>`;
+  const chef = scene("chef-waffles",-2.06,svg(
+    at(211,86,'<g transform="scale(1 .36)">'+group("fx-turn",ring(137,"#fff1b6",5,"102 48 36 88"))+'</g>')+
+    trace("M54 207Q6-11 211 40T363 205","#ffb02d",10,-.35)+
+    at(48,200,spark(61,"gold",-1.38))+at(372,209,spark(73,"gold",.65))+
+    repeat(3,i=>group("chef-cast",group("chef-flip",pancake,i*.49),i*.49))+
+    repeat(4,i=>at(i%2?369-i*5:36+i*8,194,group("chef-syrup",
+      '<path d="M0 0Q12 29 5 63Q1 82-5 61T0 0Z" stroke="#ffe388" stroke-width="2" fill="#dd7c13"/>',i*.38)))
+  ));
+
+  // The gauntlet pulls back, pauses, and delivers one impeccably measured boop.
+  const boop = scene("boop",-1.53,
+    svg(group("boop-rift",
+      '<path d="M245 131 278 115 312 105 418 49V170L340 154 281 153Z" fill="#9e2163"/>'+
+      path("M250 134 305 96 300 105 337 103 365 57M250 134 294 151 316 139 363 168 350 149 419 176","#ff9fe8",6)+
+      at(303,132,light(114,"void"))))+
+    part("boop-gauntlet","257,135 264,126 292,119 296,114 322,109 324,102 368,85 371,78 410,64 418,63 418,158 387,155 375,158 350,151 327,152 316,148 296,150 275,146")+
+    svg(at(254,134,
+      group("boop-contact",light(140,"void")+star)+
+      repeat(3,i=>group("boop-echo",ring(75,"#ffd2ff",i===0?7:4),i*.14))+
+      group("boop-rays",repeat(12,i=>at(0,0,'<path fill="#fff5fc" d="M-4 -40 0-145 5-38Z"/>',30*i))))+
+      trace("M252 133 205 166 227 171 160 230 203 224 140 335","#ff69c2",10,.58)+
+      trace("M258 131 336 208 319 206 361 259 340 253 400 355","#ff62d8",10,.58)
+    ));
+
+  // Biscuits fall out of the golden portal, then the entire pack gains protection.
+  const biscuit = `<path stroke="#ffec95" stroke-width="3" fill="url(#fx-baked)"
+    d="M-19-9C-22-29-52-18-40 0C-53 18-23 28-19 9H19C25 29 52 18 40 0C52-20 23-28 19-9Z"/>
+    <path d="M-16-5H16M-30-10L-34-8M29-10L34-8" stroke="#ffcb61" stroke-width="3"/>
+    <path d="M-13 2H13" stroke="#763412" stroke-width="4" stroke-dasharray=".1 8"/>`;
+  const treats = scene("treat-storm",-.86,svg(
+    at(248,34,'<g transform="scale(1 .57)">'+group("fx-turn",ring(119,"#ffdb69",5,"49 22 13 37"))+'</g>'+
+      group("treat-portal",light(106,"gold"))+
+      repeat(7,i=>at(0,0,group("treat-drop",
+        '<path fill="#ff9e18" opacity=".73" d="M-20 0 0-143 9-43 15-73 21 0Z"/><path fill="#fff5a6" d="M-7 0 0-117 10 0Z"/>'+
+        light(51,"gold")+group("treat-spin",biscuit,i*.32),i*.32),[49,-43,26,-23,67,-62,7][i])))+
+    [[70,263],[214,221],[361,274]].map(([x,y],i)=>at(x,y,
+      group("treat-guard",'<path d="M-69 12A70 70 0 0 1 69 12" stroke="#ffdd79" stroke-width="7"/>'+
+      '<path d="M-59 2A60 60 0 0 1 59 2" stroke="white" stroke-width="2"/>',i===1?.26:.56))).join("")
+  ));
+
+  // The mushroom cloud and pressure front move behind a separate foreground
+  // silhouette. The general never breaks stride or acknowledges the incident.
+  const wind = scene("last-wind",-1.34,
+    part("wind-cloud","45,83 60,37 93,0 338,0 370,35 383,85 357,123 313,142 270,141 304,188 152,191 171,143 110,143 58,118")+
+    svg(at(215,153,group("wind-critical",light(181,"toxic")))+
+      group("wind-eyes",at(161,42,light(38,"toxic")+star,-7)+at(283,45,light(38,"toxic")+star,7))+
+      trace("M174 114 91 158 110 150 59 208 19 182 33 217 -6 286","#c0ff28",9,.17)+
+      trace("M276 115 344 187 356 171 333 234 393 216 410 254","#c0ff28",8,.13)+
+      at(213,197,'<g transform="scale(1 .45)">'+group("wind-shock",ring(106,"#e9ffac",11)+ring(89,"#98f61d",6))+'</g>')+
+      repeat(9,i=>at(210,186,group("wind-debris",
+        '<path fill="#100f25" stroke="#cff75c" stroke-width="1" d="M-3-34 6-50 13-34 1-20Z"/>',i*.05),i*24-96)))+
+    part("wind-general","0,418 12,310 61,268 111,245 158,206 182,193 173,174 191,162 248,161 274,173 265,200 286,230 307,281 306,418")+
+    svg(group("wind-cape",path("M158 209Q87 257 13 294M148 221Q106 277 30 307","#ff5253",3)))+
+    svg(group("wind-paper",'<path d="M-24-17 3-23 24-15 18 18 -3 14 -29 21Z" fill="#dbddba" stroke="#131620" stroke-width="2"/>'+
+      path("M-17-10 2-14 16-8M-18-3 1-7M-20 4 0 0 M4 2 13 4","#41443a",3)))
+  );
+
+  return {
+    "Sir Snorts":snorts, "Loaf Tank":loaf, "Turbo Tater":turbo, "Sock Goblin":goblin,
+    "Nap Captain":captain, "Chef Waffles":chef, "Boop!":boop,
+    "Treat Storm":treats, "The Last Wind":wind
+  };
+}
+if (typeof module !== "undefined") module.exports = pugEffects;
+
+</script>
+<script>
+"use strict";
+
 (() => {
   const R = Riftwire, $ = s=>document.querySelector(s);
   const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -1897,7 +2273,10 @@ if (typeof module !== "undefined") module.exports = streetEffects;
     const y = added<0 ? Math.floor(i%9/3) : added%3;
     return `<span class="art" style="--sheet:var(--grid-${sheet});--x:${x*50}%;--y:${y*50}%">${layers}</span>`;
   }
-  const effects = streetEffects($("#longshot-fx").innerHTML);
+  const effects = {
+    ...streetEffects($("#longshot-fx").innerHTML, cardLayers("street")),
+    ...pugEffects(cardLayers("pug"))
+  };
   const cardArt = card => art(card.id+2,card.level,
     card.level===3 ? effects[R.catalog[card.id].name] : "");
   const level = card => `<span class="level l${card.level}" title="Level ${card.level}">${icon("upgrade")}${card.level}</span>`;
