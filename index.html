@@ -27,7 +27,7 @@ button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset
 svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}
 svg.solid,.brand svg{stroke:none}
 .symbols{position:absolute;width:0;height:0}
-header,nav,nav button,.brand,.turn,.prompt,.prompt span,.stack,.primary,.modal-top,.unit-stats,.stat,.profile-name,.rank,.plays,.kind,.level,.deck-option,.evolve{display:flex;align-items:center}
+header,nav,nav button,.brand,.turn,.prompt,.prompt span,.stack,.primary,.modal-top,.unit-stats,.stat,.profile-name,.rank,.plays,.kind,.level,.evolve{display:flex;align-items:center}
 header{height:7.2rem;border-bottom:1px solid #313449;background:#060914e8;justify-content:space-between;padding:0 3.4rem;position:relative}
 .brand{color:var(--cyan);gap:.9rem}
 .brand svg{width:4.5rem;height:4.3rem;filter:drop-shadow(0 0 1rem #00ddff38)}
@@ -318,13 +318,19 @@ body:has(> dialog[open]) main :is(.card-fx,.ls-stage),
 .arrive{z-index:1}
 .zapped{animation:flash .35s}
 #effects .combat-fx{position:absolute;z-index:1}
-.slot.engaged{z-index:2;filter:drop-shadow(0 0 .9rem color-mix(in srgb,var(--team) 45%,transparent))}
+#effects .health-change{position:absolute;z-index:4;color:var(--glow);font:700 max(4.4rem,26px)/1 var(--hud);
+  white-space:nowrap;text-align:center;paint-order:stroke fill;-webkit-text-stroke:.15em #070a14;
+  text-shadow:0 .09em .1em #000,0 0 .4em color-mix(in srgb,var(--glow) 48%,transparent)}
+#effects .health-change small{display:block;color:#ffda85;font-size:.54em;-webkit-text-stroke:.2em #070a14}
+.slot.engaged{z-index:3;overflow:visible;filter:drop-shadow(0 .8rem .65rem #000a) drop-shadow(0 0 .9rem color-mix(in srgb,var(--team) 55%,transparent))}
+.slot.engaged:before{content:"";position:absolute;inset:0;clip-path:var(--cut);
+  background:color-mix(in srgb,var(--team) 10%,#060b18);border:1px solid var(--line)}
 dialog{box-sizing:border-box;color:var(--white);background:linear-gradient(135deg,#121e34,#090f20 80%);width:max-content;min-width:min(42rem,95vw);max-width:96vw;max-height:92dvh;padding:0;border:1px solid #405676;border-top:2px solid var(--cyan);box-shadow:0 2rem 12rem black;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#030715ca;backdrop-filter:blur(6px)}
 .modal-top{justify-content:space-between;padding:2rem 2.6rem 1.6rem;border-bottom:1px solid #33435b;gap:2rem}
 .modal-top button{color:#c5d7eb;display:flex;padding:.5rem;font-size:2rem}
-h2,h3,.deck-option b{font-family:var(--hud);font-weight:700}
+h2,h3{font-family:var(--hud);font-weight:700}
 h2{font-size:2.6rem;margin:0}
 h3{margin:.7em 0 .4em;color:var(--cyan);letter-spacing:.05em;font-size:1.7rem}
 #content{padding:1.5rem 2.6rem 2.6rem;overflow:auto;line-height:1.45;font-size:1.75rem;scrollbar-color:#465671 #0c1120}
@@ -346,7 +352,7 @@ p svg:last-child{color:#ff5577}
 .current{filter:drop-shadow(0 0 .8rem #3deaff44)}
 .pile-grid{display:grid;grid-template-columns:repeat(4,17rem);gap:1.4rem}
 .pile-grid .card:hover{filter:brightness(1.18)}
-.switch,.deck-option,.difficulty{display:flex;align-items:center;gap:1.2rem;padding:1rem 0;cursor:pointer}
+.switch{display:flex;align-items:center;gap:1.2rem;padding:1rem 0;cursor:pointer}
 .soundtrack,.music-level{display:flex;align-items:center;gap:1rem;padding:.7rem 0 1rem}
 .soundtrack{justify-content:space-between;border-top:1px solid #314561;margin-top:.5rem;padding-top:1.4rem;font:700 1em var(--hud)}
 .soundtrack button{display:flex;align-items:center;gap:.5rem;color:var(--cyan)}
@@ -354,11 +360,7 @@ p svg:last-child{color:#ff5577}
 .music-level input{flex:1;min-width:8rem;width:12rem;accent-color:var(--cyan);cursor:pointer}
 .music-level output{width:3em;text-align:right;font:700 1em var(--hud);color:var(--cyan)}
 input{width:2rem;height:2rem;accent-color:var(--cyan)}
-.deck-option{border:1px solid #445672;width:100%;padding:.8rem;text-align:left;margin-bottom:.9rem;color:#becde4;font-size:1.6rem}
-.deck-option b{font-size:1.8rem;color:white}
-.deck-option[aria-pressed=true]{border-color:var(--cyan);background:#24b8ff16}
 .thumb{width:5.2rem;height:5.2rem;position:relative;display:block;isolation:isolate}
-.difficulty{justify-content:space-between}
 select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
 .event{display:grid;grid-template-columns:4rem 7rem 1fr;gap:1rem;border-bottom:1px solid #ffffff15;padding:1rem 0;width:48rem}
 .event span:first-child{color:#9daec8}
@@ -451,7 +453,7 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   #content{font-size:2.6rem;padding:1.75rem}
   .modal-top h2{font-size:3.6rem}
   .modal-top button{font-size:3.2rem}
-  .deck-option,.deck-option b,.fine,h3,.primary{font-size:2.4rem}
+  .fine,h3,.primary{font-size:2.4rem}
   .evolve{flex-wrap:wrap;justify-content:center}
   .pile-grid{grid-template-columns:repeat(2,20rem);justify-content:center}
   .event{width:55rem;grid-template-columns:5rem 9rem 1fr}
@@ -459,15 +461,11 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Deck library and editor */
-nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(--cyan)}
-.deck-label,.deck-label button,#builder-title,.breakdown,.deck-buttons,.file-actions,
+nav [data-action="builder"] svg,#builder-title svg{color:var(--cyan)}
+#builder-title,.breakdown,.deck-buttons,.file-actions,
 .tools,.tools label,.filters,.quantity,.deck-row,#play-deck{display:flex;align-items:center}
-.deck-label,.breakdown,.file-actions,.tools,.quantity{justify-content:space-between}
-.deck-label{margin-bottom:1rem}
-.deck-label button{gap:.45rem;font:700 1.6rem var(--hud)}
-.deck-options{max-height:36vh;overflow:auto;width:42rem;max-width:80vw;padding-right:.6rem}
-.deck-option .thumb{flex:none}
-.deck-option b,dialog p{overflow-wrap:anywhere}
+.breakdown,.file-actions,.tools,.quantity{justify-content:space-between}
+dialog p{overflow-wrap:anywhere}
 #builder{width:116rem;height:79rem;max-height:94dvh;max-width:96vw;
   background:linear-gradient(115deg,#101b31,#080f1f 60%);font-size:1.65rem}
 #builder-title{gap:1.1rem;margin-right:auto}
@@ -484,8 +482,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 .tools label{color:var(--muted);gap:1rem}
 .filters button,.builder-tabs button{padding:.75rem .8rem;color:#b2c0d7;font:700 1.6rem var(--hud);
   border-bottom:2px solid #30405b}
-.filters [data-filter="rogue"],.rogue-option b,.quip.fragment{color:#ff9de6}
-.rogue-option:not([aria-pressed=true]){border-color:#934b92;background:#ed20ba10}
+.filters [data-filter="rogue"],.quip.fragment{color:#ff9de6}
 .rogue{--cyan:#ff8ada;background:
   radial-gradient(ellipse at 50% 48%,transparent 20%,#090419d6 79%),
   repeating-linear-gradient(90deg,#da55ff0c 0 1px,transparent 1px 4rem),
@@ -503,8 +500,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .rogue .brand:after{content:"ROGUE AGENT";border-left:1px solid #863567;padding-left:1.5rem;
     margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
 }
-.filters [data-filter="swarm"],.swarm-option b,.quip.signal{color:#7effc0}
-.swarm-option:not([aria-pressed=true]){border-color:#398f7c;background:#20ed9810}
+.filters [data-filter="swarm"],.quip.signal{color:#7effc0}
 .chorus{--cyan:#64ffc1;background-color:#012d28;background-blend-mode:normal,normal,screen}
 .chorus header{background:#051515ef;border-color:#236754}
 .chorus .friendly .empty svg{width:3.4rem;height:3.4rem}
@@ -519,8 +515,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .chorus .brand:after{content:"CHORUS PRIME";border-left:1px solid #35876e;padding-left:1.5rem;
     margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
 }
-.filters [data-filter="pugs"],.pug-option b,.quip,#snorts{color:#ffcd80}
-.pug-option:not([aria-pressed="true"]){border-color:#956939;background:#ffb4480d}
+.filters [data-filter="pugs"],.quip,#snorts{color:#ffcd80}
 .quip{width:17rem;line-height:1.25;font-size:1.5rem;margin-top:1rem}
 .evolve{align-items:flex-start}
 .pet{display:flex;align-items:center;gap:2rem;margin:2rem 0}
@@ -625,7 +620,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .quantity button,.deck-row .quantity button{height:7rem;width:8rem;font-size:3.4rem}
   .composition{padding:2.4rem}
   #deck-name{height:7rem}
-  .deck-row,.deck-row .quantity,.file-actions,#deck-status,.quantity,.breakdown,.empty-list,.empty-list b,#play-deck,.deck-label button{font-size:2.5rem}
+  .deck-row,.deck-row .quantity,.file-actions,#deck-status,.quantity,.breakdown,.empty-list,.empty-list b,#play-deck{font-size:2.5rem}
   .deck-row .thumb{width:7rem;height:7rem}
   .file-actions button{height:6rem}
   #play-deck,#save-deck{height:8rem;padding:0 3.5rem}
@@ -665,7 +660,6 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 }
 @keyframes release-spell{to{opacity:0;transform:translateY(-1.5rem) scale(.91)}}
 @keyframes lock-on{from{opacity:0;transform:rotate(-110deg) scale(1.85)}55%{opacity:1;transform:rotate(0deg) scale(.9)}to{transform:rotate(45deg)}}
-#effects > .stat-delta{white-space:pre;text-align:center;font-size:2rem;line-height:1.1;padding:.45rem .65rem;background:#060a19db;border-radius:.5rem}
 #effects .shock,#effects .spark,#effects .pulse-line{position:absolute;z-index:2;background:white;
   box-shadow:0 0 .6rem var(--glow),0 0 1.6rem var(--glow)}
 #effects .pulse-line{height:.32rem;transform-origin:left center;background:linear-gradient(90deg,transparent,var(--glow) 35%,white)}
@@ -2002,8 +1996,121 @@ dialog[data-view="graduation"]{border-top-color:var(--gold);text-align:center}
   #content .lesson-link{font-size:2.4rem}
 }
 </style>
+  <style>/* Match selection */
+.choosing :is(#turn,nav [data-action="log"],nav [data-action="quit"]),
+.training nav [data-action="quit"]{display:none}
+nav [data-action="quit"]{color:#ffa8b9;border-left:1px solid #384059;padding-left:1.6rem}
+nav [data-action="quit"]:hover{color:white}
+:not(.choosing)>header .turn{position:static;transform:none}
+#deck-groups:not([hidden]){display:flex;gap:1.4em;margin:0 .2em .9em;border-bottom:1px solid #3a4862}
+#deck-groups button{font:700 1.02em var(--hud);color:#abb9cd;padding:.3em .25em .6em;border-bottom:2px solid transparent}
+#deck-groups button[aria-pressed=true]{color:var(--cyan);border-color:currentColor}
+#intro{width:min(92vw,1280px,155vh);padding:clamp(18px,4vh,54px) 0;
+  font-size:clamp(15px,min(1.32vw,2.04vh),21px)}
+.intro-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1.35em}
+#intro-title{display:flex;align-items:center;gap:.52em;margin:0;outline:0;
+  font:700 2.3em/1.15 var(--hud);letter-spacing:-.03em}
+#intro-title:before{content:"";width:.55em;height:.74em;margin-left:.18em;transform:skew(-19deg);
+  background:linear-gradient(90deg,var(--cyan) 42%,transparent 42% 62%,#20a9b7 62% 88%,transparent 88%)}
+.intro-heading button:not([hidden]){display:flex;gap:.75em;align-items:center;padding:.65em 1em;
+  color:var(--gold);background:#201b1cdb;border:1px solid #aa783b;font:700 1em var(--hud)}
+.intro-heading button:hover{background:#402d20}
+.intro-heading button span{color:#f2e7dc;overflow-wrap:anywhere;font:500 .9em Barlow,sans-serif}
+.match-setup{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(18em,1fr);gap:2em;align-items:start}
+#deck-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;
+  max-height:72vh;padding:3px;overflow-y:auto;scrollbar-color:#44667d #0e1728}
+.deck-tile{position:relative;isolation:isolate;aspect-ratio:.82;overflow:hidden;
+  background:#111c30;clip-path:var(--cut);text-align:left}
+.deck-tile .art{transition:transform .25s ease-out}
+.deck-tile:before,.deck-tile:after{content:"";position:absolute;inset:0;pointer-events:none}
+.deck-tile:before{background:linear-gradient(180deg,transparent 44%,#03071a33 58%,#060b19 84%)}
+.deck-tile:after{border:1px solid #526078;
+  background:linear-gradient(45deg,transparent calc(100% - .97rem),#526078 0)}
+.deck-tile b{position:absolute;left:.72em;right:.35em;bottom:.75em;font:700 1.14em/1.15 var(--hud);overflow-wrap:anywhere}
+.deck-tile:hover .art{transform:scale(1.045)}
+.deck-tile:hover:after{border-color:#afc9e8}
+.deck-tile[aria-pressed=true]{color:var(--cyan)}
+.deck-tile[aria-pressed=true]:after{border:2px solid var(--cyan);
+  background:linear-gradient(45deg,transparent calc(100% - 1.08rem),var(--cyan) 0);
+  box-shadow:inset 0 0 1.2em #38f6ff40}
+.deck-tile[aria-pressed=true] b:before{content:"✓";position:absolute;bottom:calc(100% + .5em);display:grid;place-items:center;
+  color:#021722;background:var(--cyan);font:700 .8em/1 var(--hud);width:1.45em;height:1.45em;border-radius:50%}
+.deck-tile:focus-visible:after{border:3px dashed white}
+.match-panel{background:#0b1325f5;border:1px solid #35445d;box-shadow:0 1em 3em #0004}
+.rival{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  height:6.5em;padding:0 1.35em;border-bottom:1px solid #90435b;background:#230f23}
+.rival .art{width:68%;left:auto;right:0;top:50%;transform:translateY(-50%);
+  mask-image:linear-gradient(90deg,transparent,#000 48%)}
+.rival:before{content:"";position:absolute;inset:0;z-index:-1;
+  background:repeating-linear-gradient(transparent 0 3px,#15081d40 3px 4px)}
+.rival span,.match-options h2{display:block;margin:0;color:#9cacc5;font:700 .82em var(--hud);
+  letter-spacing:.13em;text-transform:uppercase}
+.rival span{color:#ff7890}
+.rival strong{font:900 2em Orbitron,sans-serif}
+.match-options{padding:1.2em 1.35em 1.35em}
+#difficulty{display:grid;grid-template-columns:1fr 1.3fr 1.15fr;margin:.6em 0;gap:.35em}
+#difficulty button{font:700 .94em var(--hud);color:#c8d5ee;background:#141e33;border:1px solid #3a4862;padding:.65em 0}
+#difficulty button:hover{border-color:var(--cyan)}
+#difficulty [aria-pressed=true]{background:#10323f;border-color:var(--cyan);color:var(--cyan)}
+.match-options p{font-size:.96em;line-height:1.3;color:#bfcae0;margin:.36em 0;min-height:2.6em}
+#deck-summary{border-top:1px solid #314057;margin:1em 0 1.3em;padding-top:1em}
+#deck-summary strong{display:block;font:700 1.42em/1.1 var(--hud);margin-top:.35em;overflow-wrap:anywhere}
+#deck-summary div{display:flex;align-items:center;gap:.45em;font-size:.88em;margin-top:.7em;color:#edeeff}
+#deck-summary svg{color:#87a6c5}
+#deck-summary svg+svg{margin-left:.8em}
+#intro .primary{width:100%;min-height:2.9em;font-size:1.18em}
+#intro .primary:hover{background:#a0fff6}
+#intro .primary:focus-visible{outline-offset:-5px;outline-color:#10172a}
+@media(min-aspect-ratio:11/10) and (max-aspect-ratio:17/10){
+  nav [data-action="log"] span,nav [data-action="help"] span{display:none}
+}
+@media(max-width:1000px),(max-aspect-ratio:11/10){
+  #intro{width:94vw;font-size:clamp(14px,1.95vw,19px);max-width:820px}
+  .match-setup{grid-template-columns:1fr;gap:1.3em}
+  #deck-grid{max-height:53vh;gap:.75em}
+  .match-panel{display:flex;align-items:stretch}
+  .rival{width:23%;flex:none;height:auto;align-items:end;padding:1em;border:0}
+  .rival .art{width:100%;top:0;transform:none;mask-image:linear-gradient(black 55%,transparent)}
+  .rival strong{font-size:1.5em}
+  .match-options{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 1.2em;padding:1em}
+  #deck-summary{border:0;padding:0;margin:0;grid-area:1/2/4/3}
+  #intro .primary{grid-column:1/-1;margin-top:.8em}
+}
+@media(max-width:700px){
+  .intro-heading{margin-bottom:.8em;gap:.7em}
+  #intro-title{font-size:1.75em}
+  .intro-heading button:not([hidden]){font-size:.94em;width:100%;justify-content:space-between}
+  #deck-grid{grid-template-columns:1fr 1fr;gap:.55em;max-height:45vh}
+  .deck-tile{aspect-ratio:auto;min-height:clamp(64px,9vh,96px)}
+  .deck-tile .art{width:55%;top:50%;translate:0 -50%;mask-image:linear-gradient(90deg,black 55%,transparent)}
+  .deck-tile:before{background:none}
+  .deck-tile b{position:static;margin:0 4% 0 48%;display:block;font-size:1.04em}
+  .deck-tile[aria-pressed=true] b:before{bottom:.35em;left:.35em}
+  .match-panel{display:block}
+  .rival{height:3.7em;width:100%;padding:.5em 1em;align-items:center}
+  .rival span{display:inline;margin-right:1em}
+  .rival .art{width:47%;top:50%;transform:translateY(-50%);mask-image:linear-gradient(90deg,transparent,black 52%)}
+  .match-options{display:block;padding:.8em 1em 1em}
+  #deck-summary{margin-top:.7em;padding-top:.7em;border-top:1px solid #314057}
+  #deck-summary strong{font-size:1.2em;margin:0}
+  #deck-summary div,#deck-summary h2{display:none}
+  .match-options p{min-height:0;margin:.3em 0 0}
+  #difficulty button{min-height:42px;font-size:1em}
+  #intro .primary{margin-top:.65em}
+  .match-setup{gap:.8em}
+  body:not(.choosing) .brand span{font-size:2.1rem}
+  body:not(.choosing) nav{gap:1.18rem}
+  nav [data-action="quit"]{padding:.65rem 0 .65rem 1rem}
+  nav [data-action="quit"] svg{display:none}
+  body:not(.choosing) #tutorial span{display:none}
+  body:not(.choosing) #tutorial svg{display:block}
+}
+@media(prefers-reduced-motion:reduce){
+  .deck-tile .art{transition:none}
+}
+</style>
 </head>
-<body>
+<body class="choosing">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <radialGradient id="fx-jade">
@@ -2176,11 +2283,41 @@ dialog[data-view="graduation"]{border-top-color:var(--gold);text-align:center}
         </svg>
       </button>
       <button data-action="audio" id="audio"></button>
-      <button data-action="settings" title="Settings and new match" aria-label="Settings and new match"><svg><use href="#gear"/></svg></button>
+      <button data-action="settings" title="Settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+      <button data-action="quit" title="End this match and return to deck selection">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H4v18h6M9 12h12m-5-5 5 5-5 5"/></svg> Quit
+      </button>
       <button data-action="leave" class="lesson-only">Exit tutorial</button>
     </nav>
   </header>
-  <main>
+  <main id="intro" aria-labelledby="intro-title">
+    <div class="intro-heading">
+      <h1 id="intro-title" tabindex="-1">Choose your deck</h1>
+      <button data-action="resume" hidden></button>
+    </div>
+    <div class="match-setup">
+      <div class="deck-library">
+        <div id="deck-groups" role="group" aria-label="Deck collection" hidden>
+          <button data-group="starter">Starter decks</button>
+          <button data-group="custom">My decks</button>
+        </div>
+        <div id="deck-grid" role="group" aria-label="Your decks"></div>
+      </div>
+      <section class="match-panel" aria-label="Match setup">
+        <div class="rival">
+          <div><span>Opponent</span><strong>VEX-9</strong></div>
+        </div>
+        <div class="match-options">
+          <h2 id="difficulty-title">Difficulty</h2>
+          <div id="difficulty" role="group" aria-labelledby="difficulty-title"></div>
+          <p id="opponent-tactics" aria-live="polite"></p>
+          <div id="deck-summary" aria-live="polite"></div>
+          <button class="primary" data-action="start">Start game <svg class="solid"><use href="#next"/></svg></button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <main id="match" hidden>
     <section class="arena" aria-label="Battlefield">
       <div class="profiles" id="profiles"></div>
       <div class="board">
@@ -2919,11 +3056,12 @@ const Riftwire = (() => {
     const [a,b] = g.players;
     if (!a.hp || !b.hp) g.result = a.hp === b.hp ? "Draw" : a.hp ? "Victory" : "Defeat";
   }
-  function core(g,side,delta) {
+  function core(g,side,delta,events) {
     const p = g.players[side];
     const before = p.hp;
     p.hp = Math.max(0,Math.min(MAX_HP,p.hp+delta));
     const change = p.hp-before;
+    if (change) events?.health?.push({side,lane:LANES,delta:change});
     if (change) note(g,side,`Core ${change<0 ? "lost" : "recovered"} ${Math.abs(change)} health.`);
   }
   const neighbors = lane => [lane-1,lane+1];
@@ -2949,6 +3087,7 @@ const Riftwire = (() => {
     const p = g.players[side], u = p.board[lane];
     if (!u || !damage) return;
     const c = info(u);
+    events.health?.push({side,lane,delta:-Math.min(u.hp,damage)});
     u.hp -= damage;
     if (u.hp <= 0) {
       p.board[lane] = null;
@@ -2963,7 +3102,7 @@ const Riftwire = (() => {
   // Finish all simultaneous hits before awarding survival bonuses or healing.
   function resolveDeaths(g,events,healing=[0,0]) {
     for (const {side,card} of events.deaths) {
-      if (card.skill==="burst") core(g,1-side,-card.value);
+      if (card.skill==="burst") core(g,1-side,-card.value,events);
       if (card.skill==="ashes") healing[side]+=card.value;
       for (const [lane,u] of g.players[side].board.entries()) {
         if (!u) continue;
@@ -2974,7 +3113,7 @@ const Riftwire = (() => {
         }
       }
     }
-    healing.forEach((n,i)=>{ if (n && g.players[i].hp) core(g,i,n); });
+    healing.forEach((n,i)=>{ if (n && g.players[i].hp) core(g,i,n,events); });
   }
   function castOnAlly(g,side,lane,c,events) {
     const p = g.players[side], ally = p.board[lane], n = c.value;
@@ -3001,7 +3140,7 @@ const Riftwire = (() => {
       case "detonate":
         hit(g,side,lane,ally.hp,events);
         hit(g,1-side,lane,n,events);
-        core(g,1-side,-n);
+        core(g,1-side,-n,events);
         break;
       case "upgrade": {
         // Preserve existing buffs and wounds. No replay of deploy effects.
@@ -3024,8 +3163,8 @@ const Riftwire = (() => {
       active.push(name);
       switch (skill) {
         case "crown":
-          core(g,1-side,-n);
-          core(g,side,n);
+          core(g,1-side,-n,events);
+          core(g,side,n,events);
           break;
         case "echo": u.atk+=n; break;
         case "bloom":
@@ -3071,10 +3210,10 @@ const Riftwire = (() => {
       return true;
     });
   }
-  function activate(g,side,from,lane,effects) {
+  function activate(g,side,from,lane,effects,health) {
     if (!activateTargets(g,side,from).includes(lane)) return false;
     const p=g.players[side], enemy=g.players[1-side], u=p.board[from];
-    const c=info(u), events={deaths:[],effects}, n=u.level;
+    const c=info(u), events={deaths:[],effects,health}, n=u.level;
     u.activated=true;
     note(g,side,c.name+" activated · "+(c.ability==="bloom"?"both flanks":"lane "+(lane+1))+". "+c.activation);
     switch (c.ability) {
@@ -3108,9 +3247,9 @@ const Riftwire = (() => {
         for (const other of p.board) if (isPug(other) && other!==u) boost(other,c.value);
         break;
       case "steal": stealAttack(u,enemy.board[lane],c.value); break;
-      case "strike": core(g,1-side,-c.value); break;
-      case "heal": core(g,side,c.value); break;
-      case "cost": core(g,side,-c.value); break;
+      case "strike": core(g,1-side,-c.value,events); break;
+      case "heal": core(g,side,c.value,events); break;
+      case "cost": core(g,side,-c.value,events); break;
       case "snipe": hit(g,1-side,lane,c.value,events); break;
       case "drool":
         for (const n of neighbors(lane)) weaken(enemy.board[n],c.value);
@@ -3138,7 +3277,7 @@ const Riftwire = (() => {
     } else if (c.skill==="blackout") {
       for (const target of swarmSize(p)>=3 ? enemy.board : [enemy.board[lane]]) weaken(target,c.value);
     } else if (lane===LANES) {
-      core(g,1-side,-spellDamage(c,p));
+      core(g,1-side,-spellDamage(c,p),events);
     } else if (c.skill==="lock") {
       for (const l of [lane,...neighbors(lane)]) weaken(enemy.board[l],c.value);
     } else {
@@ -3147,7 +3286,7 @@ const Riftwire = (() => {
         for (const l of [lane,...neighbors(lane)]) weaken(enemy.board[l],Math.ceil(c.value/2));
       }
       hit(g,1-side,lane,spellDamage(c,p),events);
-      if (c.skill==="drain") core(g,side,c.value);
+      if (c.skill==="drain") core(g,side,c.value,events);
       if (c.target==="blast") {
         for (const n of neighbors(lane)) hit(g,1-side,n,Math.ceil(c.value/2),events);
       }
@@ -3167,13 +3306,13 @@ const Riftwire = (() => {
       if (caster.skill==="brunch") for (const pup of pugs) boost(pup,caster.value);
     }
   }
-  function play(g,side,index,lane,effects) {
+  function play(g,side,index,lane,effects,health) {
     if (!targets(g,side,index).includes(lane)) return false;
     const p=g.players[side];
     const card=spend(p,index), c=info(card);
     if (side===0 && focusedPugs(g)) (g.pugPlays??=[]).push({id:card.id,level:card.level,rank:rankOf(p)});
     note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
-    const events={deaths:[],effects};
+    const events={deaths:[],effects,health};
     if (c.attack) deployUnit(g,side,lane,card,c,events);
     else castSpell(g,side,lane,c,events);
     if (isExploit(card)) triggerThreats(g,side,events);
@@ -3187,7 +3326,7 @@ const Riftwire = (() => {
     return Math.max(0,unit.atk+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
-  function combat(g,impacts,effects) {
+  function combat(g,impacts,effects,health) {
     // Combat spends neither a card play nor the rest of the turn. Keep this
     // on the match so a reload or End turn cannot fire a second combat.
     if (g.result || g.combatDone) return false;
@@ -3233,9 +3372,12 @@ const Riftwire = (() => {
         }
       });
     }
+    // The attack replay already accounts for strikes. Only record subsequent
+    // health changes here, including death effects that can cancel out healing.
+    events.health=health;
     resolveDeaths(g,events,healing);
     g.players.forEach((p,side)=>p.board.forEach((u,l)=>{
-      if (u && catalog[u.id].skill==="nap" && p.hp) core(g,side,info(u).value);
+      if (u && catalog[u.id].skill==="nap" && p.hp) core(g,side,info(u).value,events);
       const skill=u && catalog[u.id].skill;
       if (skill==="shelter" || skill==="screen") {
         for (const n of neighbors(l)) {
@@ -3569,12 +3711,12 @@ const Riftwire = (() => {
     }
     return plan;
   }
-  function applyAction(g,action,effects) {
-    if (action.type==="activate") return activate(g,g.active,action.from,action.lane,effects);
+  function applyAction(g,action,effects,health) {
+    if (action.type==="activate") return activate(g,g.active,action.from,action.lane,effects,health);
     if (action.type==="discard") return discardToLevel(g,g.active,action.index);
-    if (action.type==="battle") return combat(g,undefined,effects);
+    if (action.type==="battle") return combat(g,undefined,effects,health);
     if (action.type==="move") return move(g,g.active,action.from,action.to);
-    if (action.type==="play") return play(g,g.active,action.index,action.lane,effects);
+    if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health);
     return false;
   }
   return {create,deal,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,activate,activateTargets,
@@ -5200,93 +5342,132 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
 <script>
 "use strict";
 
-function combatViewport(fighters,cores,layer,density,mobile) {
-  // Only the particles need a bitmap. Keep the portraits and text at
-  // native resolution, and avoid clearing the entire phone on every frame.
+// Stretch the lift and pullback together, leaving the strike and recoil fast.
+const WINDUP_SCALE=1.2;
+
+function combatViewport(f,target,layer,density,mobile) {
+  // Only the particles need a bitmap. Limit it to the current swing.
   const ratio=Math.min(density,mobile?1.25:2);
-  const targets=fighters.filter(f=>f.coreDamage).map(f=>cores[1-f.side]);
-  const points=fighters.concat(targets);
-  const pad=Math.ceil(Math.max(...fighters.map(f=>Math.max(f.w,f.h)*1.15)));
-  const left=Math.max(0,Math.floor(Math.min(...points.map(p=>p.x)))-pad);
-  const top=Math.max(0,Math.floor(Math.min(...points.map(p=>p.y)))-pad);
-  const right=Math.min(layer.clientWidth,Math.ceil(Math.max(...points.map(p=>p.x)))+pad);
-  const bottom=Math.min(layer.clientHeight,Math.ceil(Math.max(...points.map(p=>p.y)))+pad);
-  const width=Math.max(1,right-left), height=Math.max(1,bottom-top);
-  return {left,top,width,height,ratio};
+  const pad=Math.ceil(Math.max(f.w,f.h)*1.15);
+  const left=Math.max(0,Math.floor(Math.min(f.x,target.x))-pad);
+  const top=Math.max(0,Math.floor(Math.min(f.y,target.y))-pad);
+  const right=Math.min(layer.clientWidth,Math.ceil(Math.max(f.x,target.x))+pad);
+  const bottom=Math.min(layer.clientHeight,Math.ceil(Math.max(f.y,target.y))+pad);
+  return {left,top,width:Math.max(1,right-left),height:Math.max(1,bottom-top),ratio};
 }
 
-if (typeof module!=="undefined") module.exports=combatViewport;
+// Keep the engine's simultaneous trades intact, even if a unit receives a
+// lethal hit before its turn in the replay. A guard only ever strikes back.
+function combatSequence(impacts,active,players) {
+  const swings=[];
+  for (const hit of impacts.slice().sort((a,b)=>a.lane-b.lane ||
+    Number(b.attacking)-Number(a.attacking) || Number(b.side===active)-Number(a.side===active)
+  )) {
+    const {side,lane,attacking,damage,coreDamage}=hit;
+    // A blocker can absorb the entire blow. Use the original board to
+    // distinguish that exchange from a direct attack through an empty lane.
+    if (players[1-side].board[lane]) swings.push({side,lane,attacking,damage,core:false});
+    if (coreDamage) swings.push({side,lane,attacking,damage:coreDamage,core:true});
+  }
+  return swings.map(swing=>{
+    const power=swing.damage/(swing.damage+8);
+    const guard=!swing.attacking;
+    const windup=Math.round(WINDUP_SCALE*((guard?110:155)+power*(guard?150:245)));
+    const pull=(guard ? .065 : .10)+power*(guard ? .17 : .30);
+    const contact=windup+(swing.core?230:120);
+    return {...swing,power,windup,pull,contact,duration:contact+(swing.core?325:255)};
+  });
+}
 
-// The rules have already resolved every lane. Use the pre-battle cards and
-// recorded contacts to stage one overlapping exchange, independent of the AI.
-function animateCombat(players,impacts,cell,layer,beep,mobile) {
+if (typeof module!=="undefined") module.exports={combatViewport,combatSequence,swingFrames};
+
+function combatBounds(el) {
+  const {left,top,width:w,height:h}=el.getBoundingClientRect();
+  return {x:left+w/2,y:top+h/2,w,h,el};
+}
+
+function aim(f) {
+  const dx=f.target.x-f.x, dy=f.target.y-f.y;
+  const distance=Math.hypot(dx,dy) || 1;
+  return {ux:dx/distance,uy:dy/distance,distance};
+}
+
+const coreDrive=f=>f.h*(.055+.075*f.power);
+
+// Aim in screen coordinates. Portraits sit beside the lanes on desktop
+// and above both rows on phones, so a core strike can go in any direction.
+function swingFrames(f,mobile) {
+  const {power,windup,contact,pull,duration,dir,core,w,h}=f;
+  const tilt=core ? 1 : (f.lane%2?-1:1)*dir;
+  const twist=(f.attacking?6:3)+power*14;
+  const lift=1.08+power*.12;
+  const pose=(ms,x,y,angle,size,light,easing="ease-out")=>({
+    transform:`translate(${x}px,${y}px) rotate(${angle*tilt}deg) scale(${size})`,
+    filter:mobile?"none":`brightness(${light})`,offset:ms/duration,easing
+  });
+  const frames=[pose(0,0,0,0,1,1)];
+  if (core) {
+    const {ux,uy,distance}=f.aim || aim(f);
+    // Turn the nearer short edge toward the portrait during wind-up. From
+    // release through follow-through the entire stroke stays on that axis.
+    const edge=uy>0 ? 1 : -1;
+    const angle=Math.atan2(-edge*ux,edge*uy)*180/Math.PI;
+    const thrust=(ms,travel,light,easing)=>pose(ms,ux*travel,uy*travel,angle,1,light,easing);
+    const reach=distance-h/2; // The leading edge meets the portrait center.
+    const drive=reach+coreDrive(f);
+    frames.push(
+      pose(85*WINDUP_SCALE,0,0,angle*.32,1.08,1.1,"ease-in-out"),
+      pose(windup,-ux*pull*h,-uy*pull*h,angle,lift,1.22,"cubic-bezier(.45,.03,.76,.6)"),
+      thrust(contact,reach,1.48),
+      thrust(contact+48,drive,1.3),
+      thrust(contact+78,drive,1.18,"cubic-bezier(.2,.68,.28,1)"),
+      pose(contact+270,-ux*h*.025,-uy*h*.025,0,1.015,1.04)
+    );
+  } else {
+    const reach=f.front-f.y;
+    frames.push(
+      pose(85*WINDUP_SCALE,0,dir*h*.045,-2,1.08,1.1,"ease-in-out"),
+      pose(windup,-pull*.45*tilt*w,-pull*dir*h,-twist,lift,1.22,"cubic-bezier(.58,0,.86,.36)"),
+      pose(contact,.035*tilt*w,reach,twist*.38,1.04,1.42),
+      pose(contact+36,.035*tilt*w,reach,twist*.38,1.04,1.22,"cubic-bezier(.16,.76,.3,1)"),
+      pose(contact+195,0,-.025*dir*h,-1,1.015,1.04)
+    );
+  }
+  frames.push(pose(duration,0,0,0,1,1));
+  return frames;
+}
+
+async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signal,onHit) {
   const canvas=document.createElement("canvas");
   canvas.className="combat-fx";
   const ctx=canvas.getContext("2d");
-  if (!ctx) return 0;
-  const bounds=el=>{
-    const {left,top,width:w,height:h}=el.getBoundingClientRect();
-    return {x:left+w/2,y:top+h/2,w,h};
-  };
-  const cores=players.map((_,i)=>{
-    const el=cell(i,Riftwire.LANES).querySelector(".portrait");
-    return {...bounds(el),el};
-  });
-  const lanes=[...new Set(impacts.map(e=>e.lane))];
   const ranged=new Set(["snipe","relay","uplink","crossfire","burst","dampen","boost","heal","flux","combo","prism","leech"]);
   const heavy=new Set(["rage","cost","grow","salvage","reclaim"]);
-  const fighters=impacts.map(e=>{
-    const u=players[e.side].board[e.lane], c=Riftwire.info(u);
-    const el=cell(e.side,e.lane);
-    const style=!e.attacking ? "guard" : c.rogue ? "data" : heavy.has(c.skill) ? "smash" :
+  const melee=f=>["blade","claw","smash","guard"].includes(f.style);
+  function fighter(hit) {
+    const {side,lane}=hit;
+    const c=Riftwire.info(players[side].board[lane]);
+    const style=!hit.attacking ? "guard" : c.rogue ? "data" : heavy.has(c.skill) ? "smash" :
       ranged.has(c.skill) || c.swarm ? "shot" : c.pug || c.skill==="pierce" ? "claw" : "blade";
-    return {...e,...bounds(el),el,style,dir:e.side?1:-1,
-      delay:lanes.indexOf(e.lane)*58, color:e.side?"#ff406e":"#38f6ff", accent:c.color};
-  });
-  const animations=[];
-  const contact=390, settle=640;
-  const lastDelay=(lanes.length-1)*58;
-  const melee=f=>f && ["blade","claw","smash"].includes(f.style);
-
-  const {left,top,width,height,ratio}=combatViewport(fighters,cores,layer,devicePixelRatio,mobile);
-  canvas.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
-  canvas.width=Math.ceil(width*ratio);
-  canvas.height=Math.ceil(height*ratio);
-  ctx.scale(canvas.width/width,canvas.height/height);
-  ctx.translate(-left,-top);
-
-  // Move the piece inside the stationary slot so all path coordinates stay
-  // anchored to the same lane, including on the stacked phone layout.
-  for (const f of fighters) {
-    f.foe=fighters.find(other=>other.lane===f.lane && other.side!==f.side);
-    const brace=f.style==="guard", close=melee(f) && f.foe;
-    const reach=close ? (melee(f.foe) ? .17 : .38) : brace ? .025 : .085;
-    f.front=f.y+f.dir*f.h*reach;
-    const tilt=(f.lane%2?-1:1)*f.dir;
-    const pose=(travel,angle,size,brightness,ms,easing="ease-out")=>({
-      transform:(mobile?"":"perspective(650px) ")+`translateY(${travel*f.dir*100}%) `+
-        (mobile?"":`rotateX(${travel*42*f.dir}deg) `)+`rotate(${angle*tilt}deg) scale(${size})`,
-      filter:mobile?"none":`brightness(${brightness})`, offset:ms/settle,easing
-    });
-    f.el.classList.add("engaged");
-    animations.push(f.el.querySelector(".piece").animate([
-      pose(0,0,1,1,0),
-      pose(brace?0:-.09,brace?0:-5,brace?1.04:.95,1.16,190,"cubic-bezier(.55,0,.88,.48)"),
-      pose(reach,close?5:0,close?1.08:1,1.25,contact),
-      pose(reach,close?5:0,close?1.08:1,1.48,contact+38),
-      pose(f.foe?-.065:-.02,f.foe?-4:0,.97,1,520),
-      pose(0,0,1,1,settle)
-    ],{duration:settle,delay:f.delay}));
+    const f={...hit,...combatBounds(cell(side,lane)),style,dir:side?1:-1,
+      color:side?"#ff406e":"#38f6ff",accent:c.color};
+    const dest=cell(1-side,hit.core ? Riftwire.LANES : lane);
+    f.target=combatBounds(hit.core ? dest.querySelector(".portrait") : dest);
+    f.aim=aim(f);
+    if (!hit.core) f.front=f.target.y-f.dir*f.h*(hit.attacking ? .62 : .73);
+    return f;
   }
-  for (const [side,core] of cores.entries()) {
-    const hit=fighters.find(f=>f.side!==side && f.coreDamage);
-    if (!hit) continue;
-    animations.push(core.el.animate([
-      {transform:"none"},{transform:"scale(.9) rotate(-4deg)",filter:"brightness(1.8)",offset:.12},
-      {transform:"scale(1.07) rotate(2deg)",offset:.5},{transform:"none"}
-    ],{duration:255,delay:hit.delay+contact+(hit.foe?135:0)}));
+
+  function prepareCanvas(f) {
+    const view=combatViewport(f,f.target,layer,devicePixelRatio,mobile);
+    const {left,top,width,height,ratio}=view;
+    canvas.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+    canvas.width=Math.ceil(width*ratio);
+    canvas.height=Math.ceil(height*ratio);
+    ctx.scale(canvas.width/width,canvas.height/height);
+    ctx.translate(-left,-top);
+    return view;
   }
-  layer.append(canvas);
   const clamp=n=>Math.min(1,Math.max(0,n));
   const tau=Math.PI*2;
   function stroke(color,width) {
@@ -5308,24 +5489,22 @@ function animateCombat(players,impacts,cell,layer,beep,mobile) {
     ctx.fillRect(x-r,y-r,r*2,r*2);
   }
   function charge(f,t) {
-    const p=t/280;
+    const p=t/f.windup;
     if (p<0 || p>1 || !f.attacking) return;
-    const y=f.y+f.dir*f.h*.29, r=f.w*(.36-.29*p);
+    const x=f.x+f.aim.ux*f.w*(.35-f.pull*p), y=f.y+f.aim.uy*f.h*(.35-f.pull*p);
+    const r=f.w*(.36-.29*p);
     ctx.globalAlpha=Math.sin(p*Math.PI);
     for (let i=0;i<3;i++) {
       const a=tau*i/3+p*2.6;
-      arc(f.x,y,r,f.color,f.w*.017,a,a+1.4);
-      flare(f.x+Math.cos(a)*r,y+Math.sin(a)*r,f.w*.07,f.accent);
+      arc(x,y,r,f.color,f.w*.017,a,a+1.4);
+      flare(x+Math.cos(a)*r,y+Math.sin(a)*r,f.w*.07,f.accent);
     }
-    flare(f.x,y,f.w*.24*p,f.color);
+    flare(x,y,f.w*.24*p,f.color);
   }
-  // Trace a moving segment of a quadratic arc. Open-lane shots first
-  // head up or down their own lane, then bend toward the core portrait.
-  function bolt(f,to,progress,core) {
+  function bolt(f,to,progress) {
     if (progress<=0 || progress>=1.35) return;
-    const w=f.w, sx=f.x, sy=f.y+f.dir*f.h*.27;
-    const bend=core ? f.dir*f.h*1.7 : 0;
-    const cx=sx+(core ? 0 : f.dir*w*.28), cy=core ? sy+bend : (sy+to.y)/2;
+    const w=f.w, sx=f.x, sy=f.y+f.dir*f.h*.32;
+    const cx=sx+f.dir*w*.28, cy=(sy+to.y)/2;
     const point=t=>{
       const s=1-t;
       return [s*s*sx+2*s*t*cx+t*t*to.x,s*s*sy+2*s*t*cy+t*t*to.y];
@@ -5354,9 +5533,9 @@ function animateCombat(players,impacts,cell,layer,beep,mobile) {
     }
   }
   function slash(f,t) {
-    const p=(t-contact+95)/330;
+    const p=(t-f.contact+95)/330;
     if (p<0 || p>=1) return;
-    const w=f.w, reach=f.foe.front-f.front;
+    const w=f.w, reach=f.target.y-f.front;
     ctx.save();
     ctx.translate(f.x,f.front);
     ctx.globalAlpha=clamp((1-p)*2.2);
@@ -5366,14 +5545,14 @@ function animateCombat(players,impacts,cell,layer,beep,mobile) {
       const sweep=clamp(p*2.5-i*.05);
       const end=reach*sweep;
       ctx.beginPath();
-      if (f.style==="smash") {
+      if (f.style==="smash" || f.style==="guard") {
         // Short, parallel shock fronts for a blunt impact.
         ctx.moveTo(x,0);
         ctx.lineTo(x+w*.044,end*.78);
         ctx.lineTo(x,end*(i===1?1.18:.98));
         ctx.lineTo(x-w*.044,end*.78);
       } else {
-        // Opposing swings cross, with a tapered edge and a bright tip.
+        // Leave a tapered edge and a bright tip across the target.
         ctx.moveTo(x-w*.44,0);
         ctx.quadraticCurveTo(x+w*.53*sweep,end*.48,x+w*.39,end*1.17);
         ctx.quadraticCurveTo(x+w*.18*sweep,end*.47,x-w*.44,0);
@@ -5402,11 +5581,11 @@ function animateCombat(players,impacts,cell,layer,beep,mobile) {
     }
     ctx.restore();
   }
-  function impact(f,point,t,core) {
+  function impact(f,point,t) {
     if (t<0 || t>335) return;
-    const p=t/335, power=clamp((core?f.coreDamage:f.damage)/14);
+    const p=t/335, power=clamp(f.damage/14);
     const w=f.w*(.72+.5*power), {x,y}=point;
-    const shock=core || f.style==="smash";
+    const shock=f.core || f.style==="smash";
     ctx.globalAlpha=(1-p)**2;
     flare(x,y,w*(shock ? .71 : .44),f.color);
     if (shock) {
@@ -5426,39 +5605,81 @@ function animateCombat(players,impacts,cell,layer,beep,mobile) {
     }
   }
 
-  const start=performance.now();
-  let fired=false,hit=false;
-  function frame(now) {
-    if (!canvas.isConnected) {
-      for (const a of animations) a.cancel();
-      return;
-    }
-    const elapsed=now-start;
-    if (elapsed>=lastDelay+860) return canvas.remove();
+  function draw(f,view,t) {
+    const {left,top,width,height}=view;
     ctx.clearRect(left,top,width,height);
     ctx.globalCompositeOperation=mobile?"source-over":"lighter";
-    for(const f of fighters) {
-      const t=elapsed-f.delay;
-      charge(f,t);
-      if (f.foe) {
-        const target={x:f.x,y:f.foe.front-f.dir*f.h*.12};
-        if (f.attacking && melee(f)) slash(f,t);
-        else if (f.damage) bolt(f,target,(t-210)/180,false);
-        if (!f.attacking || !f.foe.damage) shield(f,clamp((t-205)/410));
-        if (f.damage) impact(f,target,t-contact,false);
-      }
-      if (f.coreDamage) {
-        const core=cores[1-f.side], at=contact+(f.foe?135:0);
-        bolt(f,core,(t-at+245)/245,true);
-        impact(f,core,t-at,true);
-      }
+    charge(f,t);
+    if (f.core) {
+      impact(f,f.target,t-f.contact);
+      return;
     }
-    if (!fired && elapsed>=170) { fired=true; beep(620,.19,90,"sine"); }
-    if (!hit && elapsed>=contact) { hit=true; beep(175,.23,34,"triangle"); }
-    requestAnimationFrame(frame);
+    const target={x:f.target.x,y:f.target.y-f.dir*f.target.h*.22};
+    if (melee(f)) slash(f,t);
+    else if (f.damage) bolt(f,target,(t-f.windup)/120);
+    if (!f.damage || !f.attacking) shield(f,clamp((t-f.windup+80)/320));
+    if (f.damage) impact(f,target,t-f.contact);
   }
-  requestAnimationFrame(frame);
-  return settle+lastDelay;
+
+  function recoil(f) {
+    const {target}=f;
+    const el=f.core ? target.el : target.el.querySelector(".piece");
+    const kick=f.core ? coreDrive(f) : target.h*(.04+f.power*.1);
+    const offset=n=>`translate(${f.aim.ux*kick*n}px,${f.aim.uy*kick*n}px)`;
+    return el.animate([
+      {transform:"none"},
+      {transform:`${offset(1)} rotate(${f.dir*(2+f.power*4)}deg) scale(.92)`,offset:.22},
+      {transform:`${offset(-.28)} rotate(-2deg) scale(1.02)`,offset:.65},
+      {transform:"none"}
+    ],{duration:220,delay:f.contact});
+  }
+
+  // The moving card is the clock for its particles, damage and audio.
+  // Await its recovery before touching the next card, even in the same lane.
+  async function strike(f) {
+    const view=ctx && prepareCanvas(f);
+    f.el.classList.add("engaged");
+    const swing=f.el.querySelector(".piece").animate(swingFrames(f,mobile),f.duration);
+    const animations=[swing,recoil(f)];
+    const cancel=()=>animations.forEach(a=>a.cancel());
+    signal.addEventListener("abort",cancel,{once:true});
+    let frameId,launched=false,hit=false;
+    function frame() {
+      const t=swing.currentTime ?? 0;
+      if (ctx) draw(f,view,t);
+      if (!launched && t>=f.windup) {
+        launched=true;
+        beep(410+f.power*150,.1,150,"sine");
+      }
+      if (!hit && t>=f.contact) {
+        hit=true;
+        beep(220-f.power*120,.15,50,"triangle");
+        onHit(f);
+      }
+      frameId=requestAnimationFrame(frame);
+    }
+    frameId=requestAnimationFrame(frame);
+    try {
+      await swing.finished;
+    } catch (error) {
+      if (error.name!=="AbortError") throw error;
+    } finally {
+      cancelAnimationFrame(frameId);
+      signal.removeEventListener("abort",cancel);
+      f.el.classList.remove("engaged");
+      cancel();
+    }
+  }
+
+  layer.append(canvas);
+  try {
+    for (const hit of combatSequence(impacts,active,players)) {
+      if (signal.aborted) break;
+      await strike(fighter(hit));
+    }
+  } finally {
+    canvas.remove();
+  }
 }
 
 </script>
@@ -5473,6 +5694,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
   const row=cast.querySelector(".cast-cards");
   const verb=cast.querySelector(".cast-source small");
   const destination=cast.querySelector(".cast-dest");
+  let combat;
   const rect=el=>el.getBoundingClientRect();
   const midpoint=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
   const center=el=>midpoint(rect(el));
@@ -5500,16 +5722,38 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
     el.style.cssText=`left:${x}px;top:${y}px;--glow:${color}`;
     return el;
   }
-  function pop(r,text,color,statDelta=false) {
-    const fx = document.createElement("b");
-    fx.textContent=text;
-    if (statDelta) fx.className="stat-delta";
-    fx.style.cssText=`left:${r.x+r.width/2}px;top:${r.y+r.height*.45}px;color:${color}`;
-    layer.append(fx);
-    setTimeout(()=>fx.remove(),1000);
+  const nextNumber=new Map();
+  function floatNumber(side,lane,{x,y},hp,atk=0) {
+    const key=side*(Riftwire.LANES+1)+lane;
+    const now=performance.now(), start=Math.max(now,nextNumber.get(key) || 0);
+    nextNumber.set(key,start+420);
+    const signed=n=>n>0 ? "+"+n : n<0 ? "−"+Math.abs(n) : "0";
+    const label=marker("health-change",x,y,hp<0?"#ff414b":hp>0?"#45ff89":"#9cdfff");
+    if (hp || !atk) label.textContent=signed(hp);
+    if (atk) {
+      const stat=document.createElement("small");
+      stat.textContent=signed(atk)+" ATK";
+      label.append(stat);
+    }
+    // Use a linear clock so closely spaced hits stay separated as they rise.
+    layer.append(label);
+    const animation=label.animate([
+      {opacity:0,transform:"translate(-50%,.25em) scale(.7)"},
+      {opacity:1,transform:"translate(-50%,-.22em) scale(1.18)",offset:.1},
+      {opacity:1,transform:"translate(-50%,-.52em)",offset:.2},
+      {opacity:1,transform:"translate(-50%,-1.95em)",offset:.78},
+      {opacity:0,transform:"translate(-50%,-2.6em)"}
+    ],{duration:1100,delay:start-now,fill:"backwards"});
+    animation.onfinish=animation.oncancel=()=>label.remove();
   }
   function levelUp(card) {
-    if (enabled() && card.level<Riftwire.LEVELS) pop(rect(document.getElementById("discard")),"↑ LV "+(card.level+1),"var(--cyan)");
+    if (!enabled() || card.level>=Riftwire.LEVELS) return;
+    const {x,y}=pile("discard");
+    const label=document.createElement("b");
+    label.textContent="↑ LV "+(card.level+1);
+    label.style.cssText=`left:${x}px;top:${y}px;color:var(--cyan)`;
+    layer.append(label);
+    setTimeout(()=>label.remove(),1000);
   }
   function slide(side,from,to) {
     if (!enabled()) return;
@@ -5518,31 +5762,57 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
     dest.animate([{transform:`translateX(${dx}px)`,zIndex:2},{transform:"translateX(0)",zIndex:2}],
       {duration:300,easing:"ease-out"});
   }
-  function changes(players,before,playedSide,playedLane) {
+  function changes(players,{before,health},playedSide,playedLane) {
     if (!enabled()) return;
-    const signed=n=>(n>0?"+":"")+n;
-    // Read all hit locations before appending any floating damage labels.
+    // Keep damage and recovery separate even when the net change is zero.
+    // Group consecutive changes of the same sign on each target.
     const hits=[];
+    function collect(side,lane,hp,atk=0) {
+      const amounts=[];
+      for (const event of health) {
+        if (event.side!==side || event.lane!==lane) continue;
+        hp-=event.delta;
+        if (amounts.at(-1)*event.delta>0) amounts[amounts.length-1]+=event.delta;
+        else amounts.push(event.delta);
+      }
+      // Health buffs on surviving cards come from the before/after snapshots.
+      if (hp || (atk && !amounts.length)) amounts.push(hp);
+      if (!amounts.length) return;
+      hits.push({side,lane,point:center(aim(side,lane)),amounts,atk});
+    }
     players.forEach((p,i)=>{
-      const prev=before[i], core=p.hp-prev.hp;
-      if (core) hits.push({bounds:rect(cell(i,Riftwire.LANES)),label:signed(core),loss:core<0});
+      const prev=before[i];
+      collect(i,Riftwire.LANES,p.hp-prev.hp);
       prev.board.forEach((u,l)=>{
-        const next=p.board[l], el=cell(i,l);
+        const next=p.board[l];
         if (next && (!u || (i===playedSide && l===playedLane))) {
           arrive(i,l,i ? aim(1,Riftwire.LANES) : null);
           return;
         }
         if (!u) return;
-        const hp=(next?.hp||0)-u.hp, atk=next ? next.atk-u.atk : 0;
-        if (atk || hp) {
-          const label=atk ? signed(atk)+" ATK"+(hp?"\n"+signed(hp)+" HP":"") : signed(hp);
-          hits.push({bounds:rect(el),label,loss:atk<0 || hp<0,statDelta:atk!==0,flash:next && el});
-        }
+        collect(i,l,(next?.hp||0)-u.hp,next ? next.atk-u.atk : 0);
       });
     });
-    for (const hit of hits) {
-      pop(hit.bounds,hit.label,hit.loss?"#ff5578":"#77ffbe",hit.statDelta);
-      if (hit.flash) hit.flash.classList.add("zapped");
+    for (const {side,lane,point,amounts,atk} of hits) {
+      amounts.forEach((hp,i)=>floatNumber(side,lane,point,hp,i===amounts.length-1?atk:0));
+      if (players[side].board[lane]) cell(side,lane).classList.add("zapped");
+    }
+  }
+  async function fight(before,impacts,active,beep) {
+    const controller=new AbortController();
+    combat=controller;
+    // Deduct only the hits we show from the display snapshot. The final
+    // comparison still picks up healing, buffs and damage from death effects.
+    function onHit({side,lane,core,target,damage:amount}) {
+      const p=before[1-side], victim=core ? p : p.board[lane];
+      const damage=Math.min(victim.hp,amount);
+      victim.hp-=damage;
+      floatNumber(1-side,core?Riftwire.LANES:lane,target,-damage);
+    }
+    try {
+      await animateCombat(before,impacts,active,cell,layer,beep,mobile,controller.signal,onHit);
+    } finally {
+      if (combat===controller) combat=null;
     }
   }
   function deal() {
@@ -5798,13 +6068,15 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
     hand.classList.remove("dimmed");
   }
   function reset() {
+    combat?.abort();
+    nextNumber.clear();
     hideCast();
     for (const animation of layer.querySelector(".shuffle-fx")?.getAnimations() || []) animation.cancel();
     layer.replaceChildren();
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,
+  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,
     revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
 
@@ -6197,16 +6469,13 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
   const matchKey = "match-turns-"+R.DECK_SIZE;
-  const saved=get(matchKey);
+  let resumeMatch=get(matchKey);
+  const setup={deck:resumeMatch?.deck ?? 0,difficulty:resumeMatch?.difficulty ?? 1};
+  if (resumeMatch?.result) resumeMatch=null;
   let game,theme,tutorial,pausedMatch;
-  function setMatch(match) {
-    game=match;
-    theme=R.deckTheme(R.deckInfo(game.deck));
-  }
-  setMatch(saved || R.create(0,1,true));
   const themeDecks={pug:R.PUG_DECK,swarm:R.SWARM_DECK,rogue:R.ROGUE_DECK};
   const emblems={pug:"paw",swarm:"swarm",rogue:"crown"};
-  const leader = (deck,defer=false) => cardArt({id:R.decks[deck].ids[0],level:Math.min(R.rankOf(player()),R.LEVELS)},defer);
+  const leader = (deck,defer=false) => cardArt({id:R.decks[deck].ids[0],level:game ? Math.min(R.rankOf(player()),R.LEVELS) : 1},defer);
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
   let hint=null;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -6216,7 +6485,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   const movingEffects=()=>!fast && !reduced.matches;
   const loopsEnabled=()=>idleArt && movingEffects();
   document.body.classList.toggle("quick",fast);
-  let context, timer, setup, generation = 0;
+  let context, timer, generation = 0;
   const sides = ["You","Vex-9","System"];
   const player = () => game.players[0];
   const save = () => !tutorial && put(matchKey,game);
@@ -6227,7 +6496,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     const {lane}=tutorial.step(selection());
     return lanes.filter(l=>l===lane);
   }
-  const selection = () => activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : player().hand[selected];
+  const selection = () => !game ? null : activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : player().hand[selected];
   const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : targetSide(0,R.info(selection()))===0;
   const wait = ms => new Promise(resolve=>setTimeout(resolve,fast ? 25 : ms));
 
@@ -6460,7 +6729,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
-      <button class="primary" data-action="${game.result?(tutorial?"graduation":"settings"):"end"}"
+      <button class="primary" data-action="${game.result?(tutorial?"graduation":"intro"):"end"}"
         ${game.result?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>
         ${game.result?(tutorial?"Results":"New match"):busy?"Resolving":"End turn"} ${icon("next")}</button>`;
     const hand=$("#hand");
@@ -6516,6 +6785,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   function targetSide(side,c) {
     return ["lane","ally"].includes(c.target) ? side : 1-side;
   }
+  function snapshot() {
+    return {before:game.players.map(R.boardSnapshot),health:[]};
+  }
   function deploy(side,lane,card,old) {
     const c=R.info(card);
     motion.changes(game.players,old,side,c.attack ? lane : undefined);
@@ -6540,7 +6812,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     message(R.info(card).name+" leveled without being played");
   }
   function showAbility(side,from,old) {
-    const c=R.info(old[side].board[from]);
+    const c=R.info(old.before[side].board[from]);
     motion.changes(game.players,old);
     if (movingEffects()) cell(side,from).classList.add("zapped");
     message(c.name+" activated · "+c.activation);
@@ -6589,9 +6861,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (game.result) outcome();
   }
   function use(lane) {
-    const card=selection(), old=game.players.map(R.boardSnapshot);
+    const card=selection(), old=snapshot();
     const effects=[];
-    if (!R.play(game,0,selected,lane,effects)) return;
+    if (!R.play(game,0,selected,lane,effects,old.health)) return;
     const sources=enemySources(effects);
     busy=sources.length>0;
     const c=R.info(card);
@@ -6652,8 +6924,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       } else {
         await preview(action,token);
         if (token!==generation) return;
-        const old=game.players.map(R.boardSnapshot), effects=[];
-        R.applyAction(game,action,effects);
+        const old=snapshot(), effects=[];
+        R.applyAction(game,action,effects,old.health);
         const played=action.type==="play" ? R.info(action.card) : null;
         if (played || action.type==="activate") motion.departures(game.players,1,played?.attack ? action.lane : undefined);
         render();
@@ -6663,7 +6935,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
           message("Vex-9 discarded a card to level it up");
         } else if (action.type==="move") {
           motion.slide(1,action.from,action.to);
-          message(R.info(old[1].board[action.from]).name+" moved · Lane "+(action.from+1)+" → "+(action.to+1));
+          message(R.info(old.before[1].board[action.from]).name+" moved · Lane "+(action.from+1)+" → "+(action.to+1));
         } else {
           deploy(1,action.lane,action.card,old);
           const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
@@ -6716,19 +6988,19 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   async function battle(token) {
     message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
     // Resolve once, then show the exchange on the still-intact board.
-    const before=game.players.map(R.boardSnapshot), impacts=[], effects=[];
-    R.combat(game,impacts,effects);
+    const old=snapshot(), impacts=[], effects=[];
+    R.combat(game,impacts,effects,old.health);
     const sources=enemySources(effects);
     const previews=showTriggers(sources,token);
-    const duration=movingEffects() && impacts.length ?
-      animateCombat(before,impacts,cell,$("#effects"),beep,mobile) : 0;
-    await wait(duration || 180);
+    const animated=movingEffects() && impacts.length>0;
+    if (animated) await motion.fight(old.before,impacts,game.active,beep);
+    else await wait(180);
     if (token!==generation) return;
     motion.departures(game.players);
     render();
-    motion.changes(game.players,before);
+    motion.changes(game.players,old);
     message("Combat resolved");
-    await Promise.all([previews,wait(duration ? 530 : 320)]);
+    await Promise.all([previews,wait(animated ? 530 : 320)]);
     if (token===generation && !game.active && sources.length) motion.hideCast();
   }
   async function advance(endTurn) {
@@ -6804,7 +7076,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     else score.pause();
   }
   function startMusic(event){
-    if (!event.target.closest("#music")) playMusic();
+    if (!event.target.closest?.("#music")) playMusic();
   }
   score.volume=volume/100;
   nextTrack();
@@ -6818,12 +7090,6 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   });
   $("#rail").innerHTML=Array.from({length:R.LANES},(_,i)=>`<b>${i+1}</b>`).join("");
   audioIcon();
-  render();
-  if (!saved) {
-    motion.deal();
-    game.players[1].board.forEach((u,l)=>{ if (u) motion.arrive(1,l,motion.aim(1,R.LANES)); });
-  }
-  save();
   function show(id,title,html) {
     dialog.dataset.view=id;
     $("#heading").textContent=title;
@@ -6863,23 +7129,14 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The 10 undrawn cards shuffle back in unchanged.</p>
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c,{deferArt:true})}</button>`).join("")}</div>`);
   }
-  const builder = createDeckBuilder({get,put,cardFace,cardArt,watchArt,play:deck=>settings(deck)});
+  const builder = createDeckBuilder({get,put,cardFace,cardArt,watchArt,play:deck=>intro(deck)});
   function openBuilder() {
     if (busy) return;
     if (dialog.open) dialog.close();
     builder.open();
   }
-  function settings(preferred=game.deck) {
-    const choices = [...R.decks,...builder.decks];
-    const index = Number.isInteger(preferred) ? preferred :
-      choices.findIndex((deck,i)=>i>=R.decks.length && deck.name===preferred.name);
-    const chosen = index<0 ? 0 : index;
-    setup={deck:chosen<R.decks.length ? chosen : choices[chosen],difficulty:game.difficulty};
-    // Feature the themed decks just after Street Circuit.
-    const featured=[0,R.ROGUE_DECK,R.SWARM_DECK,R.PUG_DECK];
-    const others=Array.from(choices.keys()).filter(i=>!featured.includes(i));
-    const options=featured.concat(others);
-    show("settings","Match settings",`
+  function settings() {
+    show("settings","Settings",`
       <label class="switch"><input type="checkbox" id="fast" ${fast?"checked":""}> Quick turns &amp; reduced motion</label>
       <label class="switch"><input type="checkbox" id="idle-art" ${idleArt?"checked":""} ${movingEffects()?"":"disabled"}> Animate idle cards</label>
       <div class="soundtrack">
@@ -6890,21 +7147,104 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
         <input id="music-volume" type="range" min="0" max="100" value="${music?volume:0}" aria-label="Music volume">
         <output for="music-volume">${music?volume+"%":"Off"}</output>
       </label>
-      <h3>NEW MATCH</h3>
-      <div class="deck-label">Choose your deck <button data-action="builder" ${busy?"disabled":""}>Deck builder ${icon("next")}</button></div>
-      <div class="deck-options">${options.map(i=>{
-        const deck=choices[i];
-        const units = deck.ids.filter(id=>R.catalog[id].attack).length;
-        const detail = deck.detail || `Custom · ${units} units · ${deck.ids.length-units} spells`;
-        return `<button class="deck-option ${i===R.ROGUE_DECK?"rogue-option":i===R.PUG_DECK?"pug-option":i===R.SWARM_DECK?"swarm-option":""}" data-deck="${i}" aria-pressed="${i===chosen}"><span class="thumb">${art(deck.ids[0]+2)}</span><span><b>${escapeText(deck.name)}</b><br>${detail}</span></button>`;
-      }).join("")}</div>
-      <label class="difficulty">Opponent
-      <select id="difficulty">${["Easy","Standard","Focused"].map((mode,i)=>`<option value="${i}" ${game.difficulty===i?"selected":""}>${mode}</option>`).join("")}</select></label>
-      <p id="opponent-tactics" class="fine" aria-live="polite" hidden></p>
-      <button class="primary" data-action="start">Start new match ${icon("next")}</button>
-      ${game.result?"":"<p class='fine'>Starting a new match replaces your current battle.</p>"}`);
+      ${game ? `<button class="primary" data-action="intro" ${busy?"disabled":""}>Choose a new match ${icon("next")}</button>` :
+        '<button class="primary" data-action="close">Done</button>'}`);
+  }
+
+  // A screen change also invalidates callbacks from a battle, reshuffle
+  // or spell preview that might still be playing when the player quits.
+  function switchScreen(match,session=null) {
+    generation++;
+    clearTimeout(timer);
+    motion.reset();
+    hideUnitPreview();
+    clearHint();
+    if (dialog.open) dialog.close();
+    busy=false;
+    selected=moving=activating=-1;
+    game=match;
+    tutorial=session;
+    theme=game ? R.deckTheme(R.deckInfo(game.deck)) : null;
+    document.body.classList.toggle("training",!!tutorial);
+    document.body.classList.toggle("choosing",!game);
+    $("#intro").hidden=!!game;
+    $("#match").hidden=!game;
+    window.scrollTo(0,0);
+    if (game && !tutorial) {
+      setup.deck=game.deck;
+      setup.difficulty=game.difficulty;
+    }
+    if (!game) {
+      document.body.classList.remove("snort","chorus","rogue");
+      $('nav [data-action="builder"]').disabled=false;
+      $("#tutorial").disabled=false;
+      renderPicker();
+      $("#intro-title").focus();
+    }
+  }
+  function intro(preferred=game?.deck ?? setup.deck) {
+    if (game && !game.result) resumeMatch=game;
+    setup.deck=preferred;
+    switchScreen(null);
+  }
+  function forgetMatch() {
+    resumeMatch=null;
+    try { localStorage.removeItem(prefix+matchKey); } catch { /* Storage may be disabled. */ }
+  }
+  function quit() {
+    forgetMatch();
+    switchScreen(null);
+  }
+  function resume() {
+    switchScreen(resumeMatch);
+    resumeMatch=null;
+    render();
+  }
+
+  const modes=["Easy","Standard","Focused"];
+  const grid=$("#deck-grid");
+  $("#difficulty").innerHTML=modes.map((name,i)=>`<button data-mode="${i}">${name}</button>`).join("");
+  $(".rival").insertAdjacentHTML("afterbegin",art(1));
+  $("#builder").addEventListener("close",()=>{ if (!game) renderPicker(); });
+  function renderPicker() {
+    const custom=builder.decks;
+    const choices=[...R.decks,...custom];
+    if (!Number.isInteger(setup.deck)) {
+      setup.deck=custom.find(deck=>deck.name===setup.deck.name) ?? 0;
+    }
+    $("#deck-groups").hidden=!custom.length;
+    const featured=[0,R.ROGUE_DECK,R.SWARM_DECK,R.PUG_DECK];
+    const order=featured.concat(choices.map((_,i)=>i).filter(i=>!featured.includes(i)));
+    grid.innerHTML=order.map(i=>{
+      const deck=choices[i];
+      return `<button class="deck-tile" data-deck="${i}">
+        ${art(deck.ids[0]+2,3)}<b>${escapeText(deck.name)}</b>
+      </button>`;
+    }).join("");
+    const resumeButton=$('[data-action="resume"]');
+    resumeButton.hidden=!resumeMatch;
+    if (resumeMatch) {
+      const name=R.deckInfo(resumeMatch.deck).name;
+      resumeButton.innerHTML=`Resume <span>${escapeText(name)} · ${modes[resumeMatch.difficulty]} · Turn ${resumeMatch.turn}</span> ${icon("next")}`;
+    }
+    updatePicker();
+    grid.querySelector('[aria-pressed="true"]').scrollIntoView({block:"nearest"});
+  }
+  function updatePicker() {
+    const deck=R.deckInfo(setup.deck), units=deck.ids.filter(id=>R.catalog[id].attack).length;
+    const index=Number.isInteger(setup.deck) ? setup.deck : R.decks.length+builder.decks.indexOf(deck);
+    const starter=index<R.decks.length;
+    for (const btn of $("#deck-groups").children) btn.setAttribute("aria-pressed",(btn.dataset.group==="starter")===starter);
+    for (const btn of grid.children) {
+      const i=Number(btn.dataset.deck);
+      btn.hidden=(i<R.decks.length)!==starter;
+      btn.setAttribute("aria-pressed",i===index);
+    }
+    for (const btn of $("#difficulty").children) btn.setAttribute("aria-pressed",Number(btn.dataset.mode)===setup.difficulty);
+    $("#deck-summary").innerHTML=`<h2>Your deck</h2><strong>${escapeText(deck.name)}</strong>
+      <p>${escapeText(deck.detail || "Custom deck")}</p>
+      <div>${icon("sword")} ${units} ${units===1?"unit":"units"} ${icon("bolt")} ${deck.ids.length-units} ${deck.ids.length-units===1?"spell":"spells"}</div>`;
     updateTactics();
-    $('.deck-option[aria-pressed="true"]').scrollIntoView({block:"nearest"});
   }
   function updateTactics() {
     const hint=$("#opponent-tactics");
@@ -6920,20 +7260,25 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
       R.standardPugs(setup)?"Vex-9 uses Hardlight to protect its best attackers.":
       R.focusedPugs(setup)?"Vex-9 plans both plays to counter the Snort Squad.":
-      Number.isInteger(setup.deck) ? [
+      [
         "Vex-9 leaves more openings for your units.",
         "Vex-9 weighs each play against the current board.",
-        "Vex-9 plans both plays and checks the outcome of combat."
-      ][setup.difficulty] : "";
-    hint.hidden=!hint.textContent;
+        Number.isInteger(setup.deck) ? "Vex-9 plans both plays and checks the outcome of combat." :
+          "Vex-9 looks for its strongest individual plays."
+      ][setup.difficulty];
   }
   async function start() {
-    const token=++generation;
-    motion.reset();
+    if (resumeMatch && !dialog.open) {
+      show("replace","Replace saved match?",`
+        <p>You have an unfinished match with ${escapeText(R.deckInfo(resumeMatch.deck).name)}. Starting a new game will replace it.</p>
+        <button class="primary" data-action="start">Start new game</button>
+        <button class="quiet" data-action="close">Cancel</button>`);
+      return;
+    }
+    forgetMatch();
+    switchScreen(R.deal(setup.deck,setup.difficulty));
+    const token=generation;
     busy=true;
-    setMatch(R.deal(setup.deck,setup.difficulty));
-    selected=moving=activating=-1;
-    dialog.close();
     render(); motion.deal(); beep(300,.3,850);
     await vexTurn(token);
     if (token!==generation) return;
@@ -6941,29 +7286,19 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     render(); save();
     if (game.result) outcome();
   }
-  // Practice is isolated from the saved match. Invalidate pending animation
-  // callbacks even if the player leaves in the middle of Vex-9's turn.
-  function switchPractice(session) {
-    generation++;
-    motion.reset();
-    if (dialog.open) dialog.close();
-    tutorial=session;
-    document.body.classList.toggle("training",!!session);
-    busy=false;
-    selected=moving=activating=-1;
-    setMatch(session ? session.game : pausedMatch);
-    render();
-  }
   function beginTutorial() {
     if (!tutorial) {
       if (busy) return;
       pausedMatch=game;
     }
-    switchPractice(createPugTutorial(R));
+    const session=createPugTutorial(R);
+    switchScreen(session.game,session);
+    render();
     motion.deal();
   }
   function exitTutorial() {
-    switchPractice(null);
+    switchScreen(pausedMatch);
+    if (game) render();
     pausedMatch=null;
   }
   function remind() {
@@ -7024,7 +7359,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <p>You won in five turns with ${R.info(player().discard.at(-1)).name} as your final spell. Sir Snorts awards you the Order of the Golden Biscuit.</p>
       <p>You practiced against a scripted opponent. In a regular match, the hands shuffle and VEX-9 chooses its own moves.</p>
       <button class="primary" data-action="practice">${icon("paw")} Set up a Snort Squad match</button>
-      <button class="quiet" data-action="leave">Return to my match</button>
+      <button class="quiet" data-action="leave">${pausedMatch?"Return to my match":"Back to start"}</button>
       <button class="quiet" data-action="restart">Replay tutorial</button>`);
     beep(400,.6,1100);
   }
@@ -7039,11 +7374,12 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <h3>TURN ${game.turn} &nbsp; / &nbsp; RANK ${R.rankOf(player())}</h3>
       <p>${currentDeckName()} · ${player().discard.concat(player().hand,player().draw).filter(c=>c.level>1).length} evolved cards</p>
       <button class="primary" data-action="start">Play again ${icon("next")}</button>
-      <button class="quiet" data-action="settings">Choose deck</button>`);
-    setup={deck:game.deck,difficulty:game.difficulty};
+      <button class="quiet" data-action="intro">Choose deck</button>`);
+
     beep(400,.6,title==="Victory"?1100:70);
   }
   function help() {
+    const deck=R.deckInfo(game?.deck ?? setup.deck), theme=R.deckTheme(deck);
     show("help","How to play",`
       ${!tutorial && !busy ? `<button class="lesson-link" data-action="tutorial"><span class="thumb">${leader(R.PUG_DECK)}</span>
         <span><b>Play the Snort Squad tutorial</b>Five guided turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
@@ -7051,7 +7387,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <p>Both cores start at 60 health. Vex-9 opens with one card play and a battle. Then you alternate turns. Each player gets two card plays and one battle on their own turn. The other player cannot interrupt.</p>
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Arc Surge, Fault Line, Focus Fire and Boop! can also target the enemy portrait.</p>
-      ${R.deckInfo(game.deck).ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
+      ${deck.ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
       ${theme==="swarm"?"<h3>Chorus Prime</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
@@ -7118,8 +7454,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (activating>=0) {
       const from=activating;
       if (!side && from===lane) return select(-1);
-      const old=game.players.map(R.boardSnapshot), effects=[];
-      if (!el.classList.contains("target") || !R.activate(game,0,from,lane,effects)) return message("Choose a highlighted target");
+      const old=snapshot(), effects=[];
+      if (!el.classList.contains("target") || !R.activate(game,0,from,lane,effects,old.health)) return message("Choose a highlighted target");
       const sources=enemySources(effects);
       busy=sources.length>0;
       activating=-1;
@@ -7147,8 +7483,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   }
   const actions={
     tutorial:beginTutorial,restart:beginTutorial,leave:exitTutorial,graduation,
-    practice:()=>{exitTutorial();settings(R.PUG_DECK);},
-    help,log,level:levelOnly,settings:()=>settings(),start,builder:openBuilder,pet,hint:toggleHint,
+    practice:()=>{exitTutorial();intro(R.PUG_DECK);},
+    help,log,level:levelOnly,settings,quit,resume,intro:()=>intro(),start,builder:openBuilder,pet,hint:toggleHint,
     close:()=>dialog.close(),cancel:()=>{clearHint();select(-1);},inspect:()=>inspect(selection()),
     audio:()=>{sound=!sound;put("sound",sound);put("music",music);audioIcon();beep();},
     music:()=>setMusic(!music),skip:nextTrack,
@@ -7180,10 +7516,6 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       syncArt();
       put("idle-art",idleArt);
     }
-    if (e.target.id==="difficulty") {
-      setup.difficulty=Number(e.target.value);
-      updateTactics();
-    }
   });
   document.addEventListener("click",e=>{
     if ($("#builder").open) return;
@@ -7197,11 +7529,20 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     }
     const data=btn.dataset;
     if (data.action) return actions[data.action](btn);
+    if (data.group) {
+      if (btn.getAttribute("aria-pressed")==="true") return;
+      setup.deck=data.group==="starter" ? 0 : builder.decks[0];
+      grid.scrollTop=0;
+      updatePicker();
+    }
     if (data.deck) {
       const index=Number(data.deck);
       setup.deck=index<R.decks.length ? index : builder.decks[index-R.decks.length];
-      updateTactics();
-      document.querySelectorAll(".deck-option").forEach(el=>el.setAttribute("aria-pressed",el===btn));
+      updatePicker();
+    }
+    if (data.mode) {
+      setup.difficulty=Number(data.mode);
+      updatePicker();
     }
     if (data.inspect) {
       const [id,level]=data.inspect.split("-").map(Number);
@@ -7247,7 +7588,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     target(el);
   });
   document.addEventListener("keydown",e=>{
-    if (dialog.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
+    if (!game||dialog.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
     const key=e.key.toLowerCase();
     if (e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
       const from=Number(e.code.at(-1))-1;
@@ -7267,7 +7608,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       else if(player().hand[i]) select(i);
     }
   });
-  if(game.result) outcome();
+  intro();
 })();
 
 </script>
