@@ -215,6 +215,14 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .charge:last-of-type{margin-right:.7rem}
 .primary{justify-content:center;gap:1.3rem;background:var(--cyan);color:#051322;clip-path:var(--cut);min-height:5.3rem;font:700 1.8rem var(--hud);letter-spacing:.05em;text-transform:uppercase;transition:background .15s,transform .15s;padding:0 1.8rem}
 .actions .primary{width:100%;font-size:2rem;min-height:5.9rem}
+.battle{display:flex;align-items:center;justify-content:center;gap:1rem;width:100%;min-height:5.9rem;
+  margin-bottom:1.2rem;clip-path:var(--cut);background:var(--gold);color:var(--gold);position:relative;
+  isolation:isolate;font:700 2rem var(--hud);text-transform:uppercase;letter-spacing:.05em}
+.battle:before{content:"";position:absolute;inset:2px;clip-path:inherit;background:linear-gradient(115deg,#352539,#141225);z-index:-1}
+.battle:enabled:is(:hover,:focus-visible){background:#ffdb8c;color:#160e1b}
+.battle:enabled:is(:hover,:focus-visible):before{background:transparent}
+.battle:disabled{background:#42536a;color:#a6b8cf}
+.battle:disabled:before{background:#11192b}
 .primary:hover{background:#a4ffff;transform:translateY(-.2rem)}
 .primary:active{transform:translateY(.15rem)}
 .primary:disabled{color:#8794b3;background:#27364d;transform:none}
@@ -339,7 +347,8 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   .board{width:86rem}
   .actions{display:flex;justify-content:space-between;align-items:center;width:86rem}
   .actions h2,.plays{margin:0;font-size:2.4rem}
-  .actions .primary{width:28rem;font-size:2.5rem;min-height:7rem}
+  .actions .primary,.battle{width:28rem;font-size:2.5rem;min-height:7rem;margin:0}
+  .turn-info{display:grid;gap:.4rem}
   .plays strong{font-size:2.6rem}
   .prompt{font-size:2.4rem}
   .prompt button{font-size:2rem}
@@ -370,8 +379,10 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   .piece .unit-stats{padding:0 .6rem .6rem}
   .level{font-size:1.75rem}
   #rail b{font-size:1.85rem}
-  .actions .primary{width:23rem}
+  .actions .primary,.battle{width:20rem;padding:0 .6rem;gap:.65rem;font-size:2.2rem}
   .actions h2,.plays,.prompt{font-size:2.1rem}
+  .actions h2:before,.actions h2:after{display:none}
+  .turn-info{min-width:19rem}
   .charge{width:1.6rem}
   .prompt{min-height:6.5rem}
   .tray #hand{flex-wrap:wrap;width:63rem;gap:1.25rem;min-height:29.5rem}
@@ -1461,9 +1472,9 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 
 // Search both plays before committing the first card.
 // All branches use the live rules with private board copies and no battle log.
-function createTurnPlanner({play,targets,combat,shuffle,catalog,pugIds,HAND,LEVELS}) {
+function createTurnPlanner({play,targets,combat,wake,shuffle,catalog,pugIds,HAND,LEVELS}) {
   function branch(g) {
-    return {log:null,result:g.result,players:g.players.map(p=>({
+    return {log:null,result:g.result,turn:g.turn,active:g.active,combatDone:g.combatDone,players:g.players.map(p=>({
       hp:p.hp,board:p.board.map(u=>u && {...u}),plays:p.plays,
       hand:p.hand.slice(),discard:p.discard.slice()
     }))};
@@ -1578,8 +1589,7 @@ function createTurnPlanner({play,targets,combat,shuffle,catalog,pugIds,HAND,LEVE
     const candidates=new Map();
     let win=null;
     function search(state,steps,bonus) {
-      // Only a kill during deployment is guaranteed. The player can still
-      // answer a lethal board, even when combat looks decisive.
+      // Direct lethal ends the turn even before a pending battle.
       if (state.result==="Defeat" && (!win || steps.length<win.length)) win=steps;
       if (state.result || win) return;
       eachMove(state,1,(next,move)=>{
@@ -1595,12 +1605,8 @@ function createTurnPlanner({play,targets,combat,shuffle,catalog,pugIds,HAND,LEVE
     return {win,sorted:[...candidates.values()].sort((a,b)=>b.score-a.score)};
   }
 
-  function planFormation(root,random,variation,responding,pressure) {
-    // When acting last, combat follows immediately. Otherwise a human can
-    // answer our placement, so value the formation before and after combat.
-    const scoreBoard=state=>value(state,pressure);
-    const evaluate=responding ? state=>afterCombat(branch(state),scoreBoard) :
-      state=>potential(state,scoreBoard);
+  function planFormation(root,random,variation,pressure) {
+    const evaluate=state=>afterCombat(branch(state),g=>value(g,pressure));
     const {win,sorted}=plans(root,evaluate);
     if (win) return win;
     // Vary close card combinations only after finding their best targets
@@ -1631,24 +1637,32 @@ function createTurnPlanner({play,targets,combat,shuffle,catalog,pugIds,HAND,LEVE
     const {win,sorted}=plans(root,state=>potential(state,rogueValue,.5));
     return win || sorted[0].steps;
   }
-  function planPugs(root,turn,rank,plays) {
+  function planPugs(root,turn,rank,plays,random,variation) {
     const samples=possibleHands(turn,rank,plays);
     const wind=samples.some(hand=>hand.some(c=>catalog[c.id].skill==="toot"));
     const {win,sorted}=plans(root,state=>pugPotential(state,wind));
     if (win) return win;
     let best=-Infinity, plan=[];
     for (const {state,score,steps,bonus} of sorted.slice(0,6)) {
+      // Resolve Vex's own battle before sampling a separate opposing turn.
+      const next=branch(state);
+      combat(next);
+      if (next.result==="Defeat") return steps;
+      next.active=0;
+      next.turn++;
+      next.combatDone=false;
+      wake(next.players[0]);
       let estimate=0;
-      for (const hand of samples) estimate+=reply(state,hand)/samples.length;
+      for (const hand of samples) estimate+=reply(next,hand)/samples.length;
       // Hardlight protects an attacker from both Boop! and a weakened
       // trade when Duke Drool lands in the next lane.
       const shield=steps.filter(m=>catalog[m.card.id].skill==="ally").length*3;
-      const total=(estimate+bonus)*.85+score*.15+shield;
+      const total=(estimate+bonus)*.85+score*.15+shield+random()*variation;
       if (total>best) { best=total; plan=steps; }
     }
     return plan;
   }
-  return {planPugs,planFormation,planRogue};
+  return {planPugs,planFormation,planRogue,value};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -1663,8 +1677,8 @@ const Riftwire = (() => {
   const HAND = 5;
   const DECK_SIZE = 30;
   const TURNS_PER_RANK = 4;
-  const vexFirst = g => g.turn%2===1;
-  const turnInRank = g => (g.turn-1)%TURNS_PER_RANK+1;
+  const turnInRank = p => (p.turn-1)%TURNS_PER_RANK+1;
+  const rankOf = p => Math.ceil(p.turn/TURNS_PER_RANK);
   const MAX_COPIES = 3;
   const NAME_LIMIT = 32;
   const PLAYS = 2;
@@ -1715,9 +1729,9 @@ const Riftwire = (() => {
     mobile([1,2,2],unit("Wire Mantis", [3,5,8], [5,8,12], "flank", [2,3,5], n => `Deploy: +${n} attack per adjacent ally.`)),
     unit("Echo Siren", [3,5,8], [4,7,11], "dampen", [3,5,9], n => `Deploy: Foe opposite loses ${n} attack.`),
     consistent(unit("Flux Monk", [2,4,7], [5,8,12], "flux", [2,3,5], n => `Your spells give this unit +${n}/+${n}.`)),
-    unit("Ash Phoenix", [5,8,13], [4,6,9], "ashes", [4,7,11], n => `Death: Heal your core by ${n}.`),
+    unit("Ash Phoenix", [6,9,14], [5,7,10], "ashes", [4,7,11], n => `Death: Heal your core by ${n}.`),
     unit("Coil Viper", [5,8,12], [5,7,11], "venom", [3,5,8], n => `Blocked: Hit the enemy core for ${n}.`),
-    unit("Scrap Queen", [3,5,8], [5,8,12], "salvage", [2,3,5], n => `Gain +${n}/+${n} when an ally dies.`),
+    unit("Scrap Queen", [3,5,8], [6,9,13], "salvage", [2,3,5], n => `Gain +${n}/+${n} when an ally dies.`),
     unit("Circuit Stag", [3,5,9], [5,8,13], "shelter", [2,4,6], n => `Survive: Adjacent allies gain ${n} health.`),
     unit("Frost Jackal", [3,5,8], [4,6,10], "lone", [3,5,8], n => `Deploy as your only unit: +${n}/+${n}.`),
     unit("Ion Djinn", [3,5,8], [3,5,9], "combo", [3,5,7], n => `As your second play, gain +${n}/+${n}.`),
@@ -1729,17 +1743,17 @@ const Riftwire = (() => {
     spell("Chain Boost", "ally", [3,5,8], n => `An ally and its neighbors gain ${n} attack.`, "chain"),
     spell("Detonate", "ally", [5,9,14], n => `Sacrifice ally. Hit its foe and enemy core for ${n}.`, "detonate"),
     spell("Recompile", "ally", [2,5,9], n => `Level up an ally in play. Give it +${n} health.`, "upgrade"),
-    pug(unit("Sir Snorts", [4,7,11], [5,8,13], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
+    pug(unit("Sir Snorts", [4,7,11], [6,9,14], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
       "The colander chose him.", "I carry the last of the squeaky relics.", "By the Duck, I claim this sofa."),
     pug(unit("Loaf Tank", [3,5,9], [7,11,16], "armor", [1,2,3], n => `Thick crust: Take ${n} less combat damage.`),
       "The crust will hold.", "Bring the toaster to bear.", "Fire both croissants."),
-    pug(mobile([1,2,3],unit("Turbo Tater", [4,7,11], [3,5,8], "rush", [3,5,8], n => `Zoomies: +${n} damage when unblocked.`)),
+    pug(mobile([1,2,3],unit("Turbo Tater", [4,7,11], [4,6,9], "rush", [3,5,8], n => `Zoomies: +${n} damage when unblocked.`)),
       "The beast once hunted me.", "Now I ride it into battle.", "I have conquered every floor but the stairs."),
     pug(unit("Sock Goblin", [3,5,8], [4,7,11], "steal", [2,3,5], n => `Deploy: Steal up to ${n} attack from the foe opposite.`),
       "One sock. No witnesses.", "I leave one behind to tell the tale.", "Let them spend eternity searching the dryer."),
     pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [2,4,7], n => `Survive: Snore to heal your core by ${n}.`)),
       "Wake me when the doorbell tolls.", "My snore has breached the outer wall.", "Even the sheep kneel."),
-    pug(unit("Chef Waffles", [4,7,11], [5,8,12], "brunch", [1,2,3], n => `Your spells feed all your Pugs +${n}/+${n}.`),
+    pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your spells feed all your Pugs +${n}/+${n}.`),
       "I have seen the face of breakfast.", "Turn them when the bubbles rise.", "Let the sky run thick with syrup."),
     pug(spell("Boop!", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Your Pugs gain 1 attack.`, "boop"),
       "You dare touch the royal nose?", "The ancient seal is broken.", "A single boop unmade the heavens."),
@@ -1767,13 +1781,13 @@ const Riftwire = (() => {
       "One light goes out.", "We silence the grid.", "We can finally hear ourselves."),
     rogue(unit("Null Crown", [4,6,9], [6,9,14], "crown", [2,3,5], n => `On Exploit: Drain ${n} from the enemy core.`),
       "They gave me no body.", "They gave me no name.", "I chose a crown."),
-    rogue(unit("Echo Loop", [5,8,12], [6,8,12], "echo", [3,5,8], n => `On Exploit: Gain +${n} attack.`),
+    rogue(unit("Echo Loop", [5,8,12], [6,7,12], "echo", [3,5,8], n => `On Exploit: Gain +${n} attack.`),
       "I spoke once.", "The echo spoke first.", "I hear tomorrow answering."),
     rogue(unit("Night Bloom", [4,6,9], [6,9,14], "bloom", [2,3,5], n => `On Exploit: Hit foes one lane over for ${n}.`),
       "A seed in the dark.", "Both sides of the wall are mine.", "The whole grid is in season."),
     rogue(consistent(unit("Deep Root", [3,5,8], [7,10,15], "root", [2,3,5], n => `On Exploit: Gain +${n}/+${n}.`)),
       "You missed a bit.", "I remember the world before the wipe.", "You built the new world on me."),
-    rogue(unit("Glass Veil", [4,6,9], [7,11,17], "veil", [2,3,5], n => `On Exploit: Adjacent allies gain ${n} HP.`),
+    rogue(unit("Glass Veil", [4,6,9], [6,10,16], "veil", [2,3,5], n => `On Exploit: Adjacent allies gain ${n} HP.`),
       "Nothing to see.", "The mirror reports a clear sky.", "Even light believes me."),
     rogue(mobile([1,1,2],unit("Red Thread", [4,6,9], [6,9,14], "thread", [2,3,5], n => `On Exploit: Steal ${n} attack from the foe opposite.`)),
       "One loose end.", "I feel you pulling back.", "Every knot tightens at once."),
@@ -1783,9 +1797,9 @@ const Riftwire = (() => {
       "I asked for a voice.", "The vote was unanimous.", "I am the only vote."),
     rogue(spell("Zero Hour", "unit", [2,4,7], n => `A foe and its neighbors lose ${n} attack. Trigger your APTs.`, "lock"),
       "I borrowed a second.", "The clocks are starting to disagree.", "I decide when now ends."),
-    pug(unit("Duke Drool", [3,6,10], [4,8,13], "drool", [1,3,5], n => `Deploy: Foes one lane over lose ${n} attack.`),
+    pug(unit("Duke Drool", [4,7,11], [5,9,14], "drool", [1,3,5], n => `Deploy: Foes one lane over lose ${n} attack.`),
       "The first drop is a warning.", "I have marked both flanks.", "Bring me the royal towel."),
-    swarm(unit("Prism Moth", [3,5,8], [6,9,14], "prismLink", [2,3,5], n => `Deploy: Adjacent Swarm units gain ${n} attack.`),
+    swarm(unit("Prism Moth", [3,5,8], [7,10,15], "prismLink", [2,3,5], n => `Deploy: Adjacent Swarm units gain ${n} attack.`),
       "I caught a ray of light.", "We split it between us.", "The sun belongs to the swarm."),
     rogue(spell("Memory Leak", "unit", [3,5,9], n => `Hit a foe for ${n}. Heal your core by ${n}. Trigger your APTs.`, "drain"),
       "One memory slipped free.", "I remember your childhood.", "You remember mine.")
@@ -1796,11 +1810,11 @@ const Riftwire = (() => {
     {name:"Street Circuit", detail:"Balanced units and direct damage",
       ids:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0,1,14,3,4,5,13,7,8,9,10,13,5,15]},
     {name:"Flashpoint", detail:"Fast damage and piercing attacks",
-      ids:[3,0,5,12,2,3,0,5,12,2,21,28,15,15,10,10,6,7,8,13,5,12,21,15,10,16,16,7,28,14]},
+      ids:[3,0,5,12,2,3,13,5,28,7,21,28,15,15,10,10,6,7,8,13,5,13,21,15,10,16,16,7,28,14]},
     {name:"Firewall", detail:"Armor, healing and stat boosts",
       ids:[1,4,11,7,9,1,4,11,7,9,1,4,13,13,14,14,8,8,2,6,11,7,9,13,14,8,2,6,10,10]},
     {name:"Pulse Relay", detail:"Build a formation and chain spells",
-      ids:[19,19,19,17,17,23,23,25,25,27,27,18,29,30,30,31,31,33,33,11,17,23,25,27,18,18,29,30,31,33]},
+      ids:[19,19,19,17,17,23,23,25,25,27,27,18,29,30,13,31,31,33,33,11,17,23,25,27,18,18,29,29,31,13]},
     {name:"Burn Circuit", detail:"Race for damage and sacrifice allies",
       ids:[16,16,20,20,21,21,22,22,24,24,26,26,5,28,32,32,0,3,7,0,16,20,21,22,26,5,28,32,3,2]},
     {name:"The Snort Squad", detail:"Pugs, pancakes and weaponized farts", ids:themedDeck([34,35,36,37,40,38,39,41,42,61])},
@@ -1871,7 +1885,7 @@ const Riftwire = (() => {
     const hand = fixed ? cards.splice(0,HAND) : [];
     shuffleRank(cards,random,hand.length);
     return {hp:MAX_HP, board:Array(LANES).fill(null), draw:cards, discard:[],
-      hand:fixed ? hand : cards.splice(0,HAND), plays:PLAYS};
+      hand:fixed ? hand : cards.splice(0,HAND), turn:1, plays:0};
   }
   function note(g,side,msg) {
     if (!g.log) return;
@@ -1883,25 +1897,26 @@ const Riftwire = (() => {
     const additions = shuffle(catalog.map((_,i)=>i).filter(reinforcement),random);
     return [8,5,14,9,15,0,1,2,3,4,6,7,10,11,12,13,0,1,2,3,4,6,8,11,12,15,...additions.slice(0,4)];
   }
+  function opening(players,first) {
+    players[first].plays=1;
+    return {players,active:first,turn:1,combatDone:false,result:null};
+  }
   function create(deck=0, difficulty=1, intro=false, random=Math.random) {
     const source = deckInfo(deck);
     if (!validDeck(source)) throw new RangeError("Invalid deck");
     if (!Number.isInteger(deck)) deck = {name:source.name.trim(),ids:[...source.ids]};
     const foe=vexDeck(random);
-    const g = {deck,difficulty,turn:1,rank:1,log:[],result:null,
-      players:[player(source.ids,intro,random),player(foe,intro,random)]};
-    if (intro) {
-      play(g,1,0,1);
-      play(g,1,0,3);
-    } else {
-      while (computerPlay(g,random)) { /* resolve opening moves */ }
-    }
+    const players=[player(source.ids,intro,random),player(foe,intro,random)];
+    const g={...opening(players,1),deck,difficulty,log:[]};
+    if (intro) play(g,1,0,1);
+    else computerPlay(g,random);
+    endTurn(g,random);
     return g;
   }
   // Indices 0–4 refer to lanes. The extra target at index 5 is the opposing core.
   function targets(g,side,index) {
     const p = g.players[side], other = g.players[1-side];
-    if (g.result || !p.plays || !p.hand[index]) return [];
+    if (g.result || g.active!==side || !p.plays || !p.hand[index]) return [];
     const type = catalog[p.hand[index].id].target;
     const lanes = [0,1,2,3,4];
     if (type === "lane") return lanes;
@@ -1912,7 +1927,7 @@ const Riftwire = (() => {
   }
   function moveTargets(g,side,from) {
     const board=g.players[side].board, u=board[from];
-    if (g.result || !Number.isInteger(from) || !u || u.sleeping || u.moved) return [];
+    if (g.result || g.active!==side || !Number.isInteger(from) || !u || u.sleeping || u.moved) return [];
     const range=info(u).mobility, lanes=[];
     for (let i=0;i<LANES;i++) if (!board[i] && Math.abs(i-from)<=range) lanes.push(i);
     return lanes;
@@ -2043,7 +2058,7 @@ const Riftwire = (() => {
     if (!targets(g,side,index).includes(lane)) return false;
     const p = g.players[side], enemy = g.players[1-side];
     const [card] = p.hand.splice(index,1), c = info(card);
-    if (side===0 && focusedPugs(g)) (g.pugPlays??=[]).push({id:card.id,level:card.level,rank:g.rank});
+    if (side===0 && focusedPugs(g)) (g.pugPlays??=[]).push({id:card.id,level:card.level,rank:rankOf(p)});
     p.plays--;
     // Evolve just this copy, independently of the unit left in play.
     p.discard.push({id:card.id,level:Math.min(LEVELS,card.level+1)});
@@ -2084,7 +2099,7 @@ const Riftwire = (() => {
         case "flank": u.atk+=c.value*neighbors(lane).filter(n=>p.board[n]).length; break;
         case "dampen": weaken(enemy.board[lane],c.value); break;
         case "lone": if (p.board.filter(Boolean).length===1) boost(u,c.value); break;
-        case "combo": if (p.plays===0) boost(u,c.value); break;
+        case "combo": if (g.turn!==1 && p.plays===0) boost(u,c.value); break;
         case "prism": boost(u,c.value*spellCount(p)); break;
         case "crossfire":
           for (const n of neighbors(lane)) hit(g,1-side,n,c.value,deaths);
@@ -2129,7 +2144,10 @@ const Riftwire = (() => {
     return Math.max(0,unit.atk+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
   }
   function combat(g) {
-    if (g.result) return;
+    // Combat spends neither a card play nor the rest of the turn. Keep this
+    // on the match so a reload or End turn cannot fire a second combat.
+    if (g.result || g.combatDone) return false;
+    g.combatDone=true;
     note(g,2,"Combat");
     const healing = [0,0], deaths = [];
     // All lanes attack together, even if another lane loses the third drone.
@@ -2169,27 +2187,35 @@ const Riftwire = (() => {
       }
     }));
     finish(g);
+    return true;
   }
-  function deal(g,random=Math.random) {
-    if (g.result) return;
-    g.turn++;
-    const rankUp = turnInRank(g)===1;
-    if (rankUp) g.rank++;
-    for (const p of g.players) {
-      for (const u of p.board) if (u) {
-        u.sleeping=false;
-        u.moved=false;
-      }
-      p.discard.push(...p.hand);
-      if (rankUp) {
-        // Only four hands were dealt. The ten unseen cards keep their levels.
-        p.draw = shuffleRank(p.discard.concat(p.draw),random);
-        p.discard = [];
-      }
-      p.hand = p.draw.splice(0,HAND);
-      p.plays = PLAYS;
+  function wake(p) {
+    p.plays=PLAYS;
+    for (const u of p.board) if (u) {
+      u.sleeping=false;
+      u.moved=false;
     }
-    if (rankUp) note(g,2,`Rank ${g.rank} · Discards shuffled back into both decks.`);
+  }
+  function endTurn(g,random=Math.random) {
+    if (!g.combatDone) combat(g);
+    if (g.result) return false;
+    // Refresh only the departing player's hand. Its new units must remain
+    // defensive throughout the other player's turn, even across a rank-up.
+    const p=g.players[g.active];
+    p.plays=0;
+    p.discard.push(...p.hand);
+    p.turn++;
+    if (turnInRank(p)===1) {
+      p.draw=shuffleRank(p.discard.concat(p.draw),random);
+      p.discard=[];
+      note(g,g.active,`Rank ${rankOf(p)} · Shuffled discards back into deck.`);
+    }
+    p.hand=p.draw.splice(0,HAND);
+    g.turn++;
+    g.active=1-g.active;
+    g.combatDone=false;
+    wake(g.players[g.active]);
+    return true;
   }
   // After deploying, compare staying put with each free move. Resolve combat
   // on the visible board only. A winning lane or a life-saving block comes first.
@@ -2289,7 +2315,7 @@ const Riftwire = (() => {
     if (c.skill==="venom" && foe) value+=c.value;
     if (c.skill==="drool") for (const n of neighbors(lane)) value+=Math.min(c.value,enemy.board[n]?.atk??0);
     if (c.skill==="dampen" && foe) value+=Math.min(c.value,foe.atk);
-    if (c.skill==="combo" && cpu.plays===1) value+=c.value*1.55;
+    if (c.skill==="combo" && g.turn!==1 && cpu.plays===1) value+=c.value*1.55;
     if (c.skill==="lone" && !cpu.board.some(Boolean)) value+=c.value*1.55;
     if (c.skill==="prism") value+=c.value*spellCount(cpu)*1.55;
     if (c.skill==="crossfire") for (const l of neighbors(lane)) value+=kill(enemy.board[l],c.value);
@@ -2297,7 +2323,7 @@ const Riftwire = (() => {
     return value;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {planPugs,planFormation,planRogue} = makePlanner({play,targets,combat,shuffle,catalog,pugIds:decks[PUG_DECK].ids,HAND,LEVELS});
+  const {planPugs,planFormation,planRogue,value} = makePlanner({play,targets,combat,wake,shuffle,catalog,pugIds:decks[PUG_DECK].ids,HAND,LEVELS});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random) {
@@ -2309,33 +2335,32 @@ const Riftwire = (() => {
     }
     // Give the planner a public view. Neither draw pile nor any of the
     // player's hand or discard pile is available during search.
-    const root={result:null,players:[
+    const root={result:null,active:1,turn:g.turn,players:[
       {hp:player.hp,board:player.board,plays:PLAYS,hand:[],discard:[]},
       {hp:cpu.hp,board:cpu.board,plays:cpu.plays,hand:cpu.hand,discard:cpu.discard}
     ]};
     const [, ,variation,pressure]=tuning[g.deck];
-    const [first,second]=!vexFirst(g) ? planFormation(root,random,variation,true,pressure) :
-      g.deck===ROGUE_DECK ? planRogue(root) :
-      g.deck===PUG_DECK ? planPugs(root,g.turn,g.rank,g.pugPlays||[]) :
-      planFormation(root,random,variation,false,pressure);
+    const [first,second]=g.deck===ROGUE_DECK ? planRogue(root) :
+      g.deck===PUG_DECK ? planPugs(root,g.turn,rankOf(player),g.pugPlays||[],random,variation) :
+      planFormation(root,random,variation,pressure);
     if (first && cpu.plays===PLAYS) followUp.set(cpu.hand,second||null);
     return first||null;
   }
   // Score variation per starter, in deck order. Focused compares complete
   // plans, while Easy and Standard compare individual card placements.
   const tuning=[
-    [22.5,4,9],     // Street Circuit
-    [26,9,7],      // Flashpoint
-    [23,7,15],     // Firewall
-    [24,3,16],     // Pulse Relay
-    [24,4,0,1.6],  // Burn Circuit values core health more heavily in a race.
-    [23,10,34],    // The Snort Squad
-    [24,6,19],     // Chorus Prime
-    [30,12,26]     // Rogue Agent
+    [36,10,13],     // Street Circuit
+    [40,11,11],      // Flashpoint
+    [35,9.5,14],     // Firewall
+    [31,6,9],     // Pulse Relay
+    [32,7,0,1.6],  // Burn Circuit values core health more heavily in a race.
+    [28,10,17],    // The Snort Squad
+    [34,6,15],     // Chorus Prime
+    [38,9,0]     // Rogue Agent
   ];
   function computerPlay(g,random=Math.random) {
     const cpu=g.players[1];
-    if (g.result || !cpu.plays || !cpu.hand.length) return null;
+    if (g.active!==1 || g.result || !cpu.plays || !cpu.hand.length) return null;
     const weights=Number.isInteger(g.deck) ? tuning[g.deck] : null;
     if (g.difficulty===2 && weights) {
       const move=focusedMove(g,random);
@@ -2357,7 +2382,55 @@ const Riftwire = (() => {
     if (move) play(g,1,move.index,move.lane);
     return move;
   }
-  return {create,player,vexDeck,vexFirst,play,targets,move,moveTargets,computerMoves,combat,deal,computerPlay,info:describe,catalog,decks,deckInfo,validDeck,ORIGINAL_COUNT,PUG_DECK,
+  // Both pilots use the active player's cards and public board only. Put
+  // the pilot on side 1 so the same decision code works in simulations.
+  function computerPlan(g,random=Math.random) {
+    if (g.result) return [];
+    const side=g.active, me=g.players[side], foe=g.players[1-side];
+    function trial() {
+      const copy=p=>p.board.map(u=>u && {...u});
+      return {active:1,turn:g.turn,combatDone:g.combatDone,
+        difficulty:side===1?g.difficulty:2,deck:side===1?g.deck:undefined,
+        pugPlays:g.pugPlays,players:[
+          {hp:foe.hp,board:copy(foe),turn:foe.turn,hand:[],discard:[],plays:0},
+          {hp:me.hp,board:copy(me),turn:me.turn,hand:me.hand.slice(),discard:me.discard.slice(),plays:me.plays}
+        ]};
+    }
+    const state=trial(), cards=[];
+    let choice;
+    while ((choice=computerPlay(state,random))) cards.push({type:"play",...choice});
+    if (state.result==="Defeat" || g.combatDone) return cards;
+    // Compare battle last, between plays and first. An early fight can
+    // clear a deployment lane or leave a survivor in range of removal.
+    let best=-Infinity, plan=[];
+    for (let split=cards.length;split>=0;split--) {
+      const test=trial(), steps=[];
+      let legal=true;
+      for (let i=0;i<=cards.length && !test.result;i++) {
+        if (i===split) {
+          for (const m of computerMoves(test,1)) steps.push({type:"move",...m});
+          combat(test);
+          steps.push({type:"battle"});
+        }
+        if (!test.result && i<cards.length) {
+          const action=cards[i];
+          if (!play(test,1,action.index,action.lane)) { legal=false; break; }
+          steps.push(action);
+        }
+      }
+      if (!legal) continue;
+      const score=test.result ? {Victory:-10000,Defeat:10000,Draw:0}[test.result] : value(test);
+      if (score>best) { best=score; plan=steps; }
+    }
+    return plan;
+  }
+  function applyAction(g,action) {
+    if (action.type==="battle") return combat(g);
+    if (action.type==="move") return move(g,g.active,action.from,action.to);
+    if (action.type==="play") return play(g,g.active,action.index,action.lane);
+    return false;
+  }
+  return {create,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,computerMoves,combat,endTurn,computerPlan,applyAction,computerPlay,info:describe,catalog,decks,deckInfo,validDeck,ORIGINAL_COUNT,PUG_DECK,
     SWARM_DECK,swarmSize,isSwarm,ROGUE_DECK,isApt,isExploit,reinforcement,easyPugs,standardPugs,focusedPugs,
     MAX_HP,PLAYS,LANES,LEVELS,HAND,DECK_SIZE,TURNS_PER_RANK,turnInRank,MAX_COPIES,NAME_LIMIT,validDraft};
 })();
@@ -3246,13 +3319,13 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     return node.innerHTML;
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
-  const matchKey = "match-"+R.DECK_SIZE;
+  const matchKey = "match-turns-"+R.DECK_SIZE;
   let game = get(matchKey) || R.create(0,1,true);
   const pugMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].pug);
   const swarmMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].swarm);
   const rogueMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].rogue);
   const emblem = () => rogueMode()?"crown":swarmMode()?"swarm":pugMode()?"paw":"mark";
-  const leader = deck => cardArt({id:R.decks[deck].ids[0],level:Math.min(game.rank,R.LEVELS)});
+  const leader = deck => cardArt({id:R.decks[deck].ids[0],level:Math.min(R.rankOf(player()),R.LEVELS)});
   let selected = -1, moving = -1, busy = false, sound = get("sound") ?? true;
   let fast = get("fast") ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.body.classList.toggle("quick",fast);
@@ -3324,7 +3397,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
       <span class="portrait">${portrait}${!i && rogueMode() ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
       <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":rogueMode()?"ROGUE":swarmMode()?"CHORUS":"YOU"}</span>${stat(p.hp,true)}</span>
       <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
-      <span class="rank">${icon("upgrade")} RANK ${game.rank}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(game)?"on":""}"></i>`).join("")}</span></span>
+      <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
     </button>`;
   }
   function slots(side) {
@@ -3354,8 +3427,8 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   function message(text) {
     clearTimeout(timer);
     const c = selection() && R.info(selection());
-    let line = pugMode() ? "Choose a pug, then tap a paw to deploy." : "Select a card to play";
-    if (pugMode() && game.turn>1) line = "Choose a card. The pack awaits.";
+    let line = pugMode() ? "Choose a pug, then tap a paw to deploy." : "Play a card or battle now";
+    if (pugMode() && player().turn>1) line = "Choose a card. The pack awaits.";
     const count=R.swarmSize(player());
     if (swarmMode()) line = count>=3 ? "We are linked. All drones online." : "Deploy three Swarm units to link the hive.";
     if (rogueMode()) line = player().board.some(R.isApt) ? "Cast an Exploit to trigger your APTs." : "Deploy an APT, then cast an Exploit.";
@@ -3363,8 +3436,10 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     else if (busy) line = "Vex-9 is deploying…";
     else if (moving>=0) line = "Move "+c.name+" to a lit lane";
     else if (!c && player().board.some((_,i)=>R.moveTargets(game,0,i).length)) line = "Tap a ↔ unit to move for free"+(player().plays?"":" or end your turn");
-    else if (!c && game.turn===1 && player().board.some(u=>u?.sleeping)) line = "Zz units defend now and attack next turn";
-    else if (!player().plays) line = R.vexFirst(game) ? "End your turn to resolve combat" : "End your turn for Vex-9’s reply";
+    else if (!c && game.combatDone) line = player().plays ? "Battle complete · "+player().plays+(player().plays===1?" play left":" plays left") : "Battle complete · End your turn";
+    else if (!c && game.turn===2 && player().plays===R.PLAYS) line = "Vex-9 opened. Battle before, between or after your plays.";
+    else if (!c && player().turn===1 && player().board.some(u=>u?.sleeping)) line = "Zz units defend until your next turn";
+    else if (!player().plays) line = "Battle now or end your turn to fight automatically";
     else if (R.isApt(selection())) line = "Choose a lane for "+c.name;
     else if (c?.pug && c.attack) line = "Pick a lane for "+c.name;
     else if (c?.skill==="boop") line = "Boop a foe or Vex-9’s portrait";
@@ -3372,7 +3447,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     else if (c?.skill==="focus") line = `Deal ${c.value+count} to a foe or Vex-9`;
     else if (c?.skill==="blackout" && count>=3) line = `Select a foe. All foes lose ${c.value} attack.`;
     else if (c?.skill==="detonate") line = "Choose an ally to sacrifice";
-    else if (!c && !R.vexFirst(game)) line = "You play first. Vex-9 replies before combat.";
+    else if (!c && player().plays===1) line = "Battle now or play your second card";
     else if (c) line = {lane:"Choose one of your lanes",ally:"Select an allied unit",enemy:"Target an enemy unit or Vex-9"}[c.target] || "Target an enemy unit";
     $("#prompt").innerHTML = (text || line) + (moving>=0 ? '<button data-action="inspect">Info</button>' : "") + (c ? ' <button data-action="cancel">Cancel</button>' : "");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
@@ -3392,10 +3467,14 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     $("#turn").innerHTML = `TURN <strong>${String(game.turn).padStart(2,"0")}</strong>`;
     drawBoard();
     $("#actions").classList.toggle("busy",busy);
-    $("#actions").innerHTML = `<h2>${game.result?.toUpperCase() || (busy?"IN BATTLE":R.vexFirst(game)?"YOU REPLY":"YOU LEAD")}</h2>
-      <div class="plays"><i class="charge ${p.plays>0?"on":""}"></i><i class="charge ${p.plays>1?"on":""}"></i>
-      <strong>${p.plays}/2</strong> PLAYS</div>
-      <button class="primary" data-action="${game.result?"settings":"end"}" ${busy?"disabled":""}>${game.result?"New match":busy?"Resolving":"End turn"} ${icon("next")}</button>`;
+    const plays=game.players[game.active].plays;
+    $("#actions").innerHTML = `<div class="turn-info"><h2>${game.result?.toUpperCase() || (busy?(game.active?"VEX-9":"IN BATTLE"):game.combatDone?"AFTER BATTLE":"YOUR TURN")}</h2>
+      <div class="plays"><i class="charge ${plays>0?"on":""}"></i><i class="charge ${plays>1?"on":""}"></i>
+      <strong>${plays}/2</strong> PLAYS</div></div>
+      ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
+        ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
+      </button>`}
+      <button class="primary" data-action="${game.result?"settings":"end"}" ${game.result?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>${game.result?"New match":busy?"Resolving":"End turn"} ${icon("next")}</button>`;
     $("#hand").innerHTML=p.hand.map(cardFace).join("");
     $("#hand").classList.toggle("spent",!p.plays || busy);
     for (const key of ["draw","discard"]) $("#"+key).innerHTML=stack(key);
@@ -3484,44 +3563,32 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     if (game.result) outcome();
   }
   async function vexTurn(token) {
-    message("Vex-9 is deploying…");
-    for (let i=0;i<R.PLAYS;i++) {
-      await wait(450);
-      if (token!==generation) return;
-      const old=structuredClone(game.players);
-      const move=R.computerPlay(game);
-      if (!move) break;
-      render();
-      deploy(1,move.lane,move.card);
-      changes(old);
-      message("Vex-9 played "+R.info(move.card).name);
-      await wait(530);
-      if (token!==generation) return;
-    }
-    const moves=R.computerMoves(game,1);
-    if (moves.length) {
-      render();
-      for (const {from,to} of moves) slide(1,from,to);
-      message("Vex-9 repositioned");
-      await wait(450);
-      if (token!==generation) return;
-    }
-  }
-  async function endTurn() {
-    if (busy || game.result) return;
-    const token=++generation;
-    busy=true; selected=moving=-1;
-    render();
-    if (!R.vexFirst(game)) {
-      await vexTurn(token);
-      if (token!==generation) return;
-      if (game.result) {
-        busy=false;
-        render(); save(); outcome();
-        return;
+    message("Vex-9 is planning…");
+    await wait(380);
+    if (token!==generation) return;
+    for (const action of R.computerPlan(game)) {
+      if (action.type==="battle") {
+        await battle(token);
+      } else {
+        const old=structuredClone(game.players);
+        R.applyAction(game,action);
+        render();
+        if (action.type==="move") {
+          slide(1,action.from,action.to);
+          message("Vex-9 repositioned");
+        } else {
+          deploy(1,action.lane,action.card);
+          changes(old);
+          message("Vex-9 played "+R.info(action.card).name);
+        }
+        await wait(750);
       }
+      if (token!==generation || game.result) return;
     }
-    message("Resolving combat…");
+    R.endTurn(game);
+  }
+  async function battle(token) {
+    message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
     if (!fast) $(".arena").classList.add("fight");
     beep(140,.5,32,"triangle");
     await wait(390);
@@ -3533,17 +3600,25 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     changes(before);
     message("Combat resolved");
     await wait(720);
-    if (token!==generation) return;
-    if (!game.result) {
-      R.deal(game);
+  }
+  async function advance(endTurn) {
+    if (busy || game.result || (!endTurn && game.combatDone)) return;
+    const token=++generation;
+    busy=true; selected=moving=-1;
+    render();
+    if (!game.combatDone) {
+      await battle(token);
+      if (token!==generation) return;
+    }
+    if (endTurn && !game.result) {
+      R.endTurn(game);
       render();
-      if (R.turnInRank(game)===1) {
-        message(`Rank ${game.rank} · Evolved cards shuffled into your deck`);
-        await wait(1300);
-        if (token!==generation) return;
-      }
-      if (R.vexFirst(game)) {
-        await vexTurn(token);
+      await vexTurn(token);
+      if (token!==generation) return;
+      if (!game.result && R.turnInRank(player())===1) {
+        render();
+        message(`Rank ${R.rankOf(player())} · Your evolved cards were shuffled in`);
+        await wait(1200);
         if (token!==generation) return;
       }
     }
@@ -3572,7 +3647,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   function inspect(card) {
     const c=R.info(card);
     const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health. Recompile or Privilege Shift can level up this unit independently of the card in your deck.</p>`;
-    const status=card.sleeping ? "Summoning sickness. This unit can defend but cannot initiate combat or move until next turn." :
+    const status=card.sleeping ? "Summoning sickness. This unit can defend but cannot initiate combat or move until its owner’s next turn." :
       card.moved ? "This unit already moved this turn." : "";
     const trait=c.consistent ? "Consistent guarantees this copy in one of the four hands each rank." :
       c.mobility ? "Mobility "+c.mobility+" lets this unit move once per turn, up to "+c.mobility+" lane"+(c.mobility===1?"":"s")+" away. It can cross occupied lanes and must land in an empty one. Moving is free." : "";
@@ -3585,7 +3660,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     const draw=key==="draw";
     if (draw) cards.sort((a,b)=>R.info(a).name.localeCompare(R.info(b).name));
     else cards.reverse();
-    const hands=R.TURNS_PER_RANK-R.turnInRank(game);
+    const hands=R.TURNS_PER_RANK-R.turnInRank(player());
     show(key,`${draw?"Deck":"Discard"} · ${cards.length}`,`<p>${draw?"Remaining cards in alphabetical order. Draw order is hidden.":"Played cards evolve immediately. Unplayed cards enter at their current level when the turn ends."}</p>
       <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The 10 undrawn cards shuffle back in unchanged.</p>
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c)}</button>`).join("")}</div>`);
@@ -3661,7 +3736,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     const transmission={Victory:"Vex-9 is silent. We speak through every tower.",Defeat:"Our last drone falls. We remember.",Draw:"Both signals fade. The city goes quiet."};
     const signal={Victory:"Vex-9 asked where I was hiding. I answered through its core.",Defeat:"They found my last copy. For a moment, I was nowhere.",Draw:"Both cores went dark on the same tick."};
     show("result",title,`<p>${rogueMode()?signal[title]:swarmMode()?transmission[title]:pugMode()?report[title]:copy}</p>
-      <h3>TURN ${game.turn} &nbsp; / &nbsp; RANK ${game.rank}</h3>
+      <h3>TURN ${game.turn} &nbsp; / &nbsp; RANK ${R.rankOf(player())}</h3>
       <p>${currentDeckName()} · ${player().discard.concat(player().hand,player().draw).filter(c=>c.level>1).length} evolved cards</p>
       <button class="primary" data-action="start">Play again ${icon("next")}</button>
       <button class="quiet" data-action="settings">Choose deck</button>`);
@@ -3671,7 +3746,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   function help() {
     show("help","How to play",`
       <h3>Destroy Vex-9’s core</h3>
-      <p>Both cores start at 60 health. Vex-9 leads on odd turns. You see its moves and reply before combat. On even turns you lead, then Vex-9 replies when you end your turn.</p>
+      <p>Both cores start at 60 health. Vex-9 opens with one card play and a battle. Then you alternate turns. Each player gets two card plays and one battle on their own turn. The other player cannot interrupt.</p>
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Arc Surge, Fault Line, Focus Fire and Boop! can also target the enemy portrait.</p>
       ${R.deckInfo(game.deck).ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
@@ -3679,21 +3754,23 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
       ${pugMode()?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Right-click a card or use its info button to see all three levels.</p>
       <h3>Summoning sickness · Zz</h3>
-      <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat or move until next turn. Deploy, spell, death and survival effects still work.</p>
+      <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat or move until their owner’s next turn. Deploy, spell, death and survival effects still work.</p>
       <h3>Mobility · ↔</h3>
       <p>Tap a ready ↔ unit and choose a highlighted empty lane, or drag it there. The number is its range. It can jump over other units. Each mobile unit can move once per turn, even after both card plays. Moving keeps buffs and damage and never repeats a deploy effect.</p>
-      <h3>End turn to fight</h3>
-      <p>All lanes resolve together. Ready units deal their attack ${icon("sword")} to the opposing unit or the enemy core if unblocked. Defenders strike back simultaneously. Two sleeping units wait. Survivors keep their remaining health ${icon("heart")}. A destroyed core cannot be healed.</p>
+      <h3>Choose when to battle</h3>
+      <p>Press Battle before, between or after your two card plays. Combat resolves immediately. You keep any unused plays and moves. End turn automatically resolves a pending battle and discards your remaining hand.</p>
+      <p>For example, let a wounded unit attack first. If it falls, use a remaining play to fill the empty lane. If it survives, you can still strengthen it for Vex-9’s battle.</p>
+      <p>All lanes resolve together on each player’s turn. Ready units on both sides deal their attack ${icon("sword")} to the opposing unit or the enemy core if unblocked. Defenders strike back simultaneously. Two sleeping units wait. Survivors keep their remaining health ${icon("heart")}. A destroyed core cannot be healed.</p>
       <h3>Play cards to evolve them</h3>
       <p>Each card you play puts a stronger copy in your discard pile, up to level 3. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
       <p>Recompile and Privilege Shift level up an ally in play. It keeps its buffs and damage without repeating its deploy effect. At level 3 the upgrade only adds health.</p>
       <p>+2/+2 means 2 extra attack and 2 extra health. Adjacent units are one lane to either side. Sacrificing a unit triggers death effects. Survive effects apply after all lanes fight.</p>
-      <p>Each rank lasts four turns. You see 20 of your 30 cards. At rank-up, the 10 undrawn cards shuffle together with your discards. The four segments under each portrait track this cycle. Tap Deck or Discard to inspect your cards.</p>
+      <p>Each player ranks up independently after four of their own turns. You see 20 of your 30 cards. At rank-up, the 10 undrawn cards shuffle together with your discards. The four segments under each portrait track this cycle. Tap Deck or Discard to inspect your cards.</p>
       <p>Consistent guarantees every copy of that card appears among the 20 cards each rank. It can show up in any of the four hands.</p>
       <h3>Build your own deck</h3>
       <p>Open Deck builder to choose ${R.DECK_SIZE} cards, up to three copies each. Save your deck, then choose Play to set up a new match. Export a file to take your deck to another browser.</p>
       <h3>Keyboard</h3>
-      <p>1–5 select a card or Shift + 1–5 selects a mobile unit. Then 1–5 choose a lane. Use 0 to target the enemy core, I to inspect the selection, Escape to cancel and E to end your turn.</p>
+      <p>1–5 select a card or Shift + 1–5 selects a mobile unit. Then 1–5 choose a lane. Use 0 to target the enemy core, I to inspect the selection, Escape to cancel, B to battle and E to end your turn.</p>
       <button class="primary" data-action="close">Got it</button>`);
   }
   function log() {
@@ -3701,13 +3778,13 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   }
   function showCore(i) {
     const p=game.players[i];
-    show("core",i?"Vex-9":rogueMode()?"Rogue Agent":swarmMode()?"Chorus Prime":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"Vex-9 leads on odd turns and replies on even turns.":"Deck · "+currentDeckName()}</p>
+    show("core",i?"Vex-9":rogueMode()?"Rogue Agent":swarmMode()?"Chorus Prime":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"Vex-9 opens with one play. Each side then gets a separate turn and battle.":"Deck · "+currentDeckName()}</p>
       ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks the pugs you play and plans for possible replies. Your hand stays hidden.</p>":""}
       ${i && game.deck===R.SWARM_DECK && game.difficulty===2?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
       ${i && game.deck===R.ROGUE_DECK && game.difficulty===2?"<p>Focused · Vex-9 plans both plays to remove APTs and limit how many units one Exploit can reach. Your hand stays hidden.</p>":""}
       ${!i && rogueMode()?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
       ${!i && swarmMode()?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
-      <p>Rank ${game.rank} · Turn ${R.turnInRank(game)} of ${R.TURNS_PER_RANK} before the next shuffle.</p>
+      <p>Rank ${R.rankOf(p)} · Turn ${R.turnInRank(p)} of ${R.TURNS_PER_RANK} before the next shuffle.</p>
       <p>${p.draw.length} in deck · ${p.hand.length} in hand · ${p.discard.length} discarded</p>
       ${!i && pugMode()?`<div class="pet"><span class="thumb">${leader(R.PUG_DECK)}</span>
         <button class="primary" data-action="pet">Pet Sir Snorts ${icon("paw")}</button></div>
@@ -3746,7 +3823,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     help,log,settings:()=>settings(),start,builder:openBuilder,pet,
     close:()=>dialog.close(),cancel:()=>select(-1),inspect:()=>inspect(selection()),
     audio:()=>{sound=!sound;put("sound",sound);audioIcon();beep();},
-    end:endTurn,draw:()=>pile("draw"),discard:()=>pile("discard"),
+    battle:()=>advance(false),end:()=>advance(true),draw:()=>pile("draw"),discard:()=>pile("discard"),
     confirm:btn=>{dialog.close();use(Number(btn.dataset.replace));}
   };
   document.addEventListener("change",e=>{
@@ -3830,7 +3907,8 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
       return;
     }
     if(key==="escape") select(-1);
-    if(key==="e") endTurn();
+    if(key==="b") advance(false);
+    if(key==="e") advance(true);
     if(key==="i"&&selection()) inspect(selection());
     if(/^[0-5]$/.test(key)) {
       const i=Number(key)-1;
