@@ -283,16 +283,14 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .recycle{position:relative;width:9.6rem;height:13.2rem;overflow:hidden;clip-path:var(--cut);background:#111a2b;border:2px solid var(--color)}
 .recycle .name{position:absolute;bottom:.65rem;font-size:1.15rem;width:100%;left:0}
 #hand.spent .card{filter:saturate(.55) brightness(.76);cursor:help}
-#effects{position:fixed;inset:0;pointer-events:none;z-index:5}
-#effects b{position:absolute;text-shadow:0 2px 4px black,0 1px 10px #02061c;font:700 3rem var(--hud);white-space:nowrap;animation:float 1s ease-out forwards}
+#effects{position:fixed;overflow:hidden;inset:0;pointer-events:none;z-index:5}
+#effects > b{position:absolute;z-index:3;text-shadow:0 2px 4px black,0 1px 10px #02061c;font:700 3rem var(--hud);white-space:nowrap;animation:float 1s ease-out forwards}
 @keyframes float{0%{opacity:0;transform:translate(-50%,0) scale(.75)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-6rem)}}
-@keyframes deploy{from{opacity:.5;transform:translateY(-2rem) scale(1.15);filter:brightness(2)}}
-@keyframes flash{50%{filter:brightness(3) drop-shadow(0 0 1rem #b37aff)}}
-@keyframes strike{45%{transform:translateY(var(--lunge));filter:brightness(1.4)}}
-.arrive{animation:deploy .28s ease-out}
+@keyframes flash{30%{filter:brightness(1.65) drop-shadow(0 0 1rem #b37aff)}}
+.arrive{z-index:1}
 .zapped{animation:flash .35s}
-.fight .occupied:not(.sleeping):not(.defender){--lunge:-2.8rem;animation:strike .39s}
-.fight .enemy .occupied{--lunge:2.8rem}
+#effects .combat-fx{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.slot.engaged{z-index:2;filter:drop-shadow(0 0 .9rem color-mix(in srgb,var(--team) 45%,transparent))}
 dialog{box-sizing:border-box;color:var(--white);background:linear-gradient(135deg,#121e34,#090f20 80%);width:max-content;min-width:min(42rem,95vw);max-width:96vw;max-height:92dvh;padding:0;border:1px solid #405676;border-top:2px solid var(--cyan);box-shadow:0 2rem 12rem black;overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:#030715ca;backdrop-filter:blur(6px)}
@@ -371,7 +369,7 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   nav span,nav i,.turn:before,.turn:after,.prompt:before,.prompt:after{display:none}
   nav svg{width:3rem;height:3rem}
   .turn{font-size:1.95rem;gap:.5rem;left:53%}
-  main{padding:2.5rem 0}
+  main{padding:2.5rem 0;margin-block:0 auto}
   .arena,.tray,.actions,.profiles,.board{width:63rem}
   .profile{width:30rem;column-gap:1rem;grid-template-columns:9.5rem 1fr;height:9.5rem}
   .portrait{height:9.5rem}
@@ -583,6 +581,50 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   .deck-row .thumb{width:7rem;height:7rem}
   .file-actions button{height:6rem}
   #play-deck,#save-deck{height:8rem;padding:0 3.5rem}
+}
+
+/* Keep Vex's spell face below the battlefield, clear of the target. */
+.tray{position:relative}
+#hand.dimmed{opacity:.12;pointer-events:none}
+#cast:not([hidden]){position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;gap:3rem;background:radial-gradient(ellipse at center,#080d20 14%,#080d20aa 49%,transparent 73%)}
+#cast .card{filter:drop-shadow(0 0 1.8rem color-mix(in srgb,var(--glow) 28%,transparent))}
+#cast .cast-source,#cast .cast-dest{width:22rem;font:700 2.4rem/1.15 var(--hud);text-shadow:0 2px 5px black}
+#cast .cast-source{text-align:right;color:var(--pink);font:900 2.5rem Orbitron,sans-serif}
+#cast small{display:block;font:700 1.55rem/1.6 var(--hud);letter-spacing:.18em;color:var(--glow)}
+#cast .cast-source small{color:var(--white)}
+#cast .cast-source:before,#cast .cast-dest:after{content:"";display:block;height:.35rem;width:100%;margin:1rem 0;
+  background:linear-gradient(to right,transparent,var(--pink))}
+#cast .cast-dest:after{background:linear-gradient(to left,transparent,var(--glow))}
+.cast-target,.splash-target{outline:.26rem solid var(--glow);outline-offset:.35rem;
+  filter:drop-shadow(0 0 1rem color-mix(in srgb,var(--glow) 60%,transparent))}
+.splash-target{outline-style:dashed;outline-width:.18rem}
+.cast-target .piece,.portrait.cast-target{box-shadow:inset 0 0 2rem var(--glow)}
+.cast-target .piece:after,.portrait.cast-target:after{
+  content:"";position:absolute;top:39%;left:50%;width:4.6rem;height:4.6rem;translate:-50% -50%;border-radius:50%;
+  border:.25rem dashed var(--glow);background:radial-gradient(circle,white 0 8%,transparent 10% 39%,var(--glow) 41% 47%,transparent 50%);
+  box-shadow:0 0 1rem #000,inset 0 0 1.4rem #0009}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) #hand{transition:opacity .17s}
+  body:not(.quick) #cast.resolved{animation:release-spell .24s .4s ease-in forwards}
+  body:not(.quick) .cast-target .piece:after,body:not(.quick) .portrait.cast-target:after{animation:lock-on 1s ease-out both}
+}
+@keyframes release-spell{to{opacity:0;transform:translateY(-1.5rem) scale(.91)}}
+@keyframes lock-on{from{opacity:0;transform:rotate(-110deg) scale(1.85)}55%{opacity:1;transform:rotate(0deg) scale(.9)}to{transform:rotate(45deg)}}
+#effects > .stat-delta{white-space:pre;text-align:center;font-size:2rem;line-height:1.1;padding:.45rem .65rem;background:#060a19db;border-radius:.5rem}
+#effects .shock,#effects .spark,#effects .pulse-line{position:absolute;z-index:2;background:white;
+  box-shadow:0 0 .6rem var(--glow),0 0 1.6rem var(--glow)}
+#effects .pulse-line{height:.32rem;transform-origin:left center;background:linear-gradient(90deg,transparent,var(--glow) 35%,white)}
+#effects .spark{width:1.4rem;height:.24rem;transform-origin:left center}
+#effects .shock{aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:transparent;border:.32rem solid var(--glow)}
+@media(max-width:700px) and (max-aspect-ratio:11/10){
+  #cast:not([hidden]){bottom:auto;display:grid;grid-template-columns:auto 25rem;gap:1rem 3rem;align-content:center}
+  #cast .card{grid-column:1;grid-row:1/3}
+  #cast .cast-source,#cast .cast-dest{text-align:left;font-size:2.7rem;width:25rem}
+  #cast .cast-source{align-self:end}
+  #cast .cast-dest{align-self:start}
+  #cast .cast-source:before{background:linear-gradient(to right,var(--pink),transparent)}
+  #cast small{font-size:2rem}
 }
 </style>
   <style>/* Direct strike. The blade follows the lead arm through the slash. */
@@ -1413,6 +1455,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
     <section class="tray" aria-label="Your cards">
       <button class="stack" data-action="draw" id="draw"></button>
       <div id="hand"></div>
+      <div id="cast" aria-hidden="true" hidden></div>
       <button class="stack" data-action="discard" id="discard"></button>
     </section>
   </main>
@@ -1927,13 +1970,18 @@ const Riftwire = (() => {
     players[first].plays=1;
     return {players,active:first,turn:1,combatDone:false,result:null};
   }
-  function create(deck=0, difficulty=1, intro=false, random=Math.random) {
+  function deal(deck=0, difficulty=1, intro=false, random=Math.random) {
     const source = deckInfo(deck);
     if (!validDeck(source)) throw new RangeError("Invalid deck");
     if (!Number.isInteger(deck)) deck = {name:source.name.trim(),ids:[...source.ids]};
     const foe=vexDeck(random);
     const players=[player(source.ids,intro,random),player(foe,intro,random)];
-    const g={...opening(players,1),deck,difficulty,log:[]};
+    return {...opening(players,1),deck,difficulty,log:[]};
+  }
+  // The browser can animate the opening turn from deal(). Simulations
+  // and the fixed tutorial use the already resolved first turn.
+  function create(deck=0, difficulty=1, intro=false, random=Math.random) {
+    const g=deal(deck,difficulty,intro,random);
     if (intro) play(g,1,0,1);
     else computerPlay(g,random);
     endTurn(g,random);
@@ -2215,7 +2263,7 @@ const Riftwire = (() => {
     return Math.max(0,unit.atk+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
-  function combat(g) {
+  function combat(g,impacts) {
     // Combat spends neither a card play nor the rest of the turn. Keep this
     // on the match so a reload or End turn cannot fire a second combat.
     if (g.result || g.combatDone) return false;
@@ -2233,6 +2281,7 @@ const Riftwire = (() => {
       units.forEach((u,i) => {
         if (!u) return;
         const c = info(u), target = units[1-i], attacking=canAttack(u);
+        const coreBefore=g.players[1-i].hp;
         if (attacking && c.skill==="uplink" && linked[i]) core(g,1-i,-c.value);
         if (!target) core(g,1-i,-strikes[i]-(c.skill==="rush"?c.value:0));
         else {
@@ -2240,6 +2289,9 @@ const Riftwire = (() => {
           if (attacking && c.skill==="venom") core(g,1-i,-c.value);
           hit(g,1-i,l,strikes[i],deaths);
         }
+        // Optional presentation data. Keep it out of saves and AI trials.
+        impacts?.push({lane:l,side:i,attacking,damage:target ? strikes[i] : 0,
+          coreDamage:coreBefore-g.players[1-i].hp});
         if (attacking && c.skill==="leech" && strikes[i]) healing[i]+=c.value;
       });
       units.forEach((u,i)=>{
@@ -2573,7 +2625,7 @@ const Riftwire = (() => {
     if (action.type==="play") return play(g,g.active,action.index,action.lane);
     return false;
   }
-  return {create,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,activate,activateTargets,
+  return {create,deal,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,
     info:describe,catalog,decks,deckInfo,validDeck,ORIGINAL_COUNT,PUG_DECK,
     SWARM_DECK,swarmSize,isSwarm,ROGUE_DECK,isApt,isExploit,reinforcement,easyPugs,standardPugs,focusedPugs,
@@ -3449,6 +3501,451 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
 <script>
 "use strict";
 
+// The rules have already resolved every lane. Use the pre-battle cards and
+// recorded contacts to stage one overlapping exchange, independent of the AI.
+function animateCombat(players,impacts,cell,layer,beep) {
+  const canvas=document.createElement("canvas");
+  canvas.className="combat-fx";
+  const ctx=canvas.getContext("2d");
+  if (!ctx) return 0;
+  const ratio=Math.min(devicePixelRatio,2);
+  canvas.width=layer.clientWidth*ratio;
+  canvas.height=layer.clientHeight*ratio;
+  ctx.scale(ratio,ratio);
+  const bounds=el=>{
+    const {left,top,width:w,height:h}=el.getBoundingClientRect();
+    return {x:left+w/2,y:top+h/2,w,h};
+  };
+  const cores=players.map((_,i)=>{
+    const el=cell(i,Riftwire.LANES).querySelector(".portrait");
+    return {...bounds(el),el};
+  });
+  const lanes=[...new Set(impacts.map(e=>e.lane))];
+  const ranged=new Set(["snipe","relay","uplink","crossfire","burst","dampen","boost","heal","flux","combo","prism","leech"]);
+  const heavy=new Set(["rage","cost","grow","salvage","reclaim"]);
+  const fighters=impacts.map(e=>{
+    const u=players[e.side].board[e.lane], c=Riftwire.info(u);
+    const el=cell(e.side,e.lane);
+    const style=!e.attacking ? "guard" : c.rogue ? "data" : heavy.has(c.skill) ? "smash" :
+      ranged.has(c.skill) || c.swarm ? "shot" : c.pug || c.skill==="pierce" ? "claw" : "blade";
+    return {...e,...bounds(el),el,style,dir:e.side?1:-1,
+      delay:lanes.indexOf(e.lane)*58, color:e.side?"#ff406e":"#38f6ff", accent:c.color};
+  });
+  const animations=[];
+  const contact=390, settle=640;
+  const lastDelay=(lanes.length-1)*58;
+  const melee=f=>f && ["blade","claw","smash"].includes(f.style);
+
+  // Move the piece inside the stationary slot so all path coordinates stay
+  // anchored to the same lane, including on the stacked phone layout.
+  for (const f of fighters) {
+    f.foe=fighters.find(other=>other.lane===f.lane && other.side!==f.side);
+    const brace=f.style==="guard", close=melee(f) && f.foe;
+    const reach=close ? (melee(f.foe) ? .17 : .38) : brace ? .025 : .085;
+    f.front=f.y+f.dir*f.h*reach;
+    const tilt=(f.lane%2?-1:1)*f.dir;
+    const pose=(travel,angle,size,brightness,ms,easing="ease-out")=>({
+      transform:`perspective(650px) translateY(${travel*f.dir*100}%) rotateX(${travel*42*f.dir}deg) rotate(${angle*tilt}deg) scale(${size})`,
+      filter:`brightness(${brightness})`, offset:ms/settle,easing
+    });
+    f.el.classList.add("engaged");
+    animations.push(f.el.querySelector(".piece").animate([
+      pose(0,0,1,1,0),
+      pose(brace?0:-.09,brace?0:-5,brace?1.04:.95,1.16,190,"cubic-bezier(.55,0,.88,.48)"),
+      pose(reach,close?5:0,close?1.08:1,1.25,contact),
+      pose(reach,close?5:0,close?1.08:1,1.48,contact+38),
+      pose(f.foe?-.065:-.02,f.foe?-4:0,.97,1,520),
+      pose(0,0,1,1,settle)
+    ],{duration:settle,delay:f.delay}));
+  }
+  for (const [side,core] of cores.entries()) {
+    const hit=fighters.find(f=>f.side!==side && f.coreDamage);
+    if (!hit) continue;
+    animations.push(core.el.animate([
+      {transform:"none"},{transform:"scale(.9) rotate(-4deg)",filter:"brightness(1.8)",offset:.12},
+      {transform:"scale(1.07) rotate(2deg)",offset:.5},{transform:"none"}
+    ],{duration:255,delay:hit.delay+contact+(hit.foe?135:0)}));
+  }
+  layer.append(canvas);
+  const clamp=n=>Math.min(1,Math.max(0,n));
+  const tau=Math.PI*2;
+  function stroke(color,width) {
+    ctx.lineWidth=width;
+    ctx.strokeStyle=color;
+    ctx.stroke();
+  }
+  function arc(x,y,r,color,width,start=0,end=tau) {
+    ctx.beginPath();
+    ctx.arc(x,y,r,start,end);
+    stroke(color,width);
+  }
+  function flare(x,y,r,color) {
+    const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,"white");
+    glow.addColorStop(.2,color);
+    glow.addColorStop(1,color+"00");
+    ctx.fillStyle=glow;
+    ctx.fillRect(x-r,y-r,r*2,r*2);
+  }
+  function charge(f,t) {
+    const p=t/280;
+    if (p<0 || p>1 || !f.attacking) return;
+    const y=f.y+f.dir*f.h*.29, r=f.w*(.36-.29*p);
+    ctx.globalAlpha=Math.sin(p*Math.PI);
+    for (let i=0;i<3;i++) {
+      const a=tau*i/3+p*2.6;
+      arc(f.x,y,r,f.color,f.w*.017,a,a+1.4);
+      flare(f.x+Math.cos(a)*r,y+Math.sin(a)*r,f.w*.07,f.accent);
+    }
+    flare(f.x,y,f.w*.24*p,f.color);
+  }
+  // Trace a moving segment of a quadratic arc. Open-lane shots first
+  // head up or down their own lane, then bend toward the core portrait.
+  function bolt(f,to,progress,core) {
+    if (progress<=0 || progress>=1.35) return;
+    const w=f.w, sx=f.x, sy=f.y+f.dir*f.h*.27;
+    const bend=core ? f.dir*f.h*1.7 : 0;
+    const cx=sx+(core ? 0 : f.dir*w*.28), cy=core ? sy+bend : (sy+to.y)/2;
+    const point=t=>{
+      const s=1-t;
+      return [s*s*sx+2*s*t*cx+t*t*to.x,s*s*sy+2*s*t*cy+t*t*to.y];
+    };
+    const head=Math.min(1,progress), tail=Math.max(0,progress-.35);
+    const [x,y]=point(head);
+    ctx.globalAlpha=clamp((1.35-progress)*3);
+    ctx.beginPath();
+    ctx.moveTo(...point(tail));
+    for(let i=1;i<=12;i++) ctx.lineTo(...point(tail+(head-tail)*i/12));
+    ctx.lineCap="round";
+    if (f.style==="data") ctx.setLineDash([w*.07,w*.045]);
+    ctx.globalAlpha*=.27;
+    stroke(f.color,w*.085);
+    ctx.globalAlpha*=3.5;
+    stroke(f.color,w*.035);
+    stroke("#ffffff",w*.012);
+    ctx.setLineDash([]);
+    flare(x,y,w*.18,f.color);
+    if (f.style==="data") {
+      ctx.fillStyle=f.accent;
+      for (let i=0;i<6;i++) {
+        const [a,b]=point(tail+(head-tail)*i/6);
+        ctx.fillRect(a+(i%2?1:-1)*w*.075,b,w*.045,w*.045);
+      }
+    }
+  }
+  function slash(f,t) {
+    const p=(t-contact+95)/330;
+    if (p<0 || p>=1) return;
+    const w=f.w, reach=f.foe.front-f.front;
+    ctx.save();
+    ctx.translate(f.x,f.front);
+    ctx.globalAlpha=clamp((1-p)*2.2);
+    const count=f.style==="blade" ? 1 : 3;
+    for(let i=0;i<count;i++) {
+      const x=(i-(count-1)/2)*w*.15;
+      const sweep=clamp(p*2.5-i*.05);
+      const end=reach*sweep;
+      ctx.beginPath();
+      if (f.style==="smash") {
+        // Short, parallel shock fronts for a blunt impact.
+        ctx.moveTo(x,0);
+        ctx.lineTo(x+w*.044,end*.78);
+        ctx.lineTo(x,end*(i===1?1.18:.98));
+        ctx.lineTo(x-w*.044,end*.78);
+      } else {
+        // Opposing swings cross, with a tapered edge and a bright tip.
+        ctx.moveTo(x-w*.44,0);
+        ctx.quadraticCurveTo(x+w*.53*sweep,end*.48,x+w*.39,end*1.17);
+        ctx.quadraticCurveTo(x+w*.18*sweep,end*.47,x-w*.44,0);
+      }
+      ctx.fillStyle=f.color;
+      ctx.fill();
+      stroke("#ffffff",w*.012);
+    }
+    ctx.restore();
+  }
+  function shield(f,p) {
+    ctx.save();
+    ctx.translate(f.x,f.y+f.dir*f.h*.28);
+    ctx.scale(f.w,f.w);
+    ctx.globalAlpha=Math.sin(Math.PI*p);
+    for (let i=0;i<2;i++) {
+      const r=.31+.10*p+i*.065;
+      ctx.beginPath();
+      for (let j=0;j<6;j++) {
+        const angle=(j+.5)*tau/6;
+        ctx.lineTo(r*Math.cos(angle),r*Math.sin(angle));
+      }
+      ctx.closePath();
+      if (!i) { ctx.fillStyle=f.color+"45"; ctx.fill(); }
+      stroke(i?f.color:"#ffffff",i ? .023 : .011);
+    }
+    ctx.restore();
+  }
+  function impact(f,point,t,core) {
+    if (t<0 || t>335) return;
+    const p=t/335, power=clamp((core?f.coreDamage:f.damage)/14);
+    const w=f.w*(.72+.5*power), {x,y}=point;
+    const shock=core || f.style==="smash";
+    ctx.globalAlpha=(1-p)**2;
+    flare(x,y,w*(shock ? .71 : .44),f.color);
+    if (shock) {
+      arc(x,y,w*(.1+.61*Math.sqrt(p)),f.color,w*.032*(1-p));
+      arc(x,y,w*(.06+.48*Math.sqrt(p)),"#ffffff",w*.013*(1-p));
+    }
+    for(let i=0;i<12;i++) {
+      const angle=i*tau/12+f.side+.23;
+      const speed=w*(.45+.14*(i%4)), radius=speed*(1-(1-p)**3);
+      const dx=Math.cos(angle), dy=Math.sin(angle);
+      const len=w*(1-p)*(i%2 ? .12 : .27);
+      ctx.beginPath();
+      ctx.moveTo(x+dx*radius,y+dy*radius);
+      ctx.lineTo(x+dx*(radius+len),y+dy*(radius+len));
+      stroke(i%3?f.color:"#ffffff",w*.016);
+    }
+  }
+
+  const start=performance.now();
+  let fired=false,hit=false;
+  function frame(now) {
+    if (!canvas.isConnected) {
+      for (const a of animations) a.cancel();
+      return;
+    }
+    const elapsed=now-start;
+    if (elapsed>=lastDelay+860) return canvas.remove();
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.globalCompositeOperation="lighter";
+    for(const f of fighters) {
+      const t=elapsed-f.delay;
+      charge(f,t);
+      if (f.foe) {
+        const target={x:f.x,y:f.foe.front-f.dir*f.h*.12};
+        if (f.attacking && melee(f)) slash(f,t);
+        else if (f.damage) bolt(f,target,(t-210)/180,false);
+        if (!f.attacking || !f.foe.damage) shield(f,clamp((t-205)/410));
+        if (f.damage) impact(f,target,t-contact,false);
+      }
+      if (f.coreDamage) {
+        const core=cores[1-f.side], at=contact+(f.foe?135:0);
+        bolt(f,core,(t-at+245)/245,true);
+        impact(f,core,t-at,true);
+      }
+    }
+    if (!fired && elapsed>=170) { fired=true; beep(620,.19,90,"sine"); }
+    if (!hit && elapsed>=contact) { hit=true; beep(175,.23,34,"triangle"); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return settle+lastDelay;
+}
+
+</script>
+<script>
+"use strict";
+
+// Transient visuals live outside the rules and save data. The next render
+// replaces the board and hand, so capture outgoing cards before it runs.
+function battleMotion({cell,cardFace,enabled}) {
+  const layer=document.querySelector("#effects");
+  const hand=document.querySelector("#hand");
+  const cast=document.querySelector("#cast");
+  const rect=el=>el.getBoundingClientRect();
+  const center=el=>{
+    const r=rect(el);
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+  };
+  const aim=(side,lane)=>{
+    const el=cell(side,lane);
+    return el.querySelector(".portrait") || el;
+  };
+  const pile=id=>{
+    const el=document.getElementById(id);
+    return center(el.firstElementChild?.offsetWidth ? el.firstElementChild : el);
+  };
+  function animate(el,frames,duration,delay=0) {
+    return el.animate(frames,{duration,delay,easing:"cubic-bezier(.2,.72,.25,1)",fill:"backwards"});
+  }
+  function transient(el,frames,duration,delay=0) {
+    layer.append(el);
+    const done=()=>el.remove();
+    const animation=animate(el,frames,duration,delay);
+    animation.onfinish=animation.oncancel=done;
+  }
+  function marker(name,x,y,color) {
+    const el=document.createElement("span");
+    el.className=name;
+    el.style.cssText=`left:${x}px;top:${y}px;--glow:${color}`;
+    return el;
+  }
+  function deal() {
+    if (!enabled()) return;
+    const deck=pile("draw");
+    [...hand.children].forEach((el,i)=>{
+      const to=center(el);
+      animate(el,[
+        {opacity:0,transform:`translate(${deck.x-to.x}px,${deck.y-to.y}px) scale(.45) rotate(-12deg)`},
+        {opacity:1,transform:"translateY(-.8rem) scale(1.02)",offset:.76},
+        {opacity:1,transform:"none"}
+      ],370,i*48);
+    });
+  }
+  // Stagger the end-turn discards. Individual plays also close the gap
+  // between the remaining cards, including row changes on narrow screens.
+  function take(index,destination) {
+    if (!enabled()) return;
+    const cards=[...hand.children], positions=cards.map(center);
+    const to=destination ? center(destination) : pile("discard");
+    const all=index===undefined;
+    cards.forEach((card,i)=>{
+      if (!all && i!==index) return;
+      const from=positions[i], r=rect(card);
+      const ghost=card.cloneNode(true);
+      ghost.removeAttribute("data-card");
+      ghost.classList.remove("selected");
+      ghost.inert=true;
+      ghost.style.cssText+=`;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px`;
+      transient(ghost,[
+        {opacity:1,transform:"none"},
+        {opacity:.95,offset:.55},
+        {opacity:0,transform:`translate(${to.x-from.x}px,${to.y-from.y}px) rotate(${destination?-5:14}deg) scale(.22)`}
+      ],all?225:315,all?i*32:0);
+      if (all) card.style.visibility="hidden";
+    });
+    if (all) return;
+    positions.splice(index,1);
+    return ()=>[...hand.children].forEach((card,i)=>{
+      const dest=center(card), dx=positions[i].x-dest.x, dy=positions[i].y-dest.y;
+      animate(card,[{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],240);
+    });
+  }
+  function burst(el,color,delay=0) {
+    const {x,y}=center(el);
+    const ring=marker("shock",x,y,color);
+    ring.style.width=rect(el).width+"px";
+    transient(ring,[{opacity:0,transform:"scale(.15)"},{opacity:1,transform:"scale(.3)",offset:.1},{opacity:0,transform:"scale(1.55)"}],350,delay);
+    for(let i=0;i<8;i++) {
+      const spark=marker("spark",x,y,color);
+      const angle=45*i+18;
+      transient(spark,[
+        {opacity:0,transform:`rotate(${angle}deg)`},
+        {opacity:1,transform:`rotate(${angle}deg) translateX(1rem)`,offset:.1},
+        {opacity:0,transform:`rotate(${angle}deg) translateX(${i%2?8:11}rem) scaleX(.25)`}
+      ],290+i%3*45,delay);
+    }
+  }
+  function arrive(side,lane,source) {
+    if (!enabled()) return;
+    const slot=cell(side,lane), piece=slot.querySelector(".piece");
+    const to=center(slot), from=source && center(source);
+    const start=from ? `translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-8deg) scale(.42)` :
+      `translateY(${side?-4:4}rem) scale(.75) rotateX(30deg)`;
+    slot.classList.add("arrive");
+    animate(piece,[
+      {opacity:0,transform:start,filter:"brightness(1.8)"},
+      {opacity:1,transform:"scale(1.07)",filter:"brightness(1.4)",offset:.72},
+      {opacity:1,transform:"none",filter:"none"}
+    ],360,source?0:130);
+    burst(slot,side?"var(--pink)":"var(--cyan)",source?185:270);
+  }
+  function departures(players,replaceSide,replaceLane) {
+    if (!enabled()) return;
+    for (const slot of document.querySelectorAll(".slot.occupied")) {
+      const side=Number(slot.dataset.side), lane=Number(slot.dataset.lane);
+      const replaced=side===replaceSide && lane===replaceLane;
+      if (!replaced && players[side].board[lane]) continue;
+      const r=rect(slot);
+      const color=side?"var(--pink)":"var(--cyan)";
+      const piece=slot.querySelector(".piece").cloneNode(true);
+      piece.querySelector(".art").replaceChildren();
+      piece.querySelector(".condition")?.remove();
+      piece.style.cssText=`position:absolute;--team:${color};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+      if (replaced) {
+        transient(piece,[{opacity:1},{opacity:0,transform:"translateX(4rem) rotate(12deg) scale(.55)"}],255);
+        continue;
+      }
+      // Slice the departing artwork into offset bands, preserving its
+      // pre-hit portrait and stats even on simultaneous trades.
+      burst(slot,color);
+      for(let i=0;i<5;i++) {
+        const band=piece.cloneNode(true);
+        band.style.clipPath=`inset(${20*i}% 0 ${80-i*20}% 0)`;
+        transient(band,[
+          {opacity:1,filter:"brightness(2.1)"},
+          {opacity:0,filter:"brightness(1.2)",transform:`translate(${i%2?-4:4}rem,${(i-2)*1.8}rem) scaleX(.68)`}
+        ],340,i*22);
+      }
+    }
+  }
+  // Draw one directional pulse using live screen coordinates. Nothing
+  // here needs to know which deck is playing or inspect either hand.
+  function beam(source,target,color) {
+    if (!enabled() || !source?.isConnected || !target.isConnected) return;
+    const a=center(source), b=center(target);
+    const dx=b.x-a.x, dy=b.y-a.y;
+    const line=marker("pulse-line",a.x,a.y,color);
+    line.style.width=Math.hypot(dx,dy)+"px";
+    line.style.rotate=Math.atan2(dy,dx)+"rad";
+    transient(line,[
+      {opacity:0,transform:"scaleX(0)"},
+      {opacity:1,transform:"scaleX(1)",offset:.68},
+      {opacity:0,transform:"scaleX(1)"}
+    ],340);
+    burst(target,color,185);
+  }
+  function mark(side,lane,color,secondary=false) {
+    const target=aim(side,lane);
+    target.style.setProperty("--glow",color);
+    target.classList.add(secondary?"splash-target":"cast-target");
+    return target;
+  }
+  function reveal(card,info,side,lane,label) {
+    const color=side && info.skill!=="detonate" ? "#66ffbf" : "var(--pink)";
+    const target=mark(side,lane,color);
+    if (info.skill==="detonate") {
+      mark(0,Riftwire.LANES,color,true);
+      if (cell(0,lane).classList.contains("occupied")) mark(0,lane,color,true);
+    } else if (["blast","chain","lock"].includes(info.skill)) {
+      for (const l of [lane-1,lane+1]) {
+        if (cell(side,l)?.classList.contains("occupied")) mark(side,l,color,true);
+      }
+    }
+    cast.style.setProperty("--glow",color);
+    cast.innerHTML=`<div class="cast-source">VEX-9<small>CASTS</small></div>
+      ${cardFace(card)}
+      <div class="cast-dest"><small>${lane===Riftwire.LANES?"TARGET":"LANE "+(lane+1)}</small>${label}</div>`;
+    cast.hidden=false;
+    hand.classList.add("dimmed");
+    const face=cast.querySelector(".card");
+    if (enabled()) animate(face,[
+      {opacity:0,transform:"perspective(60rem) rotateY(-75deg) translateY(6rem) scale(.7)"},
+      {opacity:1,transform:"perspective(60rem) rotateY(6deg) translateY(-.5rem) scale(1.04)",offset:.74},
+      {opacity:1,transform:"none"}
+    ],365);
+    return ()=>beam(face,target,color);
+  }
+  function resolveCast() {
+    if (enabled() && !cast.hidden) cast.classList.add("resolved");
+  }
+  function hideCast() {
+    cast.hidden=true;
+    cast.classList.remove("resolved");
+    cast.replaceChildren();
+    hand.classList.remove("dimmed");
+  }
+  function reset() {
+    hideCast();
+    layer.replaceChildren();
+    document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
+    for (const el of hand.children) el.style.visibility="";
+  }
+  return {arrive,departures,deal,take,reveal,resolveCast,hideCast,mark,beam,reset,aim};
+}
+
+</script>
+<script>
+"use strict";
+
 (() => {
   const R = Riftwire, $ = s=>document.querySelector(s);
   const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm","crown"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -3466,14 +3963,18 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
   const matchKey = "match-turns-"+R.DECK_SIZE;
-  let game = get(matchKey) || R.create(0,1,true);
+  let game = get(matchKey);
+  const firstVisit = !game;
+  if (firstVisit) game=R.create(0,1,true);
   const pugMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].pug);
   const swarmMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].swarm);
   const rogueMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].rogue);
   const emblem = () => rogueMode()?"crown":swarmMode()?"swarm":pugMode()?"paw":"mark";
   const leader = deck => cardArt({id:R.decks[deck].ids[0],level:Math.min(R.rankOf(player()),R.LEVELS)});
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
-  let fast = get("fast") ?? matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let fast = get("fast") ?? reduced.matches;
+  const movingEffects=()=>!fast && !reduced.matches;
   document.body.classList.toggle("quick",fast);
   let context, timer, setup, generation = 0;
   const sides = ["You","Vex-9","System"];
@@ -3656,15 +4157,18 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     if (i>=0) beep();
   }
   function pop(el,text,color) {
-    if (fast || !el) return;
+    if (!movingEffects() || !el) return;
     const rect = el.getBoundingClientRect();
     const fx = document.createElement("b");
     fx.textContent=text;
+    if (text.includes("ATK")) fx.className="stat-delta";
     fx.style.cssText=`left:${rect.x+rect.width/2}px;top:${rect.y+rect.height*.45}px;color:${color}`;
     $("#effects").append(fx);
     setTimeout(()=>fx.remove(),1000);
   }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
+  const motion=battleMotion({cell,cardFace,enabled:movingEffects});
+  reduced.addEventListener("change",()=>motion.reset());
   function chooseMover(from) {
     moving=from;
     // Update in place so starting a drag keeps its source element.
@@ -3679,29 +4183,45 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
     beep(650);
   }
   function slide(side,from,to) {
-    if (fast || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!movingEffects()) return;
     const dest=cell(side,to);
     const dx=cell(side,from).getBoundingClientRect().left-dest.getBoundingClientRect().left;
     dest.animate([{transform:`translateX(${dx}px)`,zIndex:2},{transform:"translateX(0)",zIndex:2}],
       {duration:300,easing:"ease-out"});
   }
-  function changes(before) {
+  function changes(before,playedSide,playedLane) {
+    if (!movingEffects()) return;
+    const signed=n=>(n>0?"+":"")+n;
     game.players.forEach((p,i)=>{
-      const prev=before[i];
-      const diff = (el,n)=>{ if(n) pop(el,(n>0?"+":"")+n,n>0?"#77ffbe":"#ff5578"); };
-      diff(cell(i,5),p.hp-prev.hp);
+      const prev=before[i], core=p.hp-prev.hp;
+      if (core) pop(cell(i,5),signed(core),core>0?"#77ffbe":"#ff5578");
       prev.board.forEach((u,l)=>{
-        if (!fast && !u && R.isSwarm(p.board[l])) cell(i,l).classList.add("arrive");
-        if (u && (!p.board[l]||p.board[l].id===u.id)) diff(cell(i,l),(p.board[l]?.hp||0)-u.hp);
+        const next=p.board[l], el=cell(i,l);
+        if (next && (!u || (i===playedSide && l===playedLane))) {
+          motion.arrive(i,l,i ? motion.aim(1,5) : null);
+          return;
+        }
+        if (!u) return;
+        const hp=(next?.hp||0)-u.hp, atk=next ? next.atk-u.atk : 0;
+        if (atk || hp) {
+          const label=atk ? signed(atk)+" ATK"+(hp?"\n"+signed(hp)+" HP":"") : signed(hp);
+          pop(el,label,atk<0 || hp<0 ? "#ff5578" : "#77ffbe");
+          if (next) el.classList.add("zapped");
+        }
       });
     });
   }
-  function deploy(side,lane,card) {
+  function targetSide(side,c) {
+    return ["lane","ally"].includes(c.target) ? side : 1-side;
+  }
+  function deploy(side,lane,card,old) {
     const c=R.info(card);
-    const el=cell(["lane","ally"].includes(c.target)?side:1-side,lane);
-    if(!fast) el.classList.add(c.attack?"arrive":"zapped");
-    if (!fast && R.isExploit(card)) {
-      game.players[side].board.forEach((u,l)=>{ if (R.isApt(u)) cell(side,l).classList.add("zapped"); });
+    changes(old,side,c.attack ? lane : undefined);
+    if (movingEffects() && !c.attack) {
+      cell(targetSide(side,c),lane).classList.add("zapped");
+      if (R.isExploit(card)) game.players[side].board.forEach((u,l)=>{
+        if (R.isApt(u)) cell(side,l).classList.add("zapped");
+      });
     }
     if (c.skill==="toot") beep(160,.45,36,"sawtooth");
     else if (c.pug) beep(380,.2,930,"sine");
@@ -3710,22 +4230,16 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   function levelOnly() {
     const card=selection();
     if (busy || !R.discardToLevel(game,0,selected)) return;
+    const settle=motion.take(selected);
     selected=-1;
-    render(); save(); beep(360,.2,890);
+    render(); settle?.(); save(); beep(360,.2,890);
     pop($("#discard"),"↑ LV "+(card.level+1),"var(--cyan)");
     message(R.info(card).name+" leveled without being played");
   }
   function showAbility(side,from,old) {
     const c=R.info(old[side].board[from]);
     changes(old);
-    if (!fast) {
-      cell(side,from).classList.add("zapped");
-      const target=c.friendlyAbility ? side : 1-side;
-      old[target].board.forEach((u,l)=>{
-        const next=game.players[target].board[l];
-        if (u && (!next || u.atk!==next.atk || u.hp!==next.hp)) cell(target,l).classList.add("zapped");
-      });
-    }
+    if (movingEffects()) cell(side,from).classList.add("zapped");
     message(c.name+" activated · "+c.activation);
     beep(760,.2,280);
   }
@@ -3737,26 +4251,60 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   function use(lane) {
     const card=selection(), old=structuredClone(game.players);
     if (!R.play(game,0,selected,lane)) return;
+    const c=R.info(card);
+    const settle=motion.take(selected,motion.aim(targetSide(0,c),lane));
+    motion.departures(game.players,0,c.attack ? lane : undefined);
     selected=-1;
     render();
-    changes(old);
-    deploy(0,lane,card);
-    const {quip,swarm,rogue}=R.info(card);
+    settle?.();
+    deploy(0,lane,card,old);
+    const {quip,swarm,rogue}=c;
     if (quip && !game.result) message(icon(rogue?"crown":swarm?"swarm":"paw")+quip);
     if (card.level<R.LEVELS) pop($("#discard"),"↑ LV "+(card.level+1),"var(--cyan)");
     save();
     if (game.result) outcome();
   }
+  async function preview(action,token) {
+    const ability=action.type==="activate";
+    if (action.type!=="play" && !ability) return;
+    const source=ability ? game.players[1].board[action.from] : action.card;
+    const c=R.info(source);
+    if (!ability && c.attack) return;
+    const side=ability ? (c.friendlyAbility?1:0) : targetSide(1,c);
+    const lane=action.lane;
+    const name=lane===R.LANES ? "Your core" : R.info(game.players[side].board[lane]).name;
+    const target=lane===R.LANES ? name : name+" · Lane "+(lane+1);
+    message(ability ? c.name+" activates → "+target : "Vex-9 casts "+c.name+" → "+target);
+    if (fast) return;
+    let fire;
+    if (ability) {
+      const color=side ? "#66ffbf" : "var(--pink)";
+      const from=cell(1,action.from), to=motion.mark(side,lane,color);
+      from.classList.add("moving");
+      fire=()=>motion.beam(from,to,color);
+    } else {
+      fire=motion.reveal(source,c,side,lane,name);
+    }
+    await wait(ability?320:1250);
+    if (token!==generation || fast) return;
+    fire();
+    beep(380,.18,910,"sine");
+    await wait(210);
+  }
   async function vexTurn(token) {
     message("Vex-9 is planning…");
-    await wait(380);
+    await wait(520);
     if (token!==generation) return;
     for (const action of R.computerPlan(game)) {
       if (action.type==="battle") {
         await battle(token);
       } else {
+        await preview(action,token);
+        if (token!==generation) return;
         const old=structuredClone(game.players);
         R.applyAction(game,action);
+        const played=action.type==="play" ? R.info(action.card) : null;
+        if (played || action.type==="activate") motion.departures(game.players,1,played?.attack ? action.lane : undefined);
         render();
         if (action.type==="activate") {
           showAbility(1,action.from,old);
@@ -3764,13 +4312,16 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
           message("Vex-9 discarded a card to level it up");
         } else if (action.type==="move") {
           slide(1,action.from,action.to);
-          message("Vex-9 repositioned");
+          message(R.info(old[1].board[action.from]).name+" moved · Lane "+(action.from+1)+" → "+(action.to+1));
         } else {
-          deploy(1,action.lane,action.card);
-          changes(old);
-          message("Vex-9 played "+R.info(action.card).name);
+          deploy(1,action.lane,action.card,old);
+          const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
+          message("Vex-9 played "+played.name+" · Lv."+action.card.level+" → "+target);
         }
-        await wait(750);
+        if (played && !played.attack) motion.resolveCast();
+        await wait(played?.attack ? 900 : 660);
+        if (token!==generation) return;
+        motion.hideCast();
       }
       if (token!==generation || game.result) return;
     }
@@ -3778,17 +4329,18 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   }
   async function battle(token) {
     message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
-    if (!fast) $(".arena").classList.add("fight");
-    beep(140,.5,32,"triangle");
-    await wait(390);
+    // Resolve once, then show the exchange on the still-intact board.
+    const before=structuredClone(game.players), impacts=[];
+    R.combat(game,impacts);
+    const duration=movingEffects() && impacts.length ?
+      animateCombat(before,impacts,cell,$("#effects"),beep) : 0;
+    await wait(duration || 180);
     if (token!==generation) return;
-    $(".arena").classList.remove("fight");
-    const before=structuredClone(game.players);
-    R.combat(game);
+    motion.departures(game.players);
     render();
     changes(before);
     message("Combat resolved");
-    await wait(720);
+    await wait(duration ? 530 : 320);
   }
   async function advance(endTurn) {
     if (busy || game.result || (!endTurn && game.combatDone)) return;
@@ -3800,8 +4352,14 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
       if (token!==generation) return;
     }
     if (endTurn && !game.result) {
+      if (movingEffects()) {
+        motion.take();
+        await wait(320);
+        if (token!==generation) return;
+      }
       R.endTurn(game);
       render();
+      motion.deal();
       await vexTurn(token);
       if (token!==generation) return;
       if (!game.result && R.turnInRank(player())===1) {
@@ -3824,6 +4382,10 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   $("#rail").innerHTML=[1,2,3,4,5].map(i=>`<b>${i}</b>`).join("");
   audioIcon();
   render();
+  if (firstVisit) {
+    motion.deal();
+    game.players[1].board.forEach((u,l)=>{ if (u) motion.arrive(1,l,motion.aim(1,5)); });
+  }
   save();
   function show(id,title,html) {
     dialog.dataset.view=id;
@@ -3916,14 +4478,19 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
       ][setup.difficulty] : "";
     hint.hidden=!hint.textContent;
   }
-  function start() {
-    generation++;
-    busy=false;
-    $(".arena").classList.remove("fight");
-    game=R.create(setup.deck,setup.difficulty);
+  async function start() {
+    const token=++generation;
+    motion.reset();
+    busy=true;
+    game=R.deal(setup.deck,setup.difficulty);
     selected=moving=activating=-1;
     dialog.close();
-    render();save();beep(300,.3,850);
+    render(); motion.deal(); beep(300,.3,850);
+    await vexTurn(token);
+    if (token!==generation) return;
+    busy=false;
+    render(); save();
+    if (game.result) outcome();
   }
   function outcome() {
     const title=game.result;
@@ -4010,6 +4577,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
       const old=structuredClone(game.players);
       if (!el.classList.contains("target") || !R.activate(game,0,from,lane)) return message("Choose a highlighted target");
       activating=-1;
+      motion.departures(game.players);
       render(); save(); showAbility(0,from,old);
       if (game.result) outcome();
       return;
@@ -4041,6 +4609,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
   document.addEventListener("change",e=>{
     if (e.target.id==="fast") {
       fast=e.target.checked;
+      if (fast) motion.reset();
       document.body.classList.toggle("quick",fast);
       put("fast",fast);
     }
