@@ -1385,6 +1385,7 @@ const Riftwire = (() => {
     {name:"Chorus Prime", detail:"Replicate drones and link three to amplify attacks", ids:[43,44,45,48,49,43,44,44,45,45,46,46,47,47,48,48,49,50,50,51]}
   ];
   const PUG_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].pug));
+  const easyPugs = g => g.difficulty===0 && g.deck===PUG_DECK;
   const focusedPugs = g => g.difficulty===2 && g.deck===PUG_DECK;
   const isPug = u => Boolean(u && catalog[u.id].pug);
   const SWARM_DECK = decks.findIndex(d=>d.ids.every(id=>catalog[id].swarm));
@@ -1767,15 +1768,19 @@ const Riftwire = (() => {
     const cpu=g.players[1];
     if (g.result || !cpu.plays || !cpu.hand.length) return null;
     // Simulations can swap perspectives to have the ordinary AI play the pugs.
-    if (focusedPugs(g) && !isPug(cpu.hand[0])) {
+    const vex=!isPug(cpu.hand[0]);
+    if (vex && focusedPugs(g)) {
       const move=focusedMove(g);
       if (move) play(g,1,move.index,move.lane);
       return move;
     }
+    // Easy still sees every legal move. More variation lets it miss good
+    // trades without overriding lethal scores or changing the deal.
+    const variation = vex && easyPugs(g) ? 14 : [12,3,0.3][g.difficulty];
     let best = 0, move = null;
     g.players[1].hand.forEach((card,index)=>{
       for (const lane of targets(g,1,index)) {
-        const value = score(g,index,lane)+random()*[12,3,0.3][g.difficulty];
+        const value = score(g,index,lane)+random()*variation;
         if (value>best) { best=value; move={index,lane,card}; }
       }
     });
@@ -1783,7 +1788,7 @@ const Riftwire = (() => {
     return move;
   }
   return {create,play,targets,combat,deal,computerPlay,info:describe,catalog,decks,deckInfo,validDeck,ORIGINAL_COUNT,PUG_DECK,
-    SWARM_DECK,swarmSize,isSwarm,reinforcement,focusedPugs,
+    SWARM_DECK,swarmSize,isSwarm,reinforcement,easyPugs,focusedPugs,
     MAX_HP,PLAYS,LANES,LEVELS,DECK_SIZE,MAX_COPIES,NAME_LIMIT};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
@@ -2713,15 +2718,18 @@ if (typeof module !== "undefined") module.exports = pugEffects;
         return `<button class="deck-option ${i===R.PUG_DECK?"pug-option":i===R.SWARM_DECK?"swarm-option":""}" data-deck="${i}" aria-pressed="${i===chosen}"><span class="thumb">${art(deck.ids[0]+2)}</span><span><b>${escapeText(deck.name)}</b><br>${detail}</span></button>`;
       }).join("")}</div>
       <label class="difficulty">Opponent
-      <select id="difficulty">${["Casual","Standard","Focused"].map((mode,i)=>`<option value="${i}" ${game.difficulty===i?"selected":""}>${mode}</option>`).join("")}</select></label>
-      <p id="pug-tactics" class="fine" hidden>Vex-9 plans both plays to counter the Snort Squad.</p>
+      <select id="difficulty">${["Easy","Standard","Focused"].map((mode,i)=>`<option value="${i}" ${game.difficulty===i?"selected":""}>${mode}</option>`).join("")}</select></label>
+      <p id="pug-tactics" class="fine" aria-live="polite" hidden></p>
       <button class="primary" data-action="start">Start new match ${icon("next")}</button>
       ${game.result?"":"<p class='fine'>Starting a new match replaces your current battle.</p>"}`);
     updateTactics();
     $('.deck-option[aria-pressed="true"]').scrollIntoView({block:"nearest"});
   }
   function updateTactics() {
-    $("#pug-tactics").hidden=!R.focusedPugs(setup);
+    const hint=$("#pug-tactics");
+    hint.textContent=R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
+      R.focusedPugs(setup)?"Vex-9 plans both plays to counter the Snort Squad.":"";
+    hint.hidden=!hint.textContent;
   }
   function start() {
     generation++;
