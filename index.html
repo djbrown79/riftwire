@@ -2459,7 +2459,10 @@ if (typeof module !== "undefined") module.exports = RiftwireCards;
 
 // Search both plays before committing the first card.
 // All branches use the live rules with private board copies and no battle log.
-function createTurnPlanner({boardSnapshot,play,targets,combat,wake,shuffle,catalog,pugIds,HAND,LEVELS}) {
+function createTurnPlanner({
+  boardSnapshot,play,targets,combat,wake,applyAction,moveTargets,activateTargets,
+  shuffle,catalog,pugIds,swarmIds,TURNS_PER_RANK,HAND,LEVELS
+}) {
   function branch(g) {
     return {log:null,result:g.result,turn:g.turn,active:g.active,combatDone:g.combatDone,players:g.players.map(p=>({
       ...boardSnapshot(p),plays:p.plays,
@@ -2607,6 +2610,139 @@ function createTurnPlanner({boardSnapshot,play,targets,combat,wake,shuffle,catal
     }
     return plan;
   }
+  function chorusValue(state) {
+    const [p,v]=state.players;
+    const drones=p.board.filter(Boolean).length;
+    // Control the board early, then increase the value of direct damage
+    // and healing as either core comes within reach of a finishing burst.
+    const pressure=.75+Math.max(0,32-Math.min(p.hp,v.hp))*.04;
+    let score=(v.hp-p.hp)*pressure+strength(v)-strength(p);
+    for (let i=0;i<p.board.length;i++) {
+      const u=p.board[i], ally=v.board[i];
+      if (u) {
+        const c=catalog[u.id], n=c.values[u.level-1];
+        if (c.skill==="uplink" && drones>=2) score-=n*1.5;
+        if (c.skill==="screen") {
+          if (p.board[i-1]) score-=n;
+          if (p.board[i+1]) score-=n;
+        }
+      }
+      if (!ally) continue;
+      // Focus Fire scales with the number of drones still online.
+      if (ally.hp>3+drones) score+=3;
+      if (ally.hp<=2) score-=2;
+    }
+    return score;
+  }
+  function chorusTurn(state) {
+    const next=branch(state);
+    next.active=0;
+    next.turn++;
+    next.combatDone=false;
+    wake(next.players[0]);
+    return next;
+  }
+  function chorusPosition(state) {
+    if (state.result) return {Defeat:10000,Victory:-10000,Draw:0}[state.result];
+    // Give the sleeping drones their next attack. Vex's new blockers
+    // can retaliate during that fight but cannot initiate one yet.
+    const next=chorusTurn(state);
+    combat(next);
+    const risk=next.result==="Victory" ? -55 : next.result==="Defeat" ? 20 : 0;
+    return chorusValue(state)*.42+chorusValue(next)*.58+risk;
+  }
+  function chorusEvolution(card) {
+    if (card.level===LEVELS) return 0;
+    const c=catalog[card.id];
+    if (c.consistent) return 4;
+    if (["ally","snipe","blast","grow","rage"].includes(c.skill)) return 3;
+    return 1;
+  }
+  // Stress-test the position against each distinct starter card at its
+  // highest possible level this rank. These are hypothetical one-card
+  // replies, independent of the player's actual hand or upgrades.
+  const chorusCards=[...new Set(swarmIds)];
+  function chorusReply(state) {
+    const next=chorusTurn(state);
+    const level=Math.min(LEVELS,Math.ceil(next.turn/(2*TURNS_PER_RANK)));
+    const threats=[];
+    for (const id of chorusCards) {
+      next.players[0].hand=[{id,level}];
+      let worst=Infinity;
+      eachMove(next,0,reply=>{
+        combat(reply);
+        const score=chorusValue(reply)+(reply.result==="Victory" ? -60 : 0);
+        worst=Math.min(worst,score);
+      });
+      if (Number.isFinite(worst)) threats.push(worst);
+    }
+    // Average three distinct threats so one perfect answer doesn't
+    // dictate the entire turn. Units always have a legal lane.
+    threats.sort((a,b)=>a-b);
+    return (threats[0]+threats[1]+threats[2])/3;
+  }
+
+  // A turn can start with a battle or a free action. Keep the strongest
+  // partial plans and compare stopping after each one with spending another play.
+  function planChorus(root,cardsOnly=false) {
+    const shortlist=new Map();
+    let draw;
+    let frontier=[{state:root,steps:[],bonus:0}];
+    while (frontier.length) {
+      const choices=[];
+      for (const {state,steps,bonus} of frontier) {
+        const pending=!state.combatDone && !state.result;
+        const end=pending ? branch(state) : state;
+        if (pending) combat(end);
+        const score=chorusPosition(end)+(end.result ? 0 : bonus);
+        const complete=pending && !cardsOnly ? [...steps,{type:"battle"}] : steps;
+        if (end.result==="Defeat") return complete;
+        if (end.result==="Draw") draw??=complete;
+        if (!end.result) {
+          // Only the best order and targets for each combination need
+          // the more expensive search through the opponent's replies.
+          const key=steps.filter(s=>s.card).map(s=>s.card.id+":"+s.card.level).sort().join(",");
+          if (!shortlist.has(key) || score>shortlist.get(key).score)
+            shortlist.set(key,{end,complete,score,bonus});
+        }
+        if (state.result) continue;
+        function add(next,action,gain=0) {
+          const earned=bonus+gain;
+          const priority=next.result ? chorusPosition(next) : chorusValue(next)+earned;
+          choices.push({state:next,steps:[...steps,action],bonus:earned,priority});
+        }
+        eachMove(state,1,(next,move)=>{
+          add(next,{type:"play",...move},chorusEvolution(move.card));
+        });
+        // computerPlay can only commit card plays. The browser and
+        // simulations use the full action search for the rest of the match.
+        if (cardsOnly) continue;
+        if (pending && !end.result) add(end,{type:"battle"});
+        function attempt(action) {
+          const next=branch(state);
+          applyAction(next,action);
+          add(next,action);
+        }
+        state.players[1].board.forEach((u,from)=>{
+          if (!u) return;
+          for (const lane of activateTargets(state,1,from)) attempt({type:"activate",from,lane});
+          for (const to of moveTargets(state,1,from)) attempt({type:"move",from,to});
+        });
+      }
+      choices.sort((a,b)=>b.priority-a.priority);
+      frontier=choices.slice(0,128);
+    }
+    const finalists=[...shortlist.values()].sort((a,b)=>b.score-a.score).slice(0,12);
+    // Keep a certain draw over a losing position. If every line loses,
+    // resolve the mandatory fight even when there is no useful play.
+    let plan=draw || (cardsOnly || root.combatDone ? [] : [{type:"battle"}]);
+    let high=draw ? 0 : -Infinity;
+    for (const {end,complete,score,bonus} of finalists) {
+      const total=score*.25+(chorusReply(end)+bonus)*.75;
+      if (total>high) { high=total; plan=complete; }
+    }
+    return plan;
+  }
   function rogueValue(state) {
     const [p,v]=state.players;
     let score=value(state);
@@ -2651,7 +2787,7 @@ function createTurnPlanner({boardSnapshot,play,targets,combat,wake,shuffle,catal
     }
     return plan;
   }
-  return {planPugs,planFormation,planRogue,value};
+  return {planPugs,planFormation,planRogue,planChorus,value};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -3261,7 +3397,10 @@ const Riftwire = (() => {
     return value;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {planPugs,planFormation,planRogue,value} = makePlanner({boardSnapshot,play,targets,combat,wake,shuffle,catalog,pugIds:decks[PUG_DECK].ids,HAND,LEVELS});
+  const {planPugs,planFormation,planRogue,planChorus,value} = makePlanner({
+    boardSnapshot,play,targets,combat,wake,applyAction,moveTargets,activateTargets,
+    shuffle,catalog,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,TURNS_PER_RANK,HAND,LEVELS
+  });
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random) {
@@ -3279,6 +3418,7 @@ const Riftwire = (() => {
     ]};
     const [, ,variation,pressure]=tuning[g.deck];
     const [first,second]=g.deck===ROGUE_DECK ? planRogue(root) :
+      g.deck===SWARM_DECK ? planChorus(root,true) :
       g.deck===PUG_DECK ? planPugs(root,g.turn,rankOf(player),g.pugPlays||[],random,variation) :
       planFormation(root,random,variation,pressure);
     if (first && cpu.plays===PLAYS) followUp.set(cpu.hand,second||null);
@@ -3293,7 +3433,7 @@ const Riftwire = (() => {
     [30,6,13],     // Pulse Relay
     [32,7,0,1.6],  // Burn Circuit values core health more heavily in a race.
     [26,9.5,22],   // The Snort Squad
-    [32,6,13],     // Chorus Prime
+    [32,6,0],      // Chorus Prime
     [32,7,0]       // Rogue Agent
   ];
   // Spend a spare play on a future upgrade if every deployment or cast
@@ -3377,6 +3517,15 @@ const Riftwire = (() => {
         ]};
     }
     const state=trial(), prefix=[], cards=[];
+    // The one-card opener uses computerPlay just like create(). From then
+    // on the Chorus specialist plans battle and free actions itself.
+    if (state.deck===SWARM_DECK && state.difficulty===2 && state.turn>1) {
+      const steps=planChorus(state);
+      for (const step of steps) applyAction(state,step);
+      let discard;
+      while ((discard=computerDiscard(state))) steps.push(discard);
+      return steps;
+    }
     computerActivations(state,prefix);
     let choice;
     while ((choice=computerPlay(state,random))) cards.push({type:"play",...choice});
@@ -3485,18 +3634,55 @@ const ChorusAdvisor=(()=>{
   }
   function value(g) {
     const [p,v]=g.players;
-    return p.hp-v.hp+formation(p)-formation(v)*1.08;
+    // Build the Swarm early. Gradually raise the value of core damage
+    // and survival once either side falls below half health.
+    const pressure=.50+Math.max(0,R.MAX_HP/2-Math.min(p.hp,v.hp))*.032;
+    return (p.hp-v.hp)*pressure+formation(p)-formation(v)*1.08;
+  }
+  function vexTurn(g) {
+    const next={turn:g.turn+1,active:1,combatDone:false,players:g.players.map(R.boardSnapshot)};
+    for (const u of next.players[1].board) if (u) u.sleeping=false;
+    return next;
   }
   function evaluate(g) {
     if (g.result) return {Victory:10000,Defeat:-10000,Draw:0}[g.result];
     // Vex's sleepers wake next. Test whether the line holds for a second
     // fight, without assuming which cards Vex will play in the meantime.
-    const next=copy(g);
-    next.combatDone=false;
-    for (const u of next.players[1].board) if (u) u.sleeping=false;
+    const next=vexTurn(g);
     R.combat(next);
     const risk=next.result==="Defeat" ? -55 : next.result==="Victory" ? 20 : 0;
     return value(g)*.42+value(next)*.58+risk;
+  }
+
+  // Test likely counters from Vex's fixed cards. These are hypothetical
+  // single-card replies, independent of the actual hand and reinforcements.
+  const counters=R.catalog.slice(0,R.ORIGINAL_COUNT).flatMap((c,id)=>
+    ["blast","enemy","snipe","ally","grow","burst","pierce","strike"].includes(c.skill) ? [id] : []);
+  function replyScore(state) {
+    const next=vexTurn(state);
+    // Assume the strongest copy possible at the start of Vex's next turn.
+    const level=Math.min(R.LEVELS,Math.ceil(next.turn/(2*R.TURNS_PER_RANK)));
+    const scores=[];
+    next.players[1].plays=R.PLAYS;
+    for (const id of counters) {
+      const card={id,level};
+      next.players[1].hand=[card];
+      let worst=Infinity;
+      for (const lane of R.targets(next,1,0)) {
+        const test={active:1,turn:next.turn,players:[
+          R.boardSnapshot(next.players[0]),
+          {...R.boardSnapshot(next.players[1]),plays:R.PLAYS,hand:[card],discard:[]}
+        ]};
+        R.play(test,1,0,lane);
+        R.combat(test);
+        worst=Math.min(worst,value(test)+(test.result==="Defeat" ? -60 : 0));
+      }
+      if (Number.isFinite(worst)) scores.push(worst);
+    }
+    // Count each card once at its best target. Several units can always
+    // be deployed, even when a spell has no target.
+    scores.sort((a,b)=>a-b);
+    return (scores[0]+scores[1]+scores[2])/3;
   }
   function evolution(card) {
     if (card.level===R.LEVELS) return 0;
@@ -3511,7 +3697,15 @@ const ChorusAdvisor=(()=>{
   function suggest(game) {
     if (game.result || game.active!==0 || R.deckTheme(R.deckInfo(game.deck))!=="swarm") return null;
     const root=copy(game);
-    let best={score:root.combatDone ? evaluate(root) : -Infinity,action:{type:"end"}};
+    const plans=new Map();
+    function consider(state,action,score,bonus) {
+      // Preserve different lane arrangements of the same cards. A tightly
+      // packed link can be much more vulnerable to Skyfall.
+      const {hand,board}=state.players[0];
+      const key=state.result || hand.map(c=>c.id+":"+c.level).join(",")+"|"+board.map(u=>u?.id).join(",");
+      if (!plans.has(key) || score>plans.get(key).score) plans.set(key,{state,action,score,bonus});
+    }
+    if (root.combatDone) consider(root,{type:"end"},evaluate(root),0);
     let frontier=[{state:root,bonus:0}];
     while (frontier.length) {
       const candidates=[];
@@ -3526,7 +3720,7 @@ const ChorusAdvisor=(()=>{
           let score;
           if (state.combatDone || state.result) {
             score=evaluate(state)+(state.result ? 0 : bonus);
-            if (score>best.score) best={action,score};
+            consider(state,action,score,bonus);
           } else {
             const battle=copy(state);
             R.combat(battle);
@@ -3538,7 +3732,15 @@ const ChorusAdvisor=(()=>{
       candidates.sort((a,b)=>b.score-a.score);
       frontier=candidates.slice(0,32);
     }
-    return describe(root,best.action,false);
+    const finalists=[...plans.values()].sort((a,b)=>b.score-a.score).slice(0,8);
+    if (finalists.every(plan=>plan.action===finalists[0].action))
+      return describe(root,finalists[0].action,false);
+    let best=-Infinity, choice;
+    for (const {state,action,score,bonus} of finalists) {
+      const total=state.result ? score : score*.3+(replyScore(state)+bonus)*.7;
+      if (total>best) { best=total; choice=action; }
+    }
+    return describe(root,choice,false);
   }
   // Explain the actual change on the board, including the copy location,
   // buff amount and link threshold. Keep the rest of the plan optional.
