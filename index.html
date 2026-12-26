@@ -583,12 +583,18 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   #play-deck,#save-deck{height:8rem;padding:0 3.5rem}
 }
 
-/* Keep Vex's spell face below the battlefield, clear of the target. */
+/* Equal-width side labels keep the spell row centered over the hand. */
 .tray{position:relative}
 #hand.dimmed{opacity:.12;pointer-events:none}
 #cast:not([hidden]){position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   pointer-events:none;gap:3rem;background:radial-gradient(ellipse at center,#080d20 14%,#080d20aa 49%,transparent 73%)}
-#cast .card{filter:drop-shadow(0 0 1.8rem color-mix(in srgb,var(--glow) 28%,transparent))}
+#cast .cast-cards{display:flex;gap:1.6rem}
+#cast[data-action="TRIGGERS"] .card:not(.spell) .text,
+#cast[data-action="DEPLOYS"] .card:not(.spell) .text{color:var(--cyan)}
+#cast:not([data-action="ACTIVATES"]) .card:not(.spell) .trait{color:var(--white)}
+#cast .spell:not(:last-child){filter:brightness(.86) saturate(.78)}
+#cast .spell:not(:last-child) .kind{color:var(--white);letter-spacing:0;text-align:center}
+#cast .card:not(.spell),#cast .card:last-child{filter:drop-shadow(0 0 1.8rem color-mix(in srgb,var(--glow) 28%,transparent))}
 #cast .cast-source,#cast .cast-dest{width:22rem;font:700 2.4rem/1.15 var(--hud);text-shadow:0 2px 5px black}
 #cast .cast-source{text-align:right;color:var(--pink);font:900 2.5rem Orbitron,sans-serif}
 #cast small{display:block;font:700 1.55rem/1.6 var(--hud);letter-spacing:.18em;color:var(--glow)}
@@ -606,7 +612,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   box-shadow:0 0 1rem #000,inset 0 0 1.4rem #0009}
 @media(prefers-reduced-motion:no-preference){
   body:not(.quick) #hand{transition:opacity .17s}
-  body:not(.quick) #cast.resolved{animation:release-spell .24s .4s ease-in forwards}
+  body:not(.quick) #cast.resolved{animation:release-spell .24s ease-in forwards}
   body:not(.quick) .cast-target .piece:after,body:not(.quick) .portrait.cast-target:after{animation:lock-on 1s ease-out both}
 }
 @keyframes release-spell{to{opacity:0;transform:translateY(-1.5rem) scale(.91)}}
@@ -618,12 +624,13 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 #effects .spark{width:1.4rem;height:.24rem;transform-origin:left center}
 #effects .shock{aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:transparent;border:.32rem solid var(--glow)}
 @media(max-width:700px) and (max-aspect-ratio:11/10){
-  #cast:not([hidden]){bottom:auto;display:grid;grid-template-columns:auto 25rem;gap:1rem 3rem;align-content:center}
-  #cast .card{grid-column:1;grid-row:1/3}
-  #cast .cast-source,#cast .cast-dest{text-align:left;font-size:2.7rem;width:25rem}
-  #cast .cast-source{align-self:end}
-  #cast .cast-dest{align-self:start}
-  #cast .cast-source:before{background:linear-gradient(to right,var(--pink),transparent)}
+  /* Leave room for the labels when only one row of hand cards remains. */
+  .tray #hand.dimmed{min-height:45rem;align-content:flex-start}
+  #cast:not([hidden]){bottom:auto;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem 3rem}
+  #cast .cast-cards{grid-column:1/-1;grid-row:1;justify-self:center;gap:1.2rem}
+  #cast .cast-source,#cast .cast-dest{font-size:2.7rem;width:26rem}
+  #cast .cast-source{justify-self:end}
+  #cast .cast-dest{justify-self:start}
   #cast small{font-size:2rem}
 }
 </style>
@@ -1455,7 +1462,11 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
     <section class="tray" aria-label="Your cards">
       <button class="stack" data-action="draw" id="draw"></button>
       <div id="hand"></div>
-      <div id="cast" aria-hidden="true" hidden></div>
+      <div id="cast" aria-hidden="true" hidden>
+        <div class="cast-source">VEX-9<small>CASTS</small></div>
+        <div class="cast-cards"></div>
+        <div class="cast-dest"></div>
+      </div>
       <button class="stack" data-action="discard" id="discard"></button>
     </section>
   </main>
@@ -2040,7 +2051,12 @@ const Riftwire = (() => {
     weaken(foe,stolen);
     u.atk+=stolen;
   }
-  function hit(g,side,lane,damage,deaths) {
+  // Only live actions request these public, level-specific card previews.
+  // Capture the source at trigger time, even if it leaves play this action.
+  function triggered(events,side,u,lane) {
+    events.effects?.push({side,lane,card:{id:u.id,level:u.level}});
+  }
+  function hit(g,side,lane,damage,events) {
     const p = g.players[side], u = p.board[lane];
     if (!u || !damage) return;
     const c = info(u);
@@ -2048,23 +2064,30 @@ const Riftwire = (() => {
     if (u.hp <= 0) {
       p.board[lane] = null;
       note(g,side,c.pug ? `${c.name} went home for a belly rub.` : `${c.name} destroyed in lane ${lane+1}.`);
-      deaths.push({side,card:c});
-    } else if (c.skill==="rage") u.atk += c.value;
+      events.deaths.push({side,card:c});
+      if (c.skill==="burst" || c.skill==="ashes") triggered(events,side,u,lane);
+    } else if (c.skill==="rage") {
+      u.atk+=c.value;
+      triggered(events,side,u,lane);
+    }
   }
   // Finish all simultaneous hits before awarding survival bonuses or healing.
-  function resolveDeaths(g,deaths,healing=[0,0]) {
-    for (const {side,card} of deaths) {
+  function resolveDeaths(g,events,healing=[0,0]) {
+    for (const {side,card} of events.deaths) {
       if (card.skill==="burst") core(g,1-side,-card.value);
       if (card.skill==="ashes") healing[side]+=card.value;
       for (const u of g.players[side].board) {
         if (!u) continue;
         const skill=catalog[u.id].skill;
-        if (skill==="salvage" || (skill==="reclaim" && card.swarm)) boost(u,info(u).value);
+        if (skill==="salvage" || (skill==="reclaim" && card.swarm)) {
+          boost(u,info(u).value);
+          if (events.effects) triggered(events,side,u,g.players[side].board.indexOf(u));
+        }
       }
     }
     healing.forEach((n,i)=>{ if (n && g.players[i].hp) core(g,i,n); });
   }
-  function castOnAlly(g,side,lane,c,deaths) {
+  function castOnAlly(g,side,lane,c,events) {
     const p = g.players[side], ally = p.board[lane], n = c.value;
     switch (c.skill) {
       case "mesh":
@@ -2081,14 +2104,14 @@ const Riftwire = (() => {
         break;
       case "overdrive":
         ally.atk+=n;
-        hit(g,side,lane,2,deaths);
+        hit(g,side,lane,2,events);
         break;
       case "chain":
         for (const l of [lane,...neighbors(lane)]) if (p.board[l]) p.board[l].atk+=n;
         break;
       case "detonate":
-        hit(g,side,lane,ally.hp,deaths);
-        hit(g,1-side,lane,n,deaths);
+        hit(g,side,lane,ally.hp,events);
+        hit(g,1-side,lane,n,events);
         core(g,1-side,-n);
         break;
       case "upgrade": {
@@ -2103,7 +2126,7 @@ const Riftwire = (() => {
     }
   }
   // Resolve the Exploit first, so a newly upgraded threat uses its new level.
-  function triggerThreats(g,side,deaths) {
+  function triggerThreats(g,side,events) {
     const p=g.players[side], enemy=g.players[1-side];
     const active=[];
     p.board.forEach((u,lane)=>{
@@ -2117,7 +2140,7 @@ const Riftwire = (() => {
           break;
         case "echo": u.atk+=n; break;
         case "bloom":
-          for (const l of neighbors(lane)) hit(g,1-side,l,n,deaths);
+          for (const l of neighbors(lane)) hit(g,1-side,l,n,events);
           break;
         case "root": boost(u,n); break;
         case "veil":
@@ -2159,30 +2182,30 @@ const Riftwire = (() => {
       return true;
     });
   }
-  function activate(g,side,from,lane) {
+  function activate(g,side,from,lane,effects) {
     if (!activateTargets(g,side,from).includes(lane)) return false;
     const p=g.players[side], enemy=g.players[1-side], u=p.board[from];
-    const c=info(u), deaths=[], n=u.level;
+    const c=info(u), events={deaths:[],effects}, n=u.level;
     u.activated=true;
     note(g,side,c.name+" activated · "+(c.ability==="bloom"?"both flanks":"lane "+(lane+1))+". "+c.activation);
     switch (c.ability) {
       case "shield": p.board[lane].hp+=n; break;
       case "command": p.board[lane].atk+=n; break;
-      case "shot": hit(g,1-side,lane,n,deaths); break;
+      case "shot": hit(g,1-side,lane,n,events); break;
       case "weaken": weaken(enemy.board[lane],n); break;
-      case "bloom": for (const l of neighbors(from)) hit(g,1-side,l,n,deaths); break;
+      case "bloom": for (const l of neighbors(from)) hit(g,1-side,l,n,events); break;
     }
-    resolveDeaths(g,deaths);
+    resolveDeaths(g,events);
     finish(g);
     return true;
   }
-  function play(g,side,index,lane) {
+  function play(g,side,index,lane,effects) {
     if (!targets(g,side,index).includes(lane)) return false;
     const p = g.players[side], enemy = g.players[1-side];
     const card=spend(p,index), c=info(card);
     if (side===0 && focusedPugs(g)) (g.pugPlays??=[]).push({id:card.id,level:card.level,rank:rankOf(p)});
     note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
-    const ally = p.board[lane], deaths = [];
+    const ally = p.board[lane], events = {deaths:[],effects};
     if (c.target==="lane") {
       if (ally) note(g,side,`${info(ally).name} replaced.`);
       const u = {...card,atk:c.atk,hp:c.hp,sleeping:!c.aggressive};
@@ -2197,7 +2220,7 @@ const Riftwire = (() => {
           break;
         }
         case "consensus": boost(u,c.value*(swarmSize(p)-1)); break;
-        case "relay": hit(g,1-side,lane,c.value*(swarmSize(p)>=3?2:1),deaths); break;
+        case "relay": hit(g,1-side,lane,c.value*(swarmSize(p)>=3?2:1),events); break;
         case "rally":
           for (const other of p.board) if (isPug(other) && other!==u) boost(other,c.value);
           break;
@@ -2205,7 +2228,7 @@ const Riftwire = (() => {
         case "strike": core(g,1-side,-c.value); break;
         case "heal": core(g,side,c.value); break;
         case "cost": core(g,side,-c.value); break;
-        case "snipe": hit(g,1-side,lane,c.value,deaths); break;
+        case "snipe": hit(g,1-side,lane,c.value,events); break;
         case "drool":
           for (const n of neighbors(lane)) weaken(enemy.board[n],c.value);
           break;
@@ -2221,11 +2244,11 @@ const Riftwire = (() => {
         case "combo": if (g.turn!==1 && p.plays===0) boost(u,c.value); break;
         case "prism": boost(u,c.value*spellCount(p)); break;
         case "crossfire":
-          for (const n of neighbors(lane)) hit(g,1-side,n,c.value,deaths);
+          for (const n of neighbors(lane)) hit(g,1-side,n,c.value,events);
           break;
       }
     } else if (c.target==="ally") {
-      castOnAlly(g,side,lane,c,deaths);
+      castOnAlly(g,side,lane,c,events);
     } else if (c.skill==="blackout") {
       for (const target of swarmSize(p)>=3 ? enemy.board : [enemy.board[lane]]) weaken(target,c.value);
     } else if (lane===LANES) {
@@ -2237,21 +2260,24 @@ const Riftwire = (() => {
       if (c.skill==="toot") {
         for (const l of [lane,...neighbors(lane)]) weaken(enemy.board[l],Math.ceil(c.value/2));
       }
-      hit(g,1-side,lane,spellDamage(c,p),deaths);
+      hit(g,1-side,lane,spellDamage(c,p),events);
       if (c.skill==="drain") core(g,side,c.value);
       if (c.target==="blast") {
-        for (const n of neighbors(lane)) hit(g,1-side,n,Math.ceil(c.value/2),deaths);
+        for (const n of neighbors(lane)) hit(g,1-side,n,Math.ceil(c.value/2),events);
       }
     }
-    if (isExploit(card)) triggerThreats(g,side,deaths);
-    resolveDeaths(g,deaths);
+    if (isExploit(card)) triggerThreats(g,side,events);
+    resolveDeaths(g,events);
     if (!c.attack) {
       const pugs=p.board.filter(isPug);
       if (c.skill==="boop") for (const u of pugs) u.atk++;
       for (const u of p.board) {
         if (!u) continue;
         const caster=info(u);
-        if (caster.skill==="flux") boost(u,caster.value);
+        if (caster.skill==="flux") {
+          boost(u,caster.value);
+          if (effects) triggered(events,side,u,p.board.indexOf(u));
+        }
         if (caster.skill==="brunch") for (const pup of pugs) boost(pup,caster.value);
       }
     }
@@ -2263,13 +2289,13 @@ const Riftwire = (() => {
     return Math.max(0,unit.atk+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
-  function combat(g,impacts) {
+  function combat(g,impacts,effects) {
     // Combat spends neither a card play nor the rest of the turn. Keep this
     // on the match so a reload or End turn cannot fire a second combat.
     if (g.result || g.combatDone) return false;
     g.combatDone=true;
     note(g,2,"Combat");
-    const healing = [0,0], deaths = [];
+    const healing = [0,0], events = {deaths:[],effects};
     // All lanes attack together, even if another lane loses the third drone.
     const linked = g.players.map(p=>swarmSize(p)>=3);
     for (let l=0;l<LANES;l++) {
@@ -2282,12 +2308,18 @@ const Riftwire = (() => {
         if (!u) return;
         const c = info(u), target = units[1-i], attacking=canAttack(u);
         const coreBefore=g.players[1-i].hp;
+        if (effects && target && (c.skill==="duel" || (c.skill==="armor" &&
+            (target.atk || info(target).skill==="duel")))) triggered(events,i,u,l);
         if (attacking && c.skill==="uplink" && linked[i]) core(g,1-i,-c.value);
         if (!target) core(g,1-i,-strikes[i]-(c.skill==="rush"?c.value:0));
         else {
           if (attacking && c.skill==="pierce" && strikes[i]>target.hp) core(g,1-i,target.hp-strikes[i]);
           if (attacking && c.skill==="venom") core(g,1-i,-c.value);
-          hit(g,1-i,l,strikes[i],deaths);
+          hit(g,1-i,l,strikes[i],events);
+        }
+        if (effects && attacking) {
+          const bonus=target ? coreBefore>g.players[1-i].hp : c.skill==="rush";
+          if (bonus || (c.skill==="leech" && strikes[i])) triggered(events,i,u,l);
         }
         // Optional presentation data. Keep it out of saves and AI trials.
         impacts?.push({lane:l,side:i,attacking,damage:target ? strikes[i] : 0,
@@ -2297,16 +2329,22 @@ const Riftwire = (() => {
       units.forEach((u,i)=>{
         if (!u || u.hp<=0 || !units[1-i] || units[1-i].hp>0) return;
         const c = info(u);
-        if (c.skill==="grow") { u.atk+=c.value; u.hp+=c.value; }
+        if (c.skill==="grow") {
+          boost(u,c.value);
+          triggered(events,i,u,l);
+        }
       });
     }
-    resolveDeaths(g,deaths,healing);
+    resolveDeaths(g,events,healing);
     g.players.forEach((p,side)=>p.board.forEach((u,l)=>{
       if (u && catalog[u.id].skill==="nap" && p.hp) core(g,side,info(u).value);
       const skill=u && catalog[u.id].skill;
       if (skill==="shelter" || skill==="screen") {
         for (const n of neighbors(l)) {
-          if (p.board[n] && (skill==="shelter" || isSwarm(p.board[n]))) p.board[n].hp+=info(u).value;
+          if (p.board[n] && (skill==="shelter" || isSwarm(p.board[n]))) {
+            p.board[n].hp+=info(u).value;
+            triggered(events,side,u,l);
+          }
         }
       }
     }));
@@ -2617,12 +2655,12 @@ const Riftwire = (() => {
     }
     return plan;
   }
-  function applyAction(g,action) {
-    if (action.type==="activate") return activate(g,g.active,action.from,action.lane);
+  function applyAction(g,action,effects) {
+    if (action.type==="activate") return activate(g,g.active,action.from,action.lane,effects);
     if (action.type==="discard") return discardToLevel(g,g.active,action.index);
-    if (action.type==="battle") return combat(g);
+    if (action.type==="battle") return combat(g,undefined,effects);
     if (action.type==="move") return move(g,g.active,action.from,action.to);
-    if (action.type==="play") return play(g,g.active,action.index,action.lane);
+    if (action.type==="play") return play(g,g.active,action.index,action.lane,effects);
     return false;
   }
   return {create,deal,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,activate,activateTargets,
@@ -3750,6 +3788,9 @@ function battleMotion({cell,cardFace,enabled}) {
   const layer=document.querySelector("#effects");
   const hand=document.querySelector("#hand");
   const cast=document.querySelector("#cast");
+  const row=cast.querySelector(".cast-cards");
+  const verb=cast.querySelector(".cast-source small");
+  const destination=cast.querySelector(".cast-dest");
   const rect=el=>el.getBoundingClientRect();
   const center=el=>{
     const r=rect(el);
@@ -3899,6 +3940,36 @@ function battleMotion({cell,cardFace,enabled}) {
     target.classList.add(secondary?"splash-target":"cast-target");
     return target;
   }
+  // Spell history stays centered. Only the current unit effects share
+  // its space, so even two spells leave room for a full card on a phone.
+  function unitCapacity() {
+    return 3-row.querySelectorAll(".spell").length;
+  }
+  function present(cards,action,heading,label,color="var(--pink)") {
+    const spells=[...row.querySelectorAll(".spell")];
+    const positions=spells.map(el=>rect(el).left);
+    for (const el of row.querySelectorAll(".card:not(.spell)")) el.remove();
+    for (const el of spells) el.querySelector(".kind").textContent=el.dataset.target;
+    cast.dataset.action=action;
+    verb.textContent=action;
+    destination.innerHTML=`<small>${heading}</small>${label}`;
+    cast.style.setProperty("--glow",color);
+    cast.hidden=false;
+    hand.classList.add("dimmed");
+    for (const card of cards) row.insertAdjacentHTML("beforeend",cardFace(card));
+    if (enabled()) {
+      spells.forEach((el,i)=>{
+        const dx=positions[i]-rect(el).left;
+        if (dx) animate(el,[{transform:`translateX(${dx}px)`},{transform:"none"}],290);
+      });
+      for (const face of [...row.children].slice(spells.length)) animate(face,[
+        {opacity:0,transform:"perspective(60rem) rotateY(-75deg) translateY(6rem) scale(.7)"},
+        {opacity:1,transform:"perspective(60rem) rotateY(6deg) translateY(-.5rem) scale(1.04)",offset:.74},
+        {opacity:1,transform:"none"}
+      ],365);
+    }
+    return row.lastElementChild;
+  }
   function reveal(card,info,side,lane,label) {
     const color=side && info.skill!=="detonate" ? "#66ffbf" : "var(--pink)";
     const target=mark(side,lane,color);
@@ -3910,27 +3981,20 @@ function battleMotion({cell,cardFace,enabled}) {
         if (cell(side,l)?.classList.contains("occupied")) mark(side,l,color,true);
       }
     }
-    cast.style.setProperty("--glow",color);
-    cast.innerHTML=`<div class="cast-source">VEX-9<small>CASTS</small></div>
-      ${cardFace(card)}
-      <div class="cast-dest"><small>${lane===Riftwire.LANES?"TARGET":"LANE "+(lane+1)}</small>${label}</div>`;
-    cast.hidden=false;
-    hand.classList.add("dimmed");
-    const face=cast.querySelector(".card");
-    if (enabled()) animate(face,[
-      {opacity:0,transform:"perspective(60rem) rotateY(-75deg) translateY(6rem) scale(.7)"},
-      {opacity:1,transform:"perspective(60rem) rotateY(6deg) translateY(-.5rem) scale(1.04)",offset:.74},
-      {opacity:1,transform:"none"}
-    ],365);
+    const face=present([card],"CASTS",lane===Riftwire.LANES?"TARGET":"LANE "+(lane+1),label,color);
+    face.dataset.target=lane===Riftwire.LANES ? label : "Lane "+(lane+1)+" · "+label;
     return ()=>beam(face,target,color);
   }
-  function resolveCast() {
-    if (enabled() && !cast.hidden) cast.classList.add("resolved");
+  function fadeCasts() {
+    if (!enabled() || cast.hidden) return false;
+    cast.classList.add("resolved");
+    return true;
   }
   function hideCast() {
     cast.hidden=true;
     cast.classList.remove("resolved");
-    cast.replaceChildren();
+    row.replaceChildren();
+    destination.replaceChildren();
     hand.classList.remove("dimmed");
   }
   function reset() {
@@ -3939,7 +4003,7 @@ function battleMotion({cell,cardFace,enabled}) {
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  return {arrive,departures,deal,take,reveal,resolveCast,hideCast,mark,beam,reset,aim};
+  return {arrive,departures,deal,take,reveal,present,unitCapacity,fadeCasts,hideCast,mark,beam,reset,aim};
 }
 
 </script>
@@ -4021,10 +4085,10 @@ function battleMotion({cell,cardFace,enabled}) {
     const c = R.info(card);
     return `<span class="unit-stats">${stat(card.atk??c.atk,false,c.atk)}${stat(card.hp??c.hp,true,c.hp)}</span>`;
   }
-  function cardFace(card, index) {
+  function cardFace(card, index, fullText=false) {
     const c = R.info(card), inHand = index!==undefined;
     const traits = [c.aggressive && "Aggressive",c.defender && "Defender",c.consistent && "Consistent",
-      c.mobility && "Mobility "+c.mobility,c.ability && "Activate · "+c.abilityLabel].filter(Boolean);
+      c.mobility && "Mobility "+c.mobility,c.ability && "Activate · "+(fullText?c.activation:c.abilityLabel)].filter(Boolean);
     const trait=traits.join("<br>");
     const tag = inHand ? "button" : "div";
     return `<${tag} class="card ${c.attack?"":"spell"} ${index===selected?"selected":""}" style="--color:${c.color}"
@@ -4115,7 +4179,7 @@ function battleMotion({cell,cardFace,enabled}) {
     $("#foe").innerHTML = slots(1);
     $("#home").innerHTML = slots(0);
   }
-  function render() {
+  function render(resolvingEffect=false) {
     const p = player();
     document.body.classList.toggle("snort",pugMode());
     document.body.classList.toggle("chorus",swarmMode());
@@ -4126,14 +4190,14 @@ function battleMotion({cell,cardFace,enabled}) {
     drawBoard();
     $("#actions").classList.toggle("busy",busy);
     const plays=game.players[game.active].plays;
-    $("#actions").innerHTML = `<div class="turn-info"><h2>${game.result?.toUpperCase() || (busy?(game.active?"VEX-9":"IN BATTLE"):game.combatDone?"AFTER BATTLE":"YOUR TURN")}</h2>
+    $("#actions").innerHTML = `<div class="turn-info"><h2>${game.result?.toUpperCase() || (busy?(game.active?"VEX-9":resolvingEffect?"EFFECT":"IN BATTLE"):game.combatDone?"AFTER BATTLE":"YOUR TURN")}</h2>
       <div class="plays"><i class="charge ${plays>0?"on":""}"></i><i class="charge ${plays>1?"on":""}"></i>
       <strong>${plays}/2</strong> PLAYS</div></div>
       ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
       <button class="primary" data-action="${game.result?"settings":"end"}" ${game.result?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>${game.result?"New match":busy?"Resolving":"End turn"} ${icon("next")}</button>`;
-    $("#hand").innerHTML=p.hand.map(cardFace).join("");
+    $("#hand").innerHTML=p.hand.map((card,i)=>cardFace(card,i)).join("");
     $("#hand").classList.toggle("spent",!p.plays || busy);
     for (const key of ["draw","discard"]) $("#"+key).innerHTML=stack(key);
     message();
@@ -4167,7 +4231,7 @@ function battleMotion({cell,cardFace,enabled}) {
     setTimeout(()=>fx.remove(),1000);
   }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
-  const motion=battleMotion({cell,cardFace,enabled:movingEffects});
+  const motion=battleMotion({cell,cardFace:card=>cardFace(card,undefined,true),enabled:movingEffects});
   reduced.addEventListener("change",()=>motion.reset());
   function chooseMover(from) {
     moving=from;
@@ -4248,28 +4312,79 @@ function battleMotion({cell,cardFace,enabled}) {
     activating=lane;
     drawBoard(); message(); beep(650);
   }
+  // Keep each distinct source lane once, even when an effect hits several
+  // targets. Multiple simultaneous triggers share the same reading time.
+  function enemySources(effects) {
+    if (fast) return [];
+    const lanes=new Map();
+    for (const e of effects) if (e.side===1) lanes.set(e.lane,e);
+    return [...lanes.values()].sort((a,b)=>a.lane-b.lane);
+  }
+  async function showTriggers(sources,token) {
+    if (!sources.length || token!==generation) return;
+    const count=motion.unitCapacity();
+    for (let i=0;i<sources.length;i+=count) {
+      if (token!==generation || fast) return;
+      const group=sources.slice(i,i+count);
+      const lanes=group.map(e=>e.lane+1).join(" · ");
+      const cards=group.map(e=>e.card);
+      const heading=cards.length===1 ? "LANE "+lanes : "LANES";
+      const caption=cards.length===1 ? R.info(cards[0]).name : lanes;
+      motion.present(cards,"TRIGGERS",heading,caption);
+      message("Vex-9 · "+cards.map(c=>R.info(c).name).join(" · "));
+      await wait(2100+450*(group.length-1));
+    }
+  }
+  async function finishPlay(sources) {
+    save();
+    if (sources.length) {
+      const token=generation;
+      await showTriggers(sources,token);
+      if (token!==generation) return;
+      motion.hideCast();
+      busy=false;
+      render();
+    }
+    if (game.result) outcome();
+  }
   function use(lane) {
     const card=selection(), old=structuredClone(game.players);
-    if (!R.play(game,0,selected,lane)) return;
+    const effects=[];
+    if (!R.play(game,0,selected,lane,effects)) return;
+    const sources=enemySources(effects);
+    busy=sources.length>0;
     const c=R.info(card);
     const settle=motion.take(selected,motion.aim(targetSide(0,c),lane));
     motion.departures(game.players,0,c.attack ? lane : undefined);
     selected=-1;
-    render();
+    render(busy);
     settle?.();
     deploy(0,lane,card,old);
     const {quip,swarm,rogue}=c;
     if (quip && !game.result) message(icon(rogue?"crown":swarm?"swarm":"paw")+quip);
+    finishPlay(sources);
     if (card.level<R.LEVELS) pop($("#discard"),"↑ LV "+(card.level+1),"var(--cyan)");
-    save();
-    if (game.result) outcome();
   }
   async function preview(action,token) {
+    if (action.type==="move" && !fast) {
+      const unit=game.players[1].board[action.from];
+      motion.present([unit],"MOVES","LANES",(action.from+1)+" → "+(action.to+1));
+      message(R.info(unit).name+" moves with Mobility "+R.info(unit).mobility);
+      await wait(650);
+      return;
+    }
     const ability=action.type==="activate";
     if (action.type!=="play" && !ability) return;
     const source=ability ? game.players[1].board[action.from] : action.card;
     const c=R.info(source);
-    if (!ability && c.attack) return;
+    if (!ability && c.attack) {
+      if (!fast) {
+        motion.present([source],"DEPLOYS","LANE "+(action.lane+1),c.name);
+        message("Vex-9 deploys "+c.name+" · "+c.text);
+        await wait(1050);
+      }
+      return;
+    }
     const side=ability ? (c.friendlyAbility?1:0) : targetSide(1,c);
     const lane=action.lane;
     const name=lane===R.LANES ? "Your core" : R.info(game.players[side].board[lane]).name;
@@ -4280,12 +4395,13 @@ function battleMotion({cell,cardFace,enabled}) {
     if (ability) {
       const color=side ? "#66ffbf" : "var(--pink)";
       const from=cell(1,action.from), to=motion.mark(side,lane,color);
+      motion.present([source],"ACTIVATES","LANE "+(lane+1),name,color);
       from.classList.add("moving");
       fire=()=>motion.beam(from,to,color);
     } else {
       fire=motion.reveal(source,c,side,lane,name);
     }
-    await wait(ability?320:1250);
+    await wait(1250);
     if (token!==generation || fast) return;
     fire();
     beep(380,.18,910,"sine");
@@ -4295,14 +4411,15 @@ function battleMotion({cell,cardFace,enabled}) {
     message("Vex-9 is planning…");
     await wait(520);
     if (token!==generation) return;
+    let readUntil=0;
     for (const action of R.computerPlan(game)) {
       if (action.type==="battle") {
         await battle(token);
       } else {
         await preview(action,token);
         if (token!==generation) return;
-        const old=structuredClone(game.players);
-        R.applyAction(game,action);
+        const old=structuredClone(game.players), effects=[];
+        R.applyAction(game,action,effects);
         const played=action.type==="play" ? R.info(action.card) : null;
         if (played || action.type==="activate") motion.departures(game.players,1,played?.attack ? action.lane : undefined);
         render();
@@ -4318,20 +4435,29 @@ function battleMotion({cell,cardFace,enabled}) {
           const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
           message("Vex-9 played "+played.name+" · Lv."+action.card.level+" → "+target);
         }
-        if (played && !played.attack) motion.resolveCast();
+        if (!fast && action.type!=="discard") readUntil=performance.now()+1700;
         await wait(played?.attack ? 900 : 660);
-        if (token!==generation) return;
-        motion.hideCast();
+        await showTriggers(enemySources(effects),token);
       }
-      if (token!==generation || game.result) return;
+      if (token!==generation) return;
+      if (game.result) break;
     }
-    R.endTurn(game);
+    // Battle and subsequent actions count toward the final reading time.
+    const remaining=readUntil-performance.now();
+    if (remaining>0 && !fast) await wait(remaining);
+    if (token!==generation) return;
+    if (motion.fadeCasts()) await wait(240);
+    if (token!==generation) return;
+    motion.hideCast();
+    if (!game.result) R.endTurn(game);
   }
   async function battle(token) {
     message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
     // Resolve once, then show the exchange on the still-intact board.
-    const before=structuredClone(game.players), impacts=[];
-    R.combat(game,impacts);
+    const before=structuredClone(game.players), impacts=[], effects=[];
+    R.combat(game,impacts,effects);
+    const sources=enemySources(effects);
+    const previews=showTriggers(sources,token);
     const duration=movingEffects() && impacts.length ?
       animateCombat(before,impacts,cell,$("#effects"),beep) : 0;
     await wait(duration || 180);
@@ -4340,7 +4466,8 @@ function battleMotion({cell,cardFace,enabled}) {
     render();
     changes(before);
     message("Combat resolved");
-    await wait(duration ? 530 : 320);
+    await Promise.all([previews,wait(duration ? 530 : 320)]);
+    if (token===generation && !game.active && sources.length) motion.hideCast();
   }
   async function advance(endTurn) {
     if (busy || game.result || (!endTurn && game.combatDone)) return;
@@ -4574,12 +4701,14 @@ function battleMotion({cell,cardFace,enabled}) {
     if (activating>=0) {
       const from=activating;
       if (!side && from===lane) return select(-1);
-      const old=structuredClone(game.players);
-      if (!el.classList.contains("target") || !R.activate(game,0,from,lane)) return message("Choose a highlighted target");
+      const old=structuredClone(game.players), effects=[];
+      if (!el.classList.contains("target") || !R.activate(game,0,from,lane,effects)) return message("Choose a highlighted target");
+      const sources=enemySources(effects);
+      busy=sources.length>0;
       activating=-1;
       motion.departures(game.players);
-      render(); save(); showAbility(0,from,old);
-      if (game.result) outcome();
+      render(busy); showAbility(0,from,old);
+      finishPlay(sources);
       return;
     }
     if (!side && !selection() && el.classList.contains("usable")) return chooseAbility(lane);
