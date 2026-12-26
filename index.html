@@ -283,6 +283,16 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .recycle{position:relative;width:9.6rem;height:13.2rem;overflow:hidden;clip-path:var(--cut);background:#111a2b;border:2px solid var(--color)}
 .recycle .name{position:absolute;bottom:.65rem;font-size:1.15rem;width:100%;left:0}
 #hand.spent .card{filter:saturate(.55) brightness(.76);cursor:help}
+#unit-preview{position:fixed;z-index:6;pointer-events:none;transform-origin:top left;
+  filter:drop-shadow(0 .6rem 1.4rem #020414ee) drop-shadow(0 0 .45rem #020414)}
+#unit-preview .card{height:auto;min-height:25.4rem;padding-bottom:5rem}
+#unit-preview .card-art{height:auto;padding-top:68%}
+#unit-preview .trait{display:block;position:static;clip-path:none;background:#080f1e;padding:.55rem 1rem;line-height:1.2}
+#unit-preview .text{color:var(--white)}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) #unit-preview .card{animation:show-unit .12s ease-out}
+  @keyframes show-unit{from{opacity:0;transform:translateY(.45rem)}}
+}
 #effects{position:fixed;overflow:hidden;inset:0;pointer-events:none;z-index:5}
 #effects > b{position:absolute;z-index:3;text-shadow:0 2px 4px black,0 1px 10px #02061c;font:700 3rem var(--hud);white-space:nowrap;animation:float 1s ease-out forwards}
 @keyframes float{0%{opacity:0;transform:translate(-50%,0) scale(.75)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-6rem)}}
@@ -1470,6 +1480,7 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
       <button class="stack" data-action="discard" id="discard"></button>
     </section>
   </main>
+  <div id="unit-preview" aria-hidden="true" hidden></div>
   <div id="effects" aria-hidden="true"></div>
   <dialog aria-labelledby="heading">
     <div class="modal-top"><h2 id="heading"></h2><button data-action="close" aria-label="Close"><svg><use href="#close"/></svg></button></div>
@@ -4100,6 +4111,38 @@ function battleMotion({cell,cardFace,enabled}) {
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
     </${tag}>`;
   }
+  const fullCard=card=>cardFace(card,undefined,true);
+  const unitPreview=$("#unit-preview");
+  let hoverTimer;
+  function hideUnit() {
+    clearTimeout(hoverTimer);
+    unitPreview.hidden=true;
+    unitPreview.replaceChildren();
+  }
+  function previewUnit(slot) {
+    clearTimeout(hoverTimer);
+    if (busy || dialog.open || $("#builder").open) return;
+    const {side,lane}=slot.dataset;
+    unitPreview.innerHTML=fullCard(game.players[side].board[lane]);
+    unitPreview.hidden=false;
+    // Prefer the outside of the board, keeping the hovered lane clear.
+    const r=slot.getBoundingClientRect(), gap=12;
+    unitPreview.style.transform="none";
+    const {width:w,height:h}=unitPreview.getBoundingClientRect();
+    const scale=Math.min(Math.max(1.45,220/w),(innerWidth-2*gap)/w,(innerHeight-2*gap)/h);
+    const width=w*scale, height=h*scale;
+    const left=r.left-gap-width, right=r.right+gap;
+    let x=Number(lane)<2 ? left : right, y=r.top+(r.height-height)/2;
+    if (x<gap) x=right;
+    if (x+width>innerWidth-gap) x=left;
+    if (x<gap) {
+      x=r.left+(r.width-width)/2;
+      y=r.top>innerHeight-r.bottom ? r.top-gap-height : r.bottom+gap;
+    }
+    unitPreview.style.left=Math.max(gap,Math.min(x,innerWidth-width-gap))+"px";
+    unitPreview.style.top=Math.max(gap,Math.min(y,innerHeight-height-gap))+"px";
+    unitPreview.style.transform=`scale(${scale})`;
+  }
   function profile(p,i) {
     const target = i && valid().includes(R.LANES);
     const count=R.swarmSize(p);
@@ -4119,7 +4162,7 @@ function battleMotion({cell,cardFace,enabled}) {
       const target = targets.includes(lane);
       const c = card && R.info(card);
       const trigger = !side && R.isApt(card) && R.isExploit(selection());
-      const label = `${side?"Enemy":"Your"} lane ${lane+1}`+(card?`, ${c.name}, ${card.atk} attack, ${card.hp} health`:", empty");
+      const label = `${side?"Enemy":"Your"} lane ${lane+1}`+(card?`, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}`:", empty");
       const ready = !side && !busy && c?.mobility && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && c?.ability && R.activateTargets(game,side,lane).length>0;
       const status = [c?.defender && "Defender", c?.aggressive && "Aggressive",
@@ -4175,9 +4218,22 @@ function battleMotion({cell,cardFace,enabled}) {
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
   function drawBoard() {
+    hideUnit();
     $("#profiles").innerHTML = profile(game.players[1],1)+profile(player(),0);
     $("#foe").innerHTML = slots(1);
     $("#home").innerHTML = slots(0);
+    for (const slot of document.querySelectorAll(".board .occupied")) {
+      slot.addEventListener("pointerenter",e=>{
+        if (e.pointerType==="touch" || e.buttons) return;
+        hideUnit();
+        hoverTimer=setTimeout(()=>previewUnit(slot),220);
+      });
+      slot.addEventListener("pointerleave",hideUnit);
+      slot.addEventListener("focus",()=>{
+        if (slot.matches(":focus-visible")) previewUnit(slot);
+      });
+      slot.addEventListener("blur",hideUnit);
+    }
   }
   function render(resolvingEffect=false) {
     const p = player();
@@ -4231,7 +4287,7 @@ function battleMotion({cell,cardFace,enabled}) {
     setTimeout(()=>fx.remove(),1000);
   }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
-  const motion=battleMotion({cell,cardFace:card=>cardFace(card,undefined,true),enabled:movingEffects});
+  const motion=battleMotion({cell,cardFace:fullCard,enabled:movingEffects});
   reduced.addEventListener("change",()=>motion.reset());
   function chooseMover(from) {
     moving=from;
@@ -4642,7 +4698,7 @@ function battleMotion({cell,cardFace,enabled}) {
       ${R.deckInfo(game.deck).ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
       ${swarmMode()?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${pugMode()?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
-      <p>Deploying over an ally replaces it without a death effect. Right-click a card or use its info button to see all three levels.</p>
+      <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
       <h3>Summoning sickness · Zz</h3>
       <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat, move or activate until their owner’s next turn. Deploy, spell, death and survival effects still work.</p>
       <h3>Aggressive and Defender</h3>
@@ -4735,6 +4791,10 @@ function battleMotion({cell,cardFace,enabled}) {
     battle:()=>advance(false),end:()=>advance(true),draw:()=>pile("draw"),discard:()=>pile("discard"),
     confirm:btn=>{dialog.close();use(Number(btn.dataset.replace));}
   };
+  window.addEventListener("blur",hideUnit);
+  window.addEventListener("resize",hideUnit);
+  window.addEventListener("scroll",hideUnit);
+  document.addEventListener("pointerdown",hideUnit);
   document.addEventListener("change",e=>{
     if (e.target.id==="fast") {
       fast=e.target.checked;
