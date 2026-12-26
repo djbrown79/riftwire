@@ -1294,67 +1294,223 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
   17%,67%,84%{transform:rotate(var(--tilt)) scaleX(.93)}
   45%,50%{transform:scale(1.04);filter:brightness(1.45)}}
 </style>
-  <style>/* The shared card clock pauses these effects in quick and reduced-motion modes. */
+  <style>/* Rogue Agent III. Match the shared arrival cue at mid-cycle. Keep
+   delayed layers in their starting pose until the first animation. */
+.rogue-fx .fx-move{animation-fill-mode:backwards}
+
+/* Null Crown */
 .crown-jewel{animation-name:crown-jewel;transform-origin:51% 45%}
+.crown-drain{animation-name:crown-drain}
 @keyframes crown-jewel{
-  0%,100%{transform:scale(.96)}
-  48%{transform:scale(1.21) translateY(-1%);filter:brightness(1.45)}}
+  0%,100%{transform:scale(1)}
+  32%{transform:scale(.89);filter:brightness(.94) saturate(1.35)}
+  48%{transform:scale(1.32);filter:brightness(1.4)}
+  62%{transform:translateY(-3%) scale(1.07)}}
+@keyframes crown-drain{
+  0%,6%{opacity:0;transform:scale(3.1,1.85)}
+  28%{opacity:.85}
+  43%,100%{opacity:0;transform:scale(.52)}}
+
+/* Echo Loop */
 .loop-replay{animation-name:loop-replay}
+.loop-current{animation-name:loop-current;stroke-dasharray:.14 .36}
+.loop-return{animation-direction:reverse;stroke-dasharray:.035 .215}
+.loop-surge{animation-name:loop-surge}
 @keyframes loop-replay{
-  0%,15%{transform:translateY(132px) scale(.05);opacity:0}
-  25%,54%{opacity:.86}
-  72%,100%{transform:scale(2.6) rotate(-6deg);opacity:0}}
-.bloom-petal{animation-name:bloom-open}
+  0%,8%{transform:translateY(129px) scale(.04);opacity:0}
+  24%{opacity:.91}
+  50%{transform:scale(1);opacity:.78}
+  78%,100%{transform:translateY(-66px) scale(1.8);opacity:0}}
+@keyframes loop-current{
+  0%{stroke-dashoffset:0;opacity:.62}
+  50%{stroke-dashoffset:-1;opacity:1}
+  100%{stroke-dashoffset:-2;opacity:.62}}
+@keyframes loop-surge{
+  0%,26%,87%,100%{transform:scale(.3);opacity:0}
+  39%,61%{transform:scale(1.4,.65);opacity:.86}
+  50%{transform:scale(2.4,1);opacity:1}}
+
+/* Night Bloom */
+.bloom-left,.bloom-right{animation-name:bloom-open;transform-origin:51% 57%;--angle:12deg}
+.bloom-right{--angle:-12deg}
+.bloom-iris{animation-name:bloom-iris}
+.bloom-blade{animation-name:bloom-blade}
+.bloom-hit{animation-name:bloom-hit}
 @keyframes bloom-open{
-  0%,12%{transform:rotate(-38deg) scale(.18);opacity:0}
-  35%{opacity:.92}
-  58%,100%{transform:rotate(8deg) scale(1.38);opacity:0}}
-.bloom-seed{animation-name:bloom-seed}
-@keyframes bloom-seed{
-  0%,47%{transform:scale(.1);opacity:0}
-  52%{opacity:1}
-  78%,100%{transform:translateY(-259px) scale(.46);opacity:0}}
-.veil-plane{animation-name:veil-plane}
-@keyframes veil-plane{
-  0%{transform:scale(.14) translateY(380px);opacity:0}
-  42%{opacity:.85}
-  87%,100%{transform:scale(1.75);opacity:0}}
+  0%,87%,100%{transform:none}
+  28%{transform:rotate(var(--angle));filter:brightness(.82)}
+  50%{transform:rotate(calc(-1 * var(--angle))) scale(1.06);filter:brightness(1.3)}}
+@keyframes bloom-iris{
+  0%,100%{transform:rotate(0) scale(.55);opacity:0}
+  30%{transform:rotate(75deg) scale(1);opacity:1}
+  45%{transform:rotate(120deg) scale(.74)}
+  53%{transform:rotate(150deg) scale(1.22);opacity:.96}
+  81%{transform:rotate(180deg) scale(.62);opacity:0}}
+@keyframes bloom-blade{
+  0%,43%{transform:translateX(28px) scale(.1);opacity:0}
+  48%{opacity:1}
+  56%{transform:translateX(191px) scale(1.24);opacity:1}
+  64%,100%{transform:translateX(338px) scale(.72);opacity:0}}
+@keyframes bloom-hit{
+  0%,44%,61%,100%{transform:scale(.2);opacity:0}
+  49%{transform:scale(1,1.42);opacity:1}}
+
+/* Deep Root */
+.root-node{animation-name:root-node}
+.root-latitude{animation-name:root-latitude;animation-timing-function:linear}
+.root-shell{animation-name:root-shell}
+@keyframes root-node{
+  0%,31%,92%,100%{opacity:0;transform:scale(.18)}
+  44%{opacity:1;transform:scale(1.16)}
+  68%{opacity:.9;transform:scale(.7)}}
+@keyframes root-latitude{
+  0%{opacity:0;transform:translateY(-486px) scale(.24)}
+  42%{opacity:.84;transform:rotate(102deg)}
+  90%,100%{opacity:0;transform:translateY(475px) rotate(210deg) scale(.35)}}
+@keyframes root-shell{
+  0%,41%{opacity:0;transform:scale(.65) rotate(-45deg)}
+  58%{opacity:.98;transform:scale(1) rotate(0)}
+  84%,100%{opacity:0;transform:scale(1.16) rotate(35deg)}}
+
+/* Glass Veil */
+.veil-guard{animation-name:veil-guard}
+.veil-ray{animation-name:veil-ray}
+.veil-mend{animation-name:veil-mend}
+@keyframes veil-guard{
+  0%,7%{opacity:0;transform:translateY(67px) scale(.1)}
+  29%{opacity:.9;transform:scale(1.68)}
+  50%{opacity:.97;transform:translateX(123px) scale(.84,1.1) skewY(-9deg)}
+  68%{opacity:.82;transform:translateX(135px) scale(1,1.15) skewY(-9deg)}
+  95%,100%{opacity:0;transform:translateX(236px) scale(.2,1.5)}}
+@keyframes veil-ray{
+  0%,25%{opacity:0;transform:scaleX(.1)}
+  45%{opacity:.9}
+  64%,100%{opacity:0;transform:translateX(130px) scaleX(.75)}}
+@keyframes veil-mend{
+  0%,40%{opacity:0;transform:translateY(94px) scale(.5)}
+  51%{opacity:1;transform:scale(1.32)}
+  68%,100%{opacity:0;transform:translateY(-91px) scale(.55)}}
+
+/* Red Thread */
+.thread-shard{animation-name:thread-shard;transform-origin:49% 25%}
 .thread-bind{animation-name:thread-bind}
+.thread-cinch{animation-name:thread-cinch}
+@keyframes thread-shard{
+  0%,8%{opacity:0;transform:translate(8%,-23%) rotate(-90deg)}
+  24%,43%{opacity:1}
+  49%,100%{opacity:0;transform:translate(4%,11%) rotate(75deg) scale(.46)}}
 @keyframes thread-bind{
-  0%,13%{transform:rotate(-87deg) scale(1.7);opacity:0}
-  33%,49%{opacity:.95}
-  56%,100%{transform:rotate(25deg) scale(.08);opacity:0}}
-.fault-left,.fault-right{animation-name:fault-split;--shift:-1.85%}
-.fault-right{--shift:1.85%}
-@keyframes fault-split{
-  0%,40%,80%,100%{transform:none}
-  49%,54%{transform:translate(var(--shift),var(--shift))}}
+  0%,100%{transform:rotate(0) scale(1.22);opacity:0}
+  24%{transform:rotate(110deg) scale(1);opacity:1}
+  45%{transform:rotate(235deg) scale(.68);opacity:.99}
+  54%{transform:rotate(284deg) scale(.13);opacity:.86}
+  76%{transform:rotate(360deg) scale(1.3);opacity:0}}
+@keyframes thread-cinch{
+  0%,32%,84%,100%{transform:scale(.18);opacity:0}
+  46%{transform:scale(.7);opacity:1}
+  55%{transform:scale(1.3);opacity:.94}}
+
+/* Fault Line */
+.fault-left,.fault-right{animation-name:fault-split;--shift:-2.7%}
+.fault-right{--shift:2.7%}
+.fault-block{animation-name:fault-block;transform-origin:26% 39%}
+.fault-impact{animation-name:fault-impact}
+.fault-shock{animation-name:fault-shock}
 .fault-chip{animation-name:fault-chip}
+@keyframes fault-split{
+  0%,39%,86%,100%{transform:none}
+  46%{transform:translate(var(--shift),var(--shift));filter:brightness(1.32)}
+  58%{transform:translate(var(--shift),var(--shift))}}
+@keyframes fault-block{
+  0%,40%,100%{transform:none}
+  51%{transform:translate(-7%,-4%) rotate(-15deg) scale(1.42)}
+  76%{transform:translate(-3%,-1%) rotate(-8deg) scale(1.19)}}
+@keyframes fault-impact{
+  0%,36%,60%,100%{opacity:0;transform:rotate(-46deg) scale(.1)}
+  46%{opacity:1;transform:rotate(-46deg) scale(4,.85)}}
+@keyframes fault-shock{
+  0%,41%{opacity:0;transform:scale(.1)}
+  49%{opacity:1}
+  72%,100%{opacity:0;transform:scale(2.8)}}
 @keyframes fault-chip{
-  0%,45%{opacity:0;transform:scale(.1)}
-  51%{opacity:1}
-  74%,100%{opacity:0;transform:translateY(-267px) rotate(180deg) scale(1.4)}}
+  0%,42%{opacity:0;transform:scale(.1)}
+  48%{opacity:1}
+  63%{opacity:.94;transform:translateY(-172px) rotate(138deg) scale(1.19)}
+  82%,100%{opacity:0;transform:translateY(-306px) rotate(199deg) scale(1.8)}}
+
+/* Privilege Shift */
+.shift-low,.shift-mid,.shift-top{animation-name:shift-lift;transform-origin:50% 22%}
+.shift-mid{--lag:.21s}
+.shift-top{--lag:.42s}
+.shift-gate{animation-name:shift-gate}
 .shift-rise{animation-name:shift-rise}
+.shift-flare{animation-name:shift-flare}
+@keyframes shift-lift{
+  0%,33%,78%,100%{transform:none}
+  48%{transform:translateY(-4.5%) scale(1.09);filter:brightness(1.55)}}
+@keyframes shift-gate{
+  0%{opacity:0;transform:translateY(-8px) scale(.36)}
+  34%,66%{opacity:.85}
+  100%{opacity:0;transform:translateY(418px) scale(2.47)}}
 @keyframes shift-rise{
-  0%,16%{transform:translateY(362px) scale(1.9);opacity:0}
-  30%,49%{opacity:.94}
-  62%,100%{transform:translateY(-64px) scale(.4);opacity:0}}
+  0%,11%{transform:translateY(350px) scale(1.75);opacity:0}
+  26%,49%{opacity:.96}
+  64%,100%{transform:translateY(-71px) scale(.4);opacity:0}}
+@keyframes shift-flare{
+  0%,39%,79%,100%{opacity:0;transform:scale(.2)}
+  57%{opacity:.91;transform:scale(1.9,.8)}}
+
+/* Zero Hour */
+.zero-vortex{animation-name:zero-vortex}
 .zero-bit{animation-name:zero-bit}
+.zero-stop{animation-name:zero-stop}
+.zero-lock{animation-name:zero-lock}
+@keyframes zero-vortex{
+  0%,100%{transform:rotate(-195deg);opacity:.21}
+  40%,62%{transform:rotate(30deg);opacity:.87}}
 @keyframes zero-bit{
-  0%,8%{transform:translateY(-233px) rotate(90deg);opacity:0}
-  22%,40%{opacity:1}
-  51%,100%{transform:scale(.15);opacity:0}}
-.zero-clock{animation-name:zero-clock}
-@keyframes zero-clock{
-  0%,10%{transform:rotate(-195deg) scale(1.5);opacity:0}
-  28%,48%{opacity:.92}
-  40%,48%{transform:rotate(0)}
-  59%,100%{opacity:0;transform:rotate(-36deg) scale(.4)}}
-.leak-rise{animation-name:leak-rise}
-@keyframes leak-rise{
-  0%,44%{opacity:0;transform:scale(.5)}
-  52%{opacity:1}
-  78%,100%{opacity:0;transform:translateY(-279px) scaleX(.12)}}
+  0%,100%{transform:translateY(-250px) rotate(100deg);opacity:0}
+  24%,78%{opacity:1}
+  40%,62%{transform:translateY(-76px) rotate(45deg);opacity:.99}}
+@keyframes zero-stop{
+  0%,39%,70%,100%{transform:scaleX(.01);opacity:0}
+  48%,58%{transform:scaleX(1);opacity:.89}}
+@keyframes zero-lock{
+  0%,38%{opacity:0;transform:scale(.12,1.6)}
+  46%,61%{opacity:1;transform:scale(1)}
+  71%,100%{opacity:0;transform:scale(1.4,.05)}}
+
+/* Memory Leak */
+.leak-left,.leak-right{animation-name:leak-crumble;--drift:2%;transform-origin:12% 13%}
+.leak-right{--drift:-2%;transform-origin:88% 13%;--lag:.19s}
+.leak-drop{animation-name:leak-swell;transform-origin:52% 62%}
+.leak-flow{animation-name:leak-flow;stroke-dasharray:.028 .067 .013 .081;stroke-linecap:square}
+.leak-heart{animation-name:leak-heart}
+.leak-heal{animation-name:leak-heal}
+.leak-ripple{animation-name:leak-ripple}
+@keyframes leak-crumble{
+  0%,9%,77%,100%{transform:none}
+  22%{transform:translateX(var(--drift)) rotate(-6deg);filter:brightness(1.5)}
+  30%,47%{transform:translateX(var(--drift)) rotate(5deg) scale(.94);filter:brightness(.54)}}
+@keyframes leak-swell{
+  0%,15%,90%,100%{transform:none}
+  46%{transform:scale(1.15,1.06);filter:brightness(1.22)}
+  61%{transform:scale(.96,1.08)}}
+@keyframes leak-flow{
+  0%,9%{stroke-dashoffset:0;opacity:0}
+  20%,39%{opacity:1}
+  52%,100%{stroke-dashoffset:-1.32;opacity:0}}
+@keyframes leak-heart{
+  0%,43%,78%,100%{transform:scale(.16);opacity:0}
+  54%{transform:scale(1.46);opacity:.97}}
+@keyframes leak-heal{
+  0%,45%{transform:translateY(0) scale(.1);opacity:0}
+  54%,65%{opacity:1}
+  82%,100%{transform:translateY(-199px) scale(1.11);opacity:0}}
+@keyframes leak-ripple{
+  0%,47%{transform:scale(.25);opacity:0}
+  60%{opacity:.97}
+  78%,100%{transform:translateY(40px) scale(2.6);opacity:0}}
 </style>
   <style>/* The guide uses the normal prompt space so the board stays interactive. */
 nav{gap:1.8rem}
@@ -3678,70 +3834,146 @@ if (typeof module!=="undefined") module.exports=chorusEffects;
 <script>
 "use strict";
 
-// Each signal follows the geometry of its own level-three illustration.
-function rogueEffects({repeat,scene,svg,at,group,light,star,gleam,trace,ring,part}) {
+function rogueEffects({repeat,scene,svg,at,group,light,star,gleam,path,trace,ring,part}) {
+  const flat=(height,content)=>`<g transform="scale(1 ${height})">${content}</g>`;
+  const mirror=content=>content+`<g transform="scale(-1 1)">${content}</g>`;
+  const spark=(r,color)=>light(r,color)+flat(.55,star);
+
+  // The halo siphons two streams into the jewel. Charge runs back out
+  // along the crown's five spires, lighting the tallest one last.
   const crown=scene("null-crown",-1.62,
-    part("crown-jewel","214,120 254,186 214,250 174,186")+
-    svg(at(214,187,group("fx-burst",light(95,"void")))+
-      trace("M0 68Q76 133 214 187M418 68Q336 133 214 187","#ff68c6",6,-.58)+
-      trace("M25 276Q211 209 396 276","#ff38bd",5,.22)+
-      gleam(214,187,"void")+gleam(215,35,"void",.42,90)));
+    svg(at(214,85,flat(.35,group("fx-turn",
+      ring(130,"#ffc5ef",5,"83 9 3 23 24 62")+repeat(4,i=>at(0,0,at(130,0,light(28,"void")),90*i)))))+
+      at(214,187,mirror(repeat(3,i=>trace(`M230 ${-169+i*36} Q150 ${-40+i*40} 0 0`,"#ff1ca9",8,-1+i*.28))+
+        trace("M0 0 99 53 151-35","#ff56cf",6,.2)+trace("M0 0 62 25 54-106","#ffa3e4",6,.44)+
+        gleam(151,-35,"void",.66,78)+gleam(54,-106,"void",.91,80)))+
+      trace("M214 187V22","#ff4fba",10,.7)+gleam(214,30,"void",1.25,90))+
+    part("crown-jewel","214,125 238,172 257,187 237,198 214,249 190,201 172,187 191,174")+
+    svg(at(214,187,repeat(3,i=>group("crown-drain",path("M0-78 48 0 0 78-48 0Z","#ffe4fb",3),i*.25)))));
 
-  const loop="M213 147C148 105 44 52 11 147S116 234 213 147 416 28 413 126 290 199 213 147";
+  // Each echo travels from the vanishing point to the painted ribbon.
+  // Opposing blue and white pulses accelerate through its crossing.
+  const loop="M0 0C-96-69-187-76-202-10S-113 108 0 0 213-103 205-6 64 44 0 0Z";
   const echo=scene("echo-loop",-.32,svg(
-    at(213,147,group("loop-replay",'<path d="M0 0C-132-102-132 102 0 0S132 102 0 0Z" stroke="#96eaff" stroke-width="3"/>'))+
-    repeat(3,i=>trace(loop,"#00afff",9-i*2,i*.33-1))+
-    gleam(213,147,"ion",-.55)+gleam(213,276,"ion",.44)));
+    at(213,146,
+      repeat(3,i=>group("loop-replay",path(loop,"#46ccff",8)+path(loop,"white",2.5),i*.55-.55))+
+      group("loop-current",path(loop,"#07bfff",13)+path(loop,"#efffff",5))+
+      group("loop-current loop-return",path(loop,"white",4))+
+      group("loop-surge",spark(57,"ion"),.03))+
+    at(213,275,group("loop-surge",spark(32,"ion"),-1.12))));
 
-  const bloom=scene("night-bloom",-3.35,svg(at(216,186,
-    repeat(12,i=>at(0,0,group("bloom-petal",
-      '<path d="M0 0Q-42-62 0-144Q41-66 0 0Z" fill="#ff123a75" stroke="#ffbab5" stroke-width="2"/>',i%2*.2),30*i))+
-    group("fx-wave",ring(82,"#ff8b86"))+group("fx-burst",light(74,"plasma"))+
-    repeat(8,i=>at(0,0,group("bloom-seed",light(16,"plasma")+star,.05*(i%3)),45*i)))));
+  // Two hinged petals expose a dark iris. Blades fire to the flanks
+  // only, leaving the lane directly opposite Night Bloom untouched.
+  const blade='<path d="M-86 0-16-9 18 0-16 9Z" fill="#ff142b" stroke="#ffbc9d" stroke-width="2"/>'+
+    '<path d="M-68 0-9-4 18 0-9 4Z" fill="#fffadd"/>';
+  const bloom=scene("night-bloom",-3.35,
+    part("bloom-left","211,239 166,225 103,201 72,151 58,87 110,114 143,155")+
+    part("bloom-right","216,238 279,220 331,185 364,138 416,104 351,116 306,137 273,186")+
+    svg(at(216,185,
+      group("bloom-iris",repeat(12,i=>at(0,0,
+        '<path d="M-16-22Q-2-26 24-58L8-28Q2-20-16-22Z" fill="#ff3939ad" stroke="#ffe5be" stroke-width="2"/>',30*i)))+
+      mirror(repeat(3,i=>at(0,0,group("bloom-blade",blade,Math.abs(i-1)*.12),(i-1)*15))+
+        at(177,0,group("bloom-hit",light(49,"plasma")+star,.42))))));
 
+  // Roots branch down the globe in two stages. The new tips join into
+  // a protective shell and feed the trunk on the return stroke.
+  const roots=[
+    "M206 51Q170 76 116 92L74 115 52 109 1 150",
+    "M206 51Q220 123 166 141L145 173 87 191 48 238 66 293",
+    "M206 51Q231 109 180 151Q160 170 203 194T156 285L127 383",
+    "M206 51Q216 104 189 148L208 178Q232 209 205 245L184 271 207 373",
+    "M206 51Q215 108 190 166L215 192 263 213 286 270 330 326",
+    "M206 51Q206 110 260 131L314 146 353 185 394 222",
+    "M206 51Q253 97 308 78L365 69 425 81"
+  ];
   const root=scene("deep-root",-2.64,svg(
-    gleam(214,67,"gold",-.88)+
-    ["M214 67 176 100 135 106 113 140 54 176 20 223",
-     "M214 67 227 96 245 139 291 151 327 189 407 241",
-     "M214 67 194 112 206 161 175 186 132 265 110 321",
-     "M214 67 193 117 210 158 193 208 208 258 208 362",
-     "M214 67 226 104 249 140 241 193 291 238 324 295"]
-      .map((d,i)=>trace(d,"#ffab00",7,i*.18-.5)).join("")+
-    gleam(113,140,"gold",-.3)+gleam(291,238,"gold",.78)));
+    at(208,218,flat(.32,group("root-latitude",ring(194,"#ffcc41",6,"24 5 65 7 2 11"))))+
+    gleam(206,51,"gold",-.98)+
+    roots.map((d,i)=>trace(d,"#ff9d00",8,Math.abs(i-3)*.16-.62)).join("")+
+    [[87,191],[180,151],[205,245],[263,213],[314,146]].map(([x,y],i)=>
+      at(x,y,group("root-node",light(33,"gold")+ring(10,"#fff6ac",3),Math.abs(i-2)*.15))).join("")+
+    at(208,218,group("root-shell",ring(177,"#ffcc40",6,"94 8 6 7")+ring(184,"#fff7c7",2)))+
+    trace("M207 373 184 271 205 245Q232 209 208 178L189 148Q216 104 206 51","#ffefae",6,1.21)));
 
-  const veil=scene("glass-veil",-.97,svg(at(209,183,
-    repeat(3,i=>group("veil-plane",'<path d="M0-167 206 114H-206Z" stroke="#bcfff8" stroke-width="4" fill="#19ffca36"/>',i*1.6)))+
-    trace("M14 298 209 16 404 298","#40ffbb",6)+gleam(209,250,"jade")));
+  // A single triangle refracts into a pair of faceted shields, each
+  // facing an adjacent lane. The bright edges close over the two allies.
+  const pane='<path d="M0-109 87 53H-87Z" stroke="#defff9" stroke-width="4" fill="#1affe439"/>'+
+    '<path d="M0-109V15L-87 53Z" fill="#96fff574"/><path d="M0 15 87 53H-87Z" fill="#3979ff66"/>'+
+    path("M0-81 67 42H-67Z","#87ffe1",3);
+  const veil=scene("glass-veil",-.97,svg(
+    at(210,250,mirror(trace("M0 0 164 28 0-221","#59ffd7",7,-.42)+
+      trace("M0 0 100 13 0-126","#82ebff",5,-.88)))+
+    at(210,183,mirror(
+      group("veil-guard",pane)+
+      repeat(3,i=>at(0,0,group("veil-ray",path("M0 0H172",["#ffe285","#8efff1","#97b7ff"][i],5),.11*i),-22+i*15))+
+      at(147,-37,group("veil-mend",spark(35,"jade"),.39))))));
 
-  const thread=scene("red-thread",-4.05,svg(
-    at(216,146,repeat(3,i=>at(0,0,group("thread-bind",
-      '<ellipse rx="180" ry="72" stroke="#ff264d" stroke-width="5"/><ellipse rx="180" ry="72" stroke="white" stroke-width="1.6"/>',i*.18),i*60-36)))+
-    trace("M418 0 216 146 5 356","#ff1634",7,-.48)+
-    trace("M0 60 216 146 418 283","#ff1634",7,-.38)+gleam(216,146,"void",.32)));
+  // Pull a violet shard from above and close the braided threads over
+  // it. The captured charge exits down the two foreground cables.
+  const thread=scene("red-thread",-4.05,
+    part("thread-shard","183,102 205,77 227,87 212,133")+
+    svg(at(217,146,
+      repeat(3,i=>at(0,0,flat(.46,group("thread-bind",
+        ring(151,"#720229",17,"214 22 12 68")+ring(151,"#ff1c46",13,"214 22 12 68")+
+        ring(151,"#fff1da",5,"214 22 12 68")+at(151,0,light(39,"plasma")),i*.12)),i*60-33))+
+      group("thread-cinch",light(46,"void")+ring(33,"#ffaccc",4,"12 5")))+
+      trace("M334 0 314 69 217 146","#ff1339",8,-.65)+
+      trace("M217 146 325 245 136 293-5 337","#ff1739",9,.66)+
+      trace("M217 146 103 215 215 270 422 350","#ff1739",9,.76)+
+      gleam(136,293,"plasma",1.13, -17)+gleam(215,270,"plasma",1.03,21)));
 
+  // Follow the actual stepped fault with both halves of the tile. Cubes
+  // rotate out of the rift at different depths as the terrain recoils.
+  const seam="377,0 365,21 368,58 315,97 291,129 239,175 204,211 201,239 113,310 95,333 47,357 0,418";
+  const block='<path d="M-16-9 0-18 16-9V9L0 18-16 9Z" fill="#7f1900" stroke="#ffca55" stroke-width="2"/>'+
+    '<path d="M-16-9 0-18 16-9 0 0Z" fill="#ffda74"/><path d="M0 0 16-9V9L0 18Z" fill="#ff6405"/>';
   const fault=scene("fault-line",-2.08,
-    part("fault-left","0,0 394,0 211,203 210,224 0,418")+
-    part("fault-right","418,0 418,418 3,418 210,224 211,203")+
-    svg(trace("M400 0 211 203 211 225 0 414","#ffad21",17,-.37)+
-      at(211,204,group("fx-burst",light(117,"plasma"))+group("fx-wave",ring(90,"#ffdf99"))+
-        repeat(8,i=>at(0,0,group("fault-chip",'<rect width="18" height="18" fill="#ff9833" stroke="#ffedb7" stroke-width="3"/>',.08*(i%3)),45*i+17)))));
+    part("fault-left",`0,0 ${seam}`)+part("fault-right",`${seam} 418,418 418,0`)+
+    svg(trace("M"+seam,"#ff8e07",17,-.36)+
+      at(211,201,group("fault-shock",ring(98,"#ffce72",5,"42 3 12 13")+ring(106,"#fff0bf",2))+
+        repeat(9,i=>at(0,0,group("fault-chip",
+          `<g transform="scale(${.46+(i*3%7)*.11})">${block}</g>`,.09*(i%4)),40*i+9))+
+        group("fault-impact",spark(55,"plasma"))))+
+    part("fault-block","74,141 125,133 142,144 147,179 111,190 83,182"));
 
-  const shift=scene("privilege-shift",-.55,svg(
-    repeat(3,i=>at(209,0,group("shift-rise",'<path d="M-88 54 0 0 88 54V73L0 20-88 73Z" fill="#c3ff2799" stroke="white" stroke-width="3"/>',.24*i)))+
-    trace("M123 418 192 0M305 418 227 0","#adff12",7)+gleam(209,88,"toxic",.56)));
+  // Lift the painted ranks in succession. Gates rush down past them and
+  // the column sends a fresh rank all the way through the stack.
+  const shift=scene("privilege-shift",-.55,
+    part("shift-low","117,167 134,132 209,89 282,132 304,167 209,108")+
+    part("shift-mid","139,110 151,83 209,49 269,83 281,110 209,67")+
+    part("shift-top","150,69 164,43 209,19 256,43 267,69 209,30")+
+    svg(at(209,0,
+      repeat(3,i=>group("shift-gate",flat(.31,
+        ring(146,"#ccff48",7,"77 5 9 7 39 4")+ring(155,"#f6ffd6",2)),i*1.6))+
+      repeat(3,i=>group("shift-rise",'<path d="M-88 54 0 0 88 54V73L0 20-88 73Z" fill="#aaff0bba" stroke="#faffda" stroke-width="3"/>',.25*i))+
+      mirror(repeat(3,i=>trace(`M${54+i*58} 418 22 0`,"#bcff16",5,.36*i-.53)))+
+      at(0,45,group("shift-flare",spark(74,"toxic"))))));
 
-  const zero=scene("zero-hour",-3.05,svg(at(211,189,
-    repeat(2,i=>at(0,0,repeat(7,j=>at(0,0,group("zero-bit",
-      '<rect x="-5" y="-5" width="10" height="10" fill="#fadfff" stroke="#ba5dff" stroke-width="2"/>',j*.13-.39),j*13-39)),180*i))+
-    group("zero-clock",ring(110,"#f5bfff",7,"2 9.52")+ring(124,"#c980ff",2)+
-      '<path d="M0-102V0L58 43" stroke="white" stroke-width="4"/>')+
-    group("fx-burst",light(109,"void"))+group("fx-wave",ring(97,"#ffe4ff")))));
+  // Both mouths of the hourglass run into the same instant. All the
+  // grains hang in place as three positions lock, then time reverses.
+  const hourglass=repeat(2,i=>at(0,0,
+    '<path d="M-36-46H36Q32-21 0 0Q-32-21-36-46Z" fill="#4e0d91ba" stroke="#f4dfff" stroke-width="3"/>'+
+    '<path d="M-22-35H22L0 0Z" fill="#dc8cff"/>'+path("M-23-46H23","#fff",5),i*180));
+  const zero=scene("zero-hour",-3.05,svg(at(212,186,
+    repeat(2,i=>at(0,0,
+      repeat(3,j=>at(0,-57-55*j,flat(.38,group("zero-vortex",
+        ring(52+j*55,"#edcaff",5,"68 12 4 8 27 5")+at(52+j*55,0,light(23,"void"))))))+
+      repeat(6,j=>at(0,0,group("zero-bit",'<rect x="-6" y="-6" width="12" height="12" fill="#fadfff" stroke="#ba5dff" stroke-width="2"/>'),j*14-35)),180*i))+
+    group("zero-stop",path("M-216 0H210","#fbeeff",5))+
+    repeat(3,i=>at((i-1)*126,0,group("zero-lock",hourglass+light(21,"void"),Math.abs(i-1)*.14))))));
 
-  const leak=scene("memory-leak",-.35,svg(
-    repeat(3,i=>trace("M82 65Q190 38 215 252M339 65Q238 34 215 252","#ff3283",9-i*2,i*.28-.95))+
-    at(215,252,group("fx-burst",light(92,"void"))+group("leak-rise",
-      repeat(7,i=>`<rect x="${(i*41)%90-45}" y="${i*16}" width="11" height="11" fill="#ff88c2" stroke="white" stroke-width="2"/>`)))+
-    gleam(215,252,"void",.14)));
+  // The fractured cubes shed data into the drop. It swells, then gives
+  // the stolen energy back to the core in a rising wave of healing.
+  const leak=scene("memory-leak",-.35,
+    part("leak-left","0,0 81,0 103,34 84,59 104,88 66,125 13,114")+
+    part("leak-right","330,0 404,0 418,35 407,114 353,122 323,93 350,71 324,43")+
+    part("leak-drop","218,13 240,110 295,201 318,253 306,316 277,353 218,371 154,350 117,306 109,254 124,211 193,113")+
+    svg(repeat(2,i=>group("leak-flow",
+      path("M77 64Q216 36 218 257M344 64Q224 36 218 257",i?"#ffc6e8":"#ff2165",i?7:13),i*.41))+
+      at(218,257,group("leak-heart",spark(51,"jade"))+
+        repeat(5,i=>at((i-2)*30,0,group("leak-heal",
+          light(24,"jade")+path("M-9 0H9M0-9V9","#ecfff9",6),.18*((i*3)%5)),(i-2)*12))+
+        repeat(2,i=>group("leak-ripple",flat(.29,ring(84,"#9affde",6)),i*.32)))));
 
   return {"Null Crown":crown,"Echo Loop":echo,"Night Bloom":bloom,"Deep Root":root,
     "Glass Veil":veil,"Red Thread":thread,"Fault Line":fault,"Privilege Shift":shift,"Zero Hour":zero,
