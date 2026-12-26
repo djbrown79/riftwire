@@ -735,19 +735,19 @@ dialog p{overflow-wrap:anywhere}
   @keyframes hit-fade{30%{opacity:.6}}
 }
 
-/* Chorus hints use a steady gold outline so the suggested lane stands
+/* Hints use a steady gold outline so the suggested lane stands
    apart from the moving cyan markers for all legal targets. */
 #hint{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:0 auto 1.2rem;
   min-height:4.6rem;width:100%;font:700 1.85rem var(--hud);color:var(--gold);
   background:#231e1b;border:1px solid #bd8a3c;border-radius:.55rem;letter-spacing:.04em}
 #hint[aria-pressed=true],#hint:enabled:hover{background:var(--gold);color:#191522}
 #hint:disabled{color:#90a29e;background:#0b1a20;border-color:#293d43}
-.chorus .suggested{outline:max(2px,.32rem) solid var(--gold);outline-offset:.3rem;z-index:2;clip-path:none}
-.chorus .suggested:focus-visible{outline-offset:.5rem}
-.chorus .slot.target.suggested:after,.chorus .profile.target.suggested .portrait:after{display:none}
-.chorus #hand .suggested,.chorus #hand .suggested.selected{background:var(--gold)}
-.chorus .slot.empty.suggested{opacity:1;--line:var(--gold)}
-.chorus .slot.empty.suggested svg{color:var(--gold)}
+:is(.chorus,.snort) .suggested{outline:max(2px,.32rem) solid var(--gold);outline-offset:.3rem;z-index:2;clip-path:none}
+:is(.chorus,.snort) .suggested:focus-visible{outline-offset:.5rem}
+:is(.chorus,.snort) .slot.target.suggested:after,:is(.chorus,.snort) .profile.target.suggested .portrait:after{display:none}
+:is(.chorus,.snort) #hand .suggested,:is(.chorus,.snort) #hand .suggested.selected{background:var(--gold)}
+:is(.chorus,.snort) .slot.empty.suggested{opacity:1;--line:var(--gold)}
+:is(.chorus,.snort) .slot.empty.suggested svg{color:var(--gold)}
 .prompt.advising:before,.prompt.advising:after{display:none}
 .prompt.advising{margin-block:.6rem 1.8rem}
 .advising #prompt{max-width:min(98vw,105rem);padding:.9rem 2rem;gap:1.6rem;
@@ -765,14 +765,14 @@ dialog p{overflow-wrap:anywhere}
 }
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
   #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
-  .chorus .actions:has(#hint) :is(.primary,.battle){width:22rem}
+  :is(.chorus,.snort) .actions:has(#hint) :is(.primary,.battle){width:22rem}
   .advising #prompt{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
   .hint-copy strong{font-size:2.6rem}
 }
 @media(max-width:700px) and (max-aspect-ratio:11/10){
   #hint{width:11rem;font-size:2.2rem;gap:.45rem}
-  .chorus .actions:has(#hint) .turn-info{min-width:16rem}
-  .chorus .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
+  :is(.chorus,.snort) .actions:has(#hint) .turn-info{min-width:16rem}
+  :is(.chorus,.snort) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
   .advising #prompt{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
   #prompt .hint-copy{flex-basis:100%}
   .hint-copy strong{font-size:2.4rem}
@@ -2605,7 +2605,7 @@ if (typeof module !== "undefined") module.exports = RiftwireCards;
 // All branches use the live rules with private board copies and no battle log.
 function createTurnPlanner({
   boardSnapshot,play,targets,combat,wake,applyAction,moveTargets,activateTargets,
-  shuffle,catalog,pugIds,swarmIds,TURNS_PER_RANK,HAND,LEVELS
+  catalog,pugIds,swarmIds,TURNS_PER_RANK,LEVELS
 }) {
   function branch(g) {
     return {log:null,result:g.result,turn:g.turn,active:g.active,combatDone:g.combatDone,players:g.players.map(p=>({
@@ -2625,26 +2625,6 @@ function createTurnPlanner({
         visit(next,{index,lane,card});
       }
     }
-  }
-
-  // Reconstruct only what a spectator knows. Played copies return one level
-  // higher next rank. Unseen discards are indistinguishable from unseen draws.
-  function possibleHands(turn,rank,plays) {
-    const pool=pugIds.map(id=>({id,level:1}));
-    for (const card of plays) {
-      const copy=pool.find(c=>c.id===card.id && c.level===card.level && c.used!==card.rank);
-      if (copy) {
-        copy.used=card.rank;
-        copy.level=Math.min(LEVELS,copy.level+1);
-      }
-    }
-    const unseen=pool.filter(c=>c.used!==rank);
-    // Cover the entire pool with six sample hands. A private, repeatable
-    // shuffle keeps the samples identical across plans and never consumes a draw.
-    let seed=137*turn;
-    shuffle(unseen,()=> (seed=seed*16807%2147483647)/2147483647);
-    return Array.from({length:pugIds.length/HAND},(_,k)=>
-      Array.from({length:HAND},(_,i)=>unseen[(k*HAND+i)%unseen.length]));
   }
 
   function strength(p) {
@@ -2684,37 +2664,6 @@ function createTurnPlanner({
     combat(after);
     return evaluate(state)*(1-combatWeight)+evaluate(after)*combatWeight;
   }
-  // Spread out against The Last Wind and favor attackers that can live
-  // through Boop! and a blocker.
-  function pugPotential(state,wind) {
-    const v=state.players[1];
-    let score=potential(state);
-    v.board.forEach((u,i)=>{
-      if (!u) return;
-      if (u.hp<=4) score--;
-      if (u.hp>7 && u.atk>=6) score+=3;
-      if (wind && v.board[i-1]) score-=2;
-    });
-    return score;
-  }
-  function reply(state,hand) {
-    state.players[0].hand=hand;
-    let best=afterCombat(branch(state));
-    const choices=[];
-    eachMove(state,0,first=>{
-      const score=afterCombat(branch(first));
-      best=Math.min(best,score);
-      choices.push({first,score});
-    });
-    // Keep the search bounded on phones. Minimize Vex's score across all
-    // legal follow-ups to the three most threatening first moves.
-    choices.sort((a,b)=>a.score-b.score);
-    for (const {first} of choices.slice(0,3)) {
-      eachMove(first,0,next=>{best=Math.min(best,afterCombat(next));});
-    }
-    return best;
-  }
-
   // Value evolving removal and scaling threats for future shuffles.
   const priority=new Set(["ally","snipe","combo","upgrade","blast","enemy","prism"]);
   function evolution(card) {
@@ -2778,7 +2727,7 @@ function createTurnPlanner({
     }
     return score;
   }
-  function chorusTurn(state) {
+  function opponentTurn(state) {
     const next=branch(state);
     next.active=0;
     next.turn++;
@@ -2786,16 +2735,16 @@ function createTurnPlanner({
     wake(next.players[0]);
     return next;
   }
-  function chorusPosition(state) {
+  function position(state,evaluate) {
     if (state.result) return {Defeat:10000,Victory:-10000,Draw:0}[state.result];
-    // Give the sleeping drones their next attack. Vex's new blockers
+    // Give the sleeping units their next attack. Vex's new blockers
     // can retaliate during that fight but cannot initiate one yet.
-    const next=chorusTurn(state);
+    const next=opponentTurn(state);
     combat(next);
     const risk=next.result==="Victory" ? -55 : next.result==="Defeat" ? 20 : 0;
-    return chorusValue(state)*.42+chorusValue(next)*.58+risk;
+    return evaluate(state)*.42+evaluate(next)*.58+risk;
   }
-  function chorusEvolution(card) {
+  function specialistEvolution(card) {
     if (card.level===LEVELS) return 0;
     const c=catalog[card.id];
     if (c.consistent) return 4;
@@ -2805,17 +2754,16 @@ function createTurnPlanner({
   // Stress-test the position against each distinct starter card at its
   // highest possible level this rank. These are hypothetical one-card
   // replies, independent of the player's actual hand or upgrades.
-  const chorusCards=[...new Set(swarmIds)];
-  function chorusReply(state) {
-    const next=chorusTurn(state);
+  function replyScore(state,evaluate,cards) {
+    const next=opponentTurn(state);
     const level=Math.min(LEVELS,Math.ceil(next.turn/(2*TURNS_PER_RANK)));
     const threats=[];
-    for (const id of chorusCards) {
+    for (const id of cards) {
       next.players[0].hand=[{id,level}];
       let worst=Infinity;
       eachMove(next,0,reply=>{
         combat(reply);
-        const score=chorusValue(reply)+(reply.result==="Victory" ? -60 : 0);
+        const score=evaluate(reply)+(reply.result==="Victory" ? -60 : 0);
         worst=Math.min(worst,score);
       });
       if (Number.isFinite(worst)) threats.push(worst);
@@ -2828,7 +2776,7 @@ function createTurnPlanner({
 
   // A turn can start with a battle or a free action. Keep the strongest
   // partial plans and compare stopping after each one with spending another play.
-  function planChorus(root,cardsOnly=false) {
+  function planSpecialist(root,evaluate,cards,cardsOnly) {
     const shortlist=new Map();
     let draw;
     let frontier=[{state:root,steps:[],bonus:0}];
@@ -2838,7 +2786,7 @@ function createTurnPlanner({
         const pending=!state.combatDone && !state.result;
         const end=pending ? branch(state) : state;
         if (pending) combat(end);
-        const score=chorusPosition(end)+(end.result ? 0 : bonus);
+        const score=position(end,evaluate)+(end.result ? 0 : bonus);
         const complete=pending && !cardsOnly ? [...steps,{type:"battle"}] : steps;
         if (end.result==="Defeat") return complete;
         if (end.result==="Draw") draw??=complete;
@@ -2852,11 +2800,11 @@ function createTurnPlanner({
         if (state.result) continue;
         function add(next,action,gain=0) {
           const earned=bonus+gain;
-          const priority=next.result ? chorusPosition(next) : chorusValue(next)+earned;
+          const priority=next.result ? position(next,evaluate) : evaluate(next)+earned;
           choices.push({state:next,steps:[...steps,action],bonus:earned,priority});
         }
         eachMove(state,1,(next,move)=>{
-          add(next,{type:"play",...move},chorusEvolution(move.card));
+          add(next,{type:"play",...move},specialistEvolution(move.card));
         });
         // computerPlay can only commit card plays. The browser and
         // simulations use the full action search for the rest of the match.
@@ -2882,7 +2830,7 @@ function createTurnPlanner({
     let plan=draw || (cardsOnly || root.combatDone ? [] : [{type:"battle"}]);
     let high=draw ? 0 : -Infinity;
     for (const {end,complete,score,bonus} of finalists) {
-      const total=score*.25+(chorusReply(end)+bonus)*.75;
+      const total=score*.25+(replyScore(end,evaluate,cards)+bonus)*.75;
       if (total>high) { high=total; plan=complete; }
     }
     return plan;
@@ -2906,30 +2854,42 @@ function createTurnPlanner({
     const {win,sorted}=plans(root,state=>potential(state,rogueValue,.5));
     return win || sorted[0].steps;
   }
-  function planPugs(root,turn,rank,plays,random,variation) {
-    const samples=possibleHands(turn,rank,plays);
-    const wind=samples.some(hand=>hand.some(c=>catalog[c.id].skill==="toot"));
-    const {win,sorted}=plans(root,state=>pugPotential(state,wind));
-    if (win) return win;
-    let best=-Infinity, plan=[];
-    for (const {state,score,steps,bonus} of sorted.slice(0,6)) {
-      // Resolve Vex's own battle before sampling a separate opposing turn.
-      const next=branch(state);
-      combat(next);
-      if (next.result==="Defeat") return steps;
-      next.active=0;
-      next.turn++;
-      next.combatDone=false;
-      wake(next.players[0]);
-      let estimate=0;
-      for (const hand of samples) estimate+=reply(next,hand)/samples.length;
-      // Hardlight protects an attacker from both Boop! and a weakened
-      // trade when Duke Drool lands in the next lane.
-      const shield=steps.filter(m=>catalog[m.card.id].skill==="ally").length*3;
-      const total=(estimate+bonus)*.85+score*.15+shield+random()*variation;
-      if (total>best) { best=total; plan=steps; }
+  const chorusCards=[...new Set(swarmIds)];
+  function planChorus(root,cardsOnly=false) {
+    return planSpecialist(root,chorusValue,chorusCards,cardsOnly);
+  }
+
+  function planPugs(root,rank,plays,cardsOnly=false) {
+    // Public plays exhaust copies for this rank. Never remove a card on
+    // the basis of a private discard or a guess about the current hand.
+    const pool=pugIds.slice();
+    for (const card of plays) {
+      if (card.rank!==rank) continue;
+      const index=pool.indexOf(card.id);
+      if (index>=0) pool.splice(index,1);
     }
-    return plan;
+    const replies=[...new Set(pool)];
+    const wind=replies.some(id=>catalog[id].skill==="toot");
+    const pugValue=state=>{
+      const [p,v]=state.players;
+      const pressure=.75+Math.max(0,32-Math.min(p.hp,v.hp))*.04;
+      let score=(v.hp-p.hp)*pressure+strength(v)-strength(p);
+      const pack=p.board.filter(Boolean).length;
+      for (let i=0;i<p.board.length;i++) {
+        const u=p.board[i], ally=v.board[i];
+        if (u) {
+          const c=catalog[u.id], n=c.values[u.level-1];
+          if (c.skill==="brunch") score-=n*pack*1.5;
+          if (c.skill==="rush") score-=u.level*2;
+        }
+        if (!ally) continue;
+        if (ally.hp<=4) score-=2;
+        if (ally.hp>7 && ally.atk>=6) score+=3;
+        if (wind && v.board[i-1]) score-=2;
+      }
+      return score;
+    };
+    return planSpecialist(root,pugValue,replies,cardsOnly);
   }
   return {planPugs,planFormation,planRogue,planChorus,value};
 }
@@ -3548,7 +3508,7 @@ const Riftwire = (() => {
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
   const {planPugs,planFormation,planRogue,planChorus,value} = makePlanner({
     boardSnapshot,play,targets,combat,wake,applyAction,moveTargets,activateTargets,
-    shuffle,catalog,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,TURNS_PER_RANK,HAND,LEVELS
+    catalog,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,TURNS_PER_RANK,LEVELS
   });
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
@@ -3568,7 +3528,7 @@ const Riftwire = (() => {
     const [, ,variation,pressure]=tuning[g.deck];
     const [first,second]=g.deck===ROGUE_DECK ? planRogue(root) :
       g.deck===SWARM_DECK ? planChorus(root,true) :
-      g.deck===PUG_DECK ? planPugs(root,g.turn,rankOf(player),g.pugPlays||[],random,variation) :
+      g.deck===PUG_DECK ? planPugs(root,rankOf(player),g.pugPlays||[],true) :
       planFormation(root,random,variation,pressure);
     if (first && cpu.plays===PLAYS) followUp.set(cpu.hand,second||null);
     return first||null;
@@ -3581,7 +3541,7 @@ const Riftwire = (() => {
     [32,9,13],     // Firewall
     [30,6,13],     // Pulse Relay
     [32,7,0,1.6],  // Burn Circuit values core health more heavily in a race.
-    [26,9.5,22],   // The Snort Squad
+    [26,9.5,0],    // The Snort Squad
     [32,6,0],      // Chorus Prime
     [32,7,0]       // Rogue Agent
   ];
@@ -3667,9 +3627,10 @@ const Riftwire = (() => {
     }
     const state=trial(), prefix=[], cards=[];
     // The one-card opener uses computerPlay just like create(). From then
-    // on the Chorus specialist plans battle and free actions itself.
-    if (state.deck===SWARM_DECK && state.difficulty===2 && state.turn>1) {
-      const steps=planChorus(state);
+    // on the specialists plan battle and free actions themselves.
+    if (state.turn>1 && state.difficulty===2 && (state.deck===SWARM_DECK || state.deck===PUG_DECK)) {
+      const steps=state.deck===SWARM_DECK ? planChorus(state) :
+        planPugs(state,rankOf(foe),g.pugPlays||[]);
       for (const step of steps) applyAction(state,step);
       let discard;
       while ((discard=computerDiscard(state))) steps.push(discard);
@@ -3721,7 +3682,7 @@ const Riftwire = (() => {
   }
   return {create,deal,opening,player,vexDeck,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,
-    ...cardData,boardSnapshot,swarmSize,isSwarm,isApt,isExploit,easyPugs,standardPugs,focusedPugs,
+    ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,easyPugs,standardPugs,focusedPugs,
     MAX_HP,PLAYS,LANES,HAND,TURNS_PER_RANK,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
@@ -3732,7 +3693,7 @@ if (typeof module !== "undefined") module.exports = Riftwire;
 
 // Advice uses the same actions as a human turn. Copy only the open board and
 // our current hand. Neither draw order nor any of Vex's piles are inputs.
-const ChorusAdvisor=(()=>{
+const MatchAdvisor=(()=>{
   const R=typeof module==="undefined" ? Riftwire : require("./game.js");
   function copy(g) {
     const [p,v]=g.players;
@@ -3762,6 +3723,7 @@ const ChorusAdvisor=(()=>{
 
   function formation(p) {
     const drones=R.swarmSize(p);
+    const pack=p.board.filter(R.isPug).length;
     let score=drones>=3 ? 4 : drones;
     p.board.forEach((u,lane)=>{
       if (!u) return;
@@ -3769,6 +3731,10 @@ const ChorusAdvisor=(()=>{
       // Arc Surge and Longshot can pick off wounded units before they act.
       score+=(u.atk*(.8+.85*health)+u.hp*.8+1)*(c.defender ? .55 : 1);
       switch (c.skill) {
+        case "brunch": score+=c.value*(2+pack*1.5); break;
+        case "nap": score+=c.value*2; break;
+        case "rush": score+=c.value+u.level; break;
+        case "drool": score+=u.level*2; break;
         case "reclaim": score+=c.value*Math.min(3,drones-1); break;
         case "screen":
           for (const n of [lane-1,lane+1]) if (R.isSwarm(p.board[n])) score+=c.value*1.7;
@@ -3783,7 +3749,7 @@ const ChorusAdvisor=(()=>{
   }
   function value(g) {
     const [p,v]=g.players;
-    // Build the Swarm early. Gradually raise the value of core damage
+    // Build the board early. Gradually raise the value of core damage
     // and survival once either side falls below half health.
     const pressure=.50+Math.max(0,R.MAX_HP/2-Math.min(p.hp,v.hp))*.032;
     return (p.hp-v.hp)*pressure+formation(p)-formation(v)*1.08;
@@ -3837,6 +3803,7 @@ const ChorusAdvisor=(()=>{
     if (card.level===R.LEVELS) return 0;
     const c=R.info(card);
     if (c.consistent) return 4;
+    if (["boop","biscuits","brunch","rush","toot"].includes(c.skill)) return 3;
     if (["relay","blackout","mesh","consensus"].includes(c.skill)) return 2.5;
     return 1;
   }
@@ -3844,13 +3811,14 @@ const ChorusAdvisor=(()=>{
   // Search complete turns, including free moves and battle in any order.
   // Limit the frontier so multiple Overminds don't multiply work on phones.
   function suggest(game) {
-    if (game.result || game.active!==0 || R.deckTheme(R.deckInfo(game.deck))!=="swarm") return null;
+    if (game.result || game.active!==0) return null;
+    const theme=R.deckTheme(R.deckInfo(game.deck));
+    if (theme!=="swarm" && theme!=="pug") return null;
     const root=copy(game);
     const plans=new Map();
     function consider(plan) {
       const {state,score}=plan;
-      // Preserve different lane arrangements of the same cards. A tightly
-      // packed link can be much more vulnerable to Skyfall.
+      // Keep different lane arrangements. Clusters are vulnerable to Skyfall.
       const {hand,board}=state.players[0];
       const key=state.result || hand.map(c=>c.id+":"+c.level).join(",")+"|"+board.map(u=>u?.id).join(",");
       if (!plans.has(key) || score>plans.get(key).score) plans.set(key,plan);
@@ -3869,7 +3837,7 @@ const ChorusAdvisor=(()=>{
           // Retain the path so the hint can explain the exact continuation,
           // including hand indices that change after each play.
           const plan={state,action,bonus,previous:node,step};
-          if (state.result==="Victory") return explain(root,plan);
+          if (state.result==="Victory") return explain(root,plan,theme);
           if (state.combatDone || state.result) {
             plan.score=evaluate(state)+(state.result ? 0 : bonus);
             consider(plan);
@@ -3886,20 +3854,20 @@ const ChorusAdvisor=(()=>{
     }
     const finalists=[...plans.values()].sort((a,b)=>b.score-a.score).slice(0,8);
     if (finalists.every(plan=>plan.action===finalists[0].action))
-      return explain(root,finalists[0]);
+      return explain(root,finalists[0],theme);
     let best=-Infinity, choice;
     for (const plan of finalists) {
       const {state,score,bonus}=plan;
       const total=state.result ? score : score*.3+(replyScore(state)+bonus)*.7;
       if (total>best) { best=total; choice=plan; }
     }
-    return explain(root,choice);
+    return explain(root,choice,theme);
   }
-  function explain(root,plan) {
+  function explain(root,plan,theme) {
     const line=[];
     for (let node=plan;node.step;node=node.previous) line.unshift(node);
     const hint=describe(root,plan.action,plan.state.result==="Victory");
-    hint.strategy=strategy(root,line,plan.state);
+    hint.strategy=strategy(root,line,plan.state,theme);
     return hint;
   }
 
@@ -3909,8 +3877,11 @@ const ChorusAdvisor=(()=>{
   function followUp(node) {
     const {type,index,lane,from,to}=node.step;
     if (type==="battle") return "battle";
-    if (type==="move") return `move Ghostwing to lane ${to+1}`;
-    if (type==="activate") return `use Overmind in lane ${from+1} to boost lane ${lane+1}`;
+    if (type==="move" || type==="activate") {
+      const c=R.info(node.previous.state.players[0].board[from]);
+      if (type==="move") return `move ${c.name} to lane ${to+1}`;
+      return `use ${c.name} in lane ${from+1} to ${c.friendlyAbility?"boost":"weaken"} lane ${lane+1}`;
+    }
     if (type==="discard") return "discard "+R.info(node.previous.state.players[0].hand[index]).name;
     const c=playedCard(node);
     if (c.attack) return `play ${c.name} in lane ${lane+1}`;
@@ -3924,9 +3895,11 @@ const ChorusAdvisor=(()=>{
     R.combat(test);
     return test.players;
   }
-  function outlook(end) {
+  function outlook(end,pugs=false) {
     const [us,them]=end.players, [after,foe]=fight(end);
     const risk=us.hp-after.hp, pressure=them.hp-foe.hp;
+    if (!after.hp && foe.hp)
+      return "Vex can finish your core by battling immediately next turn. This line depends on Vex making a different move first.";
     if (risk>0)
       return `On the current board you’ll take ${risk} core damage in Vex’s battle. Watch for extra damage from Arc Surge.`;
     if (pressure>0)
@@ -3937,23 +3910,34 @@ const ChorusAdvisor=(()=>{
     const sleeping=us.board.filter(u=>u?.sleeping && !R.info(u).defender);
     if (sleeping.length) {
       const power=sleeping.reduce((sum,u)=>sum+u.atk,0);
-      return `Your sleeping drones have ${power} attack waiting to wake up. Protect them until your next turn.`;
+      return `Your sleeping ${pugs?"pugs":"drones"} have ${power} attack waiting to wake up. Protect them until your next turn.`;
+    }
+    if (pugs) {
+      if (us.board.some(u=>u && R.info(u).skill==="brunch"))
+        return "Keep Chef Waffles alive. Each spell in your next hand can strengthen every pug.";
+      return "Watch where Vex deploys. Leave an open lane for Turbo Tater to attack as soon as it arrives.";
     }
     return "Use the fresh hand to rebuild your link. Twin Mote can fill two adjacent lanes with one play.";
   }
-  function strategy(root,line,end) {
+  function strategy(root,line,end,theme) {
     const [p,v]=root.players, [us,them]=end.players;
     const [first,next]=line;
     const card=playedCard(first), later=playedCard(next);
     const drones=R.swarmSize(us);
-    if (!first) return outlook(end);
+    if (!first) return outlook(end,theme==="pug");
     if (end.result==="Victory") {
       if (!next) return first.step.type==="battle" ?
         "Your attackers already have enough damage to win. Vex can’t play a blocker during your battle." :
         `Vex has only ${v.hp} HP. Bypass its blockers and finish the game now.`;
       if (line.length===2 && later?.skill==="focus")
         return `Then cast Focus Fire on the core. With ${drones} ${drones===1?"drone":"drones"}, it deals ${later.value+drones} damage, enough to win.`;
-      return "Then "+line.slice(1).map(followUp).join(" → ")+" to finish Vex this turn.";
+      const finish="Then "+line.slice(1).map(followUp).join(" → ");
+      if (theme==="pug" && line.at(-1).step.type==="battle") {
+        const [pack,foes]=line.at(-1).previous.state.players;
+        const tater=pack.board.find((u,i)=>u && R.info(u).skill==="rush" && R.canAttack(u) && !foes.board[i]);
+        if (tater) return `${finish}. Turbo Tater hits the open core for ${tater.atk+R.info(tater).value} with Zoomies. Vex has ${foes.hp} HP going into battle.`;
+      }
+      return finish+" to finish Vex this turn.";
     }
     if (end.result==="Draw") return "Take the draw here. I couldn’t find a winning line this turn.";
     if (end.result==="Defeat") return "The mandatory battle still takes your last HP in every line I checked.";
@@ -3962,6 +3946,7 @@ const ChorusAdvisor=(()=>{
       const evolved=first.state.players[0].discard[0], upgrade=R.info(evolved);
       return `Look for ${upgrade.name} Lv.${evolved.level} after the reshuffle. ${upgrade.text}`;
     }
+    if (theme==="pug") return pugStrategy(root,line,end);
     if (first.step.type==="battle" && !next) {
       const lane=v.board.findIndex((u,i)=>u && !them.board[i]);
       if (lane>=0) {
@@ -4049,6 +4034,101 @@ const ChorusAdvisor=(()=>{
     return "Leave adjacent lanes open for Twin Mote. Its free copy helps you reach the three-drone link.";
   }
 
+  function pugStrategy(root,line,end) {
+    const [p,v]=root.players, [us,them]=end.players;
+    const [first,next]=line;
+    const card=playedCard(first), later=playedCard(next);
+    const {type,lane,from,to}=first.step;
+    const then=next && "Then "+followUp(next);
+    if (type==="battle") {
+      if (later?.attack) {
+        const i=next.step.lane, foe=first.state.players[1].board[i];
+        if (p.board[i] && !first.state.players[0].board[i])
+          return `Fighting first frees lane ${i+1} for ${later.name}. Your current pug gets to fight before leaving.`;
+        if (foe && !R.info(foe).defender)
+          return `${then} to block ${R.info(foe).name} on Vex’s turn without taking a hit now.`;
+        return `${then}. Waiting keeps the new pug out of this battle.`;
+      }
+      if (later && later.skill!=="biscuits" && v.board[next.step.lane]) {
+        const foe=first.state.players[1].board[next.step.lane];
+        if (foe && foe.hp<=later.value && v.board[next.step.lane].hp>later.value)
+          return `${then}. The fight puts ${R.info(foe).name} within range of the spell.`;
+      }
+      const kill=v.board.findIndex((u,i)=>u && !first.state.players[1].board[i]);
+      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can reinforce it with Hardlight.`+(next?" "+then+".":"");
+      return (next ? then+". " : "")+outlook(end,true);
+    }
+    if (later && !later.attack && card?.skill==="brunch")
+      return `${then}. Playing Chef Waffles first gives every pug an extra +${card.value}/+${card.value} from that spell.`;
+    if (later?.skill==="rally" && card?.attack && next.step.lane!==lane)
+      return `${then} so ${card.name} gets Sir Snorts’ +${later.value}/+${later.value} bonus too.`;
+    if (later?.skill==="rush" && !next.state.combatDone && !next.state.players[1].board[next.step.lane])
+      return `${then}. With the lane clear, Zoomies brings its attack to ${later.atk+later.value} against the core.`;
+    if (type==="move" && !root.combatDone && !v.board[to])
+      return `An open lane lets Turbo Tater hit the core with Zoomies${v.board[from]?" and avoid "+R.info(v.board[from]).name+"’s counterattack":""}.`;
+
+    // Compare the actual line against doing nothing until the next fight.
+    const [before,foeBefore]=fight(root);
+    const [after,foeAfter]=root.combatDone ? fight(end) : line.find(n=>n.step.type==="battle").state.players;
+    const lead=next && next.step.type!=="battle" ? then+". " : "";
+    const timing=root.combatDone ? "If the board holds, this" : "This";
+    const saved=after.hp-before.hp;
+    if (saved>0) return `${lead}${timing} leaves your core with ${saved} more HP after battle${before.hp===0?" and keeps you alive":""}.`;
+    const survivor=p.board.findIndex((u,i)=>u && !before.board[i] && after.board[i]?.id===u.id);
+    if (survivor>=0)
+      return `${lead}${timing} keeps ${R.info(p.board[survivor]).name} alive in lane ${survivor+1} with ${after.board[survivor].hp} HP.`;
+    const kill=v.board.findIndex((u,i)=>u && foeBefore.board[i] && !foeAfter.board[i]);
+    if (kill>=0) return `${lead}${timing} clears ${R.info(v.board[kill]).name} from lane ${kill+1}. It would survive without your play.`;
+    if (!root.combatDone && foeAfter.hp<foeBefore.hp)
+      return `${lead}You’ll deal ${foeBefore.hp-foeAfter.hp} more core damage than if you fought immediately.`;
+    if (later && !later.attack && card?.attack && later.skill!=="toot")
+      return `${then}. Deploying first includes ${card.name} in the spell’s pack bonus.`;
+    if (card?.skill==="brunch" && us.board[lane]?.id===p.hand[first.step.index].id)
+      return "Keep Chef Waffles alive so each spell you draw can buff the whole pack, even while the Chef sleeps.";
+    if (card?.skill==="nap" && us.board[lane])
+      return "Nap Captain heals after battles on both turns. Keep it away from heavy hits so it can keep snoring.";
+    if (us.board.filter(Boolean).length>1 && us.board.every((u,i)=>!u || !us.board[i-1]))
+      return lead+"The gaps keep Skyfall from hitting two pugs with one spell.";
+    if (next?.step.type==="activate") return then+" before the next fight. Weakening a foe costs no card play.";
+    if (later?.attack && them.board[next.step.lane]) return then+" to contest "+R.info(them.board[next.step.lane]).name+"’s lane.";
+    return lead+outlook(end,true);
+  }
+
+  function pugEffect(g,next,c,lane) {
+    const [p,v]=g.players, [us,them]=next.players;
+    const foe=v.board[lane], n=c.value;
+    const pack=us.board.filter(Boolean).length;
+    const meal=p.board.reduce((sum,u)=>sum+(u && R.info(u).skill==="brunch" ? R.info(u).value : 0),0);
+    const extra=meal ? ` Chef Waffles adds +${meal}/+${meal} to every pug.` : "";
+    switch (c.skill) {
+      case "rally":
+        if (pack>1) return `Give ${pack-1} other ${pack===2?"pug":"pugs"} +${n}/+${n}.`;
+        break;
+      case "armor": return `Loaf Tank absorbs ${n} damage per combat hit. As a Defender it only strikes back.`;
+      case "rush":
+        if (!g.combatDone) return foe ? `Aggressive lets it fight ${R.info(foe).name} this turn.` :
+          `It can attack this turn for ${c.atk+n} core damage including Zoomies.`;
+        break;
+      case "steal":
+        if (foe?.atk) return `Steal ${Math.min(n,foe.atk)} attack from ${R.info(foe).name}. Sock Goblin now has ${us.board[lane].atk} attack.`;
+        break;
+      case "nap": return `Heal your core by up to ${n} each time Nap Captain survives a battle.`;
+      case "brunch": return `Each spell you cast gives every pug +${n}/+${n}, including Chef Waffles.`;
+      case "drool": {
+        const lanes=[lane-1,lane+1].filter(i=>v.board[i]?.atk).map(i=>i+1);
+        if (lanes.length) return `Cut attack by up to ${n} in ${lanes.length===1?"lane":"lanes"} ${lanes.join(" and ")}.`;
+        break;
+      }
+      case "boop": return `Deal ${n} damage.`+(pack?" All pugs gain 1 attack.":"")+extra;
+      case "biscuits": return `Give ${R.info(p.board[lane]).name} +${n}/+${n}.`+(pack>1?` Other pugs gain ${n} HP.`:"")+extra;
+      case "toot": {
+        const loss=v.board.reduce((sum,u,i)=>sum+(u && them.board[i] ? u.atk-them.board[i].atk : 0),0);
+        return (them.board[lane]?`Deal ${n} damage.`:`Destroy ${R.info(foe).name}.`)+(loss?` Surviving foes lose ${loss} total attack.`:"")+extra;
+      }
+    }
+    return foe ? `Block ${R.info(foe).name} in this lane.` : `Add a ${c.atk}/${c.hp} unit to the pack.`;
+  }
+
   // Explain the actual change on the board, including the copy location,
   // buff amount and link threshold. Keep the rest of the plan optional.
   function describe(g,action,winning) {
@@ -4066,6 +4146,7 @@ const ChorusAdvisor=(()=>{
       const changes=[];
       if (dealt>0) changes.push("Vex loses "+dealt+" HP");
       if (lost>0) changes.push("you lose "+lost+" HP");
+      if (lost<0) changes.push("you recover "+(-lost)+" HP");
       if (kills) changes.push(kills+" "+(kills===1?"foe falls":"foes fall"));
       const summary=changes.join(", ");
       const outcome=summary ? summary[0].toUpperCase()+summary.slice(1)+"." : "";
@@ -4077,13 +4158,19 @@ const ChorusAdvisor=(()=>{
         "Resolve combat before handing the turn to Vex-9.");
     }
     if (type==="move") {
-      const ghost=p.board[from];
-      return advice(`Move Ghostwing from lane ${from+1} to ${to+1}`,
+      const unit=p.board[from], c=R.info(unit);
+      const bonus=c.skill==="rush" || R.swarmSize(p)>=3 ? c.value : 0;
+      return advice(`Move ${c.name} from lane ${from+1} to ${to+1}`,
         v.board[to] ? `Face ${R.info(v.board[to]).name} without spending a play.` :
         g.combatDone ? "Take an open lane for free before Vex plays." :
-        `The lane is clear for ${ghost.atk+(R.swarmSize(p)>=3?R.info(ghost).value:0)} core damage.`);
+        `The lane is clear for ${unit.atk+bonus} core damage.`);
     }
     if (type==="activate") {
+      if (R.info(p.board[from]).ability==="weaken") {
+        const foe=v.board[lane];
+        return advice(`Activate Duke Drool in lane ${from+1} → enemy lane ${lane+1}`,
+          `Cut ${R.info(foe).name}’s attack from ${foe.atk} to ${them.board[lane].atk} for free.`);
+      }
       return advice(`Activate Overmind in lane ${from+1} → lane ${lane+1}`,
         `Give ${R.info(p.board[lane]).name} +${p.board[from].level} attack for free.`);
     }
@@ -4097,6 +4184,7 @@ const ChorusAdvisor=(()=>{
     const title=c.attack
       ? (ally ? `Replace ${R.info(ally).name} in lane ${lane+1} with ${name}` : `Play ${name} in lane ${lane+1}`)
       : `Cast ${name} on ${lane===R.LANES?"Vex-9’s core":R.info(target).name+" in lane "+(lane+1)}`;
+    if (c.pug) return advice(title,pugEffect(g,next,c,lane));
     const drones=R.swarmSize(us);
     const neighbors=[lane-1,lane+1].filter(i=>R.isSwarm(p.board[i]));
     const linked=drones>=3;
@@ -4146,7 +4234,7 @@ const ChorusAdvisor=(()=>{
   }
   return {suggest};
 })();
-if (typeof module!=="undefined") module.exports=ChorusAdvisor;
+if (typeof module!=="undefined") module.exports=MatchAdvisor;
 
 </script>
 <script>
@@ -5342,8 +5430,19 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
 <script>
 "use strict";
 
-// Stretch the lift and pullback together, leaving the strike and recoil fast.
 const WINDUP_SCALE=1.2;
+// Shared offsets from contact for the card and the portrait, in milliseconds.
+const CORE_HIT={drive:40,hold:78,rebound:145,settle:240};
+// The compositor and canvas effects use the same cubic curves.
+const PULL_EASING="cubic-bezier(.333333,0,.666667,1)";
+const STRIKE_EASING="cubic-bezier(.333333,0,.666667,0)";
+
+function strikeProgress(f,t) {
+  const elapsed=Math.max(0,(t-f.release)/(f.contact-f.release));
+  // Lane effects continue past contact. The core trail ends at the portrait.
+  if (elapsed>=1) return f.core ? 1 : elapsed;
+  return elapsed**3;
+}
 
 function combatViewport(f,target,layer,density,mobile) {
   // Only the particles need a bitmap. Limit it to the current swing.
@@ -5374,12 +5473,11 @@ function combatSequence(impacts,active,players) {
     const guard=!swing.attacking;
     const windup=Math.round(WINDUP_SCALE*((guard?110:155)+power*(guard?150:245)));
     const pull=(guard ? .065 : .10)+power*(guard ? .17 : .30);
-    const contact=windup+(swing.core?230:120);
-    return {...swing,power,windup,pull,contact,duration:contact+(swing.core?325:255)};
+    return {...swing,power,windup,pull};
   });
 }
 
-if (typeof module!=="undefined") module.exports={combatViewport,combatSequence,swingFrames};
+if (typeof module!=="undefined") module.exports={combatViewport,combatSequence,prepareStrike,swingFrames,strikeProgress,corePoint};
 
 function combatBounds(el) {
   const {left,top,width:w,height:h}=el.getBoundingClientRect();
@@ -5392,49 +5490,105 @@ function aim(f) {
   return {ux:dx/distance,uy:dy/distance,distance};
 }
 
-const coreDrive=f=>f.h*(.055+.075*f.power);
+function prepareStrike(f) {
+  const direction=aim(f);
+  if (!f.core) {
+    const contact=f.windup+195;
+    const front=f.target.y-f.dir*f.h*(f.attacking ? .62 : .73);
+    return {...f,aim:direction,front,arrival:0,release:f.windup,contact,duration:contact+255};
+  }
+  // Approach to about one card height from the core. A card already in
+  // range just lifts and turns in place. Only the approach and return
+  // depend on lane distance, so every hit has the same short striking beat.
+  const advance=Math.max(0,direction.distance-1.06*f.h);
+  const range=advance/f.h;
+  const arrival=Math.round(110+85*Math.sqrt(range)+16*range);
+  const release=arrival+f.windup;
+  const contact=release+240;
+  const recovery=Math.round(180+38*range);
+  const edge=direction.uy>0 ? 1 : -1;
+  const angle=Math.atan2(-edge*direction.ux,edge*direction.uy)*180/Math.PI;
+  const sweep=(direction.ux>0 ? -1 : 1)*(32+22*f.power);
+  return {...f,aim:direction,advance,arrival,release,contact,edge,angle,sweep,
+    pivot:.48*f.h,reach:direction.distance-f.h/2,duration:contact+CORE_HIT.rebound+recovery+55};
+}
+
+const coreDrive=f=>f.h*(.10+.13*f.power);
+const strikeLift=f=>1.08+f.power*.12;
+
+// Swing around the back edge like a hinge, lifting the striking edge
+// toward the viewer. Both angles reach zero exactly at contact.
+function corePose(f,raised,progress) {
+  return {
+    travel:f.advance-f.pull*f.h*raised+(f.reach-f.advance)*progress,
+    turn:f.sweep*raised,
+    pitch:(34+20*f.power)*raised,
+    size:1+.08*(1-progress)+(strikeLift(f)-1.08)*raised
+  };
+}
+
+// Project a point on the moving card so the charge and curved streaks
+// follow the same pivot and perspective as the compositor.
+function corePoint(f,t,along,across=0) {
+  const p=Math.max(0,Math.min(1,(t-f.arrival)/f.windup));
+  const progress=strikeProgress(f,t);
+  const {travel,turn,pitch,size}=corePose(f,p*p*(3-2*p)*(1-progress),progress);
+  const a=turn*Math.PI/180, b=pitch*Math.PI/180;
+  const scale=size/(1-size*along*Math.sin(b)/(3*f.h));
+  const forward=f.pivot+along*scale*Math.cos(b), side=across*scale;
+  const x=travel-f.pivot+forward*Math.cos(a)-side*Math.sin(a);
+  const y=forward*Math.sin(a)+side*Math.cos(a);
+  const {ux,uy}=f.aim;
+  return {x:f.x+ux*x-uy*y,y:f.y+uy*x+ux*y};
+}
 
 // Aim in screen coordinates. Portraits sit beside the lanes on desktop
 // and above both rows on phones, so a core strike can go in any direction.
+function coreFrames(f,mobile) {
+  const {release,contact,duration,h}=f;
+  const {ux,uy}=f.aim;
+  const pivot=f.edge*f.pivot;
+  const swing=(ms,{travel,turn=0,pitch=0,size=1,angle=f.angle},light,easing="ease-out")=>({
+    transform:`translate(${ux*travel}px,${uy*travel}px) rotate(${angle}deg) `+
+      `translateY(${-pivot}px) rotate(${turn}deg) translateY(${pivot}px) `+
+      `perspective(${3*h}px) rotateX(${f.edge*pitch}deg) scale(${size})`,
+    filter:mobile?"none":`brightness(${light})`,offset:ms/duration,easing
+  });
+  const rest={travel:0,angle:0};
+  const drive={travel:f.reach+coreDrive(f),turn:-f.sweep*.19,pitch:-9};
+  return [
+    swing(0,rest,1),
+    swing(f.arrival,corePose(f,0,0),1.1,PULL_EASING),
+    swing(release,corePose(f,1,0),1.22,STRIKE_EASING),
+    swing(contact,corePose(f,0,1),1.6),
+    swing(contact+CORE_HIT.drive,drive,1.36),
+    swing(contact+CORE_HIT.hold,drive,1.2),
+    swing(contact+CORE_HIT.rebound,{travel:f.reach-.19*h,turn:f.sweep*.16,pitch:15,size:1.04},1.08,"ease-in-out"),
+    swing(duration-55,{travel:-.025*h,angle:0,size:1.015},1.04),
+    swing(duration,rest,1)
+  ];
+}
+
 function swingFrames(f,mobile) {
-  const {power,windup,contact,pull,duration,dir,core,w,h}=f;
-  const tilt=core ? 1 : (f.lane%2?-1:1)*dir;
+  if (f.core) return coreFrames(f,mobile);
+  const {power,release,contact,pull,duration,dir,w,h}=f;
+  const tilt=(f.lane%2?-1:1)*dir;
   const twist=(f.attacking?6:3)+power*14;
-  const lift=1.08+power*.12;
+  const lift=strikeLift(f);
   const pose=(ms,x,y,angle,size,light,easing="ease-out")=>({
     transform:`translate(${x}px,${y}px) rotate(${angle*tilt}deg) scale(${size})`,
     filter:mobile?"none":`brightness(${light})`,offset:ms/duration,easing
   });
-  const frames=[pose(0,0,0,0,1,1)];
-  if (core) {
-    const {ux,uy,distance}=f.aim || aim(f);
-    // Turn the nearer short edge toward the portrait during wind-up. From
-    // release through follow-through the entire stroke stays on that axis.
-    const edge=uy>0 ? 1 : -1;
-    const angle=Math.atan2(-edge*ux,edge*uy)*180/Math.PI;
-    const thrust=(ms,travel,light,easing)=>pose(ms,ux*travel,uy*travel,angle,1,light,easing);
-    const reach=distance-h/2; // The leading edge meets the portrait center.
-    const drive=reach+coreDrive(f);
-    frames.push(
-      pose(85*WINDUP_SCALE,0,0,angle*.32,1.08,1.1,"ease-in-out"),
-      pose(windup,-ux*pull*h,-uy*pull*h,angle,lift,1.22,"cubic-bezier(.45,.03,.76,.6)"),
-      thrust(contact,reach,1.48),
-      thrust(contact+48,drive,1.3),
-      thrust(contact+78,drive,1.18,"cubic-bezier(.2,.68,.28,1)"),
-      pose(contact+270,-ux*h*.025,-uy*h*.025,0,1.015,1.04)
-    );
-  } else {
-    const reach=f.front-f.y;
-    frames.push(
-      pose(85*WINDUP_SCALE,0,dir*h*.045,-2,1.08,1.1,"ease-in-out"),
-      pose(windup,-pull*.45*tilt*w,-pull*dir*h,-twist,lift,1.22,"cubic-bezier(.58,0,.86,.36)"),
-      pose(contact,.035*tilt*w,reach,twist*.38,1.04,1.42),
-      pose(contact+36,.035*tilt*w,reach,twist*.38,1.04,1.22,"cubic-bezier(.16,.76,.3,1)"),
-      pose(contact+195,0,-.025*dir*h,-1,1.015,1.04)
-    );
-  }
-  frames.push(pose(duration,0,0,0,1,1));
-  return frames;
+  const reach=f.front-f.y;
+  return [
+    pose(0,0,0,0,1,1),
+    pose(85*WINDUP_SCALE,0,dir*h*.045,-2,1.08,1.1,"ease-in-out"),
+    pose(release,-pull*.45*tilt*w,-pull*dir*h,-twist,lift,1.22,STRIKE_EASING),
+    pose(contact,.035*tilt*w,reach,twist*.38,1.04,1.42),
+    pose(contact+36,.035*tilt*w,reach,twist*.38,1.04,1.22,"cubic-bezier(.16,.76,.3,1)"),
+    pose(contact+195,0,-.025*dir*h,-1,1.015,1.04),
+    pose(duration,0,0,0,1,1)
+  ];
 }
 
 async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signal,onHit) {
@@ -5453,9 +5607,7 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
       color:side?"#ff406e":"#38f6ff",accent:c.color};
     const dest=cell(1-side,hit.core ? Riftwire.LANES : lane);
     f.target=combatBounds(hit.core ? dest.querySelector(".portrait") : dest);
-    f.aim=aim(f);
-    if (!hit.core) f.front=f.target.y-f.dir*f.h*(hit.attacking ? .62 : .73);
-    return f;
+    return prepareStrike(f);
   }
 
   function prepareCanvas(f) {
@@ -5489,9 +5641,10 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     ctx.fillRect(x-r,y-r,r*2,r*2);
   }
   function charge(f,t) {
-    const p=t/f.windup;
+    const p=(t-f.arrival)/f.windup;
     if (p<0 || p>1 || !f.attacking) return;
-    const x=f.x+f.aim.ux*f.w*(.35-f.pull*p), y=f.y+f.aim.uy*f.h*(.35-f.pull*p);
+    const offset=f.h*(.35-f.pull*p);
+    const {x,y}=f.core ? corePoint(f,t,.36*f.h) : {x:f.x+f.aim.ux*offset,y:f.y+f.aim.uy*offset};
     const r=f.w*(.36-.29*p);
     ctx.globalAlpha=Math.sin(p*Math.PI);
     for (let i=0;i<3;i++) {
@@ -5500,6 +5653,37 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
       flare(x+Math.cos(a)*r,y+Math.sin(a)*r,f.w*.07,f.accent);
     }
     flare(x,y,f.w*.24*p,f.color);
+  }
+  // Sweep two tapered ribbons along the corners of the striking edge.
+  function coreTrail(f,t) {
+    if (t<=f.release || t>=f.contact+72) return;
+    const start=Math.max(f.release,t-72), end=Math.min(f.contact,t);
+    const strength=strikeProgress(f,end)-strikeProgress(f,start);
+    if (strength<.025) return;
+    ctx.save();
+    ctx.globalAlpha=clamp(strength*1.5)*.87;
+    for (const side of [-1,1]) {
+      const edge=side*f.w*.5;
+      const at=(p,offset)=>corePoint(f,start+(end-start)*p,.41*f.h,edge+offset);
+      const tail=at(0,0),head=at(1,0);
+      const streak=ctx.createLinearGradient(tail.x,tail.y,head.x,head.y);
+      streak.addColorStop(0,f.color+"00");
+      streak.addColorStop(.76,f.color);
+      streak.addColorStop(1,"white");
+      ctx.fillStyle=streak;
+      ctx.beginPath();
+      ctx.moveTo(tail.x,tail.y);
+      for (let i=1;i<=6;i++) {
+        const tip=at(i/6,f.w*.045*i/6);
+        ctx.lineTo(tip.x,tip.y);
+      }
+      for (let i=6;i>0;i--) {
+        const tip=at(i/6,-f.w*.045*i/6);
+        ctx.lineTo(tip.x,tip.y);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
   }
   function bolt(f,to,progress) {
     if (progress<=0 || progress>=1.35) return;
@@ -5532,17 +5716,16 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
       }
     }
   }
-  function slash(f,t) {
-    const p=(t-f.contact+95)/330;
-    if (p<0 || p>=1) return;
+  function slash(f,t,progress) {
+    if (progress<.3 || t>=f.contact+235) return;
     const w=f.w, reach=f.target.y-f.front;
     ctx.save();
     ctx.translate(f.x,f.front);
-    ctx.globalAlpha=clamp((1-p)*2.2);
+    ctx.globalAlpha=clamp((f.contact+235-t)/150);
     const count=f.style==="blade" ? 1 : 3;
     for(let i=0;i<count;i++) {
       const x=(i-(count-1)/2)*w*.15;
-      const sweep=clamp(p*2.5-i*.05);
+      const sweep=clamp(progress-.3-i*.05);
       const end=reach*sweep;
       ctx.beginPath();
       if (f.style==="smash" || f.style==="guard") {
@@ -5584,7 +5767,7 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
   function impact(f,point,t) {
     if (t<0 || t>335) return;
     const p=t/335, power=clamp(f.damage/14);
-    const w=f.w*(.72+.5*power), {x,y}=point;
+    const w=f.w*((f.core ? .90 : .72)+.5*power), {x,y}=point;
     const shock=f.core || f.style==="smash";
     ctx.globalAlpha=(1-p)**2;
     flare(x,y,w*(shock ? .71 : .44),f.color);
@@ -5611,13 +5794,15 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     ctx.globalCompositeOperation=mobile?"source-over":"lighter";
     charge(f,t);
     if (f.core) {
+      coreTrail(f,t);
       impact(f,f.target,t-f.contact);
       return;
     }
     const target={x:f.target.x,y:f.target.y-f.dir*f.target.h*.22};
-    if (melee(f)) slash(f,t);
-    else if (f.damage) bolt(f,target,(t-f.windup)/120);
-    if (!f.damage || !f.attacking) shield(f,clamp((t-f.windup+80)/320));
+    const progress=strikeProgress(f,t);
+    if (melee(f)) slash(f,t,progress);
+    else if (f.damage) bolt(f,target,progress);
+    if (!f.damage || !f.attacking) shield(f,clamp((t-f.contact+200)/320));
     if (f.damage) impact(f,target,t-f.contact);
   }
 
@@ -5625,7 +5810,18 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     const {target}=f;
     const el=f.core ? target.el : target.el.querySelector(".piece");
     const kick=f.core ? coreDrive(f) : target.h*(.04+f.power*.1);
-    const offset=n=>`translate(${f.aim.ux*kick*n}px,${f.aim.uy*kick*n}px)`;
+    const {ux,uy}=f.aim;
+    const across=f.core ? -Math.sign(f.sweep)*kick*.65 : 0;
+    const offset=n=>`translate(${(ux*kick-uy*across)*n}px,${(uy*kick+ux*across)*n}px)`;
+    if (f.core) {
+      return el.animate([
+        {transform:"none",easing:"ease-out"},
+        {transform:`${offset(1)} rotate(${-f.sweep*.16}deg) scale(.84)`,offset:CORE_HIT.drive/CORE_HIT.settle},
+        {transform:`${offset(.9)} rotate(${-f.sweep*.14}deg) scale(.89)`,offset:CORE_HIT.hold/CORE_HIT.settle,easing:"ease-out"},
+        {transform:`${offset(-.22)} rotate(${f.sweep*.06}deg) scale(1.035)`,offset:CORE_HIT.rebound/CORE_HIT.settle},
+        {transform:"none"}
+      ],{duration:CORE_HIT.settle,delay:f.contact});
+    }
     return el.animate([
       {transform:"none"},
       {transform:`${offset(1)} rotate(${f.dir*(2+f.power*4)}deg) scale(.92)`,offset:.22},
@@ -5647,7 +5843,7 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     function frame() {
       const t=swing.currentTime ?? 0;
       if (ctx) draw(f,view,t);
-      if (!launched && t>=f.windup) {
+      if (!launched && t>=f.release) {
         launched=true;
         beep(410+f.power*150,.1,150,"sine");
       }
@@ -6628,13 +6824,14 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (action.type==="activate") return activating===action.from;
     return selected===action.index;
   }
+  const hasAdvisor=()=>!tutorial && (theme==="swarm" || theme==="pug");
   function toggleHint() {
-    if (theme!=="swarm" || busy || tutorial || game.result || game.active!==0) return;
+    if (!game || !hasAdvisor() || busy || game.result || game.active!==0) return;
     if (hint) {
       clearHint();
       return message();
     }
-    const advice=ChorusAdvisor.suggest(game);
+    const advice=MatchAdvisor.suggest(game);
     if (selection() && !matchesHint(advice.action)) select(-1);
     hint=advice;
     $("#hint").setAttribute("aria-pressed","true");
@@ -6645,7 +6842,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (index!==undefined) mark($(`#hand [data-card="${index}"]`));
     if (from!==undefined) mark(cell(0,from));
     if (type==="play") mark(cell(targetSide(0,R.info(player().hand[index])),lane));
-    if (type==="move" || type==="activate") mark(cell(0,to??lane));
+    if (type==="move") mark(cell(0,to));
+    if (type==="activate") mark(cell(R.info(player().board[from]).friendlyAbility ? 0 : 1,lane));
     message();
   }
   function message(text,lesson) {
@@ -6723,9 +6921,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
       <div class="plays">${Array.from({length:R.PLAYS},(_,i)=>`<i class="charge ${i<plays?"on":""}"></i>`).join("")}
       <strong>${plays}/${R.PLAYS}</strong> PLAYS</div></div>
-      ${theme==="swarm" && !game.result && !tutorial ? `<button id="hint" data-action="hint"
+      ${hasAdvisor() && !game.result ? `<button id="hint" data-action="hint"
         aria-keyshortcuts="H" aria-pressed="false" title="Suggest my next move (H)" ${busy || game.active?"disabled":""}>
-        ${icon("swarm")} Hint</button>` : ""}
+        ${icon(emblems[theme])} Hint</button>` : ""}
       ${game.result?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
@@ -7259,7 +7457,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     ][setup.difficulty] :
       R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
       R.standardPugs(setup)?"Vex-9 uses Hardlight to protect its best attackers.":
-      R.focusedPugs(setup)?"Vex-9 plans both plays to counter the Snort Squad.":
+      R.focusedPugs(setup)?"Vex-9 plans its whole turn and tests the pugs’ strongest replies.":
       [
         "Vex-9 leaves more openings for your units.",
         "Vex-9 weighs each play against the current board.",
@@ -7388,7 +7586,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Arc Surge, Fault Line, Focus Fire and Boop! can also target the enemy portrait.</p>
       ${deck.ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
-      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
+      ${hasAdvisor()?"<h3>Move advisor</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p>":""}
+      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
       ${UnitIcons.legend()}
@@ -7423,7 +7622,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   function showCore(i) {
     const p=game.players[i];
     show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"Vex-9 opens with one play. Each side then gets a separate turn and battle.":"Deck · "+currentDeckName()}</p>
-      ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks the pugs you play and plans for possible replies. Your hand stays hidden.</p>":""}
+      ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>":""}
       ${i && game.deck===R.SWARM_DECK && game.difficulty===2?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
       ${i && game.deck===R.ROGUE_DECK && game.difficulty===2?"<p>Focused · Vex-9 plans both plays to remove APTs and limit how many units one Exploit can reach. Your hand stays hidden.</p>":""}
       ${!i && theme==="rogue"?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
