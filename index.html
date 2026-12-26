@@ -1198,8 +1198,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
   const R = Riftwire, $ = s=>document.querySelector(s);
   const icon = id => `<svg class="${["sound","mute","cross","pile","help","history"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
   const dialog = $("dialog");
-  const pugEdition = document.body.dataset.opening==="pugs";
-  const prefix = pugEdition ? "riftwire-snort-" : "riftwire-";
+  const prefix = "riftwire-";
   const get = key => { try { return JSON.parse(localStorage.getItem(prefix+key)); } catch { return null; } };
   const put = (key,value) => {
     try { localStorage.setItem(prefix+key, JSON.stringify(value)); return true; }
@@ -1211,8 +1210,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, play}) {
     return node.innerHTML;
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
-  const saved = get("v1");
-  let game = saved || (pugEdition ? R.create(R.PUG_DECK,0,true) : R.create(0,1,true));
+  let game = get("v1") || R.create(0,1,true);
   const pugMode = () => R.deckInfo(game.deck).ids.every(id=>R.catalog[id].pug);
   const captain = () => cardArt({id:R.decks[R.PUG_DECK].ids[0],level:Math.min(game.rank,R.LEVELS)});
   let selected = -1, busy = false, sound = get("sound") ?? true;
