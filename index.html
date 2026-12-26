@@ -633,6 +633,32 @@ nav [data-action="builder"] svg,.deck-label button,#builder-title svg{color:var(
 #effects .pulse-line{height:.32rem;transform-origin:left center;background:linear-gradient(90deg,transparent,var(--glow) 35%,white)}
 #effects .spark{width:1.4rem;height:.24rem;transform-origin:left center}
 #effects .shock{aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:transparent;border:.32rem solid var(--glow)}
+/* Rank change. Keep the two sides of each card in the same 3D space. */
+.shuffle-fx{position:absolute;translate:-50% -50%;width:84rem;height:25rem;--size:min(13rem,16.5vw);
+  background:radial-gradient(ellipse, color-mix(in srgb,var(--glow) 28%,#080b1b) 0%,#070c1ae8 45%,transparent 72%)}
+.shuffle-fx.enemy{--size:10rem;height:21rem;width:67rem}
+.shuffle-card{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--size);aspect-ratio:8/11;
+  transform-style:preserve-3d;box-shadow:0 .6rem 2rem #020312b0}
+.shuffle-card .recycle,.shuffle-card .back{position:absolute;inset:0;width:100%;height:100%;display:block;
+  backface-visibility:hidden;isolation:isolate}
+.shuffle-card .recycle+.back{transform:rotateY(180deg)}
+.shuffle-card .art{left:50%;translate:-50% 0;width:auto;height:100%}
+.shuffle-card .level{font-size:2rem}
+.shuffle-card.right .level{left:auto;right:0;padding-inline:1rem .5rem;clip-path:polygon(0 0,100% 0,100% 100%,20% 100%,0 68%)}
+.shuffle-card .name{display:none}
+.shuffle-fx.enemy .back{background:var(--glow)}
+.shuffle-fx.enemy .back:before{background:repeating-linear-gradient(45deg,#381529 0 4px,#200f23 4px 7px)}
+.shuffle-fx.enemy .back:after{border-color:#ff698c85;background:none}
+.shuffle-fx.enemy svg{color:var(--glow);filter:drop-shadow(0 0 1rem #ff406e88)}
+.shuffle-title{position:absolute;bottom:3%;left:50%;translate:-50% 0;width:52rem;z-index:8;
+  text-align:center;text-transform:uppercase;color:var(--glow);font:700 1.7rem/1.4 var(--hud);letter-spacing:.23em;
+  padding:.85rem 0;background:linear-gradient(90deg,transparent,#080d21fa 18% 82%,transparent);
+  border-block:2px solid;border-image:linear-gradient(90deg,transparent,var(--glow),white,var(--glow),transparent) 1}
+.shuffle-title strong{display:flex;align-items:center;justify-content:center;gap:2rem;
+  color:white;font:900 2.7rem/1.25 Orbitron,sans-serif;letter-spacing:.04em;text-shadow:0 0 1.6rem var(--glow)}
+.shuffle-title strong:before,.shuffle-title strong:after{content:"";width:4.8rem;height:1.75rem;transform:skew(-28deg);
+  background:repeating-linear-gradient(90deg,var(--glow) 0 .6rem,transparent .6rem 1rem);mask-image:linear-gradient(to right,transparent,black)}
+.shuffle-title strong:after{transform:rotate(180deg) skew(-28deg)}
 @media(max-width:700px) and (max-aspect-ratio:11/10){
   /* Leave room for the labels when only one row of hand cards remains. */
   .tray #hand.dimmed{min-height:45rem;align-content:flex-start}
@@ -3938,10 +3964,11 @@ function battleMotion({cell,cardFace,enabled}) {
     const el=cell(side,lane);
     return el.querySelector(".portrait") || el;
   };
-  const pile=id=>{
+  const pileTarget=id=>{
     const el=document.getElementById(id);
-    return center(el.firstElementChild?.offsetWidth ? el.firstElementChild : el);
+    return el.firstElementChild?.offsetWidth ? el.firstElementChild : el;
   };
+  const pile=id=>center(pileTarget(id));
   function animate(el,frames,duration,delay=0) {
     return el.animate(frames,{duration,delay,easing:"cubic-bezier(.2,.72,.25,1)",fill:"backwards"});
   }
@@ -4009,6 +4036,53 @@ function battleMotion({cell,cardFace,enabled}) {
         {opacity:1,transform:"translateY(-.8rem) scale(1.02)",offset:.76},
         {opacity:1,transform:"none"}
       ],370,i*48);
+    });
+  }
+  // The hand is clear between discarding and dealing. Vex-9 has no visible
+  // piles, so its face-down cards travel to and from its own portrait.
+  function reshuffle(side,rank,faces,back) {
+    const duration=side ? 1050 : 1650;
+    const target=side ? aim(side,Riftwire.LANES) : pileTarget("draw");
+    const to=center(target), from=side ? to : pile("discard");
+    const area=center(side ? document.getElementById("foe") : hand);
+    const color=side ? "var(--pink)" : getComputedStyle(target.querySelector(".back svg") || target).color;
+    const fx=marker("shuffle-fx"+(side?" enemy":""),area.x,area.y,color);
+    fx.innerHTML=`<span class="shuffle-title"><strong>${side?"VEX-9":"YOU"} · RANK ${rank}</strong>Deck reshuffled</span>`;
+    layer.append(fx);
+    const half=rect(fx).height/2;
+    fx.style.top=Math.max(half,Math.min(area.y,innerHeight-half))+"px";
+    const {x,y}=center(fx);
+    const timing={duration,fill:"both"};
+    const fade=fx.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.93},{opacity:0}],timing);
+    fx.firstElementChild.animate([
+      {transform:"scaleX(.1)",opacity:0},
+      {transform:"scaleX(1.04)",opacity:1,offset:.25},
+      {transform:"scaleX(1)",offset:.32}
+    ],timing);
+
+    // Stagger the lift, flip and return. The most recent upgrades take
+    // the middle of the fan, on top of the other returning cards.
+    const spread=side ? [0,-1,1,-2,2] : [0,-1,1,-2,2,-3,3];
+    const stack=(point,angle,scale)=>`translate(${point.x-x}px,${point.y-y}px) rotate(0deg) rotateY(${angle}deg) scale(${scale})`;
+    spread.forEach((slot,i)=>{
+      const card=document.createElement("span");
+      card.className="shuffle-card"+(slot>0?" right":"");
+      card.style.zIndex=spread.length-i;
+      card.innerHTML=(faces[i] || "")+back;
+      fx.append(card);
+      const delay=duration*(slot+3)*.022, flip=side ? 0 : 180;
+      const fan=`translate(${slot*64}%,${slot*slot*3-13}%) rotate(${slot*8}deg)`;
+      card.animate([
+        {transform:stack(from,0,.55),easing:"cubic-bezier(.15,.7,.22,1)"},
+        {transform:fan+" rotateY(0deg) scale(1)",offset:.31},
+        {transform:fan+" rotateY(0deg) scale(1.05)",offset:.6,easing:"ease-in-out"},
+        {transform:`translate(${slot*22}%,-20%) rotate(${slot*4}deg) rotateY(${flip}deg) scale(.94)`,offset:.81,easing:"ease-in"},
+        {transform:stack(to,flip,.7)}
+      ],{...timing,duration:duration*.86,delay});
+    });
+    burst(target,color,duration*.88);
+    return new Promise(resolve=>{
+      fade.onfinish=fade.oncancel=()=>{fx.remove();resolve();};
     });
   }
   // Stagger the end-turn discards. Individual plays also close the gap
@@ -4186,11 +4260,12 @@ function battleMotion({cell,cardFace,enabled}) {
   }
   function reset() {
     hideCast();
+    for (const animation of layer.querySelector(".shuffle-fx")?.getAnimations() || []) animation.cancel();
     layer.replaceChildren();
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  return {arrive,departures,deal,take,levelUp,slide,changes,aim,
+  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,
     revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
 
@@ -4546,11 +4621,15 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
       </button>`;
     }).join("");
   }
-  function stack(key) {
-    const cards=player()[key], top=cards.at(-1);
+  const cardBack = symbol => `<span class="back">${icon(symbol)}</span>`;
+  function discardFace(card) {
+    const c=R.info(card);
+    return `<span class="recycle" style="--color:${c.color}">${cardArt(card)}${level(card)}<span class="name">${c.name}</span></span>`;
+  }
+  function stack(key,cards=player()[key]) {
+    const top=cards.at(-1);
     let face=`<span class="vacant">${icon("pile")}</span>`;
-    if (top) face = key==="draw" ? `<span class="layered"><span class="back">${icon(emblems[theme] || "mark")}</span></span>` :
-      `<span class="recycle" style="--color:${R.info(top).color}">${cardArt(top)}${level(top)}<span class="name">${R.info(top).name}</span></span>`;
+    if (top) face = key==="draw" ? `<span class="layered">${cardBack(emblems[theme] || "mark")}</span>` : discardFace(top);
     return face+`<span class="count">${key==="draw"?"DECK":"DISCARD"} <b>${cards.length}</b></span>`;
   }
   function selectionPrompt(card) {
@@ -4584,10 +4663,10 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
     if (theme==="rogue") return board.some(R.isApt) ? "Cast an Exploit to trigger your APTs." : "Deploy an APT, then cast an Exploit.";
     return "Play a card or battle now";
   }
-  function message(text) {
+  function message(text,lesson) {
     clearTimeout(timer);
     const card=selection();
-    if (tutorial) return guide(card,text);
+    if (tutorial) return guide(card,text,lesson);
     const levelOnly=R.canDiscard(game,0,selected) ?
       `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
     $("#prompt").innerHTML = (text || turnPrompt(card)) + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
@@ -4839,11 +4918,35 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
     if (motion.fadeCasts()) await wait(240);
     if (token!==generation) return;
     motion.hideCast();
-    if (!game.result) finishTurn();
+    if (!game.result) return finishTurn();
   }
-  function finishTurn() {
+  async function finishTurn() {
+    const side=game.active, p=game.players[side], rank=R.rankOf(p);
+    // The old hand and piles are still on screen until the next render.
+    // Only show cards from our own discard, never the new draw order.
+    const discard=side ? [] : p.discard.concat(p.hand);
+    const undrawn=p.draw.length;
     if (tutorial) tutorial.endTurn();
     else R.endTurn(game);
+    const next=R.rankOf(p);
+    if (next===rank) return;
+    // Without motion, leave a readable notice once control returns.
+    if (!movingEffects()) return side ? `VEX-9 reached rank ${next} · Deck reshuffled` :
+      `Rank ${next} · ${discard.length} discards shuffled back into your deck`;
+
+    drawBoard();
+    $("#actions h2").textContent="RANK UP";
+    if (side) {
+      message(`VEX-9 reached rank ${next} · Deck reshuffled`,
+        "VEX-9 ranks up first because it took the opening turn. Our shuffle is next.");
+    } else {
+      $("#discard").innerHTML=stack("discard",discard);
+      message(`Rank ${next} · Shuffling ${discard.length} discards with ${undrawn} undrawn cards`,
+        "The cards you leveled can now return to your hand. Watch for Turbo Tater!");
+    }
+    const faces=discard.reverse().sort((a,b)=>b.level-a.level).slice(0,7).map(discardFace);
+    const back=cardBack(side ? "mark" : emblems[theme] || "mark");
+    await motion.reshuffle(side,next,faces,back);
   }
   async function battle(token) {
     message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
@@ -4867,6 +4970,7 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
     if (busy || game.result || (!endTurn && game.combatDone)) return;
     if (tutorial && tutorial.step().type!==(endTurn?"end":"battle")) return remind();
     const token=++generation;
+    let notice;
     busy=true; selected=moving=activating=-1;
     render();
     if (!game.combatDone) {
@@ -4879,20 +4983,16 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
         await wait(320);
         if (token!==generation) return;
       }
-      finishTurn();
+      notice=await finishTurn();
+      if (token!==generation) return;
       render();
       motion.deal();
-      await vexTurn(token);
+      notice=await vexTurn(token) || notice;
       if (token!==generation) return;
-      if (!game.result && R.turnInRank(player())===1) {
-        render();
-        message(`Rank ${R.rankOf(player())} · Your evolved cards were shuffled in`);
-        await wait(1200);
-        if (token!==generation) return;
-      }
     }
     busy=false;
     render();save();
+    if (notice && !tutorial && !game.result) message(notice);
     if (game.result) outcome();
     else beep(430,.25,760);
   }
@@ -5046,15 +5146,15 @@ if (typeof module!=="undefined") module.exports=createPugTutorial;
     if (movingEffects()) $("#prompt").animate([{opacity:.6},{opacity:1}],220);
   }
   const chapters=["Hold the line","The forbidden cheese","Battle brunch","Time your attack","The final zoomies"];
-  function guide(card,text) {
+  function guide(card,text,lesson) {
     const done=!!game.result;
     const number=player().turn-game.active;
     const hint=!busy && !done ? tutorial.step(card) : null;
     const title=hint ? (card ? hint.aim : hint.title) :
       done ? "The sofa is ours!" : text || (game.active ? "VEX-9 is deploying…" : "Resolving battle…");
-    const detail=hint ? (card ? hint.detail : hint.why) :
+    const detail=lesson || (hint ? (card ? hint.detail : hint.why) :
       done ? "Sir Snorts requests your presence at the victory ceremony." :
-      game.active ? "Watch VEX-9’s cards and targets. Both sides fight in each battle." : "Units in open lanes hit the opposing core.";
+      game.active ? "Watch VEX-9’s cards and targets. Both sides fight in each battle." : "Units in open lanes hit the opposing core.");
     const progress=chapters.map((_,i)=>`<i class="${i<number?"lit":""}"></i>`).join("");
     const levelButton=card && hint?.type==="level" ?
       `<button data-action="level" aria-keyshortcuts="D">Discard to Lv. ${card.level+1}</button>` : "";
