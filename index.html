@@ -113,6 +113,8 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-w{background-size:300% 324%;background-position-y:calc(var(--y) * .97)}
 .art,.fx-part{background-position:var(--x) var(--y);background-size:300% 300%}
 .art{width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1;overflow:hidden}
+.art.grid-sunrise{aspect-ratio:628/600;background:url(media/iris-still.webp?v=eddb68591998381d) center/cover}
+.sunrise,.sunrise canvas{display:block;width:100%;height:100%}
 /* Level 3 artwork. The original, still .art remains visible without motion.
    Phase offsets keep neighboring cards from firing in unison. */
 .card-fx,.fx-part,.card-fx svg{position:absolute;inset:0;pointer-events:none}
@@ -2426,6 +2428,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
+  <video id="iris-sunrise" src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
   <audio id="score" preload="none">
     <source title="After the Rain" src="media/after-the-rain.mp3?v=19934fd64d9de387">
     <source title="Glass Gardens" src="media/glass-gardens.mp3?v=c16b9dc74ac5a08c">
@@ -2444,6 +2447,8 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <source data-deck="spider" data-ending="victory" src="media/silk-victory.mp3?v=d8f472c168af8f1f">
     <source data-deck="spider" data-ending="defeat" src="media/silk-defeat.mp3?v=6f2d08192a783532">
     <source title="Polymorph" data-deck="prism" data-loop-start="17.777778" data-loop-end="142.222222" data-beat="0.555556" src="media/polymorph.mp3?v=b8264ff7cbc38506">
+    <source data-deck="prism" data-mood="desperate" src="media/polymorph-desperate.mp3?v=8f7693e33ff3d301">
+    <source data-deck="prism" data-mood="excited" src="media/polymorph-excited.mp3?v=7a24fa29cbcb1255">
     <source data-deck="prism" data-ending="victory" src="media/prism-victory.mp3?v=2c0c44814beede45">
     <source data-deck="prism" data-ending="defeat" src="media/prism-defeat.mp3?v=2fabdf3816217c91">
   </audio>
@@ -2677,6 +2682,8 @@ const RiftwireCards = (() => {
   const spider = (card,...quips) => ({...card,spider:true,quips});
   const prism = (card,...quips) => ({...card,prism:true,quips});
 
+  const repairCost=health=>Math.ceil(health/2);
+  const takeoverBacklash=bonus=>bonus+3;
   const contagionDamage=level=>[4,7,11][level-1];
   const vex = (card,...quips) => ({...card,vex:true,quips});
   const catalog = [
@@ -2696,9 +2703,9 @@ const RiftwireCards = (() => {
       "I found the strings.", "Your hands remember me.", "Every choice was mine."),
     vex(spell("Contagion","unit",[1,2,3],n=>`Infect +${n}. Hit for ${contagionDamage(n)}. On a host, infect flanks too.`,"spread"),
       "A single carrier.", "Follow the copper.", "Every street is a vein."),
-    vex(spell("Nano Repair","ally",[5,8,11],n=>`Pay ${Math.ceil(n/2)} core HP. Give an ally +${n} HP.`,"repair"),
+    vex(spell("Nano Repair","ally",[5,8,11],n=>`Pay ${repairCost(n)} core HP. Give an ally +${repairCost(n)}/+${n}.`,"repair"),
       "Hold still.", "I kept a copy.", "Death was a rounding error."),
-    vex(spell("Hostile Takeover","unit",[1,3,6],n=>`Spend all stacks. Host hits own core for restored ATK +${n}.`,"takeover"),
+    vex(spell("Hostile Takeover","unit",[1,3,6],n=>`Spend all stacks. Host takes ${takeoverBacklash(n)} each. Core takes restored ATK +${n}.`,"takeover"),
       "The hand moves first.", "Your aim is excellent.", "Target confirmed."),
     pug(unit("Sir Snorts", [4,7,11], [6,9,14], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
       "The colander chose him.", "I carry the last of the squeaky relics.", "By the Duck, I claim this sofa."),
@@ -2851,7 +2858,7 @@ const RiftwireCards = (() => {
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
   }
 
-  return {contagionDamage,catalog,decks,deckInfo,deckTheme,info:describe,validDeck,validDraft,
+  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -3910,7 +3917,7 @@ const Riftwire = (() => {
   const OPENING_HP = 53;
   const LANES = 5;
   const cardData = typeof module==="undefined" ? RiftwireCards : require("./cards.js");
-  const {HAND,TURNS_PER_RANK}=cardData;
+  const {HAND,TURNS_PER_RANK,repairCost,takeoverBacklash}=cardData;
   const turnInRank = p => (p.turn-1)%TURNS_PER_RANK+1;
   const rankOf = p => Math.ceil(p.turn/TURNS_PER_RANK);
   const PLAYS = 2;
@@ -4011,7 +4018,7 @@ const Riftwire = (() => {
     if (g.result || g.active!==side || !p.plays || !p.hand[index]) return [];
     const {target:type,skill}=catalog[p.hand[index].id];
     if (skill==="takeover") return laneIndices.filter(l=>other.board[l]?.infection);
-    if (skill==="repair" && p.hp<=Math.ceil(info(p.hand[index]).value/2)) return [];
+    if (skill==="repair" && p.hp<=repairCost(info(p.hand[index]).value)) return [];
     if (skill==="fork") return laneIndices.filter(l=>isMorph(p.board[l]) && copyLane(p,l)!==undefined);
     if (type === "lane") return laneIndices.slice();
     if (type === "ally") return laneIndices.filter(l => p.board[l]);
@@ -4180,10 +4187,13 @@ const Riftwire = (() => {
         boost(ally,n);
         for (const u of p.board) if (isPug(u) && u!==ally) u.hp+=n;
         break;
-      case "repair":
-        core(g,side,-Math.ceil(n/2),events);
+      case "repair": {
+        const cost=repairCost(n);
+        core(g,side,-cost,events);
+        ally.atk+=cost;
         ally.hp+=n;
         break;
+      }
       case "upgrade": {
         // Preserve existing buffs and wounds. No replay of deploy effects.
         const before = info(ally);
@@ -4340,9 +4350,11 @@ const Riftwire = (() => {
       infect(enemy.board[lane],c.value);
       hit(g,1-side,lane,cardData.contagionDamage(c.value),events);
     } else if (c.skill==="takeover") {
-      const host=enemy.board[lane];
+      const host=enemy.board[lane], backlash=host.infection*takeoverBacklash(c.value);
+      // Spending the stacks first restores attack and prevents harvesting the same nanites.
       purge(host);
       core(g,1-side,-host.atk-c.value,events);
+      hit(g,1-side,lane,backlash,events);
     } else if (c.skill==="blackout") {
       for (const target of swarmSize(p)>=3 ? enemy.board : [enemy.board[lane]]) weaken(target,c.value);
     } else if (lane===LANES) {
@@ -4589,8 +4601,10 @@ const Riftwire = (() => {
       if (c.skill==="cache") return 2*c.value+shiftValue(lane);
       if (c.skill==="mesh") return c.value+swarmSize(cpu)*Math.ceil(c.value/3)+(foe?1:0);
       if (c.skill==="repair") {
-        const cost=Math.ceil(c.value/2);
-        return c.value*.65-cost+(foe && foe.atk>=ally.hp && foe.atk<ally.hp+c.value ? ally.atk+5 : 0)-(cpu.hp<12 ? cost*2 : 0);
+        const cost=repairCost(c.value);
+        // Each point of core HP buys one attack in addition to the repair.
+        const reinforcement=c.value*.65+cost*1.5-cost;
+        return reinforcement+(foe && foe.atk>=ally.hp && foe.atk<ally.hp+c.value ? ally.atk+5 : 0)-(cpu.hp<12 ? cost*2 : 0);
       }
       if (c.skill==="upgrade") {
         if (ally.level===LEVELS) return c.value;
@@ -4603,7 +4617,9 @@ const Riftwire = (() => {
     if (c.target!=="lane") {
       if (c.skill==="takeover") {
         const hit=takeoverDamage(foe,c.value);
-        return hit>=enemy.hp ? 1000 : hit*(enemy.hp<=18?1.7:.8)-(foe.infectionLoss||0);
+        const backlash=foe.infection*takeoverBacklash(c.value);
+        const restored=backlash>=foe.hp ? 0 : foe.infectionLoss||0;
+        return hit>=enemy.hp ? 1000 : hit*(enemy.hp<=18?1.7:.8)+kill(foe,backlash)-restored;
       }
       if (c.skill==="spread") {
         return kill(foe,cardData.contagionDamage(c.value))+[lane,...(foe.infection ? neighbors(lane) : [])].reduce((total,l)=>{
@@ -5188,7 +5204,7 @@ const MatchAdvisor=(()=>{
       return `Your sleeping ${units} have ${power} attack waiting to wake up. Protect them until your next turn.`;
     }
     if (theme==="vex") return them.board.some(u=>u?.infection) ?
-      "Keep a strong host alive for Hostile Takeover. Killing it instead returns one core HP per infection." :
+      "More stacks let Hostile Takeover deal more damage to the host. Kill it in combat instead if you need core health." :
       "Seed an occupied lane with Patient Zero. A second stack shuts off Activate.";
     if (theme==="prism") return us.board.some(R.isMorph)
       ? "Leave a lane beside a Morph. Mirror Fork can put its other form there without losing the original."
@@ -5523,8 +5539,17 @@ const MatchAdvisor=(()=>{
         if (R.info(body).skill==="carrier") return lead+"Recycling Carrier triggers its death effect now. Infect the opposite lane and both flanks while recovering core health.";
         return lead+`Recover ${node.state.players[0].hp-p.hp} core HP from ${R.info(body).name}. You give up the blocker in lane ${lane+1}.`;
       }
-      if (ability==="forge" || skill==="repair") return lead+`Invest core health to keep ${R.info(p.board[lane]).name} on the board. You’ll have ${node.state.players[0].hp} core HP left.`;
-      if (skill==="takeover") return lead+"Use the host’s full attack now. Spending its infection gives up the healing you’d get if it died infected.";
+      if (skill==="repair") {
+        const ally=node.state.players[0].board[lane];
+        const name=R.info(ally).name;
+        return lead+`${name} becomes ${ally.atk}/${ally.hp}. The extra attack lasts, but the repair leaves your core at ${node.state.players[0].hp} HP.`;
+      }
+      if (ability==="forge") return lead+`Invest core health to keep ${R.info(p.board[lane]).name} on the board. You’ll have ${node.state.players[0].hp} core HP left.`;
+      if (skill==="takeover") {
+        const survivor=node.state.players[1].board[lane];
+        if (survivor) return lead+`Spending every stack restores ${R.info(host).name}’s ${survivor.atk} attack. It survives with ${survivor.hp} HP and can hit back.`;
+        return lead+`Clear lane ${lane+1} and hit their core now. Spending the stacks means this kill won’t heal your core.`;
+      }
     }
     const [us,them]=end.players;
     const i=them.board.findIndex(u=>u?.infection);
@@ -5745,7 +5770,11 @@ const MatchAdvisor=(()=>{
     if (c.pug) return advice(title,pugEffect(g,next,c,lane));
     if (c.rogue) return advice(title,rogueEffect(g,next,c,lane));
     if (c.vex) {
-      if (c.skill==="takeover") return advice(title,`${R.info(foe).name} hits its own core for ${v.hp-them.hp}.`);
+      if (c.skill==="takeover") {
+        const name=R.info(foe).name, damage=foe.infection*R.takeoverBacklash(c.value);
+        const result=them.board[lane] ? `takes ${damage} damage` : `dies from ${damage} damage`;
+        return advice(title,`${name} hits its own core for ${v.hp-them.hp}, then ${result}.`);
+      }
       if (c.skill==="spread") {
         const lanes=them.board.flatMap((u,i)=>u?.infection>(v.board[i]?.infection||0)?[i+1]:[]);
         const effect=them.board[lane] ? `Hit ${R.info(foe).name} for ${R.contagionDamage(c.value)}.` : `Destroy ${R.info(foe).name}.`;
@@ -6695,10 +6724,7 @@ function prismEffects({scene,svg,at,group,ring,light,trace,repeat,gleam,star}) {
   const halo=(x,y,body)=>at(x,y,group("fx-turn",body));
   const bloom=(x,y,color)=>at(x,y,group("fx-burst",light(77,color)));
   return {
-    "Iris Prime":scene("iris",-1.1,svg(
-      halo(225,149,ring(134,"#ffdab0",3,"6 11 23 7")+rays(16,"#fff0bd",160))+
-      gleam(187,130,"gold")+gleam(268,130,"gold")+
-      trace("M0 58Q233 142 418 33","#ffd7c4",5,.25))),
+    "Iris Prime":scene("iris",0,'<iris-sunrise class="fx-move sunrise"></iris-sunrise>'),
     "Stream Koi":scene("koi",-.25,svg(
       trace("M403 317C248 453-39 291 74 104Q132 11 304 67","#67eeff",9)+
       repeat(6,i=>at(29+i*32,266+i%2*49,group("fx-wave",ring(8+i,"#bbf6ff",2),i*.13)))+
@@ -8299,6 +8325,7 @@ function vexSpell({skill,level,hit,targets},stage) {
       [["scale(1.6)",0],["scale(.88)",1,.44],["scale(.25)",0]]);
     stream(host,others[0],"#ff364f");
     bloom(others[0],"plasma","#ff4d38");
+    bloom(host,"plasma","#ff294a");
   }
 }
 if (typeof module!=="undefined") module.exports=vexSpell;
@@ -9722,6 +9749,68 @@ if (typeof module!=="undefined") module.exports=UnitIcons;
 <script>
 "use strict";
 
+// Decode once for the portrait, hand, board and previews. The still underneath
+// remains visible until the first frame, or if playback is unavailable.
+function defineCardLoop(video) {
+  if (!video.requestVideoFrameCallback) return;
+  const visible=new Map();
+  // A single large reduction from video can alias the fine lines of the crown.
+  // Share a half-size pass for small cards, keeping full detail for previews.
+  const half=document.createElement("canvas");
+  let scaled=false;
+  function draw(ctx) {
+    const {width,height}=ctx.canvas;
+    if (width>=video.videoWidth/2) return ctx.drawImage(video,0,0,width,height);
+    if (!scaled) {
+      if (half.width!==video.videoWidth/2) {
+        half.width=video.videoWidth/2;
+        half.height=video.videoHeight/2;
+      }
+      half.getContext("2d").drawImage(video,0,0,half.width,half.height);
+      scaled=true;
+    }
+    ctx.drawImage(half,0,0,width,height);
+  }
+  function frame() {
+    scaled=false;
+    visible.forEach(draw);
+    video.requestVideoFrameCallback(frame);
+  }
+  video.requestVideoFrameCallback(frame);
+  function remove(el) {
+    if (!visible.delete(el)) return;
+    sizes.unobserve(el);
+    if (!visible.size) video.pause();
+  }
+  const sizes=new ResizeObserver(entries=>{
+    for (const {target,contentRect} of entries) {
+      const ctx=visible.get(target);
+      if (!ctx || !contentRect.width || !contentRect.height) continue;
+      ctx.canvas.width=Math.round(contentRect.width*devicePixelRatio);
+      ctx.canvas.height=Math.round(contentRect.height*devicePixelRatio);
+      ctx.imageSmoothingQuality="high";
+      if (video.readyState>=video.HAVE_CURRENT_DATA) draw(ctx);
+    }
+  });
+  const observer=new IntersectionObserver(entries=>{
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting || !target.isConnected) {
+        remove(target);
+        continue;
+      }
+      const canvas=target.firstElementChild || target.appendChild(document.createElement("canvas"));
+      visible.set(target,canvas.getContext("2d"));
+      sizes.observe(target);
+      if (video.paused) video.play().catch(()=>{}); // Muted autoplay can still be blocked.
+    }
+  });
+  customElements.define(video.id,class extends HTMLElement {
+    connectedCallback() { observer.observe(this); }
+    disconnectedCallback() { observer.unobserve(this); remove(this); }
+  });
+}
+defineCardLoop(document.getElementById("iris-sunrise"));
+
 // Hands, evolution details, the builder and both preview surfaces use
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon,loopsEnabled) {
@@ -9731,7 +9820,8 @@ function createCardView(icon,loopsEnabled) {
     const id=i-2;
     // Sheet v ends after a single row. Prism starts on a new sheet.
     const row=id-10+(id>=50?2:0);
-    const sheet=id<0 ? "cores" : id<10 ? "vex"+(1+Math.floor(id/3)) : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
+    const sheet=id<0 ? "cores" : id<10 ? "vex"+(1+Math.floor(id/3)) :
+      id===50 && tier===R.LEVELS ? "sunrise" : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
     const x=id<0 ? i*2 : tier-1;
     const y=id<0 ? 0 : (id<10 ? id : row)%3;
     const pending=deferArt && !!layers;
@@ -9756,7 +9846,7 @@ function createCardView(icon,loopsEnabled) {
     card.level===R.LEVELS ? sceneFor(card.id) : "",deferArt);
   const deckArt = deck => R.deckTheme(deck)==="vex" ? art(1,1,visor,true) :
     cardArt({id:deck.ids[0],level:R.LEVELS},true);
-  // A deferred painting needs no SVG nodes until its animation is visible.
+  // Mount animation layers only while a deferred painting is visible.
   function setArt(el,active) {
     if (!el || !!el.firstElementChild===active) return;
     if (active) el.innerHTML=sceneFor(Number(el.dataset.scene));
@@ -10040,8 +10130,12 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
 // the end of the body, so the last chords ring on over the next pass. On
 // a result the body fades on the next beat and the ending starts there.
 //
-// piece: {src, loopStart, loopEnd, beat, endings:{victory:src,defeat:src}}
-// with times in seconds. open() returns an AudioContext. load(src) resolves
+// A piece may also have moods: other recordings of the same bars, such as
+// a desperate and an excited one. mood(name) crosses to that recording on
+// the next bar, at the same place in the music.
+//
+// piece: {src, loopStart, loopEnd, beat, endings:{victory:src,defeat:src},
+// moods:{name:src}} with times in seconds. A bar is four beats. open() returns an AudioContext. load(src) resolves
 // to the bytes of a file. failed(piece) is called if a file cannot be used.
 function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setInterval(f,ms),cancel=clearInterval}) {
   const decoded=new Map();
@@ -10062,26 +10156,63 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
   // Start the next pass a few seconds before it is due.
   function schedule(run) {
     if (run.ending || context.currentTime<run.next-5) return;
-    source(run,run.loop,run.next,run.piece.loopStart);
+    pass(run,run.next,run.piece.loopStart);
     run.next+=run.piece.loopEnd-run.piece.loopStart;
+  }
+  // One pass through the recording, from `offset` seconds into it.
+  function pass(run,when,offset) {
+    run.passes=run.passes.filter(p=>p.when+run.piece.loopEnd-p.offset>context.currentTime);
+    run.passes.push({when,offset});
+    source(run,run.sound,when,offset);
+  }
+  // A new output, so that what it replaces can fade by itself.
+  function output(run) {
+    run.out=context.createGain();
+    run.out.connect(master);
+    run.sources=[];
+  }
+  // Cross to another recording of the piece on the next bar.
+  async function change(run,name) {
+    const src=run.piece.moods?.[name] ?? run.piece.src;
+    run.wants=src;
+    let sound;
+    try {
+      sound=await buffer(src);
+    } catch {
+      // Stay with the recording that is playing.
+      decoded.delete(src);
+      return;
+    }
+    if (run!==current || run.ending || !run.loop || run.wants!==src || run.sound===sound) return;
+    const bar=run.piece.beat*4;
+    const at=run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar;
+    const playing=run.passes.filter(p=>p.when<=at).at(-1), later=run.passes.filter(p=>p.when>at);
+    release(run,at,.5);
+    output(run);
+    run.out.gain.setValueAtTime(0,at);
+    run.out.gain.linearRampToValueAtTime(1,at+.5);
+    run.sound=sound;
+    run.passes=[];
+    pass(run,at,playing.offset+at-playing.when);
+    for (const p of later) pass(run,p.when,p.offset);
   }
   async function prepare(run) {
     const {piece}=run;
     try {
       const [loop,victory,defeat]=await Promise.all([piece.src,piece.endings.victory,piece.endings.defeat].map(buffer));
       if (run!==current) return;
-      Object.assign(run,{loop,victory,defeat});
+      Object.assign(run,{loop,victory,defeat,sound:loop,passes:[]});
     } catch {
       for (const src of [piece.src,piece.endings.victory,piece.endings.defeat]) decoded.delete(src);
       if (run!==current) return;
       current=null;
       return failed(piece);
     }
-    run.out=context.createGain();
-    run.out.connect(master);
+    output(run);
     run.origin=context.currentTime+.08;
-    source(run,run.loop,run.origin);
+    pass(run,run.origin,0);
     run.next=run.origin+piece.loopEnd;
+    if (run.wants) change(run,run.mood);
     cancel(timer);
     timer=every(()=>current && current.loop && schedule(current),1000);
   }
@@ -10135,15 +10266,22 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       const at=run.origin+Math.ceil((context.currentTime+.06-run.origin)/beat)*beat;
       release(run,at,.4);
       // The ending has its own output, so that it is not faded too.
-      run.out=context.createGain();
-      run.out.connect(master);
-      run.sources=[];
+      output(run);
       run.ending=source(run,run[kind],at);
       run.ending.onended=()=>{
         if (current===run) current=null;
       };
       cancel(timer);
       return true;
+    },
+    // Choose which recording of the piece plays: a name from its moods,
+    // or anything else for the usual one.
+    mood(name) {
+      const run=current;
+      if (!run || run.ending || run.mood===name) return;
+      run.mood=name;
+      if (run.loop) change(run,name);
+      else run.wants=true;
     },
     volume(value) {
       level=value;
@@ -11563,8 +11701,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (activating>=0) return c.activation+" Choose a lit target.";
     if (moving>=0) return "Move "+c.name+" to a lit lane";
     if (c.skill==="fork") return valid().length ? "Choose a Morph with a free lane beside it" : "Mirror Fork needs a Morph beside an empty lane";
-    if (c.skill==="repair" && player().hp<=Math.ceil(c.value/2)) return "You must keep at least 1 core HP.";
-    if (c.skill==="takeover") return valid().length ? "Make an infected foe strike its own core" : "Infect an enemy first.";
+    if (c.skill==="repair" && player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
+    if (c.skill==="takeover") return valid().length ? `Hit the host for ${R.takeoverBacklash(c.value)} per stack and turn its attack on its core.` : "Infect an enemy first.";
     if (c.skill==="spread") return "Choose an infected foe to reach both flanks, or start a new infection.";
     if (!valid().length) return "No targets available";
     if (c.skill==="cache") return "Boost an ally. A Morph will also change form.";
@@ -11721,6 +11859,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function render(resolvingEffect=false,fallen,display=game.players) {
     clearHint();
+    moodMusic();
     const p = player();
     document.body.classList.toggle("snort",theme==="pug");
     document.body.classList.toggle("chorus",theme==="swarm");
@@ -12198,7 +12337,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (looped()) {
       const {deck,loopStart,loopEnd,beat}=track.dataset;
       score.pause();
-      battleMusic.start({src:track.src,loopStart:+loopStart,loopEnd:+loopEnd,beat:+beat,
+      const moods=Object.fromEntries(tracks.filter(t=>t.dataset.deck===deck && t.dataset.mood).map(t=>[t.dataset.mood,t.src]));
+      battleMusic.start({src:track.src,loopStart:+loopStart,loopEnd:+loopEnd,beat:+beat,moods,
         endings:{victory:ending(deck,"victory"),defeat:ending(deck,"defeat")}});
     } else {
       battleMusic.stop();
@@ -12229,10 +12369,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
   // A new match starts its battle music from the top.
   function matchMusic(deck){
     // Unthemed decks and ordinary playlist tracks both lack a deck tag.
-    const wanted=deck && tracks.find(t=>t.dataset.deck===deck && !t.dataset.ending) || null;
+    const wanted=deck && tracks.find(t=>t.dataset.deck===deck && !t.dataset.ending && !t.dataset.mood) || null;
     if (wanted===battleTrack && (!wanted || plain || battleMusic.looping)) return;
     battleTrack=wanted;
     nextTrack();
+  }
+  // More than this many core points apart, the music changes with the score.
+  const MOOD_GAP=25;
+  function moodMusic(){
+    if (!game || tutorial || game.result) return;
+    const lead=game.players[0].hp-game.players[1].hp;
+    battleMusic.mood(lead>MOOD_GAP ? "excited" : lead<-MOOD_GAP ? "desperate" : null);
   }
   // The battle music's own ending marks the result. A draw ends as a
   // defeat does. False if no ending plays.
@@ -12282,7 +12429,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs last until the unit leaves play and never stack.</p>`;
   const infectionRules=`<h3>Assimilation · Infection</h3>
     <p>Red circuits mark an infected unit. At 1 stack it loses 1 attack. At 2 it loses 2 attack total and cannot Activate. At 3, Singularity can take control before battle.</p>
-    <p>Control spends all 3 stacks. Even a sleeping unit or Defender strikes its own core once at restored attack. It lets the attacker opposite through, then returns to normal. Hostile Takeover spends any number of stacks for an immediate hit instead.</p>
+    <p>Control spends all 3 stacks. Even a sleeping unit or Defender strikes its own core once at restored attack. It lets the attacker opposite through, then returns to normal.</p>
+    <p><b>Hostile Takeover</b> spends all stacks. The host hits its core at restored attack plus the spell bonus, then takes damage for each stack spent. A kill gives no healing.</p>
+    <p><b>Nano Repair</b> adds health and grants 1 attack per core HP paid. Both bonuses last while the ally stays in play.</p>
     <p>Destroying a host heals the opposing core by 1 HP per stack. Replacing it clears infection without healing. Core payments must leave at least 1 HP. Harvester recovers half the sacrificed ally’s HP, rounded down.</p>`;
   const threatRules = "<p>APTs are Advanced Persistent Threats. Each Exploit spell resolves first, then triggers every friendly APT in play from left to right. Other spells leave them idle.</p>";
   function otherForm(card) {
