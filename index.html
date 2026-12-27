@@ -2731,11 +2731,11 @@ const RiftwireCards = (() => {
       "One light goes out.", "We silence the grid.", "We can finally hear ourselves."),
     rogue(unit("Null Crown", [4,6,9], [6,9,14], "crown", [2,3,5], n => `On Exploit: Drain ${n} from the enemy core.`),
       "They gave me no body.", "They gave me no name.", "I chose a crown."),
-    rogue(aggressive(unit("Echo Loop", [5,8,12], [6,7,12], "echo", [3,5,8], n => `On Exploit: Gain +${n} attack.`)),
+    rogue(aggressive(unit("Echo Loop", [4,6,10], [5,6,11], "echo", [2,3,5], n => `On Exploit: Gain +${n} attack.`)),
       "I spoke once.", "The echo spoke first.", "I hear tomorrow answering."),
     rogue(activated("bloom",unit("Night Bloom", [4,6,9], [6,9,14], "bloom", [2,3,5], n => `On Exploit: Hit foes one lane over for ${n}.`)),
       "A seed in the dark.", "Both sides of the wall are mine.", "The whole grid is in season."),
-    rogue(consistent(unit("Deep Root", [3,5,8], [7,10,15], "root", [2,3,5], n => `On Exploit: Gain +${n}/+${n}.`)),
+    rogue(consistent(unit("Deep Root", [3,5,8], [5,8,13], "root", [1,2,3], n => `On Exploit: Gain +${n}/+${n}.`)),
       "You missed a bit.", "I remember the world before the wipe.", "You built the new world on me."),
     rogue(defender(unit("Glass Veil", [4,6,9], [6,10,16], "veil", [2,3,5], n => `On Exploit: Adjacent allies gain ${n} HP.`)),
       "Nothing to see.", "The mirror reports a clear sky.", "Even light believes me."),
@@ -4574,7 +4574,12 @@ const Riftwire = (() => {
         const cost=Math.ceil(c.value/2);
         return c.value*.65-cost+(foe && foe.atk>=ally.hp && foe.atk<ally.hp+c.value ? ally.atk+5 : 0)-(cpu.hp<12 ? cost*2 : 0);
       }
-      if (c.skill==="upgrade") return c.value+(ally.level<LEVELS ? 8 : 0);
+      if (c.skill==="upgrade") {
+        if (ally.level===LEVELS) return c.value;
+        // Privilege Shift levels the target before its Exploit bonus fires.
+        const skill=catalog[ally.id].skill;
+        return c.value+8+(skill==="echo" || skill==="root" ? 4 : 0);
+      }
       return 2*c.value+(foe?3:0);
     }
     if (c.target!=="lane") {
@@ -4633,6 +4638,19 @@ const Riftwire = (() => {
     }
     // Don't let idle defenders lock all five lanes, even with stacked buffs.
     if (ally && info(ally).defender && !c.defender && !foe) value=c.atk+c.hp*.55-3;
+    // The single-card pilot would otherwise pass over a small APT even
+    // when it can play the unit and trigger it in the same turn.
+    if (c.rogue) {
+      const grows=c.skill==="root" || c.skill==="echo";
+      if (c.skill==="root") value+=3*c.value;
+      if (c.skill==="crown") value+=c.value;
+      if (c.skill==="echo" && !foe && !g.combatDone) value+=c.value;
+      if (c.skill==="bloom") value+=neighbors(lane).filter(l=>enemy.board[l]).length;
+      if (cpu.plays>1 && cpu.hand.some(card=>isExploit(card) &&
+          (catalog[card.id].target!=="unit" || enemy.board.some(Boolean)))) {
+        value+=grows ? 9 : 5;
+      }
+    }
     if (c.ability) value+=1;
     if (c.aggressive && !g.combatDone) {
       const attack=c.atk;
@@ -4748,7 +4766,7 @@ const Riftwire = (() => {
       // A pilot playing Rogue Agent also gets every active APT's effect.
       const triggers = isExploit(card) ? cpu.board.filter(isApt).length : 0;
       for (const lane of targets(g,1,index)) {
-        const utility=score(g,index,lane)+3*triggers;
+        const utility=score(g,index,lane)+3*triggers+(triggers && cpu.plays===1 ? 1 : 0);
         const value=utility+random()*variation;
         if (utility<=0) continue;
         if (value>best) { best=value; move={index,lane,card}; }
