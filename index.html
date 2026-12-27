@@ -318,9 +318,9 @@ body:has(> dialog[open]) main :is(.card-fx,.ls-stage),
 .arrive{z-index:1}
 .zapped{animation:flash .35s}
 #effects .combat-fx{position:absolute;z-index:1}
-#effects .spell-fx{position:absolute;inset:0;z-index:2}
-.spell-fx svg{position:absolute;overflow:visible;stroke:none}
-.spell-fx svg>g{opacity:0;transform-origin:0 0}
+#effects :is(.spell-fx,.unit-fx){position:absolute;inset:0;z-index:2}
+:is(.spell-fx,.unit-fx) svg{position:absolute;overflow:visible;stroke:none}
+:is(.spell-fx,.unit-fx) svg>g{opacity:0;transform-origin:0 0}
 #effects .health-change{position:absolute;z-index:4;color:var(--glow);font:700 max(4.4rem,26px)/1 var(--hud);
   white-space:nowrap;text-align:center;paint-order:stroke fill;-webkit-text-stroke:.15em #070a14;
   text-shadow:0 .09em .1em #000,0 0 .4em color-mix(in srgb,var(--glow) 48%,transparent)}
@@ -2136,6 +2136,106 @@ nav [data-action="quit"]:hover{color:white}
   .deck-tile .art{transition:none}
 }
 </style>
+  <style>/* Keep the board and opening hand out of sight until the toss resolves. */
+.tossing #turn,.tossing nav :is(#tutorial,[data-action="builder"],[data-action="log"],
+[data-action="settings"],[data-action="help"],i){display:none}
+#opening:not([hidden]){
+  --disc:min(38vw,26vh,245px);
+  --left:var(--cyan);--right:var(--pink);--accent:#fff;
+  position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;overflow:hidden;text-align:center;
+  font-size:clamp(14px,min(2.3vh,2.4vw),21px);padding:1.2em 0;
+  background:radial-gradient(ellipse at 50% 46%,#020613e8 0%,#040818a8 47%,#05091655);
+}
+#opening:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.48;
+  background:linear-gradient(90deg,#19efff19,transparent 38% 62%,#ff246619),
+    linear-gradient(#819ee01a 1px,transparent 1px) center/100% 2.2em,
+    linear-gradient(90deg,#819ee01a 1px,transparent 1px) center/2.2em 100%;
+  mask-image:radial-gradient(ellipse 67% 49%,black 35%,transparent)}
+#toss-title{margin:0;display:flex;align-items:center;gap:.95em;letter-spacing:.19em;text-transform:uppercase;
+  font:700 .88em/1 var(--hud);color:#d2deef}
+#toss-title span{color:var(--gold);font-size:.8em}
+#toss-title:before,#toss-title:after{content:"";width:min(13vw,8em);height:2px;
+  background:linear-gradient(90deg,transparent,var(--left))}
+#toss-title:after{background:linear-gradient(90deg,var(--right),transparent)}
+.toss-arena{display:grid;align-items:center;justify-items:center;margin:1.65em auto 1.35em;
+  grid-template-columns:1fr calc(var(--disc)*1.6) 1fr;width:min(96vw,calc(var(--disc)*3.4))}
+#opening .human{--team:var(--cyan)}
+#opening .vex{--team:var(--pink)}
+.toss-side{width:100%;position:relative;display:grid;align-items:center;gap:.3em;text-transform:uppercase;color:var(--team)}
+.toss-side b{font:900 1.06em Orbitron,sans-serif;letter-spacing:.05em;white-space:nowrap}
+.toss-side span{font:700 1.8em/1 var(--hud);color:#f4f8ff}
+.toss-side:after{content:"";height:.35em;width:2.9em;background:repeating-linear-gradient(90deg,currentColor 0 .24em,transparent .24em .43em);
+  transform:skew(-26deg);margin:.27em auto 0}
+.toss-side:before{content:"";width:22%;height:1px;position:absolute;top:50%;
+  background:linear-gradient(90deg,transparent,currentColor)}
+.toss-side.human:before{right:0}
+.toss-side.vex:before{left:0;transform:rotate(180deg)}
+.toss-dial{width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;
+  color:var(--accent);perspective:calc(var(--disc)*5)}
+.toss-dial svg,.toss-dial:before,.toss-dial:after{position:absolute;width:100%;height:100%;inset:0}
+.toss-dial circle{stroke-linecap:butt}
+.toss-dial:before,.toss-dial:after{content:"";border-radius:50%;pointer-events:none}
+.toss-dial:before{opacity:.42;background:conic-gradient(transparent 7%,var(--right),transparent 44% 56%,var(--left),transparent 93%);
+  mask-image:radial-gradient(circle closest-side,transparent 40%,black 62%,transparent 100%)}
+.toss-dial:after{inset:13%;width:74%;height:74%;border:2px solid currentColor;opacity:.42;
+  box-shadow:0 0 .9em currentColor,inset 0 0 .9em currentColor;z-index:-1}
+.toss-coin{width:var(--disc);height:var(--disc);position:relative;transform-style:preserve-3d}
+.coin-edge,.coin-face,.coin-face:before,.coin-face:after{position:absolute;inset:0;border-radius:50%}
+.coin-edge{transform-style:preserve-3d;background:#8a9bbe;box-shadow:0 0 5px #efffff}
+.coin-edge:before,.coin-edge:after{content:"";position:absolute;inset:0;border-radius:50%;background:#405576;transform:translateZ(2px)}
+.coin-edge:after{transform:translateZ(-2px)}
+.coin-face{isolation:isolate;overflow:hidden;transform:translateZ(4px);backface-visibility:hidden;
+  background:conic-gradient(from -35deg,#fff,#556c8c 10%,#13263a 17%,var(--team) 27%,#14243a 36%,#fff 48%,#52617c 58%,#111d36 73%,var(--team) 80%,#435670 90%,white);
+  border:1px solid #a4b5c6;box-shadow:0 0 .72em #0009}
+.coin-face.vex{transform:rotateX(180deg) translateZ(4px)}
+.coin-face:before{content:"";inset:3.1%;background:repeating-conic-gradient(#0e172c 0deg 3deg,#71819b 3deg 4deg);
+  border:2px solid #061124;box-shadow:inset 0 0 0 1px var(--team)}
+.coin-face .art{width:82%;inset:9%;z-index:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--team),
+    inset 0 0 1em .5em #020311,0 0 0 .19em #040a17,0 0 .7em var(--team)}
+.coin-face:after{content:"";background:linear-gradient(116deg,transparent 25%,#fff3 37%,transparent 38% 42%,#fff2 42% 44%,transparent 44%);
+  background-size:210% 100%;background-position:58% 0}
+.toss-message{display:grid;justify-items:center;gap:.56em}
+.toss-message strong{color:var(--accent);font:900 clamp(23px,min(6.7vw,5vh),49px)/1.14 Orbitron,sans-serif;
+  text-transform:uppercase;letter-spacing:.012em}
+.toss-message span{font:500 1.08em/1.3 Barlow,sans-serif;color:#c9d4ec}
+#toss-skip{position:relative;display:flex;gap:.55em;align-items:center;justify-content:center;min-height:44px;
+  margin-top:1.25em;min-width:9.5em;font:700 .9em var(--hud);color:#b3c4dd}
+#toss-skip:after{content:"";width:.66em;height:.66em;border-right:2px solid;border-top:2px solid;transform:rotate(45deg)}
+#toss-skip:hover{color:white}
+#toss-skip:focus-visible{outline:1px solid var(--accent);outline-offset:0}
+#opening[data-winner="human"]{--accent:var(--cyan);--right:var(--cyan)}
+#opening[data-winner="vex"]{--accent:var(--pink);--left:var(--pink)}
+#opening[data-winner="human"] .toss-side.vex,#opening[data-winner="vex"] .toss-side.human{opacity:.42}
+#opening[data-winner] .toss-message strong{text-shadow:0 0 .8em color-mix(in srgb,var(--accent) 43%,transparent)}
+#opening[data-winner] .toss-message span{font-family:var(--hud);color:#fff}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) #opening:not([data-winner]) .toss-dial:after{border-style:dashed;animation:toss-track 1.55s ease-out}
+  body:not(.quick) #opening[data-winner] .toss-dial:after{animation:toss-ripple .7s ease-out both}
+  body:not(.quick) #opening[data-winner] .coin-face:after{animation:toss-shine .82s ease-out both}
+  body:not(.quick) #opening[data-winner] .toss-message strong{animation:toss-title .3s ease-out both}
+  body:not(.quick) #opening[data-winner] #toss-skip:before{content:"";position:absolute;inset:auto 0 0;
+    height:3px;background:var(--accent);transform-origin:left;animation:toss-countdown var(--hold) linear forwards}
+  .toss-side{transition:opacity .25s}
+}
+@keyframes toss-countdown{to{transform:scaleX(0)}}
+@keyframes toss-track{from{transform:rotate(-160deg)}to{transform:rotate(0)}}
+@keyframes toss-ripple{from{transform:scale(.87);opacity:1}to{transform:scale(1.84);opacity:0}}
+@keyframes toss-shine{from{background-position:155% 0}to{background-position:-35% 0}}
+@keyframes toss-title{from{opacity:0;transform:translateY(.35em) scale(.93)}to{opacity:1;transform:none}}
+@media(max-width:630px){
+  .toss-side{font-size:clamp(10px,3.15vw,15px)}
+  .toss-side:before{display:none}
+  .toss-message span{font-size:1.05em}
+  #toss-skip{font-size:1em}
+}
+@media(max-height:510px){
+  #opening:not([hidden]){--disc:31vh;padding:.6em 0}
+  .toss-arena{margin:.34em auto .6em}
+  #toss-skip{margin-top:.35em;min-height:35px}
+  .toss-message{gap:.24em}
+}
+</style>
 </head>
 <body class="choosing">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2343,6 +2443,34 @@ nav [data-action="quit"]:hover{color:white}
         </div>
       </section>
     </div>
+  </main>
+  <main id="opening" hidden aria-labelledby="toss-title">
+    <h1 id="toss-title">First turn <span>◆</span> Coin toss</h1>
+    <div class="toss-arena">
+      <div class="toss-side human"><b>You</b><span>50%</span></div>
+      <div class="toss-dial" aria-hidden="true">
+        <svg viewBox="-160 -160 320 320">
+          <circle r="143" stroke="#7385ac" stroke-width="7" stroke-dasharray="1 6.488"/>
+          <circle r="132" stroke="#344563" stroke-width="1"/>
+          <path stroke="var(--left)" stroke-width="3" d="M-43-125A132 132 0 0 0-43 125"/>
+          <path stroke="var(--right)" stroke-width="3" d="M43-125A132 132 0 0 1 43 125"/>
+          <path fill="var(--left)" stroke="none" d="M-159-8-147 0-159 8ZM-136-55-141-40-146-42-141-57Z"/>
+          <path fill="var(--right)" stroke="none" d="M159-8 147 0 159 8ZM136 55 141 40 146 42 141 57Z"/>
+          <path fill="currentColor" stroke="none" d="M-9-138H9L0-124ZM-9 138H9L0 124Z"/>
+        </svg>
+        <div class="toss-coin">
+          <div class="coin-edge"></div>
+          <div class="coin-face human"></div>
+          <div class="coin-face vex"></div>
+        </div>
+      </div>
+      <div class="toss-side vex"><b>VEX-9</b><span>50%</span></div>
+    </div>
+    <div class="toss-message" role="status" aria-atomic="true">
+      <strong></strong>
+      <span></span>
+    </div>
+    <button type="button" id="toss-skip"></button>
   </main>
   <main id="match" hidden>
     <section class="arena" aria-label="Battlefield">
@@ -3612,7 +3740,10 @@ const Riftwire = (() => {
         boost(u,caster.value);
         triggered(events,side,u,lane);
       }
-      if (caster.skill==="brunch") for (const pup of pugs) boost(pup,caster.value);
+      if (caster.skill==="brunch") {
+        for (const pup of pugs) boost(pup,caster.value);
+        triggered(events,side,u,lane);
+      }
     }
   }
   function play(g,side,index,lane,effects,health) {
@@ -3693,7 +3824,10 @@ const Riftwire = (() => {
     events.health=health;
     resolveDeaths(g,events,healing);
     g.players.forEach((p,side)=>p.board.forEach((u,l)=>{
-      if (u && catalog[u.id].skill==="nap" && p.hp) core(g,side,info(u).value,events);
+      if (u && catalog[u.id].skill==="nap" && p.hp) {
+        if (p.hp<MAX_HP) triggered(events,side,u,l);
+        core(g,side,info(u).value,events);
+      }
       const skill=u && catalog[u.id].skill;
       if (skill==="shelter" || skill==="screen") {
         for (const n of neighbors(l)) {
@@ -6308,17 +6442,1189 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
 <script>
 "use strict";
 
-// Pick targets from the public board before the spell resolves. A custom
-// deck can cast a Snort Squad spell without every ally being a Pug.
+// The original effect supplies the moving card, projectile and precise hit.
+// Frame that action at the focal lane, even for a board-wide spell. Batch
+// repeated particles into one transform so a busy board stays inexpensive.
+function drawLevelThree({key,skill,source,targets,hit,linked},stage,layers) {
+  const {at,light,ring,path,repeat,star}=layers;
+  const power=key || skill;
+  const [target]=targets;
+  const atSource=["consensus","reclaim","flank","salvage","steal","rally","prismLink","brunch"];
+  // Data Tap's healing wings belong on the recovering core, never the victim.
+  const center=power==="drain" && targets[1] ? targets[1] :
+    source && (targets.length!==1 || atSource.includes(key)) ? source : target;
+  const draw=stage(center);
+  const scale=(x,y,body)=>`<g transform="scale(${x} ${y})">${body}</g>`;
+  const mirror=body=>body+scale(-1,1,body);
+  const wheel=(n,paint)=>repeat(n,i=>at(0,0,paint(i),i*360/n));
+  const neon=(d,color,w=7)=>path(d,color,w)+path(d,"#fff",w*.33);
+  const paw='<use href="#paw" x="-18" y="-18" width="36" height="36" color="#fff3cf"/>';
+  const shard=(color,len)=>`<path d="M-5-64 0-${len} 5-64Z" fill="${color}"/>`;
+  // Combat reactions are already at contact. Never wind up after the blow.
+  function converge(body,spin=55) {
+    if (!hit) return;
+    draw(body,0,hit,[[`rotate(${-spin}deg) scale(1.26)`,0],["rotate(0deg) scale(1)",.94,.58],
+      [`rotate(${spin*.42}deg) scale(.44)`,0]]);
+  }
+  function scatter(body,spin=16,delay=0) {
+    draw(body,hit+delay,hit?560:420,[["rotate(0deg) scale(.18)",.2],
+      [`rotate(${spin*.52}deg) scale(.88)`,.98,.22],
+      [`rotate(${spin}deg) scale(1.22)`,0]],"ease-out");
+  }
+  function open(body,delay=0) {
+    draw(body,hit+delay,hit?648:455,[["scale(.15,.43)",0],["scale(1.03,1)",1,.24],
+      ["scale(1,.95)",.91,.49],["translateY(-42px) scale(1.13,1.16)",0]]);
+  }
+  function shock(hue,color) {
+    draw(scale(1,.18,light(222,hue)+ring(152,color,9)+ring(144,"white",3)),
+      hit,432,[["scale(.14)",1],["scale(1)",.94,.29],["scale(1.4)",0]],"ease-out");
+  }
+  function column(hue,color,up=true) {
+    const shaft=scale(.44,1.9,light(132,hue))+`<path fill="${color}" opacity=".46" d="M-54-255H54L23 30H-23Z"/>`+
+      neon("M0-261V35",color,18)+path("M-48-208V-73M-33-93V51M30-151V-18M49-248V-99",color,4);
+    draw(scale(1,up?1:-1,shaft),Math.max(0,hit-78),421,
+      [["scale(.01,.05)",0],["scale(.52,1)",.9,.18],["scale(1.28,1)",.72,.32],["scale(.03,1.17)",0]]);
+  }
+  function wings(color,feathers) {
+    const wing=repeat(5,i=>at(45,3,
+      `<path d="M0 0Q39-37 ${134-i*9}-98Q109-27 42-20L27 6Z" fill="${color}" fill-opacity=".64" stroke="white" stroke-width="2.5"/>`,i*14-12));
+    open(mirror(wing)+feathers);
+  }
+  function orbit(color,body,n) {
+    const halo=ring(115,color,4,"31 6 5 8")+ring(138,color,2)+
+      wheel(n,()=>at(0,-119,body));
+    converge(halo,94);
+    scatter(halo,46);
+  }
+  function storm(color,hue) {
+    const bolt="M0-52 16-84 -10-78 35-144 19-139 57-192M35-144 71-138 96-168";
+    converge(wheel(4,()=>neon(bolt,color,5)),28);
+    scatter(wheel(6,i=>scale(i%2 ? .76 : 1,1,neon(bolt,color,7))),-20);
+    shock(hue,color);
+  }
+  function vortex(color,hue) {
+    const swirl=wheel(5,()=>`<path fill="${color}" d="M-9-76Q95-134 153-21Q79-109-9-76Z"/>`);
+    converge(swirl+light(138,hue),178);
+    draw(swirl+ring(101,color,4,"89 13 7 18"),hit,554,
+      [["scale(.27) rotate(-120deg)",1],["scale(1) rotate(0deg)",1,.33],["scale(.67) rotate(172deg)",0]]);
+    scatter(wheel(12,i=>at(0,-117-i%4*12,scale(.35,.5,star),i*31)),-83,50);
+  }
+  function salvo(color,hue) {
+    converge(wheel(8,()=>path("M-33-126H33L0-88Z",color,4)),67);
+    scatter(wheel(19,i=>shard(i%3?color:"#fffadc",108+i*37%91)),8);
+    scatter(wheel(13,i=>at(0,-108-i*23%65,`<path fill="#211333" stroke="${color}" stroke-width="4" d="M-6-14 9-8 3 11-8 5Z"/>`,i*67)),-17,62);
+    shock(hue,color);
+  }
+  function gate(color,hue,sides) {
+    const plate=`<path fill="${color}" fill-opacity=".3" stroke="${color}" stroke-width="4"
+      d="M-25-138 0-153 25-138V-108L0-93-25-108Z"/>`+path("M-23-137 0-123 23-137M0-123V-94","white",2);
+    converge(wheel(sides,()=>plate),-73);
+    scatter(wheel(sides,()=>plate+at(0,-147,light(26,hue))),36);
+    shock(hue,color);
+  }
+
+  switch (power) {
+    // The royal seal, a breakfast coronation, and an improbable duck navy.
+    case "rally": case "boop": case "turbo": {
+      const color=power==="boop"?"#ff6ad9":"#ffc437";
+      const crown=at(0,-111,`<path fill="#bf630e" stroke="#fff299" stroke-width="5"
+        d="M-61-27-29-8 0-49 29-8 61-27 47 17H-47ZM-47 28H47"/>${paw}`);
+      if (power==="turbo") {
+        scatter(wheel(8,i=>at(0,-113-i%2*30,paw,i*17)),35);
+        shock("gold",color);
+      } else {
+        converge(wheel(7,()=>at(0,-130,paw)),80);
+        wings(color,crown);
+        scatter(wheel(13,i=>shard(i%2?color:"#fff5ce",i%2?134:184)),-15);
+      }
+      break;
+    }
+    case "biscuits": case "brunch": case "crust": {
+      const butter='<path d="M-22 0 0-14 22 0 0 14Z" fill="#ffde46" stroke="#fffcd0" stroke-width="4"/>';
+      const bone='<path fill="#ffbc58" stroke="#fff2b8" stroke-width="3" d="M-16-7C-33-30-42-5-29 0C-42 5-33 30-16 7H16C33 30 42 5 29 0C42-5 33-30 16-7Z"/>';
+      orbit("#ffda58",power==="biscuits"?bone:butter,power==="crust"?7:10);
+      if (power!=="crust") column("gold","#ffb329");
+      break;
+    }
+    case "drool": case "duke": {
+      const navy=mirror(repeat(3,i=>at(80+i*40,-71+i*34,
+        `<path d="M-19 2Q-6 6-6-4A12 12 0 1 1 12-1Q30 24-8 16Z" fill="#ffdb33" stroke="#fff6b1" stroke-width="2"/>
+        <path d="M15-10H27L15-4Z" fill="#ff8430"/><circle cx="9" cy="-11" r="2.8" fill="#222"/>`,i*13)));
+      open(mirror(`<path d="M26 56Q65-65 174-25Q105-20 77 19L157 16Q102 30 65 63Z"
+        fill="#248effaa" stroke="#b9ffff" stroke-width="4"/>`)+navy);
+      shock("ion","#75f5ff");
+      if (power==="duke") scatter(wheel(9,()=>at(0,-116,light(26,"bubble"))));
+      break;
+    }
+    case "nap":
+      orbit("#9df3ff",light(29,"bubble"),9);
+      open(at(0,-115,'<path d="M18-46A48 48 0 1 0 46 18Q-27 33 18-46Z" fill="#fff59e"/>')+
+        mirror(at(87,-98,scale(.61,1,star),38)));
+      break;
+    case "steal":
+      vortex("#f290ff","void");
+      break;
+    case "toot":
+      converge(wheel(3,()=>`<path fill="#e5ff54" d="M-36-72-67-121Q0-157 67-121L36-72Q0-91-36-72Z"/>`));
+      open(mirror(repeat(5,i=>at(62+23*i,29-i*8,light(60-i*6,"toxic")))));
+      storm("#d5ff3e","toxic");
+      break;
+
+    // Chorus formations split, collapse or attack in synchrony.
+    case "focus": case "relay": case "uplink": {
+      const fire=power==="focus", color=fire?"#ff532d":power==="uplink"?"#6affef":"#ffbd3e";
+      const squad=mirror(repeat(3,i=>at(78+38*i,-147+i*41,
+        `<path d="M-30 3-12-11 0-7 12-11 30 3 9 0 0 14-9 0Z" fill="#101531" stroke="${color}" stroke-width="3"/>
+        ${path("M-18-6 0 0 18-6","white",2)}`,25+i*11)));
+      if (hit) draw(squad,0,hit+210,[["translateY(-81px) scale(1.5)",0],["translateY(0px) scale(1)",1,.44],
+        ["translateY(3px) scale(1)",1,hit/(hit+210)],["translateY(-64px) scale(.71)",0]]);
+      else open(squad);
+      if (fire || linked) {
+        const lances=mirror(repeat(3,i=>neon(`M${78+38*i} ${-147+i*41} 0 0`,color,6)));
+        draw(lances,hit-114,262,[["scale(.94)",0],["scale(1)",1,.43],["scale(1)",0]]);
+      }
+      if (fire) column("plasma",color);
+      shock(fire?"plasma":"ion",color);
+      break;
+    }
+    case "mesh": case "screen": case "replicate":
+      gate("#6dffcf","jade",power==="mesh"?13:power==="screen"?9:6);
+      break;
+    case "consensus": case "command": {
+      const network=wheel(6,()=>path("M0-126 110 63","#5cffc9",3)+
+        at(0,-126,ring(13,"#abfff9",4)+light(29,"jade")));
+      converge(network,120);
+      scatter(network,power==="command"?-29:44);
+      if (power==="command") column("jade","#5bffcf");
+      break;
+    }
+    case "blackout": case "reclaim":
+      vortex(power==="blackout"?"#c178ff":"#4affd5","eclipse");
+      if (power==="blackout") {
+        draw(scale(1,.29,ring(174,"#bc72ff",10)+ring(199,"#ffddff",4,"64 12")+ring(220,"#a94aff",3)),
+          0,hit+393,[["rotate(-28deg) scale(.05)",0],["rotate(-9deg) scale(.81)",.92,.41],
+            ["rotate(0deg) scale(.5)",1,hit/(hit+393)],["rotate(4deg) scale(1.55)",0]]);
+      }
+      break;
+    case "prismLink": case "prism": {
+      const spectrum=["#ff58c6","#a373ff","#49dfff","#66ffd8","#fff5a1"];
+      const diamonds=repeat(5,i=>at(0,0,`<path d="M0-42-21-115 0-174 21-115Z" fill="${spectrum[i]}"
+        fill-opacity=".65" stroke="#fff" stroke-width="3"/>`,(i-2)*30));
+      open(power==="prism"?diamonds:mirror(at(0,0,scale(.77,1,diamonds),78)));
+      scatter(wheel(10,i=>at(0,-135,light(25,i%2?"ion":"void"))),-45);
+      break;
+    }
+
+    // Street weapons and reinforcements. Match the direction of the
+    // original strike and keep the extra fire concentrated on one lane.
+    case "enemy": case "burst": case "combo": case "chain": {
+      const [color,hue]={enemy:["#c675ff","void"],burst:["#ffd515","gold"],
+        combo:["#379cff","ion"],chain:["#b1ff43","toxic"]}[power];
+      storm(color,hue);
+      break;
+    }
+    case "detonate": case "blast": case "crossfire": case "overdrive": case "rage": case "cost":
+      salvo(power==="overdrive" || power==="rage"?"#ff402b":"#ff9a26","plasma");
+      if (power==="detonate" || power==="blast") column("plasma","#ff7123");
+      break;
+    case "ally": case "shield": case "armor": case "upgrade":
+      gate(power==="upgrade"?"#c68bff":"#4be3ff",power==="upgrade"?"void":"ion",power==="ally"?12:8);
+      break;
+    case "lock": {
+      const chain=wheel(4,()=>repeat(4,i=>at(0,-66-27*i,
+        '<rect x="-9" y="-21" width="18" height="42" rx="9" fill="#07194999" stroke="#5ae5ff" stroke-width="5"/>')));
+      converge(chain,45);
+      scatter(at(0,0,chain,45),-8);
+      break;
+    }
+    case "debuff": case "leech": case "venom":
+      vortex("#baff1d","toxic");
+      if (power==="debuff") open(repeat(18,i=>at(i*49%241-120,12*i-98,
+        '<path d="M-38 0H-9M-4 0H17M20 0H30" stroke="#baff37" stroke-width="6"/>')));
+      break;
+    case "drain": case "heal": case "shelter": case "ashes": {
+      if (power==="drain" && !targets[1]) {
+        vortex("#ff4276","plasma");
+        break;
+      }
+      const fire=power==="ashes";
+      wings(fire?"#ff732c":power==="drain"?"#ff4889":"#32ffb2",
+        at(0,-104,`<ellipse rx="65" ry="18" stroke="#ffffcd" stroke-width="6"/>`));
+      shock(fire?"gold":"jade",fire?"#ff9922":"#59ffbf");
+      break;
+    }
+    case "snipe": case "shot": {
+      const laser=power==="snipe"?"#ff9627":"#ff2646";
+      converge(ring(132,laser,9,"78 8 7 12")+ring(115,"#fff",4,"3 11")+
+        wheel(4,()=>neon("M-38-158H38L0-112Z",laser,6)),115);
+      column("plasma",laser);
+      scatter(wheel(8,i=>shard(i%2?laser:"white",i%2?179:129)),29);
+      break;
+    }
+    case "strike": case "duel": case "pierce": case "flank": case "rush": {
+      const color={strike:"#ff49b4",duel:"#ff2934",pierce:"#ff7611",flank:"#9afe26",rush:"#52cfff"}[power];
+      const blades=repeat(3,i=>at(0,i*34-34,`<path d="M-180 73Q-69-3 177-72Q9-7-180 73Z"
+        fill="${color}" stroke="white" stroke-width="2"/>`,i*7));
+      const cut=power==="duel"?blades+at(0,0,blades,96):blades;
+      draw(at(0,0,cut,power==="pierce"?-39:0),hit,443,
+        [["translate(-68px,30px) scale(.4)",.95],["translate(0px,0px) scale(1)",1,.19],["translate(73px,-42px) scale(1.07)",0]]);
+      shock(power==="strike"?"void":"gold",color);
+      break;
+    }
+    case "boost": case "grow":
+      vortex("#e78aff","void");
+      break;
+    case "flux": case "salvage":
+      orbit("#ffcb55",power==="flux"?light(29,"gold"):ring(19,"#ffcd6a",9,"10 4"),10);
+      break;
+    case "lone":
+      scatter(wheel(8,()=>neon("M0-58V-169M-36-119 0-94 36-119M-26-147 0-124 26-147","#3ecfff",6)),52);
+      shock("ion","#a4ffff");
+      break;
+    case "dampen": case "weaken":
+      orbit(power==="dampen"?"#ac86ff":"#ff5cca",neon("M-24 0H-9L0-31 10 24 15 0H29","#ffaaff",5),8);
+      break;
+  }
+}
+if (typeof module!=="undefined") module.exports=drawLevelThree;
+
+</script>
+<script>
+"use strict";
+
+// Spells and unit powers share a live, lane-relative SVG coordinate system.
+function effectStage(layer,aim,kind,effect) {
+  const ns="http://www.w3.org/2000/svg";
+  const group=document.createElement("div");
+  group.className=kind+"-fx";
+  group.dataset[kind]=effect.key || effect.skill;
+  group.dataset.level=effect.level;
+  group.setAttribute("aria-hidden","true");
+  const anchors=[], animations=[];
+  const points=new Map();
+  // Draw each effect in lane-width coordinates. Animate the individual
+  // layers with transforms and opacity, including on touch screens.
+  function stage(target,end,backdrop=false) {
+    if (!points.has(target)) points.set(target,{});
+    const svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox",end?"0 -50 100 100":"-100 -100 200 200");
+    svg.setAttribute("fill","none");
+    if (end) {
+      // A link runs from x=0 at the source to x=100 at the destination.
+      if (!points.has(end)) points.set(end,{});
+      svg.setAttribute("preserveAspectRatio","none");
+      group.prepend(svg);
+    } else {
+      if (target.role && !backdrop) svg.dataset.role=target.role;
+      group.append(svg);
+    }
+    const anchor={target,end,svg};
+    anchors.push(anchor);
+    return (markup,delay,duration,frames,easing="linear")=>{
+      const el=document.createElementNS(ns,"g");
+      el.innerHTML=markup;
+      if (end && el.firstElementChild?.hasAttribute("data-cargo")) anchor.cargo=el.firstElementChild;
+      svg.append(el);
+      animations.push(el.animate(frames.map(([transform,opacity,offset])=>
+        ({transform,opacity,offset})),{duration,delay,easing}));
+    };
+  }
+  // Hints, scrolling and the impact render can move or replace a target.
+  function position() {
+    if (!group.isConnected) return;
+    for (const [{side,lane},point] of points) {
+      if (!point.el?.isConnected) point.el=aim(side,lane);
+      const r=point.el.getBoundingClientRect();
+      point.x=r.left+r.width/2;
+      point.y=r.top+r.height/2;
+      point.size=r.width*1.08;
+    }
+    for (const anchor of anchors) {
+      const {x,y,size}=points.get(anchor.target);
+      let style;
+      if (anchor.end) {
+        const to=points.get(anchor.end), dx=to.x-x, dy=to.y-y;
+        style=`left:${x}px;top:${y-size/4}px;width:${Math.hypot(dx,dy)}px;height:${size/2}px;`+
+          `transform-origin:left center;transform:rotate(${Math.atan2(dy,dx)}rad)`;
+      } else {
+        style=`left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px`;
+      }
+      if (anchor.style!==style) {
+        anchor.style=style;
+        anchor.svg.style.cssText=style;
+        // A moving payload stays upright and card-sized even on a long,
+        // diagonal link. Only the trail stretches with the distance.
+        if (anchor.cargo) {
+          const to=points.get(anchor.end), dx=to.x-x, dy=to.y-y;
+          const ratio=size/(2*Math.max(1,Math.hypot(dx,dy)));
+          anchor.cargo.setAttribute("transform",`scale(${ratio} 1) rotate(${-Math.atan2(dy,dx)*180/Math.PI})`);
+        }
+      }
+    }
+    requestAnimationFrame(position);
+  }
+  function run() {
+    layer.append(group);
+    position();
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>group.remove());
+  }
+  // Keep the finishing touches behind the original art and stat readouts.
+  if (effect.level===3) drawLevelThree(effect,t=>stage(t,null,true),cardLayers("level-three"));
+  return {stage,run};
+}
+
+</script>
+<script>
+"use strict";
+
+// Plan effects from the visible board and resolved action. A source may have
+// already died or been replaced by the time its effect is drawn.
+const UnitFX=(()=>{
+  const R=typeof module==="undefined" ? Riftwire : require("./game.js");
+  const point=(side,lane)=>({side,lane});
+  const core=side=>point(side,R.LANES);
+  function cue(card,side,lane,key,targets=[],hit=320) {
+    return {source:point(side,lane),level:card.level,key,targets,hit};
+  }
+  function matching(p,side,filter) {
+    return p.board.flatMap((u,l)=>u && filter(u,l) ? [point(side,l)] : []);
+  }
+
+  function deployment(card,side,lane,before,players) {
+    const c=R.info(card), p=players[side], foe=before[1-side], u=p.board[lane];
+    if (!c.attack || c.rogue || !u) return;
+    const adjacent=l=>Math.abs(l-lane)===1;
+    let targets;
+    switch (c.skill) {
+      case "rally": targets=matching(p,side,(v,l)=>l!==lane && R.isPug(v)); break;
+      case "consensus": targets=matching(p,side,(v,l)=>l!==lane && R.isSwarm(v)); break;
+      case "replicate":
+        targets=matching(p,side,(_,l)=>l!==lane && !before[side].board[l]);
+        break;
+      case "flank": case "boost": case "prismLink":
+        targets=matching(p,side,(v,l)=>adjacent(l) && (c.skill!=="prismLink" || R.isSwarm(v)));
+        break;
+      case "steal": case "dampen":
+        if (!foe.board[lane]?.atk) return;
+        targets=[point(1-side,lane)];
+        break;
+      case "snipe": case "relay":
+        if (!foe.board[lane]) return;
+        targets=[point(1-side,lane)];
+        break;
+      case "drool": case "crossfire":
+        targets=matching(foe,1-side,(v,l)=>adjacent(l) && (c.skill!=="drool" || v.atk));
+        break;
+      case "strike": targets=[core(1-side)]; break;
+      case "heal": case "cost":
+        if (before[side].hp===p.hp) return;
+        targets=[core(side)];
+        break;
+      case "combo": case "lone": case "prism":
+        if (u.atk>c.atk) return cue(card,side,lane,c.skill);
+        return;
+      default: return;
+    }
+    if (!targets.length) return;
+    const effect=cue(card,side,lane,c.skill,targets,390);
+    if (c.skill==="relay") effect.linked=R.swarmSize(p)>=3;
+    return effect;
+  }
+
+  function activation(card,side,from,lane) {
+    const {ability,friendlyAbility,rogue,pug}=R.info(card);
+    if (!ability || rogue) return;
+    const target=point(friendlyAbility?side:1-side,lane);
+    return cue(card,side,from,pug?"duke":ability,[target],420);
+  }
+
+  // Strike reactions belong to the exact contact frame, including retaliation.
+  // The replay snapshot still contains all units from the start of combat.
+  function contact(before,{side,lane,attacking,core:direct,rage,grow}) {
+    const card=before[side].board[lane], c=R.info(card);
+    const reactions=[];
+    if (direct) {
+      if (!attacking) return reactions;
+      const key=c.skill==="rush" && c.pug ? "turbo" : c.skill;
+      if (["pierce","venom","turbo","rush"].includes(key) ||
+          (key==="uplink" && R.swarmSize(before[side])>=3)) {
+        reactions.push(cue(card,side,lane,key,[core(1-side)],0));
+      }
+    } else {
+      const target=before[1-side].board[lane], victim=R.info(target);
+      if (victim.skill==="armor" && (card.atk || c.skill==="duel"))
+        reactions.push(cue(target,1-side,lane,victim.pug?"crust":"armor",[],0));
+      if (c.skill==="duel") reactions.push(cue(card,side,lane,"duel",[point(1-side,lane)],0));
+      if (rage) reactions.push(cue(target,1-side,lane,"rage",[],0));
+      if (grow) reactions.push(cue(card,side,lane,"grow",[],0));
+    }
+    return reactions;
+  }
+
+  // Coalesce repeated survival bonuses and scavenging into a single volley.
+  function triggers(events,{before,health},players,inBattle=false) {
+    const seen=new Set(), result=[];
+    for (const {card,side,lane} of events) {
+      const key=R.info(card).skill, p=players[side];
+      const id=side+":"+lane;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      let targets;
+      switch (key) {
+        case "nap": case "leech": case "ashes":
+          if (!health.some(h=>h.side===side && h.lane===R.LANES && h.delta>0)) continue;
+          targets=[core(side)];
+          break;
+        case "burst": targets=[core(1-side)]; break;
+        case "brunch": targets=matching(p,side,R.isPug); break;
+        case "screen": case "shelter":
+          targets=matching(p,side,(u,l)=>Math.abs(l-lane)===1 && (key==="shelter" || R.isSwarm(u)));
+          break;
+        case "salvage": case "reclaim":
+          targets=matching(before[side],side,(u,l)=>!p.board[l] && (key==="salvage" || R.isSwarm(u)));
+          break;
+        case "rage": if (inBattle) continue; break;
+        case "flux": break;
+        default: continue;
+      }
+      result.push(cue(card,side,lane,key,targets,inBattle?310:225));
+    }
+    return result;
+  }
+  return {activation,deployment,triggers,contact,draw:drawUnitEffect};
+})();
+if (typeof module!=="undefined") module.exports=UnitFX;
+
+// Use short, overlapping layers. A link can carry artwork as well as light,
+// while a strike reaction starts immediately underneath the combat numbers.
+function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardLayers("unit")) {
+  const {at,light,ring,repeat,star,path}=layers;
+  const [target]=targets, origin=stage(source);
+  const scale=(s,body)=>`<g transform="scale(${s})">${body}</g>`;
+  const icon=(name,color,size=64)=>`<use href="#${name}" color="${color}" x="${-size/2}" y="${-size/2}" width="${size}" height="${size}"/>`;
+  const glow=(d,color,w=8)=>path(d,color,w)+path(d,"#fff",w*.32);
+  const fan=(n,body)=>repeat(n,i=>at(0,0,body,360*i/n));
+  const charge=(body,turn=0)=>origin(body,0,hit+100,
+    [[`scale(.16) rotate(${-turn}deg)`,0],["scale(1) rotate(0deg)",1,.55],["scale(.67)",0]]);
+  function pulse(draw,body,delay=hit) {
+    draw(body,delay,390,[["scale(.38)",1],["scale(1)",1,.3],["scale(1.19)",0]],"ease-out");
+  }
+  function lift(draw,body,delay=hit) {
+    draw(body,delay,506,[["translateY(24px) scale(.62)",.6],["translateY(-26px) scale(1)",1,.34],["translateY(-104px) scale(1.12)",0]]);
+  }
+  function wave(draw,body,delay=hit) {
+    draw(body,delay,396,[["scale(.34)",1],["scale(.91)",.95,.46],["scale(1.42)",0]],"ease-out");
+  }
+  function beam(a,b,body) {
+    stage(a,b)(body,hit*.33,hit*.67+156,
+      [["scaleX(.01)",0],["scaleX(1)",1,hit*.67/(hit*.67+156)],["scaleY(.03)",0]]);
+  }
+  function send(a,b,body,arc=0) {
+    stage(a,b)(`<g data-cargo="">${body}</g>`,hit*.15,hit*.85,
+      [["translate(0px,0px)",.2],[`translate(46px,${arc}px)`,1,.46],["translate(100px,0px)",1]]);
+  }
+  const plus='<path d="M-10-34H10V-10H34V10H10V34H-10V10H-34V-10H-10Z" fill="#6dffbe" stroke="#efffff" stroke-width="3"/>';
+  const rays=fan(6+level*2,'<path fill="#ffefa1" d="M-4-46 0-103 4-46Z"/>');
+  const hex="M0-68 59-34V34L0 68 -59 34V-34Z";
+  const crest=`<path fill="#da8213" stroke="#fff9b1" stroke-width="5" d="M-48-23 -24-6 0-37 24-6 48-23 36 18H-36ZM-34 27H34"/>`;
+  const duck=`<path fill="#ffd234" stroke="#fff2a5" stroke-width="4"
+    d="M-50 1Q-29 11-7 3A26 26 0 1 1 28 2Q50 20 23 34Q-38 50-50 1Z"/>
+    <path fill="#ff7314" d="M32-20 56-11 32-5Z"/><circle cx="22" cy="-22" r="5" fill="#23162d"/>
+    <path fill="#efa113" d="M-31 12Q18 0 4 21Q-23 33-31 12Z"/>`;
+  const drop=`<path fill="#479dff" stroke="#caffff" stroke-width="3" d="M0-34Q-49 26 0 31Q49 26 0-34Z"/>
+    ${path("M-5-10Q-21 10-8 16","#fff",5)}`;
+
+  switch (key) {
+    // Snort Squad
+    case "rally":
+      charge(light(95,"gold")+rays+crest,25);
+      for (const t of targets) {
+        send(source,t,scale(.68,duck),t.lane<source.lane?40:-40);
+        lift(stage(t),light(79,"gold")+icon("paw","#fff6b4"));
+      }
+      break;
+    case "crust": {
+      const bread=`<path fill="url(#fx-baked)" stroke="#fff4b6" stroke-width="5"
+        d="M-52 51V-7C-111-92 111-92 52-7V51Z"/>
+        ${path("M-41-17Q-13-46 7-46M-14-6Q12-34 34-33","#ffffb6",8)}`;
+      pulse(origin,bread);
+      wave(origin,fan(7+level,at(0,-70,'<rect width="14" height="12" fill="#ffcc46" stroke="#fff8c3" stroke-width="3"/>',24)));
+      break;
+    }
+    case "turbo":
+      for (let i=0;i<3;i++) lift(stage(target),at(i%2?22:-22,0,light(51,"gold")+icon("paw","#fffab2",47),i%2?22:-22),i*60);
+      wave(stage(target),rays);
+      break;
+    case "steal": {
+      const sock=`<path fill="url(#fx-wool)" stroke="#ffccee" stroke-width="4"
+        d="M-18-47H19V8Q19 22 7 28L-27 46C-55 56-63 21-40 13L-18 3Z"/>
+        ${path("M-18-38H19M-18-18H19M-18 2H19M-40 13L-22 42","#fff0ef",10)}`;
+      charge(light(102,"void")+ring(68,"#f7afff",7,"79 24 6 6")+path("M-65 0C-21-104 100-11 32 31S-49-30 8-9","#fff",5),175);
+      send(target,source,at(0,0,sock,19));
+      lift(origin,light(70,"void")+scale(.84,sock));
+      break;
+    }
+    case "nap":
+      charge(at(29,-25,light(54,"bubble"))+at(-22,8,light(27,"bubble")));
+      send(source,target,light(49,"bubble")+path("M-16-16H16L-16 16H16","#ffffff",7),-27);
+      wave(stage(target),ring(72,"#8ae8ff",6));
+      lift(stage(target),light(80,"jade")+icon("heart","#87ffd2"));
+      break;
+    case "brunch": {
+      const stack=repeat(3,i=>at(0,23-16*i,'<ellipse rx="50" ry="21" fill="url(#fx-baked)" stroke="#fff2bf" stroke-width="3"/>'))+
+        '<path d="M-36-11Q0-33 36-11L18-2V19Q10 26 7 15V1H-24Z" fill="#984110"/><path d="M-17-12 0-21 19-12 0-4Z" fill="#fff499"/>';
+      for (const t of targets) {
+        if (t.lane!==source.lane) send(source,t,scale(.65,stack),t.lane<source.lane?54:-54);
+        const plate=stage(t);
+        plate(stack,hit-55,480,[["translateY(-74px) rotate(-24deg)",0],["translateY(10px) rotate(0deg)",1,.26],["translateY(-23px)",1,.53],["translateY(-50px)",0]]);
+        wave(plate,rays);
+      }
+      break;
+    }
+    case "drool": case "duke":
+      charge(light(79,"gold")+at(0,-34,scale(.75,crest))+at(0,16,duck));
+      for (const t of targets) {
+        if (key==="duke") {
+          beam(source,t,glow("M0 0Q23-46 50 0T100 0","#58d8ff",11));
+          send(source,t,scale(.82,duck),-30);
+        } else send(source,t,drop);
+        const soak=stage(t);
+        wave(soak,fan(5+level,at(0,-60,scale(.49,drop))));
+        soak(key==="duke"?duck:drop,hit,445,[["translateY(-40px)",1],["translateY(18px)",1,.55],["translateY(88px)",0]]);
+      }
+      break;
+
+    // Chorus Prime
+    case "consensus": case "command": {
+      const node=`<g stroke="#9dffe0" stroke-width="1.5">${icon("swarm","#edfffa",89)}</g>`;
+      const signal=light(62,"jade")+ring(40,"#84ffdf",4,"24 8");
+      charge(signal+node,120);
+      for (const t of targets) {
+        const [a,b]=key==="command"?[source,t]:[t,source];
+        beam(a,b,glow("M0 0H100","#31ffbd",7));
+        send(a,b,scale(.44,node));
+        if (key==="consensus") pulse(stage(t),signal,0);
+      }
+      if (key==="consensus") wave(origin,glow(hex,"#45ffd4")+ring(91,"#abfff1",4,"21 9"));
+      else lift(stage(target),signal+icon("sword","#edfff4"));
+      break;
+    }
+    case "replicate": {
+      const mote=light(83,"jade")+`<path d="${hex}" fill="#062e41" stroke="#7ffff9" stroke-width="5"/>`+
+        glow("M-59-34 0 0 59-34M0 0V68","#40ffd6",6)+light(36,"jade");
+      charge(mote,60);
+      send(source,target,scale(.65,mote),-29);
+      wave(stage(target),mote);
+      break;
+    }
+    case "relay": {
+      const wings=`<path d="M0 0Q-96-97-83-35L-15 9 -75 43Q-33 63 0 0Q33 63 75 43L15 9 83-35Q96-97 0 0Z"
+        stroke="#ffe7a4" stroke-width="4" fill="#ff752a88"/>`;
+      charge(wings+light(46,"gold"));
+      beam(source,target,linked?glow("M0-16 100 0 0 16","#ff4d19",10):glow("M0 0H100","#ff9237",8));
+      pulse(stage(target),light(linked?120:75,"plasma")+star+(linked?rays:""));
+      break;
+    }
+    case "screen":
+      charge(glow(hex,"#35eada",7)+light(73,"jade"));
+      for (const t of targets) {
+        beam(source,t,glow("M0 0H100","#47eac9",6));
+        const wall=stage(t);
+        for (let i=0;i<3;i++) wall(at((i-1)*51,i===1?-12:12,scale(.44,
+          `<path d="${hex}" fill="#006978bf" stroke="#bdfff5" stroke-width="9"/>`)),
+          hit+i*32,391,[["translateY(54px)",0],["translateY(0px)",1,.31],["translateY(-28px)",0]]);
+      }
+      break;
+    case "reclaim":
+      for (const t of targets) {
+        beam(source,t,path("M0 0 100-29 0 0 100 29M0 0H100","#57efcf",3));
+        send(t,source,scale(.36,glow(hex,"#9bfff5",12)));
+      }
+      pulse(origin,light(84,"jade")+fan(6,path("M0-20 29-43 0-81","#92ffe4",5)));
+      break;
+    case "uplink":
+      wave(stage(target),light(72,"eclipse")+ring(79,"#88ffdb",5,"56 18"));
+      lift(stage(target),fan(3,'<path fill="#8affdf" stroke="white" stroke-width="3" d="M-39-64 0-34 39-64 0-52Z"/>'));
+      break;
+    case "prismLink": {
+      const colors=["#ff60cf","#49ffcf","#88bfff"];
+      charge(`<path fill="#5af6ff88" stroke="#befff8" stroke-width="5" d="M0 0-83-64-67 19-31 45 0 0 83-64 67 19 31 45Z"/>`+light(45,"jade"));
+      for (const t of targets) {
+        beam(source,t,repeat(3,i=>path(`M0 0 100 ${(i-1)*31}`,colors[i],7)));
+        lift(stage(t),repeat(3,i=>at(0,(i-1)*20,glow("M-42 10 0-16 42 10",colors[i],9))));
+      }
+      break;
+    }
+
+    // VEX-9 and Street Circuit
+    case "strike": case "duel": {
+      const slash=`<path d="M-112 76Q-12-25 112-77Q14 6-112 76Z" fill="${key==="duel"?"#ff2a34":"#ff26b5"}"/>
+        ${path("M-112 76Q0-8 112-77","white",4)}`;
+      if (key==="strike") {
+        charge(icon("sword","#fff3fc")+ring(61,"#ff55dd",5,"64 18"),88);
+        beam(source,target,glow("M0 0H100","#ff15b5",11));
+      }
+      const cut=stage(target);
+      cut(slash,hit,310,[["translate(-53px,41px) scale(.33)",.9],["translate(0px,0px) scale(1)",1,.32],["translate(45px,-32px)",0]]);
+      if (key==="duel") pulse(cut,at(0,0,slash,72),65);
+      break;
+    }
+    case "armor": case "shield": {
+      const plates=scale(.41,`<path fill="#1498db88" stroke="#bfffff" stroke-width="7" d="${hex}"/>`);
+      if (key==="shield") {
+        charge(plates+ring(67,"#9ef5ff",6,"47 6"),60);
+        send(source,target,scale(.89,plus));
+        beam(source,target,glow("M0 0H100","#00d7ff",9));
+        lift(stage(target),light(91,"ion")+plus);
+      }
+      wave(target?stage(target):origin,plates+fan(6,at(0,-51,plates,30)));
+      break;
+    }
+    case "pierce":
+      for(let i=-1;i<=1;i++) stage(target)(at(i*38,0,
+        '<path fill="#ff6a17" stroke="#fff196" stroke-width="4" d="M-13-83 5-44 11-76 0 98Z"/>',29),
+        (i+1)*32,364,[["translate(24px,-62px) scaleY(.25)",1],["translate(0,0) scaleY(1)",1,.31],["translate(-23px,58px) scaleY(.45)",0]]);
+      break;
+    case "leech":
+      charge(`<path fill="#d3ff41" d="M-82-31-11 1-38 12-63 3ZM82-31 11 1 38 12 63 3Z"/>`);
+      beam(source,target,repeat(5,i=>`<path d="M0 ${i*9-18}H100" stroke="#bdff2c" stroke-width="4" stroke-dasharray="${3+i} 3"/>`));
+      send(source,target,light(50,"toxic"));
+      lift(stage(target),light(85,"toxic")+plus);
+      break;
+    case "burst":
+      wave(origin,light(97,"gold")+rays,0);
+      beam(source,target,glow("M0 0 29-23 43 11 56-13 78 17 100 0","#ffb400",12));
+      pulse(stage(target),light(93,"gold")+icon("bolt","#fff4b8",86));
+      break;
+    case "rage":
+      wave(origin,light(85,"plasma")+fan(6,glow("M0-23 22-57 6-68 24-95","#ff4220",6)),0);
+      lift(origin,repeat(level,i=>at(0,i*24,glow("M-44 8 0-25 44 8","#ff3515",14))),0);
+      break;
+    case "grow":
+      origin(fan(4,at(0,-63,light(42,"void")+ring(25,"#ffbbff",4))),0,468,
+        [["rotate(0deg) scale(1.32)",0],["rotate(57deg) scale(1)",1,.36],["rotate(185deg) scale(.1)",0]]);
+      lift(origin,star+light(72,"void"),91);
+      break;
+    case "heal":
+      charge('<ellipse rx="82" ry="29" stroke="#ffe992" stroke-width="7"/>'+plus);
+      send(source,target,light(61,"jade")+plus);
+      for (let i=-1;i<=1;i++) lift(stage(target),at(i*49,0,scale(i ? .56 : 1,plus)),hit+Math.abs(i)*66);
+      break;
+    case "cost":
+      charge(light(81,"plasma")+ring(67,"#ffbe34",8,"22 13")+ring(53,"#ffeebb",4,"8 6"),160);
+      beam(target,source,glow("M0 0H100","#ff5f1a",15));
+      send(target,source,light(54,"plasma"));
+      wave(stage(target),ring(73,"#ff3632",8,"6 6"));
+      pulse(origin,star+light(97,"gold"));
+      break;
+    case "snipe": case "shot": {
+      const sight=stage(target), laser=key==="shot"?"#ff3152":"#ffa044";
+      const scope=ring(61,laser,6)+ring(46,"white",2,"9 6")+fan(4,glow("M0-84V-27",laser,6));
+      sight(scope,0,hit,[["rotate(48deg) scale(1.5)",0],["rotate(0deg) scale(1)",1,.58],["scale(.45)",1]]);
+      charge(star+light(52,"plasma"));
+      const shot=stage(source,target);
+      shot(glow("M0 0H100",laser,key==="shot"?7:13),hit-93,186,[["scaleX(.04)",1],["scaleX(1)",1,.5],["scaleY(.03)",0]]);
+      pulse(sight,light(84,"plasma")+star);
+      break;
+    }
+    case "boost":
+      charge(glow(hex,"#ef64ff")+scale(.65,glow(hex,"#d464ff")),111);
+      for (const t of targets) {
+        beam(source,t,glow("M0 0Q25-39 50 0T100 0M0 0Q25 39 50 0T100 0","#dd64ff",6));
+        lift(stage(t),light(89,"void")+icon("sword","#ffe2ff"));
+      }
+      break;
+
+    // Reinforcements
+    case "rush":
+      wave(stage(target),ring(69,"#77e7ff",8,"69 8 6 8"));
+      lift(stage(target),repeat(7,i=>at(i*22-66,i%3*23,glow("M0 41V-71",i%2?"#ff299f":"#17edff",6),24)));
+      break;
+    case "flank":
+      for (const t of targets) {
+        beam(t,source,glow("M0 0 38-32 61 6 100 0","#76ef14",6));
+        const d=t.lane<source.lane?-1:1;
+        origin(at(0,0,'<path fill="#b6ff32" stroke="white" stroke-width="3" d="M-72 80-36-55 58-90-14-31Z"/>',d*48),
+          0,hit+317,[[`translateX(${d*107}px)`,0],["translateX(0px)",1,.55],[`translateX(${-d*25}px)`,0]]);
+      }
+      pulse(origin,light(71,"toxic")+star);
+      break;
+    case "dampen": case "weaken": {
+      const sound=key==="weaken"?"#ff52ce":"#ae89ff";
+      const heights=[12,34,18,54,10,28,43,23,58,27,11];
+      const signal=repeat(11,i=>path(`M${i*14-70} -${heights[i]}v${heights[i]*2}`,sound,9));
+      charge(signal);
+      beam(source,target,glow(key==="weaken"?"M0 0Q8-40 16 0T32 0T48 0T64 0T80 0T100 0":"M0 0 22-18 34 22 46-31 58 31 70-16 84 0H100",sound,8));
+      const mute=stage(target);
+      mute(signal,hit-133,484,[["scaleX(.27)",0],["scaleX(1)",1,.3],["scaleY(.09)",1,.68],["scaleY(.02)",0]]);
+      wave(mute,ring(67,sound,5)+glow("M-42 42 42-42",sound,10));
+      break;
+    }
+    case "flux":
+      origin(ring(76,"#ffbe38",5)+fan(12,at(0,-65,light(23,"gold")+ring(13,"#fff3a3",3))),0,581,
+        [["scale(.28) rotate(0deg)",0],["scale(1.09) rotate(67deg)",1,.38],["scale(.6) rotate(168deg)",0]]);
+      lift(origin,light(84,"gold")+icon("bolt","#fff9ba"));
+      break;
+    case "ashes": {
+      const wings=`<path fill="#ff6728" stroke="#fff291" stroke-width="4"
+        d="M0-21 -82-63 -62-24 -37-11 -50-6 -12 11 0 59 12 11 50-6 37-11 62-24 82-63Z"/>`;
+      charge(wings+light(46,"plasma"));
+      send(source,target,scale(.68,wings),-38);
+      lift(stage(target),wings+light(56,"gold")+scale(.73,plus));
+      break;
+    }
+    case "venom":
+      for (let i=-1;i<=1;i++) pulse(stage(target),at(i*38,18-Math.abs(i)*44,
+        light(51,"toxic")+'<path d="M-12-43Q-14 13 0 33L12-43Z" fill="#deff42" stroke="#fff" stroke-width="3"/>',-22*i),40*(i+1));
+      break;
+    case "salvage": {
+      const gear=ring(39,"#ffc251",21)+fan(8,path("M0-45V-61","#ffe599",16));
+      for (const t of targets) send(t,source,scale(.68,gear),24);
+      origin(gear,hit-94,512,[["rotate(-90deg) scale(.41)",0],["rotate(0deg) scale(1.25)",1,.41],["rotate(79deg) scale(.72)",0]]);
+      pulse(origin,light(59,"gold")+star);
+      break;
+    }
+    case "shelter":
+      charge(glow("M0 31-42-11-76-17M-42-11-45-52M-22 11-12-24M0 31 42-11 76-17M42-11 45-52M22 11 12-24","#49ffb3",7));
+      for (const t of targets) {
+        send(source,t,'<path d="M-37 25Q-42-33 37-32Q42 28-37 25" fill="#46eca0" stroke="#deffbc" stroke-width="4"/>',-32);
+        lift(stage(t),light(80,"jade")+plus);
+      }
+      break;
+    case "lone":
+      charge(light(110,"ion")+fan(6,glow("M0-17V-84M-19-72 0-52 19-72","#83ecff",6)),65);
+      wave(origin,fan(9,'<path fill="#c2ffff" d="M-9-41 0-102 9-41Z"/>'));
+      break;
+    case "combo":
+      for (const d of [-1,1]) origin(light(65,"ion")+ring(42,"#76dfff",6,"41 11"),0,hit,
+        [[`translateX(${90*d}px)`,0],[`translateX(${49*d}px)`,1,.43],["translateX(0px)",1]]);
+      wave(origin,light(109,"ion")+fan(5,glow("M0-17 16-53 0-50 12-99","#5785ff",6)));
+      break;
+    case "crossfire":
+      for (const t of targets) {
+        const d=t.lane-source.lane;
+        charge(at(49*d,0,ring(28,"#ffc52f",10)+light(45,"plasma")));
+        send(source,t,light(62,"plasma")+ring(21,"#fff79a",6),22*d);
+        wave(stage(t),light(96,"plasma")+rays);
+      }
+      break;
+    case "prism":
+      origin(repeat(5,i=>at(0,0,`<path d="M0 20Q-48-46 0-100Q48-46 0 20" stroke="white" stroke-width="3"
+        fill="${["#ff5aa8","#d68cff","#5fcfff","#75ffc0","#fff695"][i]}"/>`,(i-2)*38)),0,656,
+        [["translateY(38px) scaleX(.07)",0],["translateY(18px) scaleX(1)",1,.48],["translateY(-37px) scaleX(.58)",0]]);
+      pulse(origin,light(82,"void")+star);
+      break;
+  }
+}
+
+</script>
+<script>
+"use strict";
+
+// Chorus Prime spells use the same orbital weapons, hex plates and eclipse
+// as their illustrations. Each stage is centered on one lane or one link.
+function chorusSpell({skill,level,hit,targets},stage) {
+  const {at,light,ring,repeat,star}=cardLayers("chorus");
+  const [primary,...others]=targets;
+  const draw=stage(primary);
+  const flat=(ratio,body)=>`<g transform="scale(1 ${ratio})">${body}</g>`;
+  const line=(color,width)=>`<path d="M0 0H100" stroke="${color}" stroke-width="${width}"/>`;
+
+  // Focus Fire. The spell supplies its own array even on an empty board.
+  // Each live Swarm adds a separate, lane-to-target firing line.
+  function focus() {
+    const drone=`<path fill="#0a1021" stroke="#ffac87" stroke-width="2"
+      d="M-30 6L-19-9 -8-12 0-9 8-12 19-9 30 6 13 0 7 11 -7 11 -13 0Z"/>
+      <path fill="#dae4ee" d="M-26 2L-17-7 -10-8 -14-2ZM26 2L17-7 10-8 14-2ZM-8-8H8L4-1H-4Z"/>
+      <path stroke="#62ffb3" stroke-width="2" d="M-11 0L-5 2M11 0L5 2"/>
+      ${at(0,9,light(13,"plasma"))}`;
+    const ships=level===1 ? 3 : 7;
+    const fan=body=>repeat(ships,i=>at(0,0,body,(i/(ships-1)-.5)*(level===1?83:123)));
+    draw(ring(63,"#ff472d",4,"49 17")+ring(48,"#ffe2a6",2,"14 5")+
+      repeat(4,i=>at(0,0,'<path fill="#ff5130" stroke="#ffecbd" d="M-8-78H8L0-53Z"/>',i*90)),
+      0,hit,[["rotate(-88deg) scale(1.48)",0],["rotate(-25deg) scale(1)",1,.44],["rotate(0deg) scale(.52)",1]]);
+    draw(fan(at(0,-100,`<g transform="scale(${level===1 ? .9 : .66})">${drone}</g>`)),
+      0,hit+210,[["scale(1.55)",0],["scale(1.06)",1,.36],["scale(1)",1,hit/(hit+210)],["scale(1.5)",0]],"ease-out");
+    if (level===3) {
+      const orbit=ring(109,"#ff4b28",7,"34 5 3 5")+ring(119,"#ffd9b5",2)+
+        repeat(24,i=>at(0,0,'<circle cy="-110" r="4" fill="#fff6d7"/>',i*15));
+      draw(at(0,-100,flat(.23,orbit)),0,hit+210,
+        [["scaleX(.1)",0],["scaleX(1)",1,.35],["scaleX(1.05)",1,.78],["scaleX(.1)",0]]);
+    }
+    for (const source of others) {
+      const emit=stage(source);
+      emit(light(51,"plasma")+ring(32,"#ff8053",4,"26 8")+star,0,hit+115,
+        [["scale(.25) rotate(-90deg)",0],["scale(1) rotate(15deg)",1,.56],["scale(.6) rotate(90deg)",0]]);
+      stage(source,primary)(line("#fe2c2355",15)+line("#ff3628",6)+line("#fff2c7",2),
+        hit-210,350,[["scaleX(.01)",0],["scaleX(1)",1,.6],["scaleY(.1)",0]]);
+    }
+    // The fan contracts onto a single white-hot point at the impact frame.
+    draw(fan('<path stroke="#ff2b19" stroke-width="6" d="M0-91V0"/><path stroke="#fff3c9" stroke-width="2" d="M0-91V0"/>'),
+      hit-180,328,[["scale(1)",0],["scale(1)",.93,.55],["scale(1)",0]]);
+    const width=3+level*2;
+    draw(flat(1.3,at(0,-54,light(52,"plasma")))+
+      `<path d="M0-123V4" stroke="#ff3622" stroke-width="${width*2}"/><path d="M0-123V4" stroke="#fffde1" stroke-width="${width}"/>`,
+      hit-85,250,[["scaleX(.05)",0],["scaleX(1)",1,.34],["scaleX(.01)",0]]);
+    draw(light(115,"plasma")+flat(.25,light(142,"gold"))+star+
+      repeat(15,i=>at(0,0,`<path fill="#ffdd85" d="M-3-45L0-${76+i%4*12} 3-40Z"/>`,24*i)),
+      hit,375,[["scale(.16)",1],["scale(.91)",1,.27],["scale(1.3)",0]],"ease-out");
+    draw(flat(.3,ring(83,"#ff702a",9)+ring(75,"#fff5b4",3)),hit,445,
+      [["scale(.2)",1],["scale(1.65)",0]],"ease-out");
+  }
+
+  // Project a honeycomb onto a dome so the outer plates curve toward the rim.
+  // Batch a whole ring of tiles into one animated layer.
+  function plates(radius) {
+    const cells=[];
+    for (let q=-radius;q<=radius;q++) for(let r=-radius;r<=radius;r++) {
+      if (Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))!==radius) continue;
+      const points=[];
+      for(let i=0;i<6;i++) {
+        const a=Math.PI*i/3;
+        const x=Math.sqrt(3)*(q+r/2)+Math.sin(a), y=1.5*r+Math.cos(a);
+        const k=24/Math.sqrt(1+.052*(x*x+y*y));
+        points.push((x*k).toFixed(1)+","+(y*k).toFixed(1));
+      }
+      cells.push("M"+points.join("L")+"Z");
+    }
+    return `<path fill="#27ff80" fill-opacity=".21" stroke="#daff83" stroke-width="1.6" d="${cells.join("")}"/>`;
+  }
+
+  function boost(target,mark) {
+    if (target!==primary) {
+      stage(primary,target)(line("#14ed9e55",14)+line("#98ffd6",3)+
+        '<path d="M0 0H100" stroke="#fff9a4" stroke-width="7" stroke-dasharray="3 12"/>',
+        hit-195,425,[["scaleX(.01)",0],["scaleX(1)",1,.46],["scale(1,.1)",0]]);
+    }
+    mark(light(59,"jade")+'<path fill="#062d27" stroke="#76ffd1" stroke-width="3" d="M-42-9L-16-7 0-29 16-7 42-9 15 9 0 26 -15 9Z"/>'+
+      '<use href="#sword" width="34" height="34" x="-17" y="-19" color="#fff8ae"/>',
+      hit,560,[["translateY(105px) scale(.35)",0],["translateY(63px)",1,.32],
+        ["translateY(48px)",1,.58],["translateY(21px) scale(1.15)",0]]);
+  }
+
+  function mesh() {
+    draw(light(109,"jade"),0,hit,[["scale(.1)",0],["scale(.8)",.62,.68],["scale(1.1)",.2]]);
+    for(let i=0;i<4;i++) {
+      const delay=65*i;
+      draw(plates(i),delay,hit-delay+465,
+        [["scale(.32) rotate(-36deg)",0],["scale(1) rotate(0deg)",1,.32],
+          ["scale(1)",.85,.57],["scale(1.16)",0]],"ease-out");
+    }
+    draw(ring(93,"#68ffbd",4)+ring(98,"#f6ff9f",3,"54 8 6 8")+
+      '<path d="M-77-39Q-59-80-10-85M72 46Q53 75 25 81" stroke="#fffed8" stroke-width="4"/>',
+      118,hit+350,[["scale(.28)",0],["scale(1)",1,.41],["scale(1)",.95,.68],["scale(1.12)",0]]);
+    // Glancing streaks light individual panels without covering the HP label.
+    for(let i=0;i<level;i++) {
+      const angle=[44,-53,106][i], t=hit-i*78;
+      const trail=at(0,0,'<path fill="#ffa73f" d="M-6-77L0-216 6-77Z"/><path stroke="#fffedf" stroke-width="3" d="M0-178V-77"/>',angle);
+      draw(trail,t-156,156,[["scale(2)",0],["scale(1)",1]],"ease-in");
+      draw(at(0,0,at(0,-77,light(47,"gold")+star),angle),t,240,
+        [["scale(.94)",1],["scale(1.05)",0]]);
+    }
+    if (primary.boost) boost(primary,draw);
+    for(const target of others) boost(target,stage(target));
+  }
+
+  function blackout() {
+    const arms=repeat(4+level,i=>at(0,0,
+      '<path fill="#cf96ff" d="M-35 0Q-43-74 76-84Q-31-65-35 0Z"/><path stroke="#f4daff" stroke-width="2" d="M-47 0Q-58-68 38-95"/>',
+      i*360/(4+level)));
+    draw(arms,0,hit,[["scale(1.3) rotate(0deg)",0],["scale(.94) rotate(90deg)",.92,.52],
+      ["scale(.15) rotate(285deg)",1]]);
+    draw(light(96,"void")+light(51,"eclipse")+flat(.19,ring(86,"#ebcaff",5)+ring(73,"#b776ff",8)),
+      0,hit+235,[["scale(.04)",0],["scale(.94)",1,.42],["scale(1.15)",1,.62],
+        ["scale(.38)",1,hit/(hit+235)],["scale(.03)",0]]);
+    // Only a linked swarm can carry the EMP beyond the marked lane.
+    if (primary.linked) {
+      for(const lane of [0,Riftwire.LANES-1]) {
+        if (lane===primary.lane) continue;
+        const edge={side:primary.side,lane};
+        stage(primary,edge)(line("#972aff66",32)+line("#e9a6ff",9)+line("#ffffff",3),
+          hit-90,296,[["scaleX(.01)",0],["scaleX(1)",1,.31],["scaleY(.01)",0]]);
+      }
+    }
+    for(const target of targets) {
+      const dim=target===primary?draw:stage(target);
+      const grid=repeat(10,i=>at(i*16-72,0,
+        `<path d="M0-98V94" stroke="${i%2?"#d29fff":"#996aff"}" stroke-width="4" stroke-dasharray="2 8 5 ${4+i%4}"/>`));
+      dim('<rect x="-90" y="-114" width="180" height="228" rx="9" fill="#08041c"/>'+grid,
+        hit,470,[["scaleY(.01)",1],["scaleY(1)",.88,.24],["scaleY(1)",.63,.49],["scaleY(1)",0]]);
+      // Fracture each darkened display as the eclipse collapses.
+      if (level===3) {
+        const crack="M-91 0-60-11-40 6-23-4 0 0 20-13 34 1 50-6 91 0M20-13 32-35 55-32 67-57M-40 6-53 28-43 38-62 60";
+        dim(`<path d="${crack}" stroke="#ac48ff" stroke-width="9"/><path d="${crack}" stroke="#ffe8ff" stroke-width="3"/>`+
+          flat(.26,light(108,"void")),hit+31,356,
+          [["scale(.04,.02)",0],["scale(1,.48)",1,.24],["scale(1,1.2)",.83,.57],["scale(1,.05)",0]]);
+      }
+      dim(flat(.34,ring(78,"#cd78ff",8)+ring(68,"#fff3ff",3)),hit,380,
+        [["scale(.16)",1],["scale(1.34)",0]],"ease-out");
+      dim('<path fill="#381455" stroke="#eeabff" stroke-width="3" d="M-27-19H27V-5L0 16 -27-5ZM-27 7L0 28 27 7V21L0 43 -27 21Z"/>',
+        hit+50,525,[["translateY(5px)",0],["translateY(42px)",1,.32],["translateY(96px)",0]]);
+    }
+  }
+
+  if (skill==="focus") focus();
+  if (skill==="mesh") mesh();
+  if (skill==="blackout") blackout();
+}
+
+</script>
+<script>
+"use strict";
+
+// VEX-9's regular spells and the six spells in its reinforcement pool.
+// All timings are relative to the frame when the game applies the spell.
+function vexSpell({skill,level,hit,targets},stage) {
+  const {at,light,path,ring,repeat,star}=cardLayers("vex");
+  const [primary,...others]=targets;
+  const draw=stage(primary);
+  const scale=(x,y,shape)=>`<g transform="scale(${x} ${y})">${shape}</g>`;
+  const neon=(d,color,width)=>path(d,color,width)+path(d,"white",width*.34);
+  const burst=(n,color)=>repeat(n,i=>at(0,0,
+    `<path d="M-4-29 0 -${76+i*19%46} 4-33Z" fill="${i%3?color:"white"}"/>`,i*360/n));
+
+  function arcSurge() {
+    // Face the storm toward the caster so the fork stays on screen at a core.
+    const dir=primary.side?-1:1;
+    const vortex=path("M-86 3C-62-71 89-42 71 6S-45 37-32 1Q-20-22 13-6M92-9C65 63-96 56-76-6","#edcaff",6);
+    draw(at(0,-105*dir,light(75,"void")+star),0,hit+130,
+      [["scale(.4)",0],["scale(1)",1,.46],["scale(1)",1,.77],["scale(.88)",0]]);
+    draw(scale(1,.48,vortex+ring(87,"#bc72ff",3,"64 17 6 18")),0,hit+80,
+      [[`translateY(${-105*dir}px) scale(.15)`,0],[`translateY(${-105*dir}px) scale(1.1)`,1,.6],
+       [`translateY(${-105*dir}px) scale(.45)`,0]]);
+    const bolt="M0-105 -22-77 11-68 -17-36 7-42 0 0";
+    const forks=["M-22-77 -57-63 -51-49 -91-32","M11-68 47-57 39-39 82-18","M-17-36 -43-20 -39-9 -61 8"];
+    draw(scale(1,dir,neon(bolt,"#9746ff",9+level*2)+neon(forks.slice(0,level).join(""),"#c980ff",7)),
+      hit-125,335,[[`translateY(${-105*dir}px) scaleY(0)`,0],["translateY(0px) scaleY(1)",1,.37],["scaleX(1.2)",0]]);
+    draw(scale(1,dir,neon("M0-105 21-84 -8-58 23-35 10-31 0 0M23-35 61-50 76-26","#c674ff",10)),
+      hit+15,193,[["scaleX(.55)",1],["scaleX(1.4)",0]]);
+    draw(light(107,"void")+star+burst(7+level*2,"#d19aff"),hit,370,
+      [["scale(.1)",1],["scale(.83)",1,.3],["scale(1.21)",0]],"ease-out");
+  }
+
+  function skyfall() {
+    const rock=`<path fill="#ff5625" d="M-24 0 -34-133 -12-81 0-190 10-67 27-121 24 0Z"/>
+      <path fill="#fff7a1" d="M-17 0 0-133 17 0Z"/>${light(59,"plasma")}
+      <path d="M-25-8 -8-24 16-17 25 4 4 24 -19 16Z" fill="#521027" stroke="#ffdb71" stroke-width="4"/>
+      <path d="M-25-8 -8-24 16-17 1-6 4 24 -8 1Z" fill="#ff5229"/>`;
+    for (const t of targets) {
+      const paint=t===primary?draw:stage(t);
+      const size=t===primary ? .86+.12*level : .62;
+      const dx=t===primary?64:30*(t.lane-primary.lane);
+      paint(scale(size,.32*size,ring(74,"#ff7c3a",8,"37 12")+ring(60,"#fff2a2",3)),0,hit,
+        [["scale(1.4)",0],["scale(1)",1,.45],["scale(.42)",1]]);
+      paint(at(0,0,scale(size,size,rock),-Math.atan(dx/238)*180/Math.PI),55,hit-55,
+        [[`translate(${dx}px,-238px)`,0],[`translate(${dx*.75}px,-178px)`,1,.25],["translate(0,0)",1]],"ease-in");
+      paint(scale(size,size,light(111,"plasma")+star+burst(12,"#ffb02f")),hit,385,
+        [["scale(.18)",1],["scale(.9)",1,.3],["scale(1.2)",0]],"ease-out");
+      paint(scale(size,size*.35,ring(72,"#ffb753",8)+ring(63,"#fffbcb",3)),hit,410,
+        [["scale(.4)",1],["scale(1.7)",0]],"ease-out");
+    }
+  }
+
+  function hardlight() {
+    const tile='<path d="M0-21 18-10V10L0 21 -18 10V-10Z" fill="#009fed70" stroke="#97ffff" stroke-width="3"/>';
+    const halo=scale(1,.24,light(138,"ion")+ring(90,"#bbffff",6));
+    draw(neon("M0 104V-113","#17cfff",10),0,hit+260,
+      [["translateY(90px) scaleY(0)",0],["translateY(0px) scaleY(1)",1,.57],["scaleX(.1)",0]]);
+    draw(halo,0,hit+170,[["translateY(99px)",0],["translateY(60px)",1,.15],["translateY(-88px)",1,.78],["translateY(-118px)",0]]);
+    for (let row=0;row<3+level;row++) {
+      const count=row%2?4:3;
+      draw(repeat(count,i=>at((i-(count-1)/2)*37,68-row*32,tile)),row*72,415,
+        [["translateY(23px) scaleX(.3)",0],["translateY(0px) scaleX(1)",1,.31],["scale(1)",.96,.65],["scale(1.12)",0]]);
+    }
+    draw(light(78,"ion")+`<use href="#sword" x="-41" y="-41" width="82" height="82" color="white"/>`,
+      hit-80,476,[["translateY(54px) scale(.3)",0],["translateY(0px) scale(1)",1,.22],["translateY(-92px) scale(1.15)",0]]);
+  }
+
+  function corrupt() {
+    const circuit=repeat(5,i=>path(`M-92 ${i*26-66}h${25+i*12}l27 25h74`,"#98ff24",3));
+    draw(circuit+at(-57,-31,light(54,"toxic")),0,hit+160,
+      [["translateX(-75px) scaleX(.1)",0],["scaleX(1)",1,.58],["scaleX(1)",0]]);
+    // Tear alternate scan lines in opposite directions, leaving loose pixels.
+    for (const d of [-1,1]) {
+      const bits=repeat(6+level*2,i=>at((i*41%112-55)*d,i*14-72,
+        '<path fill="#adff18" d="M-27 0h36v7h-36ZM15 0h9v9h-9ZM29 0h4v5h-4Z"/>'));
+      draw(bits,100,hit+252,[[`translateX(${d*70}px)`,0],["translateX(0px)",1,.32],
+        [`translateX(${d*25}px)`,1,.45],[`translateX(${d*-12}px)`,1,.56],[`translateX(${d*89}px)`,0]]);
+    }
+    const skull=`<path d="M-43 15V-29L-24-45H24L43-29V15H24V40H-24V15Z"
+      fill="#101623" stroke="#beff24" stroke-width="6"/>
+      <path fill="#baff21" d="M-30-18 -7-10V1H-30ZM30-18 7-10V1H30ZM-13 18h7v22h-7ZM6 18h7v22H6Z"/>`;
+    draw(light(99,"toxic")+skull,hit-146,503,
+      [["scaleY(.02)",0],["scaleY(1.07)",1,.29],["translateY(5px)",1,.58],["translateY(69px) scaleY(.1)",0]]);
+  }
+
+  function overdrive() {
+    const fist=`<path fill="#62172c" stroke="#ff883a" stroke-width="5"
+      d="M-39 95 -47 29 -61 0V-46L-45-61H28L46-45V-12L60-3V31L42 46 49 95Z"/>
+      ${repeat(4,i=>at(i*24-43,-39,'<rect x="-11" y="-24" width="22" height="47" rx="6" fill="#f44b23" stroke="#ffe085" stroke-width="3"/>'))}
+      <path fill="#e93816" stroke="#ffbc55" stroke-width="4" d="M51 23H-11L-24 7 -11-8H41L54 1Z"/>
+      ${neon("M-31 9 -19 36 -26 65 -9 90M26 30 13 59 22 80","#ff3621",7)}`;
+    draw(ring(82,"#ff9a1c",10,"47 10 4 7")+ring(69,"#fff297",3,"3 8"),0,hit+265,
+      [["scale(.25) rotate(-195deg)",0],["scale(1) rotate(0deg)",1,.62],["scale(1.3) rotate(60deg)",0]]);
+    draw(at(0,0,fist,24),0,hit+234,[["translate(-42px,76px) scale(.3)",0],["translate(-17px,33px) scale(.62)",1,.48],
+      ["translate(0px,0px) scale(1.1)",1,.66],["translate(22px,-45px) scale(1.19)",0]]);
+    draw(light(88,"gold")+burst(9+level*3,"#ff6d1b"),hit,309,
+      [["scale(.3)",1],["scale(1.24)",0]],"ease-out");
+    draw(neon("M0 0 -19 33 -11 46 -44 98M-19 33 -54 46 -75 75M0 0 29 40 25 55 53 102","#ff2d11",7),
+      hit,400,[["scaleY(.1)",1],["scaleY(1)",1,.32],["scaleY(1.1)",0]]);
+  }
+
+  function gridlock() {
+    const link=`<rect x="-7" y="-15" width="14" height="30" rx="6" fill="#02112e80" stroke="#50dfff" stroke-width="5"/>
+      ${path("M0 9V24","#ebffff",4)}`;
+    const chain=repeat(7,i=>at(0,(i-3)*32,link));
+    for (const t of targets) {
+      const paint=t===primary?draw:stage(t);
+      for (const d of [-1,1]) {
+        paint(at(0,0,chain,d*41),t===primary?0:80,hit+248,
+          [[`translate(${-d*78}px,88px)`,0],["translate(0,0)",1,.44],["scale(.87)",1,.63],["scale(1.14)",0]]);
+      }
+      const lock=`${light(58+level*8,"ion")}${neon("M-21-8V-28A21 21 0 0 1 21-28V-8","#41cdff",10)}
+        <rect x="-36" y="-13" width="72" height="55" rx="6" fill="#07224a" stroke="#c4ffff" stroke-width="5"/>
+        <path d="M-5 16a11 11 0 1 1 10 0L9 31H-9Z" fill="#57f6ff"/>`;
+      paint(lock,hit-185,557,[["translateY(-52px) scale(1.45)",0],["translateY(0px) scale(.9)",1,.33],
+        ["scale(1)",1,.61],["scale(.8)",0]]);
+    }
+  }
+
+  function dataTap() {
+    const heart=`<path d="M0 48C-105-24-33-81 0-37C33-81 105-24 0 48Z" fill="#b00437" stroke="#ffabbc" stroke-width="5"/>
+      <path d="M-45-17 -22-39 0-23 22-39 45-17 0-8Z" fill="#ff446b"/>
+      <path d="M-22-39 0 45 22-39M-44-17 0-8 44-17" stroke="#ffa7aa" stroke-width="2"/>`;
+    draw(repeat(4,i=>at(0,0,neon("M-22-92V-57L0-35V0","#ff1648",7),i*90)),
+      0,hit+100,[["scale(1.45)",0],["scale(.9)",1,.35],["scale(.3)",0]]);
+    draw(light(82,"plasma")+heart,0,hit+80,
+      [["scale(.24)",0],["scale(1.07)",1,.4],["scale(.77)",1,.55],["scale(1)",1,.69],["scale(.06)",0]]);
+    if (!others.length) return; // Core already at full health.
+    const cable=stage(primary,others[0]);
+    cable(path("M0 0H100","#3d002b",13)+neon("M0 0H100","#ff2558",6),
+      120,hit,[["scaleX(0)",0],["scaleX(1)",1,.44],["scaleY(.1)",0]]);
+    cable(repeat(level,i=>at(-5*i,0,'<ellipse rx="3" ry="11" fill="#ff4c77" stroke="white" stroke-width="1.5"/>')),
+      hit-300,300,[["translateX(0px)",0],["translateX(20px)",1,.2],["translateX(100px)",1]]);
+    const heal=stage(others[0]);
+    heal(light(109,"jade")+neon("M-91 0H-39L-24-20 -13 22 2-54 18 41 34 0H91","#16ff95",9),
+      hit,488,[["scale(.3)",1],["scale(1.1)",1,.26],["scale(.89)",.96,.49],["scale(1.35)",0]]);
+  }
+
+  function chainBoost() {
+    const chip=`${light(83,"toxic")}<rect x="-40" y="-40" width="80" height="80" rx="7"
+      fill="#122a2a" stroke="#e1ff87" stroke-width="5"/>
+      ${repeat(4,i=>at(0,0,path("M-21-41V-54M-7-41V-54M7-41V-54M21-41V-54","#b8ff1d",6),i*90))}
+      ${path("M-25 21V4L0-22 25 4V21L0-4Z","#c6ff27",6)}`;
+    for (const t of targets) {
+      const paint=t===primary?draw:stage(t);
+      if (t!==primary) {
+        const link=stage(primary,t);
+        link(neon("M0 0H28L41-22H59L72 0H100M0 0H28L41 22H59L72 0H100","#87e500",7),
+          145,hit,[["scaleX(0)",0],["scaleX(1)",1,.5],["scaleY(.05)",0]]);
+      }
+      const start=t===primary?0:242;
+      paint(chip,start,hit-start+229,[["translateY(62px) scale(.32)",0],["translateY(0px) scale(1)",1,.52],["translateY(-26px) scale(.9)",0]]);
+      paint(repeat(level,i=>at(0,i*25,neon("M-37 4 0-19 37 4","#91ed12",12))),hit-76,485,
+        [["translateY(28px)",0],["translateY(-31px)",1,.34],["translateY(-121px)",0]]);
+    }
+  }
+
+  function detonate() {
+    // The sacrificed unit is the ignition point, even with an empty opposing lane.
+    draw(ring(78,"#ff4417",10,"29 8")+burst(12,"#ff7323"),0,hit-142,
+      [["rotate(0deg) scale(1.24)",0],["rotate(30deg) scale(1)",1,.31],["rotate(90deg) scale(.08)",1]],"ease-in");
+    draw(light(110,"plasma")+scale(1,.22,light(138,"gold"))+star,118,hit,
+      [["scale(.2)",0],["scale(.61)",1,.5],["scale(1.14)",1,.7],["scale(.74)",0]]);
+    for (const t of others) {
+      const shock=stage(primary,t);
+      shock(path("M0 0H100","#fe270e66",29)+neon("M0 0H100","#ff781c",12),
+        hit-158,316,[["scaleX(.01)",1],["scaleX(1)",1,.5],["scaleY(.01)",0]]);
+    }
+    for (const t of targets) {
+      const paint=t===primary?draw:stage(t);
+      const size=t===primary?1.14:.88;
+      paint(scale(size,size,light(121,"plasma")+burst(11+level*3,"#ffc835")+star),hit,380,
+        [["scale(.1)",1],["scale(.9)",1,.3],["scale(1.22)",0]],"ease-out");
+      paint(scale(size,size*.51,ring(80,"#ff842c",10)+ring(74,"#fffab6",4)),hit,425,
+        [["scale(.2)",1],["scale(1.59)",0]],"ease-out");
+    }
+    draw(repeat(9,i=>at(0,0,'<path d="M-7-87 4-99 9-81 -3-72Z" fill="#3d0d25" stroke="#ff8c29" stroke-width="3"/>',40*i)),
+      hit,486,[["scale(.18)",1],["translateY(-19px) scale(1.13)",1,.46],["translateY(54px) scale(1.48)",0]]);
+  }
+
+  function recompile() {
+    const cube=`<path d="M0-52 45-26V26L0 52 -45 26V-26Z" fill="#5820c5" stroke="#edd3ff" stroke-width="4"/>
+      <path d="M0-52 45-26 0 0 -45-26Z" fill="#efbaff"/><path d="M45-26V26L0 52V0Z" fill="#a069ff"/>
+      ${path("M-45-26 0 0 45-26M0 0V52M-45 0 0 26 45 0M-22 39V-13L23-39M22 39V-13L-23-39","#faf0ff",2.5)}`;
+    const count=level+3;
+    draw(repeat(count,i=>at(0,0,at(0,-91,scale(.39,.39,cube),-360*i/count),360*i/count)),0,hit,
+      [["rotate(-90deg) scale(1.27)",0],["rotate(-46deg) scale(1)",1,.47],["rotate(0deg) scale(.15)",1]],"ease-in");
+    draw(scale(1,.17,light(138,"void"))+neon("M-92 0H92","#964dff",7),130,hit,
+      [["translateY(95px)",0],["translateY(52px)",1,.24],["translateY(-52px)",1,.78],["translateY(-102px)",0]]);
+    draw(light(112,"void")+cube,hit-106,465,
+      [["scale(.12)",0],["scale(1.1)",1,.28],["scale(.9)",1,.56],["scale(1.24)",0]]);
+    // A max-level unit still gets the health bonus, but cannot evolve again.
+    if (primary.promote) draw(neon("M-38-9 0-31 38-9M-38 12 0-10 38 12","#c36aff",10),hit,452,
+      [["translateY(-28px)",0],["translateY(-73px)",1,.37],["translateY(-126px)",0]]);
+  }
+
+  switch (skill) {
+    case "enemy": return arcSurge();
+    case "blast": return skyfall();
+    case "ally": return hardlight();
+    case "debuff": return corrupt();
+    case "overdrive": return overdrive();
+    case "lock": return gridlock();
+    case "drain": return dataTap();
+    case "chain": return chainBoost();
+    case "detonate": return detonate();
+    case "upgrade": return recompile();
+  }
+}
+
+</script>
+<script>
+"use strict";
+
+// Pick participants from the public board before the spell resolves.
+// Mixed decks get the same effects as the corresponding starter.
 const SpellFX=(()=>{
   const R=typeof module==="undefined" ? Riftwire : require("./game.js");
-  const impact={boop:420,biscuits:520,toot:390};
+  const impact={boop:420,biscuits:520,toot:390,focus:520,mesh:490,blackout:510};
+  // Several Rogue Agent exploits share these skills, but have different art and triggers.
+  const vexImpact={"Arc Surge":410,Skyfall:500,Hardlight:480,Corrupt:430,
+    Overdrive:450,Gridlock:460,"Data Tap":520,"Chain Boost":490,Detonate:540,Recompile:510};
   function plan(card,side,lane,players) {
-    const {skill,target}=R.info(card);
-    if (!Object.hasOwn(impact,skill)) return null;
+    const {name,skill,target,swarm}=R.info(card);
+    const vex=Object.hasOwn(vexImpact,name);
+    if (!vex && !Object.hasOwn(impact,skill)) return null;
     const owner=target==="ally" ? side : 1-side;
     const targets=[{side:owner,lane,role:skill}];
-    if (skill==="toot") {
+    if (vex) {
+      if (skill==="detonate") {
+        if (players[1-side].board[lane]) targets.push({side:1-side,lane,role:"foe"});
+        targets.push({side:1-side,lane:R.LANES,role:"core"});
+      } else if (skill==="drain" && players[side].hp<R.MAX_HP) {
+        targets.push({side,lane:R.LANES,role:"heal"});
+      } else if (skill==="upgrade") {
+        targets[0].promote=players[side].board[lane]?.level<R.LEVELS;
+      } else if (["blast","chain","lock"].includes(skill)) {
+        for (const l of [lane-1,lane+1]) {
+          const unit=players[owner].board[l];
+          if (unit && (skill!=="lock" || unit.atk)) targets.push({side:owner,lane:l,role:"flank"});
+        }
+      }
+    } else if (skill==="blackout") {
+      const linked=R.swarmSize(players[side])>=3;
+      targets[0].linked=linked;
+      if (linked) players[owner].board.forEach((unit,l)=>{
+        if (unit && l!==lane) targets.push({side:owner,lane:l,role:"outage"});
+      });
+    } else if (skill==="focus" || skill==="mesh") {
+      players[side].board.forEach((unit,l)=>{
+        if (!R.isSwarm(unit)) return;
+        if (owner===side && l===lane) targets[0].boost=true;
+        else targets.push({side,lane:l,role:skill==="focus"?"emitter":"boost"});
+      });
+    } else if (skill==="toot") {
       for (const l of [lane-1,lane+1]) {
         if (players[owner].board[l]?.atk) targets.push({side:owner,lane:l,role:"downwind",dir:Math.sign(l-lane)});
       }
@@ -6328,50 +7634,13 @@ const SpellFX=(()=>{
         targets.push({side,lane:l,role:skill==="boop"?"rally":"snack"});
       });
     }
-    return {skill,level:card.level,hit:impact[skill],targets};
+    return {skill,level:card.level,hit:vex?vexImpact[name]:impact[skill],targets,swarm,vex};
   }
 
   function play(layer,aim,cast) {
     const {skill,level,hit,targets}=cast;
     const {at,light,ring,repeat,star}=cardLayers("pug");
-    const ns="http://www.w3.org/2000/svg";
-    const group=document.createElement("div");
-    group.className="spell-fx";
-    group.dataset.spell=skill;
-    group.setAttribute("aria-hidden","true");
-    const anchors=[], animations=[];
-    // Draw each effect in lane-width coordinates. Animate the individual
-    // layers with transforms and opacity, including on touch screens.
-    function stage(target) {
-      const svg=document.createElementNS(ns,"svg");
-      svg.setAttribute("viewBox","-100 -100 200 200");
-      svg.setAttribute("fill","none");
-      svg.dataset.role=target.role;
-      group.append(svg);
-      anchors.push({target,svg});
-      return (markup,delay,duration,frames,easing="linear")=>{
-        const el=document.createElementNS(ns,"g");
-        el.innerHTML=markup;
-        svg.append(el);
-        animations.push(el.animate(frames.map(([transform,opacity,offset])=>
-          ({transform,opacity,offset})),{duration,delay,easing}));
-      };
-    }
-    // Hints, scrolling and the impact render can move or replace a target.
-    function position() {
-      for (const anchor of anchors) {
-        const {side,lane}=anchor.target;
-        if (!anchor.el?.isConnected) anchor.el=aim(side,lane);
-        const r=anchor.el.getBoundingClientRect();
-        const size=r.width*1.08;
-        const style=`left:${r.left+(r.width-size)/2}px;top:${r.top+(r.height-size)/2}px;width:${size}px;height:${size}px`;
-        if (anchor.style!==style) {
-          anchor.style=style;
-          anchor.svg.style.cssText=style;
-        }
-      }
-      if (group.isConnected) requestAnimationFrame(position);
-    }
+    const {stage,run}=effectStage(layer,aim,"spell",cast);
     const paw='<use href="#paw" x="-21" y="-21" width="42" height="42"/>';
     const rays=(count,color,length)=>repeat(count,i=>at(0,0,
       `<path d="M-3 -31 L0 -${length-i%3*13} 3 -31Z" fill="${i%2?color:"#fffde9"}"/>`,360*i/count));
@@ -6467,7 +7736,9 @@ const SpellFX=(()=>{
       draw('<path fill="#caff40" stroke="#20390c" stroke-width="3" d="M-32-24L0-9 32-24V-8L0 8 -32-8ZM-32 1L0 16 32 1V17L0 33 -32 17Z"/>',
         hit+40,500,[["translateY(-15px)",0],["translateY(43px)",1,.32],["translateY(97px)",0]]);
     }
-    for(const target of targets) {
+    if (cast.vex) vexSpell(cast,stage);
+    else if (cast.swarm) chorusSpell(cast,stage);
+    else for(const target of targets) {
       const draw=stage(target);
       switch(target.role) {
         case "boop": boop(draw); break;
@@ -6478,9 +7749,7 @@ const SpellFX=(()=>{
         case "downwind": weaken(draw,target.dir); break;
       }
     }
-    layer.append(group);
-    position();
-    Promise.allSettled(animations.map(a=>a.finished)).then(()=>group.remove());
+    run();
     return hit;
   }
   return {plan,play};
@@ -6640,7 +7909,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     dest.animate([{transform:`translateX(${dx}px)`,zIndex:2},{transform:"translateX(0)",zIndex:2}],
       {duration:300,easing:"ease-out"});
   }
-  function changes(players,{before,health},playedSide,playedLane) {
+  function changes(players,{before,health,arrived},playedSide,playedLane) {
     if (!enabled()) return;
     // Keep damage and recovery separate even when the net change is zero.
     // Group consecutive changes of the same sign on each target.
@@ -6668,6 +7937,10 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
       collect(i,Riftwire.LANES,p.hp-prev.hp);
       prev.board.forEach((u,l)=>{
         const next=p.board[l];
+        if (arrived && i===playedSide && l===playedLane) {
+          collect(i,l,next.hp-arrived.hp,next.atk-arrived.atk);
+          return;
+        }
         if (next && (!u || (i===playedSide && l===playedLane))) {
           arrive(i,l,i ? aim(1,Riftwire.LANES) : null);
           return;
@@ -6690,6 +7963,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     const controller=new AbortController();
     combat=controller;
     function onHit(strike) {
+      for (const effect of UnitFX.contact(before,strike)) unitEffect(effect);
       for (const {side,lane,unit,hp,atk} of replayStrike(before,strike)) {
         showStats(side,lane,unit);
         floatNumber(side,lane,side===strike.side ? strike : strike.target,hp,atk,true);
@@ -6940,27 +8214,46 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     const source=cell(1,from), target=mark(side,lane,color);
     present([card],"ACTIVATES","LANE "+(lane+1),label,color);
     source.classList.add("moving");
-    return ()=>beam(source,target,color);
+    return ()=>unitEffect(UnitFX.activation(card,1,from,lane)) || beam(source,target,color);
+  }
+  function unitEffect(effect) {
+    if (!effect || !enabled()) return 0;
+    const {stage,run}=effectStage(layer,aim,"unit",effect);
+    UnitFX.draw(effect,stage);
+    run();
+    return effect.hit;
+  }
+  function triggers(events,old,players,inBattle=false) {
+    if (!enabled()) return 0;
+    let delay=0;
+    for (const effect of UnitFX.triggers(events,old,players,inBattle)) {
+      delay=Math.max(delay,unitEffect(effect));
+    }
+    return delay;
   }
   function spell(card,side,lane,players) {
     if (!enabled()) return 0;
     const cast=SpellFX.plan(card,side,lane,players);
     return cast ? SpellFX.play(layer,aim,cast) : 0;
   }
-  function revealSpell(card,info,side,lane,label) {
+  function revealSpell(card,info,side,lane,label,players) {
     const color=side && info.skill!=="detonate" ? "#66ffbf" : "var(--pink)";
     const target=mark(side,lane,color);
-    if (info.skill==="detonate") {
-      mark(0,Riftwire.LANES,color,true);
-      if (cell(0,lane).classList.contains("occupied")) mark(0,lane,color,true);
-    } else if (["blast","chain","lock"].includes(info.skill)) {
+    const plan=SpellFX.plan(card,1,lane,players);
+    if (plan) {
+      for (const t of plan.targets.slice(1)) mark(t.side,t.lane,t.side?"#66ffbf":"var(--pink)",true);
+    } else if (info.skill==="lock") {
+      // Zero Hour still uses the generic beam.
       for (const l of [lane-1,lane+1]) {
         if (cell(side,l)?.classList.contains("occupied")) mark(side,l,color,true);
       }
     }
     const face=present([card],"CASTS",lane===Riftwire.LANES?"TARGET":"LANE "+(lane+1),label,color);
     face.dataset.target=lane===Riftwire.LANES ? label : "Lane "+(lane+1)+" · "+label;
-    return ()=>beam(face,target,color);
+    return ()=>{
+      if (plan && enabled()) return SpellFX.play(layer,aim,plan);
+      beam(face,target,color);
+    };
   }
   function fadeCasts() {
     if (!enabled() || cast.hidden) return false;
@@ -6985,8 +8278,90 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     for (const el of hand.children) el.style.visibility="";
   }
   return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,setPrompt,
-    spell,revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
+    spell,unitEffect,triggers,revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
+
+</script>
+<script>
+"use strict";
+
+// The deal already picked the starter. Begin edge-on, toss the coin in an
+// arc, then settle on the front (you) or the reverse (VEX-9).
+function coinFrames(first) {
+  const angle=4*360+first*180;
+  const pose=(y,tilt,turn)=>`translateY(${y}%) rotateZ(${tilt}deg) rotateX(${turn}deg)`;
+  return [
+    {transform:pose(24,-16,-90),offset:0,easing:"cubic-bezier(.27,.41,.61,.91)"},
+    {transform:pose(-24,9,angle*.58),offset:.46,easing:"cubic-bezier(.29,.12,.69,.91)"},
+    {transform:pose(6,-3,angle+13),offset:.86,easing:"ease-out"},
+    {transform:pose(-2,1,angle-5),offset:.94},
+    {transform:pose(0,0,angle)}
+  ];
+}
+
+function createOpening(root,beep) {
+  const coin=root.querySelector(".toss-coin");
+  const title=root.querySelector(".toss-message strong");
+  const detail=root.querySelector(".toss-message span");
+  const skip=root.querySelector("#toss-skip");
+  const body=root.ownerDocument.body;
+  let finish;
+  function reset() {
+    finish?.();
+  }
+  function show(first,portraits,hp,animate,quick) {
+    reset();
+    return new Promise(resolve=>{
+      let flip,timeout;
+      function stopFlip() {
+        if (!flip) return;
+        flip.onfinish=null;
+        flip.cancel();
+        flip=null;
+      }
+      finish=()=>{
+        clearTimeout(timeout);
+        stopFlip();
+        skip.onclick=null;
+        root.hidden=true;
+        body.classList.remove("tossing");
+        finish=null;
+        resolve();
+      };
+      function reveal() {
+        stopFlip();
+        coin.style.transform=`rotateX(${first*180}deg)`;
+        root.dataset.winner=first?"vex":"human";
+        title.textContent=first?"VEX-9 goes first":"You go first";
+        detail.textContent=hp+" HP · 1 opening play";
+        skip.textContent="Continue";
+        skip.onclick=finish;
+        beep(first?310:510,.32,first?610:1020);
+        const hold=quick?1800:3500;
+        root.style.setProperty("--hold",hold+"ms");
+        timeout=setTimeout(finish,hold);
+      }
+      root.querySelectorAll(".coin-face").forEach((face,i)=>face.innerHTML=portraits[i]);
+      delete root.dataset.winner;
+      coin.style.transform="";
+      root.hidden=false;
+      body.classList.add("tossing");
+      if (animate) {
+        title.textContent="Who goes first?";
+        detail.textContent="The starting player is chosen at random.";
+        skip.textContent="Skip toss";
+        skip.onclick=reveal;
+        flip=coin.animate(coinFrames(first),{duration:1550,fill:"both"});
+        flip.onfinish=reveal;
+        beep(325,.28,870);
+      } else reveal();
+      skip.focus({preventScroll:true});
+    });
+  }
+  return {show,reset};
+}
+
+if (typeof module!=="undefined") module.exports=createOpening;
 
 </script>
 <script>
@@ -7468,9 +8843,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     // A later heal can restore the exact pre-battle markup.
     painted.delete(slot);
   }
-  function drawSlots(side,fallen) {
+  function drawSlots(side,fallen,board) {
     const row=$(side?"#foe":"#home");
-    game.players[side].board.forEach((card,lane)=>{
+    board.forEach((card,lane)=>{
       // Keep defeated units on the display only, until their damage is readable.
       card??=fallen?.find(e=>e.side===side && e.lane===lane)?.defeated;
       let slot=row.children[lane];
@@ -7600,11 +8975,11 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (hint?.action.type==="discard" && levelOnly) $('#prompt [data-action="level"]').classList.add("suggested");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
-  function drawBoard(fallen) {
+  function drawBoard(fallen,display=game.players) {
     hideUnitPreview();
-    $("#profiles").innerHTML = profile(game.players[1],1)+profile(player(),0);
-    drawSlots(1,fallen);
-    drawSlots(0,fallen);
+    $("#profiles").innerHTML = profile(display[1],1)+profile(display[0],0);
+    drawSlots(1,fallen,display[1].board);
+    drawSlots(0,fallen,display[0].board);
     if (selection()) updateTargets();
   }
   function syncArt() {
@@ -7644,17 +9019,17 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (game.active) return "VEX-9";
     return resolvingEffect ? "EFFECT" : "IN BATTLE";
   }
-  function render(resolvingEffect=false,fallen) {
+  function render(resolvingEffect=false,fallen,display=game.players) {
     clearHint();
     const p = player();
     document.body.classList.toggle("snort",theme==="pug");
     document.body.classList.toggle("chorus",theme==="swarm");
     document.body.classList.toggle("rogue",theme==="rogue");
-    $("#home").classList.toggle("linked",R.swarmSize(p)>=3);
+    $("#home").classList.toggle("linked",R.swarmSize(display[0])>=3);
     $('nav [data-action="builder"]').disabled=busy;
     $("#tutorial").disabled=busy;
     paint($("#turn"),`TURN <strong>${String(game.turn).padStart(2,"0")}</strong>`);
-    drawBoard(fallen);
+    drawBoard(fallen,display);
     $("#actions").classList.toggle("busy",busy);
     const plays=game.players[game.active].plays, budget=game.turn===1 ? 1 : R.PLAYS;
     $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
@@ -7706,6 +9081,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
   const castFace=card=>cardFace(card,{fullText:true,deferArt:!loopsEnabled()});
   const motion=battleMotion({cell,cardFace:castFace,enabled:movingEffects,mobile,syncArt,showStats});
+  const opening=createOpening($("#opening"),beep);
   reduced.addEventListener("change",()=>{
     motion.reset();
     syncArt();
@@ -7724,6 +9100,23 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   }
   function snapshot() {
     return {before:game.players.map(R.boardSnapshot),health:[]};
+  }
+  // Land the new unit first. Keep the other lanes and core at their old
+  // values until its deployment effect reaches them.
+  function arrival(side,lane,card,old) {
+    if (!movingEffects()) return 0;
+    const effect=UnitFX.deployment(card,side,lane,old.before,game.players);
+    if (!effect) return 0;
+    busy=true;
+    motion.departures(game.players,side,lane);
+    const display=old.before.map((p,i)=>({...p,turn:game.players[i].turn,board:p.board.slice()}));
+    const {atk,hp,name,text}=R.info(card);
+    old.arrived={...game.players[side].board[lane],atk,hp};
+    display[side].board[lane]=old.arrived;
+    render(true,null,display);
+    message(name+" · "+text);
+    motion.arrive(side,lane,side ? motion.aim(side,R.LANES) : null);
+    return motion.unitEffect(effect);
   }
   function deploy(side,lane,card,old) {
     const c=R.info(card);
@@ -7785,12 +9178,13 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       await wait(2100+450*(group.length-1));
     }
   }
-  function renderEffect(old,replaceLane) {
+  function renderEffect(old,effects,replaceLane) {
     const side=game.active;
     const fallen=movingEffects() ? old.health.filter(e=>e.defeated) : [];
-    if (replaceLane!==undefined) motion.departures(game.players,side,replaceLane);
+    if (replaceLane!==undefined && !old.arrived) motion.departures(game.players,side,replaceLane);
     if (fallen.length) busy=true;
     render(busy && !side,fallen);
+    motion.triggers(effects,old,game.players);
     if (!fallen.length) return;
     // All victims of the same effect recoil and leave together. The match
     // has already resolved, so quitting here must not touch the next board.
@@ -7833,10 +9227,18 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     const effects=[];
     if (!R.play(game,0,index,lane,effects,old.health)) return render();
     const sources=enemySources(effects);
-    busy=sources.length>0;
     if (!cast) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
     selected=-1;
-    const deaths=renderEffect(old,c.attack ? lane : undefined);
+    const delay=c.attack && arrival(0,lane,card,old);
+    if (delay) {
+      const token=generation;
+      settle?.();
+      settle=null;
+      await wait(delay);
+      if (token!==generation) return;
+    }
+    busy=sources.length>0;
+    const deaths=renderEffect(old,effects,c.attack ? lane : undefined);
     settle?.();
     deploy(0,lane,card,old);
     const {quip,swarm,rogue}=c;
@@ -7871,12 +9273,11 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     message(ability ? c.name+" activates → "+target : "Vex-9 casts "+c.name+" → "+target);
     if (fast) return;
     const fire=ability ? motion.revealAbility(source,action.from,side,lane,name)
-                       : motion.revealSpell(source,c,side,lane,name);
+                       : motion.revealSpell(source,c,side,lane,name,game.players);
     await wait(1250);
     if (token!==generation || fast) return;
-    const cast=!ability && motion.spell(source,1,lane,game.players);
-    if (cast) return wait(cast);
-    fire();
+    const impact=fire();
+    if (impact) return wait(impact);
     beep(380,.18,910,"sine");
     await wait(210);
   }
@@ -7895,7 +9296,12 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
         const old=snapshot(), effects=[];
         R.applyAction(game,action,effects,old.health);
         const played=action.type==="play" ? R.info(action.card) : null;
-        const deaths=renderEffect(old,played?.attack ? action.lane : undefined);
+        const delay=played?.attack && arrival(1,action.lane,action.card,old);
+        if (delay) {
+          await wait(delay);
+          if (token!==generation) return;
+        }
+        const deaths=renderEffect(old,effects,played?.attack ? action.lane : undefined);
         if (action.type==="activate") {
           showAbility(1,action.from,old);
         } else if (action.type==="discard") {
@@ -7963,6 +9369,11 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (animated) await motion.fight(old.before,impacts,game.active,beep);
     else await wait(180);
     if (token!==generation) return;
+    const delay=motion.triggers(effects,old,game.players,true);
+    if (delay) {
+      await wait(delay);
+      if (token!==generation) return;
+    }
     motion.departures(game.players);
     render();
     motion.changes(game.players,old);
@@ -8123,6 +9534,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   function switchScreen(match,session=null) {
     generation++;
     clearTimeout(timer);
+    opening.reset();
     motion.reset();
     hideUnitPreview();
     clearHint();
@@ -8246,6 +9658,14 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     forgetMatch();
     switchScreen(R.deal(setup.deck,setup.difficulty));
     const token=generation;
+    busy=true;
+    $("#match").hidden=true;
+    const first=game.active;
+    const portraits=[theme ? leader(themeDecks[theme]) : art(0),art(1)];
+    await opening.show(first,portraits,game.players[first].hp,movingEffects(),fast);
+    if (token!==generation) return;
+    game.log.push({turn:game.turn,side:2,msg:(first?"VEX-9":"You")+" won the coin toss and went first."});
+    $("#match").hidden=false;
     busy=game.active===1;
     render(); motion.deal(); beep(300,.3,850);
     if (busy) await vexTurn(token);
@@ -8412,7 +9832,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     beep(420,.22,830);
     save();
   }
-  function target(el) {
+  async function target(el) {
     if (busy) return;
     const side=Number(el.dataset.side), lane=Number(el.dataset.lane);
     const u=game.players[side].board[lane];
@@ -8423,12 +9843,25 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (activating>=0) {
       const from=activating;
       if (!side && from===lane) return select(-1);
+      if (!el.classList.contains("target")) return message("Choose a highlighted target");
       const old=snapshot(), effects=[];
-      if (!el.classList.contains("target") || !R.activate(game,0,from,lane,effects,old.health)) return message("Choose a highlighted target");
+      const delay=motion.unitEffect(UnitFX.activation(old.before[0].board[from],0,from,lane));
+      if (delay) {
+        const token=generation;
+        busy=true;
+        activating=-1;
+        render(true);
+        const c=R.info(old.before[0].board[from]);
+        message(c.name+" · "+c.activation);
+        await wait(delay);
+        if (token!==generation) return;
+        busy=false;
+      }
+      if (!R.activate(game,0,from,lane,effects,old.health)) return render();
       const sources=enemySources(effects);
       busy=sources.length>0;
       activating=-1;
-      const deaths=renderEffect(old);
+      const deaths=renderEffect(old,effects);
       showAbility(0,from,old);
       finishPlay(sources,deaths);
       return;
