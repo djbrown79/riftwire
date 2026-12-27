@@ -2564,16 +2564,22 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match #hand.spent:not(.dimmed){opacity:.82}
 #hand.spent .card{filter:none}
 
-/* Enemy plays take over the same space as the hand and the reader. */
-#match:has(#cast:not([hidden])) .prompt,#match .tray:has(#cast:not([hidden])) :is(.stack,#hand-label){visibility:hidden}
-#match #cast:not([hidden]){display:grid;inset:auto 0 0;grid-template-columns:1fr 1fr;gap:8px;
-  padding:6px 0;align-content:end;background:linear-gradient(transparent,#080f21 12% 97%,transparent)}
+/* Center the preview across both the reader and hand rows. Keep the
+   dimmed hand at its usual position underneath the preview. */
+#match:has(#cast:not([hidden])) .prompt{display:none}
+#match .tray:has(#cast:not([hidden])){grid-row:2/-1;align-content:end}
+#match .tray:has(#cast:not([hidden])) :is(.stack,#hand-label){visibility:hidden}
+#match #cast:not([hidden]){display:grid;inset:0;container-type:size;grid-template-columns:1fr 1fr;gap:8px;
+  padding:6px 0;align-content:center;background:linear-gradient(transparent,#080f21 12% 97%,transparent)}
 #match #cast .cast-cards{grid-column:1/-1;grid-row:1;gap:6px;justify-self:center;align-items:end}
 #cast .cast-source,#cast .cast-dest{width:auto;font-size:16px;overflow-wrap:anywhere}
 #cast small{font-size:13px;line-height:1.1}
 #cast .cast-source:before,#cast .cast-dest:after{display:none}
 #match #cast .card{width:min(45vw,190px);height:auto;min-height:190px;padding-bottom:30px}
 #match #cast .card-art{height:auto;padding-top:min(10dvh,90px)}
+/* Reserve the tallest rules and target labels before growing the artwork. */
+#match #cast .card:last-child .card-art{display:flex;flex-direction:column;justify-content:end;flex-grow:1;
+  padding-top:clamp(26px,100cqh - 224px,min(30vw,125px))}
 #match #cast .trait{display:block;position:static;font-size:14px;padding:3px;clip-path:none}
 #match #cast .name{font-size:17px;margin:4px 7px;white-space:normal}
 #match #cast .text{font-size:15px;line-height:1.13;margin:0 7px;color:white}
@@ -2662,6 +2668,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   #match .arena{grid-row:1/-1;gap:7px}
   #match .prompt{grid-area:1/2}
   #match .tray{grid-area:2/2}
+  #match .tray:has(#cast:not([hidden])){grid-row:1/-1}
   #match .profile-name{font-size:14px}
   #match .profile .stat{font-size:19px}
   #match .rank{font-size:11px}
