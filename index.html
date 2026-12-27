@@ -2110,24 +2110,32 @@ nav [data-action="quit"]:hover{color:white}
 .deck-tile[aria-pressed=true] b:before{content:"✓";position:absolute;bottom:calc(100% + .5em);display:grid;place-items:center;
   color:#021722;background:var(--cyan);font:700 .8em/1 var(--hud);width:1.45em;height:1.45em;border-radius:50%}
 .deck-tile:focus-visible:after{border:3px dashed white}
-.match-panel{background:#0b1325f5;border:1px solid #35445d;box-shadow:0 1em 3em #0004}
+.match-panel{min-width:0;background:#0b1325f5;border:1px solid #35445d;box-shadow:0 1em 3em #0004}
 .rival{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
-  height:6.5em;padding:0 1.35em;border-bottom:1px solid #90435b;background:#230f23}
+  height:5.2em;padding:0 1.35em;border-bottom:1px solid #90435b;background:#230f23}
 .rival .art{width:68%;left:auto;right:0;top:50%;transform:translateY(-50%);
   mask-image:linear-gradient(90deg,transparent,#000 48%)}
 .rival:before{content:"";position:absolute;inset:0;z-index:-1;
   background:repeating-linear-gradient(transparent 0 3px,#15081d40 3px 4px)}
-.rival span,.match-options h2{display:block;margin:0;color:#9cacc5;font:700 .82em var(--hud);
+.rival span,.match-options h2,.opponent-choice span{display:block;margin:0;color:#9cacc5;font:700 .82em var(--hud);
   letter-spacing:.13em;text-transform:uppercase}
 .rival span{color:#ff7890}
 .rival strong{font:900 2em Orbitron,sans-serif}
-.match-options{padding:1.2em 1.35em 1.35em}
+.match-options{min-width:0;padding:1em 1.35em 1.2em}
+.opponent-choice{position:relative;display:block;min-width:0;margin-bottom:1em}
+.opponent-choice span{color:#ff92a8}
+#opponent-deck{appearance:none;width:100%;margin-top:.4em;min-height:max(2.5em,44px);
+  background:#21192b;border:1px solid #91435e;color:var(--white);border-radius:0;
+  padding:.45em 2.1em .45em .75em;font:700 1.06em var(--hud);text-overflow:ellipsis}
+#opponent-deck:hover{border-color:#ff7890}
+.opponent-choice:after{content:"";position:absolute;right:1em;bottom:max(1.15em,20px);
+  width:.52em;height:.52em;border:solid #ff7890;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 #difficulty{display:grid;grid-template-columns:1fr 1.3fr 1.15fr;margin:.6em 0;gap:.35em}
 #difficulty button{font:700 .94em var(--hud);color:#c8d5ee;background:#141e33;border:1px solid #3a4862;padding:.65em 0}
 #difficulty button:hover{border-color:var(--cyan)}
 #difficulty [aria-pressed=true]{background:#10323f;border-color:var(--cyan);color:var(--cyan)}
 .match-options p{font-size:.96em;line-height:1.3;color:#bfcae0;margin:.36em 0;min-height:2.6em}
-#deck-summary{border-top:1px solid #314057;margin:1em 0 1.3em;padding-top:1em}
+#deck-summary{border-top:1px solid #314057;margin:.8em 0 1em;padding-top:.8em}
 #deck-summary strong{display:block;font:700 1.42em/1.1 var(--hud);margin-top:.35em;overflow-wrap:anywhere}
 #deck-summary div{display:flex;align-items:center;gap:.45em;font-size:.88em;margin-top:.7em;color:#edeeff}
 #deck-summary svg{color:#87a6c5}
@@ -2147,7 +2155,7 @@ nav [data-action="quit"]:hover{color:white}
   .rival .art{width:100%;top:0;transform:none;mask-image:linear-gradient(black 55%,transparent)}
   .rival strong{font-size:1.5em}
   .match-options{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 1.2em;padding:1em}
-  #deck-summary{border:0;padding:0;margin:0;grid-area:1/2/4/3}
+  #deck-summary{border:0;padding:0;margin:0;grid-area:1/2/5/3}
   #intro .primary{grid-column:1/-1;margin-top:.8em}
 }
 @media(max-width:700px){
@@ -2165,6 +2173,7 @@ nav [data-action="quit"]:hover{color:white}
   .rival span{display:inline;margin-right:1em}
   .rival .art{width:47%;top:50%;transform:translateY(-50%);mask-image:linear-gradient(90deg,transparent,black 52%)}
   .match-options{display:block;padding:.8em 1em 1em}
+  .opponent-choice{margin-bottom:.65em}
   #deck-summary{margin-top:.7em;padding-top:.7em;border-top:1px solid #314057}
   #deck-summary strong{font-size:1.2em;margin:0}
   #deck-summary div,#deck-summary h2{display:none}
@@ -2423,11 +2432,25 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #controls #music[aria-pressed=true]:after{content:"Music on"}
 #controls [data-action=quit]{border-color:#8b4054}
 #controls #tutorial span,#controls [data-action=log] span,#controls [data-action=help] span{display:inline}
-#intro{font-size:16px;padding:12px 0 20px}
+#intro{font-size:16px;padding:12px 0 16px;max-width:calc(100% - 20px)}
 #intro .deck-tile b{font-size:clamp(14px,4vw,18px)}
+@media(max-width:700px),(orientation:landscape){
+  #intro .match-panel{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:.5em .8em;padding:.75em}
+  #intro .match-options{display:contents}
+  #intro .match-options>:not(.opponent-choice){grid-column:1/-1;margin:0;min-height:0}
+  #intro #deck-summary{grid-area:1/1/2/-1;border:0;border-bottom:1px solid #314057;padding:0 0 .55em}
+  #intro #deck-summary strong{margin:0}
+  #intro .opponent-choice{margin:0}
+  #intro .rival{align-self:stretch;align-items:end;justify-content:center;height:auto;width:100%;
+    padding:0 0 .25em;background:#290e21;border-bottom:2px solid #cf4969}
+  #intro .rival strong{font-size:1em;text-shadow:0 1px 3px #000}
+  #intro .rival span:not(.art){display:none}
+  #intro .rival .art{width:100%;top:40%;transform:translateY(-50%);mask-image:linear-gradient(black 40%,transparent 95%)}
+  #intro .match-options .primary{min-height:48px}
+}
 @media(max-width:700px) and (orientation:portrait){
   #intro #deck-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:none}
-  #intro .deck-tile{height:clamp(84px,13.2dvh,138px);min-height:0}
+  #intro .deck-tile{height:clamp(82px,calc(30dvh - 140px),138px);min-height:0}
   #intro .deck-tile .art{width:100%;top:40%;mask-image:none}
   #intro .deck-tile:before{background:linear-gradient(transparent 28%,#060b19 89%)}
   #intro .deck-tile b{position:absolute;inset:auto 5px 7px;margin:0;font-size:clamp(13px,3.65vw,17px)}
@@ -2716,19 +2739,15 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   #match #cast .card{width:23vw}
   #match #cast .card:only-child{width:min(34vw,208px)}
   #match #cast .spell:not(:last-child){width:10vw}
+  #intro{padding-block:6px}
   #intro .match-setup{grid-template-columns:1.15fr 1fr;gap:10px}
-  #intro .match-panel,#intro .match-options{display:block}
-  #intro .rival{height:45px;width:100%;padding:0 12px;align-items:center}
-  #intro .rival strong{font-size:18px}
-  #intro .rival span{display:none}
-  #intro .rival .art{width:40%;top:50%;transform:translateY(-50%);mask-image:linear-gradient(90deg,transparent,black)}
+  #intro .match-panel{row-gap:6px}
   #intro .intro-heading{margin:0 0 8px}
   #intro #intro-title{font-size:22px}
-  #intro .match-options{padding:10px}
-  #intro #deck-summary{margin-top:8px}
+  #intro #deck-summary{padding:0;border:0}
   #intro #deck-summary strong{font-size:17px}
-  #intro #deck-summary :is(h2,div){display:none}
-  #intro #deck-grid{grid-template-columns:1fr 1fr;gap:6px;max-height:80dvh}
+  #intro #deck-summary :is(h2,div,p){display:none}
+  #intro #deck-grid{grid-template-columns:1fr 1fr;gap:6px;max-height:calc(100dvh - 98px)}
   #intro .deck-tile{aspect-ratio:auto;min-height:66px}
   #intro .deck-tile .art{width:55%;top:50%;translate:0 -50%;mask-image:linear-gradient(90deg,black 55%,transparent)}
   #intro .deck-tile b{position:static;margin:0 3% 0 48%;display:block;font-size:15px}
@@ -2984,6 +3003,10 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
           <div><span>Opponent</span><strong>VEX-9</strong></div>
         </div>
         <div class="match-options">
+          <label class="opponent-choice">
+            <span>Opponent’s deck</span>
+            <select id="opponent-deck"></select>
+          </label>
           <h2 id="difficulty-title">Difficulty</h2>
           <div id="difficulty" role="group" aria-labelledby="difficulty-title"></div>
           <p id="opponent-tactics" aria-live="polite"></p>
@@ -4276,9 +4299,11 @@ const Riftwire = (() => {
   const cardData = typeof module==="undefined" ? RiftwireCards : require("./cards.js");
   const {catalog,decks,deckInfo,validDeck,reinforcement,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK}=cardData;
   const laneIndices=Array.from({length:LANES},(_,i)=>i);
-  const easyPugs = g => g.difficulty===0 && g.deck===PUG_DECK;
-  const standardPugs = g => g.difficulty===1 && g.deck===PUG_DECK;
-  const focusedPugs = g => g.difficulty===2 && g.deck===PUG_DECK;
+  // Matchup tuning and trained reply models assume Vex's original deck.
+  const classicMatchup = g => g.opponentDeck==null ? g.deck : undefined;
+  const easyPugs = g => g.difficulty===0 && classicMatchup(g)===PUG_DECK;
+  const standardPugs = g => g.difficulty===1 && classicMatchup(g)===PUG_DECK;
+  const focusedPugs = g => g.difficulty===2 && classicMatchup(g)===PUG_DECK;
   const isPug = u => Boolean(u && catalog[u.id].pug);
   const isSwarm = u => Boolean(u && catalog[u.id].swarm);
   const swarmSize = p => p.board.filter(isSwarm).length;
@@ -4344,18 +4369,22 @@ const Riftwire = (() => {
     players[first].plays=1;
     return {players,active:first,turn:1,combatDone:false,result:null};
   }
-  function deal(deck=0, difficulty=1, intro=false, random=Math.random) {
-    const source = deckInfo(deck);
+  function matchDeck(deck) {
+    const source=deckInfo(deck);
     if (!validDeck(source)) throw new RangeError("Invalid deck");
-    if (!Number.isInteger(deck)) deck = {name:source.name.trim(),ids:[...source.ids]};
-    const foe=vexDeck(random);
-    const players=[player(source.ids,intro,random),player(foe,intro,random)];
+    return Number.isInteger(deck) ? deck : {name:source.name.trim(),ids:[...source.ids]};
+  }
+  function deal(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=null) {
+    deck=matchDeck(deck);
+    if (opponentDeck!=null) opponentDeck=matchDeck(opponentDeck);
+    const foe=opponentDeck==null ? vexDeck(random) : deckInfo(opponentDeck).ids;
+    const players=[player(deckInfo(deck).ids,intro,random),player(foe,intro,random)];
     const first=intro || random()<.5 ? 1 : 0;
-    return {...opening(players,first),deck,difficulty,log:[]};
+    return {...opening(players,first),deck,opponentDeck,difficulty,log:[]};
   }
   // Simulations and the scripted lesson start at the first human decision.
-  function create(deck=0, difficulty=1, intro=false, random=Math.random) {
-    const g=deal(deck,difficulty,intro,random);
+  function create(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=null) {
+    const g=deal(deck,difficulty,intro,random,opponentDeck);
     if (g.active===0) return g;
     if (intro) play(g,1,0,1);
     else computerPlay(g,random);
@@ -4681,7 +4710,7 @@ const Riftwire = (() => {
     if (!targets(g,side,index).includes(lane)) return false;
     const p=g.players[side];
     const card=spend(p,index), c=info(card);
-    if (side===0 && g.difficulty===2) {
+    if (side===0 && g.difficulty===2 && g.opponentDeck==null) {
       const history=g.deck===PUG_DECK ? (g.pugPlays??=[]) :
         g.deck===ROGUE_DECK ? (g.roguePlays??=[]) :
         g.deck===SPIDER_DECK ? (g.spiderPlays??=[]) : null;
@@ -4846,7 +4875,7 @@ const Riftwire = (() => {
   function score(g,idx,lane) {
     const [enemy,cpu] = g.players, c = info(cpu.hand[idx]);
     const ally = cpu.board[lane], foe = enemy.board[lane];
-    const chorus = g.deck===SWARM_DECK && g.difficulty===1 && !c.swarm;
+    const chorus = classicMatchup(g)===SWARM_DECK && g.difficulty===1 && !c.swarm;
     function kill(u,n) {
       if (!u) return 0;
       if (n<u.hp) return n;
@@ -4854,7 +4883,7 @@ const Riftwire = (() => {
       // formation also makes immediate removal more valuable than a block.
       let value=u.hp+u.atk+3;
       // Removing an APT before the player responds denies its Exploit trigger.
-      if (g.deck===ROGUE_DECK && g.difficulty===1 && isApt(u)) value+=2;
+      if (classicMatchup(g)===ROGUE_DECK && g.difficulty===1 && isApt(u)) value+=2;
       if (chorus && catalog[u.id].skill==="reclaim") value+=3;
       if (chorus && swarmSize(enemy)>=3) value+=2;
       return value;
@@ -4951,7 +4980,7 @@ const Riftwire = (() => {
   });
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
-  function focusedMove(g,random) {
+  function focusedMove(g,random,weights) {
     const [player,cpu]=g.players;
     if (cpu.plays===1 && followUp.has(cpu.hand)) {
       const move=followUp.get(cpu.hand);
@@ -4964,17 +4993,19 @@ const Riftwire = (() => {
       {hp:player.hp,board:player.board,plays:PLAYS,hand:[],discard:[]},
       {hp:cpu.hp,board:cpu.board,plays:cpu.plays,hand:cpu.hand,discard:cpu.discard}
     ]};
-    const [, ,variation,pressure]=tuning[g.deck];
-    const [first,second]=g.deck===ROGUE_DECK ? planRogue(root,rankOf(player),g.roguePlays||[],true) :
-      g.deck===SPIDER_DECK ? planSpiders(root,rankOf(player),g.spiderPlays||[],true) :
-      g.deck===SWARM_DECK ? planChorus(root,true) :
-      g.deck===PUG_DECK ? planPugs(root,rankOf(player),g.pugPlays||[],true) :
+    const [, ,variation,pressure]=weights;
+    const matchup=classicMatchup(g);
+    const [first,second]=matchup===ROGUE_DECK ? planRogue(root,rankOf(player),g.roguePlays||[],true) :
+      matchup===SPIDER_DECK ? planSpiders(root,rankOf(player),g.spiderPlays||[],true) :
+      matchup===SWARM_DECK ? planChorus(root,true) :
+      matchup===PUG_DECK ? planPugs(root,rankOf(player),g.pugPlays||[],true) :
       planFormation(root,random,variation,pressure);
     if (first && cpu.plays===PLAYS) followUp.set(cpu.hand,second||null);
     return first||null;
   }
   // Score variation per starter, in deck order. Focused compares complete
   // plans, while Easy and Standard compare individual card placements.
+  const generalTuning=[32,7,0];
   const tuning=[
     [36,10.5,13],  // Street Circuit
     [35,9.5,9],    // Flashpoint
@@ -5003,9 +5034,9 @@ const Riftwire = (() => {
   function computerPlay(g,random=Math.random) {
     const cpu=g.players[1];
     if (g.active!==1 || g.result || !cpu.plays || !cpu.hand.length) return null;
-    const weights=Number.isInteger(g.deck) ? tuning[g.deck] : null;
+    const weights=g.opponentDeck!=null ? generalTuning : Number.isInteger(g.deck) ? tuning[g.deck] : null;
     if (g.difficulty===2 && weights) {
-      const move=focusedMove(g,random);
+      const move=focusedMove(g,random,weights);
       if (!move) return computerDiscard(g);
       play(g,1,move.index,move.lane);
       return move;
@@ -5060,7 +5091,8 @@ const Riftwire = (() => {
     const side=g.active, me=g.players[side], foe=g.players[1-side];
     function trial() {
       return {active:1,turn:g.turn,combatDone:g.combatDone,
-        difficulty:side===1?g.difficulty:2,deck:side===1?g.deck:undefined,
+        difficulty:side===1?g.difficulty:2,deck:side===1?classicMatchup(g):undefined,
+        opponentDeck:side===1?g.opponentDeck:null,
         pugPlays:g.pugPlays,roguePlays:g.roguePlays,players:[
           {...boardSnapshot(foe),turn:foe.turn,hand:[],discard:[],plays:0},
           {...boardSnapshot(me),turn:me.turn,hand:me.hand.slice(),discard:me.discard.slice(),plays:me.plays}
@@ -5149,7 +5181,7 @@ const MatchAdvisor=(()=>{
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
   function copy(g) {
     const [p,v]=g.players;
-    return {active:0,turn:g.turn,combatDone:g.combatDone,players:[
+    return {active:0,turn:g.turn,combatDone:g.combatDone,opponentDeck:g.opponentDeck,players:[
       {...R.boardSnapshot(p),plays:p.plays,hand:p.hand.slice(),discard:[]},
       R.boardSnapshot(v)
     ]};
@@ -5243,11 +5275,12 @@ const MatchAdvisor=(()=>{
     return tactical*.25+position*.75+risk*.6;
   }
 
-  // Test likely counters from Vex's fixed cards. These are hypothetical
-  // single-card replies, independent of the actual hand and reinforcements.
-  const counters=R.catalog.slice(0,R.ORIGINAL_COUNT).flatMap((c,id)=>
+  // Use the public deck list, never the current hand or random reinforcements.
+  const classicCounters=R.catalog.slice(0,R.ORIGINAL_COUNT).flatMap((c,id)=>
     ["blast","enemy","snipe","ally","grow","burst","pierce","strike"].includes(c.skill) ? [id] : []);
-  function replyScore(state) {
+  const couldPlay=(g,name)=>g.opponentDeck==null ||
+    R.deckInfo(g.opponentDeck).ids.some(id=>R.catalog[id].name===name);
+  function replyScore(state,counters) {
     const next=vexTurn(state);
     // Assume the strongest copy possible at the start of Vex's next turn.
     const level=Math.min(R.LEVELS,Math.ceil(next.turn/(2*R.TURNS_PER_RANK)));
@@ -5268,10 +5301,14 @@ const MatchAdvisor=(()=>{
       }
       if (Number.isFinite(worst)) scores.push(worst);
     }
-    // Count each card once at its best target. Several units can always
-    // be deployed, even when a spell has no target.
+    // A custom spell deck may have fewer than three legal replies.
+    if (!scores.length) {
+      R.combat(next);
+      return value(next)+(next.result==="Defeat" ? -60 : 0);
+    }
     scores.sort((a,b)=>a-b);
-    return (scores[0]+scores[1]+scores[2])/3;
+    const threats=scores.slice(0,3);
+    return threats.reduce((sum,n)=>sum+n,0)/threats.length;
   }
   // Regent is guaranteed to return next rank. Mortar scales across all
   // trapped lanes. Once level threes are live, favor this fight over a
@@ -5298,7 +5335,7 @@ const MatchAdvisor=(()=>{
     if (game.result || game.active!==0) return null;
     const theme=R.deckTheme(R.deckInfo(game.deck));
     if (!theme) return null;
-    const silk=theme==="spider";
+    const silk=theme==="spider" && game.opponentDeck==null;
     const root=copy(game);
     const plans=new Map();
     function consider(plan) {
@@ -5344,10 +5381,11 @@ const MatchAdvisor=(()=>{
     // worst hypothetical counters less weight than in the generic search.
     const replyWeight=silk ? .3 : .7;
     const positionWeight=silk ? .7 : .3;
+    const counters=game.opponentDeck==null ? classicCounters : new Set(R.deckInfo(game.opponentDeck).ids);
     let best=-Infinity, choice;
     for (const plan of finalists) {
       const {state,score,bonus}=plan;
-      const total=state.result ? score : score*positionWeight+(replyScore(state)+bonus)*replyWeight;
+      const total=state.result ? score : score*positionWeight+(replyScore(state,counters)+bonus)*replyWeight;
       if (total>best) { best=total; choice=plan; }
     }
     return explain(root,choice,theme);
@@ -5392,7 +5430,8 @@ const MatchAdvisor=(()=>{
     if (!after.hp && foe.hp)
       return "Vex can finish your core by battling immediately next turn. This line depends on Vex making a different move first.";
     if (risk>0)
-      return `On the current board you’ll take ${risk} core damage in Vex’s battle. Watch for extra damage from Arc Surge.`;
+      return `On the current board you’ll take ${risk} core damage in Vex’s battle.`+
+        (couldPlay(end,"Arc Surge") ? " Watch for extra damage from Arc Surge." : "");
     if (pressure>0)
       return `Unless Vex changes the board, its own battle will cost it ${pressure} more HP.`;
     const covered=them.board.findIndex((u,i)=>u && us.board[i] && !R.info(u).defender);
@@ -5510,7 +5549,7 @@ const MatchAdvisor=(()=>{
     if (saved>0) {
       const foe=v.board[first.step.lane];
       if (card?.skill==="mesh" && foe && R.info(foe).skill==="pierce" && line.length===(root.combatDone?1:2))
-        return `The shield absorbs ${saved} damage that Razorhound’s Pierce could send through to your core.`;
+        return `The shield absorbs ${saved} damage that ${R.info(foe).name}’s Pierce could send through to your core.`;
       const timing=root.combatDone ? "If the board holds, you’ll" :
         next && next.step.type!=="battle" ? `Then ${followUp(next)}. You’ll` : "Compared with fighting immediately, you";
       return `${timing} save ${saved} core HP${before.hp===0 ? " and stay alive" : ""} in battle.`;
@@ -5527,9 +5566,9 @@ const MatchAdvisor=(()=>{
 
     const kill=v.board.findIndex((u,i)=>u && !them.board[i] && enemyBefore.board[i]);
     if (kill>=0)
-      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can strengthen it with Hardlight.`;
+      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can ${couldPlay(root,"Hardlight")?"strengthen it with Hardlight":"use it again"}.`;
     const spaced=us.board.every((u,i)=>!u || !us.board[i-1]);
-    if (spaced && drones>=2)
+    if (spaced && drones>=2 && couldPlay(root,"Skyfall"))
       return `The gaps limit Skyfall to one drone per cast.${drones>=3 ? " Your link still works across lanes." : ""}`;
     const ghost=us.board.find(u=>u && R.info(u).skill==="uplink");
     if (drones>=3 && ghost)
@@ -5667,7 +5706,7 @@ const MatchAdvisor=(()=>{
           return `${then}. The fight puts ${R.info(foe).name} within range of the spell.`;
       }
       const kill=v.board.findIndex((u,i)=>u && !first.state.players[1].board[i]);
-      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can reinforce it with Hardlight.`+(next?" "+then+".":"");
+      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can ${couldPlay(root,"Hardlight")?"reinforce it with Hardlight":"use it again"}.`+(next?" "+then+".":"");
       return (next ? then+". " : "")+outlook(end,"pug");
     }
     if (later && !later.attack && card?.skill==="brunch")
@@ -5699,7 +5738,7 @@ const MatchAdvisor=(()=>{
       return "Keep Chef Waffles alive so each spell you draw can buff the whole pack, even while the Chef sleeps.";
     if (card?.skill==="nap" && us.board[lane])
       return "Nap Captain heals after battles on both turns. Keep it away from heavy hits so it can keep snoring.";
-    if (us.board.filter(Boolean).length>1 && us.board.every((u,i)=>!u || !us.board[i-1]))
+    if (couldPlay(root,"Skyfall") && us.board.filter(Boolean).length>1 && us.board.every((u,i)=>!u || !us.board[i-1]))
       return lead+"The gaps keep Skyfall from hitting two pugs with one spell.";
     if (next?.step.type==="activate") return then+" before the next fight. Weakening a foe costs no card play.";
     if (later?.attack && them.board[next.step.lane]) return then+" to contest "+R.info(them.board[next.step.lane]).name+"’s lane.";
@@ -12969,11 +13008,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return node.innerHTML;
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
+  const classicName="VEX-9 Classic";
+  const opponentName = match => R.deckInfo(match.opponentDeck)?.name ?? classicName;
   const matchKey = "match-turns-"+R.DECK_SIZE;
   let resumeMatch=get(matchKey);
-  const setup={deck:resumeMatch?.deck ?? 0,difficulty:resumeMatch?.difficulty ?? 1};
+  const setup={deck:resumeMatch?.deck ?? 0,opponentDeck:resumeMatch?.opponentDeck ?? null,difficulty:resumeMatch?.difficulty ?? 1};
   if (resumeMatch?.result) resumeMatch=null;
-  let game,theme,tutorial,pausedMatch;
+  let game,theme,opponentTheme,tutorial,pausedMatch;
   const themeDecks={pug:R.PUG_DECK,swarm:R.SWARM_DECK,rogue:R.ROGUE_DECK,spider:R.SPIDER_DECK};
   const emblems={pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider"};
   const leader = (deck,defer=false) => cardArt({id:R.decks[deck].ids[0],level:game ? Math.min(R.rankOf(player()),R.LEVELS) : 1},defer);
@@ -13296,11 +13337,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
   });
   function profile(p,i) {
     const count=R.swarmSize(p);
-    const network=!i && (theme==="swarm" || count);
+    const deckTheme=i ? opponentTheme : theme;
+    const network=deckTheme==="swarm" || count;
     const threats=p.board.filter(R.isApt).length;
     const portrait=!i && theme ? leader(themeDecks[theme],true) : art(i);
     return `<button class="profile ${i?"enemy":""} ${p.hp?"":"offline"}" data-side="${i}" data-lane="${R.LANES}" title="Inspect core">
-      <span class="portrait">${portrait}${!i && theme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
+      <span class="portrait">${portrait}${deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
       <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":theme==="rogue"?"ROGUE":theme==="swarm"?"CHORUS":theme==="spider"?"SILK":"YOU"}</span>${stat(p.hp,true)}</span>
       <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
       <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
@@ -14153,6 +14195,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     for (const sounds of recorded) sounds.setMatch(game);
     tutorial=session;
     theme=game ? R.deckTheme(R.deckInfo(game.deck)) : null;
+    opponentTheme=game?.opponentDeck!=null ? R.deckTheme(R.deckInfo(game.opponentDeck)) : null;
     matchMusic(tutorial || game?.result ? null : theme);
     document.body.classList.toggle("training",!!tutorial);
     document.body.classList.toggle("choosing",!game);
@@ -14161,6 +14204,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     window.scrollTo(0,0);
     if (game && !tutorial) {
       setup.deck=game.deck;
+      setup.opponentDeck=game.opponentDeck ?? null;
       setup.difficulty=game.difficulty;
     }
     if (!game) {
@@ -14192,18 +14236,35 @@ function phoneControls({onLayout,canBrowse,browse}) {
 
   const modes=["Easy","Standard","Focused"];
   const grid=$("#deck-grid");
+  const opponentPicker=$("#opponent-deck");
+  const deckAt=index=>index<R.decks.length ? index : builder.decks[index-R.decks.length];
+  const deckIndex=deck=>Number.isInteger(deck) ? deck : R.decks.length+builder.decks.indexOf(deck);
   $("#difficulty").innerHTML=modes.map((name,i)=>`<button data-mode="${i}">${name}</button>`).join("");
-  $(".rival").insertAdjacentHTML("afterbegin",art(1));
+  opponentPicker.addEventListener("change",()=>{
+    setup.opponentDeck=opponentPicker.value==="" ? null : deckAt(Number(opponentPicker.value));
+    updateTactics();
+  });
   $("#builder").addEventListener("close",()=>{ if (!game) renderPicker(); });
   function renderPicker() {
     const custom=builder.decks;
     const choices=[...R.decks,...custom];
-    if (!Number.isInteger(setup.deck)) {
-      setup.deck=custom.find(deck=>deck.name===setup.deck.name) ?? 0;
-    }
+    const available=deck=>Number.isInteger(deck) ? deck : custom.find(d=>d.name===deck?.name);
+    setup.deck=available(setup.deck) ?? 0;
+    setup.opponentDeck=available(setup.opponentDeck) ?? null;
     $("#deck-groups").hidden=!custom.length;
     const featured=[0,R.SPIDER_DECK,R.ROGUE_DECK,R.SWARM_DECK,R.PUG_DECK];
     const order=featured.concat(choices.map((_,i)=>i).filter(i=>!featured.includes(i)));
+    opponentPicker.replaceChildren(new Option(classicName,""));
+    const starters=document.createElement("optgroup"), saved=document.createElement("optgroup");
+    starters.label="Starter decks";
+    saved.label="My decks";
+    for (const i of order) {
+      const group=i<R.decks.length ? starters : saved;
+      group.append(new Option(choices[i].name,i));
+    }
+    opponentPicker.append(starters);
+    if (custom.length) opponentPicker.append(saved);
+    opponentPicker.value=setup.opponentDeck==null ? "" : deckIndex(setup.opponentDeck);
     grid.innerHTML=order.map(i=>{
       const deck=choices[i];
       return `<button class="deck-tile" data-deck="${i}">
@@ -14214,14 +14275,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
     resumeButton.hidden=!resumeMatch;
     if (resumeMatch) {
       const name=R.deckInfo(resumeMatch.deck).name;
-      resumeButton.innerHTML=`Resume <span>${escapeText(name)} · ${modes[resumeMatch.difficulty]} · Turn ${resumeMatch.turn}</span> ${icon("next")}`;
+      resumeButton.innerHTML=`Resume <span>${escapeText(name)} vs ${escapeText(opponentName(resumeMatch))} · ${modes[resumeMatch.difficulty]} · Turn ${resumeMatch.turn}</span> ${icon("next")}`;
     }
     updatePicker();
     grid.querySelector('[aria-pressed="true"]').scrollIntoView({block:"nearest"});
   }
   function updatePicker() {
     const deck=R.deckInfo(setup.deck), units=deck.ids.filter(id=>R.catalog[id].attack).length;
-    const index=Number.isInteger(setup.deck) ? setup.deck : R.decks.length+builder.decks.indexOf(deck);
+    const index=deckIndex(setup.deck);
     const starter=index<R.decks.length;
     for (const btn of $("#deck-groups").children) btn.setAttribute("aria-pressed",(btn.dataset.group==="starter")===starter);
     for (const btn of grid.children) {
@@ -14237,15 +14298,19 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function updateTactics() {
     const hint=$("#opponent-tactics");
-    hint.textContent=setup.deck===R.SPIDER_DECK ? [
+    const rival=$(".rival"), deck=R.deckInfo(setup.opponentDeck);
+    rival.querySelector(".art")?.remove();
+    rival.insertAdjacentHTML("afterbegin",deck ? art(deck.ids[0]+2,3) : art(1));
+    const matchup=deck ? null : setup.deck;
+    hint.textContent=matchup===R.SPIDER_DECK ? [
       "Vex-9 leaves more openings to spin your webs.",
       "Vex-9 weighs each play against your spiders.",
       "Vex-9 tracks public plays and tests two-card web combos."
-    ][setup.difficulty] : setup.deck===R.ROGUE_DECK ? [
+    ][setup.difficulty] : matchup===R.ROGUE_DECK ? [
       "Vex-9 leaves more openings to chain Exploits.",
       "Vex-9 favors removing APTs before they trigger.",
       "Vex-9 tests likely APT and Exploit combinations before committing to a lane."
-    ][setup.difficulty] : setup.deck===R.SWARM_DECK ? [
+    ][setup.difficulty] : matchup===R.SWARM_DECK ? [
       "Vex-9 leaves more openings to link your drones.",
       "Vex-9 targets Reclaimer and favors armored units.",
       "Vex-9 plans both plays to break your drone link."
@@ -14256,7 +14321,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       [
         "Vex-9 leaves more openings for your units.",
         "Vex-9 weighs each play against the current board.",
-        Number.isInteger(setup.deck) ? "Vex-9 plans both plays and checks the outcome of combat." :
+        deck || Number.isInteger(setup.deck) ? "Vex-9 plans both plays and checks the outcome of combat." :
           "Vex-9 looks for its strongest individual plays."
       ][setup.difficulty];
   }
@@ -14269,7 +14334,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       return;
     }
     forgetMatch();
-    switchScreen(R.deal(setup.deck,setup.difficulty));
+    switchScreen(R.deal(setup.deck,setup.difficulty,false,Math.random,setup.opponentDeck));
     const token=generation;
     busy=true;
     $("#match").hidden=true;
@@ -14450,15 +14515,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
     show("log","Battle log",game.log.map(entry=>`<div class="event s${entry.side}"><span>T${entry.turn}</span><b>${sides[entry.side]}</b><span>${entry.msg}</span></div>`).join(""));
   }
   function showCore(i) {
-    const p=game.players[i];
-    show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":theme==="spider"?"Silk Circuit":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>${i?"The starting player gets one play. Each turn after that has two plays and a battle.":"Deck · "+currentDeckName()}</p>
+    const p=game.players[i], deckTheme=i ? opponentTheme : theme;
+    const classicFocused=i && game.opponentDeck==null && game.difficulty===2;
+    show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":theme==="spider"?"Silk Circuit":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentName(game)):currentDeckName()}</p>
+      ${i && game.opponentDeck==null?"<p>Vex-9 draws four random reinforcements for each match.</p>":""}
       ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>":""}
-      ${i && game.deck===R.SWARM_DECK && game.difficulty===2?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
-      ${i && game.deck===R.ROGUE_DECK && game.difficulty===2?"<p>Focused · Vex-9 tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>":""}
-      ${i && game.deck===R.SPIDER_DECK && game.difficulty===2?"<p>Focused · Vex-9 checks possible web combos, Shuttle moves and Lacemaker shots. It sees what you play. Your hand and unplayed discards stay hidden.</p>":""}
-      ${!i && theme==="spider"?webRules:""}
-      ${!i && theme==="rogue"?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
-      ${!i && theme==="swarm"?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
+      ${classicFocused && game.deck===R.SWARM_DECK?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
+      ${classicFocused && game.deck===R.ROGUE_DECK?"<p>Focused · Vex-9 tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>":""}
+      ${classicFocused && game.deck===R.SPIDER_DECK?"<p>Focused · Vex-9 checks possible web combos, Shuttle moves and Lacemaker shots. It sees what you play. Your hand and unplayed discards stay hidden.</p>":""}
+      ${deckTheme==="spider"?webRules:""}
+      ${deckTheme==="rogue"?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
+      ${deckTheme==="swarm"?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
       <p>Rank ${R.rankOf(p)} · Turn ${R.turnInRank(p)} of ${R.TURNS_PER_RANK} before the next shuffle.</p>
       <p>${p.draw.length} in deck · ${p.hand.length} in hand · ${p.discard.length} discarded</p>
       ${!i && theme==="pug"?`<div class="pet"><span class="thumb">${leader(R.PUG_DECK)}</span>
@@ -14582,8 +14649,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       updatePicker();
     }
     if (data.deck) {
-      const index=Number(data.deck);
-      setup.deck=index<R.decks.length ? index : builder.decks[index-R.decks.length];
+      setup.deck=deckAt(Number(data.deck));
       updatePicker();
     }
     if (data.mode) {
