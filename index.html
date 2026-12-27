@@ -835,8 +835,11 @@ body[data-turn="vex"]::after{opacity:1}
 .hint-strategy b{color:var(--cyan);font:700 .9em var(--hud);text-transform:uppercase;letter-spacing:.06em;margin-right:.35em}
 .advising button{flex:none}
 @media(min-aspect-ratio:4/3){
-  main:has(.prompt.advising){padding-block:1.4rem .4rem}
-  .advising>span{padding-block:.65rem}
+  /* The hint corners reach 1.6rem below the hand at peak scale.
+     Reserve the full pulse so it never toggles the page scrollbar. */
+  main:has(.prompt.advising){padding-block:1rem 1.75rem}
+  /* Keep room for the discard and cancel controls when the card is picked. */
+  .advising>span{width:min(98%,118rem);padding-block:.65rem}
   .hint-copy strong{display:inline;margin-right:1rem}
 }
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
