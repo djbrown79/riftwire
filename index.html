@@ -9969,8 +9969,10 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats,beep,crush
         const dx=positions[i]-rect(el).left;
         if (dx) animate(el,[{transform:`translateX(${dx}px)`},{transform:"none"}],290);
       });
+      // Offset by half the height lost to scaling, leaving room for the
+      // near corner of the flip without pushing the page past the viewport.
       for (const face of [...row.children].slice(spells.length)) animate(face,[
-        {opacity:0,transform:"perspective(60rem) rotateY(-75deg) translateY(6rem) scale(.7)"},
+        {opacity:0,transform:"perspective(60rem) rotateY(-75deg) translateY(15%) scale(.7)"},
         {opacity:1,transform:"perspective(60rem) rotateY(6deg) translateY(-.5rem) scale(1.04)",offset:.74},
         {opacity:1,transform:"none"}
       ],365);
