@@ -7225,6 +7225,7 @@ function shatterCore(layer,target,side,mobile) {
 "use strict";
 
 const WINDUP_SCALE=1.2;
+const IMPACT_MS=335;
 // Shared offsets from contact for the card and the portrait, in milliseconds.
 const CORE_HIT={drive:36,jolt:116,lift:136,returnStart:200,settle:220};
 // The compositor and canvas effects use the same cubic curves.
@@ -7239,13 +7240,19 @@ function strikeProgress(f,t) {
 }
 
 function combatViewport(f,target,layer,density,mobile) {
-  // Only the particles need a bitmap. Limit it to the current swing.
-  const ratio=Math.min(density,mobile?1.25:2);
+  // Cards and numbers stay at native resolution. A CSS-pixel bitmap is
+  // enough for the short-lived trails on a high-density phone.
+  const ratio=Math.min(density,mobile?1:2);
+  // A core swing emits nothing until the card reaches its wind-up
+  // position. Don't clear and upload the entire journey on a phone.
+  const travel=mobile && f.core ? f.advance : 0;
+  const x=travel ? f.x+travel*f.aim.ux : f.x;
+  const y=travel ? f.y+travel*f.aim.uy : f.y;
   const pad=Math.ceil(Math.max(f.w,f.h)*1.15);
-  const left=Math.max(0,Math.floor(Math.min(f.x,target.x))-pad);
-  const top=Math.max(0,Math.floor(Math.min(f.y,target.y))-pad);
-  const right=Math.min(layer.clientWidth,Math.ceil(Math.max(f.x,target.x))+pad);
-  const bottom=Math.min(layer.clientHeight,Math.ceil(Math.max(f.y,target.y))+pad);
+  const left=Math.max(0,Math.floor(Math.min(x,target.x))-pad);
+  const top=Math.max(0,Math.floor(Math.min(y,target.y))-pad);
+  const right=Math.min(layer.clientWidth,Math.ceil(Math.max(x,target.x))+pad);
+  const bottom=Math.min(layer.clientHeight,Math.ceil(Math.max(y,target.y))+pad);
   return {left,top,width:Math.max(1,right-left),height:Math.max(1,bottom-top),ratio};
 }
 
@@ -7477,6 +7484,14 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     stroke(color,width);
   }
   function flare(x,y,r,color) {
+    // The small orbiting sparks don't need a separate radial gradient.
+    if (mobile && r<9) {
+      ctx.beginPath();
+      ctx.arc(x,y,r*.55,0,tau);
+      ctx.fillStyle=color;
+      ctx.fill();
+      return;
+    }
     const glow=ctx.createRadialGradient(x,y,0,x,y,r);
     glow.addColorStop(0,"white");
     glow.addColorStop(.2,color);
@@ -7609,8 +7624,8 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     ctx.restore();
   }
   function impact(f,point,t) {
-    if (t<0 || t>335) return;
-    const p=t/335, power=clamp(f.damage/14);
+    if (t<0 || t>IMPACT_MS) return;
+    const p=t/IMPACT_MS, power=clamp(f.damage/14);
     const w=f.w*((f.core ? .90 : .72)+.5*power), {x,y}=point;
     const shock=f.core || f.style==="smash";
     ctx.globalAlpha=(1-p)**2;
@@ -7708,6 +7723,10 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     const cancel=()=>animations.forEach(a=>a.cancel());
     signal.addEventListener("abort",cancel,{once:true});
     let frameId,launched=false,hit=false;
+    // During the approach and after the last spark, only the card moves.
+    // Clear once at the end of the flash, then let the compositor finish
+    // the return. Keep watching the swing clock for sound and contact.
+    const fxStart=f.attacking ? f.arrival : f.contact-200;
     function land() {
       hit=true;
       sound.hit(f);
@@ -7717,7 +7736,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     }
     function frame() {
       const t=swing.currentTime ?? 0;
-      if (ctx) draw(f,view,t);
+      if (ctx && (!mobile || t>=fxStart)) draw(f,view,t);
       if (!launched && t>=f.release) {
         launched=true;
         sound.launch(f);
@@ -7725,6 +7744,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
       if (!hit && t>=f.contact) {
         land();
       }
+      if (mobile && t>f.contact+IMPACT_MS) return;
       frameId=requestAnimationFrame(frame);
     }
     frameId=requestAnimationFrame(frame);
@@ -9196,6 +9216,7 @@ const DeathFX=(()=>{
   }
 
   // The snub nose, paired jowls and gold-plated underbite close together.
+  const jawPaths=new Map();
   function jaws(ctx,bite,time) {
     const open=Math.abs(time)/85;
     if (open>=1) return;
@@ -9207,7 +9228,8 @@ const DeathFX=(()=>{
     ctx.lineJoin="round";
     const ink="#160f21", gold="#ffb32b", ivory="#fff7d7";
     function shape(path,color,border=0) {
-      const p=new Path2D(path);
+      if (!jawPaths.has(path)) jawPaths.set(path,new Path2D(path));
+      const p=jawPaths.get(path);
       ctx.fillStyle=color;
       ctx.fill(p);
       if (border) {
@@ -9284,9 +9306,64 @@ const DeathFX=(()=>{
     };
   }
 
+  // On phones, move a window down over the card and counter its motion
+  // inside. The art and stats stay still without repainting a polygon on
+  // every frame. Reuse the same small, static ash textures across lanes.
+  const ashTextures=[];
+  function ashTexture(index) {
+    if (!ashTextures[index]) {
+      const colors=["#1a263a","#49566a","#829098","#d7e4da","#69ffd2"];
+      const flecks=colors.map((fill,i)=>{
+        let d="";
+        for (let j=0;j<14-i*2;j++) {
+          const x=Math.floor(Math.random()*98), y=Math.floor(Math.random()*17);
+          const size=1+Math.floor(Math.random()*3);
+          d+=`M${x} ${y}h${size}l-1 ${size}h-${size}Z`;
+        }
+        return `<path fill="${fill}" d="${d}"/>`;
+      }).join("");
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" preserveAspectRatio="none">${flecks}</svg>`;
+      ashTextures[index]=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    }
+    return ashTextures[index];
+  }
+
+  function mobileDissolve(group,piece,r,wind) {
+    const mask=group.ownerDocument.createElement("div");
+    mask.style.cssText="position:absolute;inset:0 0 -50%;overflow:hidden;transform-origin:50% 0";
+    piece.style.height=r.height+"px";
+    piece.style.transformOrigin="50% 0";
+    mask.append(piece);
+    group.append(mask);
+    const angle=Math.atan2(wind*.38*r.height,r.width);
+    const skew=`skewY(${angle}rad)`;
+    const timing={duration:700,fill:"both"};
+    const ends=[-.24*r.height,1.24*r.height];
+    mask.animate(ends.map(y=>({transform:`translateY(${y}px) ${skew}`})),timing);
+    piece.animate(ends.map(y=>({transform:`skewY(${-angle}rad) translateY(${-y}px)`})),timing);
+
+    // Each band starts at the advancing edge, then lifts and spreads.
+    for (let i=0;i<10;i++) {
+      const ash=group.ownerDocument.createElement("span");
+      ash.style.cssText=`position:absolute;left:0;width:100%;height:20%;top:${10*i-5}%;background:${ashTexture(i%3)} center/100% 100%`;
+      group.append(ash);
+      const dx=wind*(.3+Math.random()*.5)*r.width;
+      const dy=-(.26+Math.random()*.46)*r.height;
+      ash.animate([
+        {transform:skew,opacity:0},
+        {transform:skew,opacity:1,offset:.1},
+        {transform:`translate(${dx*.27}px,${dy*.55}px) ${skew} scale(1.12,1.8)`,opacity:.85,offset:.48},
+        {transform:`translate(${dx}px,${dy}px) rotate(${wind*12}deg) scale(1.35,2.6)`,opacity:0}
+      ],{delay:90+i*47,duration:530+Math.random()*175,fill:"both"});
+    }
+    const fade=group.animate([{opacity:1,offset:.9},{opacity:0}],1340);
+    fade.onfinish=fade.oncancel=()=>group.remove();
+    return 790;
+  }
+
   // A ragged diagonal front sweeps down through the card. Flecks detach
   // exactly as it reaches them, then curl upward in streams of fine ash.
-  function dissolve(piece,ctx,mobile,wind) {
+  function dissolve(piece,ctx,wind) {
     const front=Array.from({length:101},(_,x)=>
       (x-50)*wind*.38+4*Math.sin(x*.19)+2*Math.sin(x*.61)+9*(Math.random()-.5));
     // Reuse one soft brush for a veil of powder behind the tumbling flakes.
@@ -9297,7 +9374,7 @@ const DeathFX=(()=>{
     mist.addColorStop(1,"#72899b00");
     soft.fillStyle=mist;
     soft.fillRect(0,0,32,32);
-    const dust=[], density=mobile?29:43;
+    const dust=[], density=43;
     const palette=["#0c1624","#222d40","#49566a","#829098","#d7e4da","#69ffd2","#ceff83"];
     for (let i=0;i<density*density;i++) {
       const x=(i%density+Math.random())*100/density;
@@ -9385,26 +9462,27 @@ const DeathFX=(()=>{
   }
 
   function play(layer,piece,r,kind,color,mobile) {
-    const group=document.createElement("div");
+    const group=layer.ownerDocument.createElement("div");
     group.className="unit-death";
     group.dataset.death=kind;
     group.setAttribute("aria-hidden","true");
     group.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--team:${color}`;
     group.style.transform=piece.style.transform;
     piece.style.transform="";
+    const wind=r.left+r.width/2>layer.ownerDocument.defaultView.innerWidth/2 ? -1 : 1;
+    layer.append(group);
+    if (mobile && kind==="dissolve") return mobileDissolve(group,piece,r,wind);
     // Keep the bitmap local to this lane, with space for escaping debris.
     const canvas=document.createElement("canvas");
-    const ratio=Math.min(devicePixelRatio,mobile?1.25:2);
+    const ratio=Math.min(devicePixelRatio,mobile?1:2);
     canvas.width=Math.ceil(r.width*2.6*ratio);
     canvas.height=Math.ceil(r.height*2*ratio);
     const ctx=canvas.getContext("2d");
     ctx.setTransform(canvas.width/260,0,0,canvas.height/200,canvas.width*80/260,canvas.height*75/200);
     group.append(piece,canvas);
-    layer.append(group);
     const chomping=kind==="chomp";
-    const wind=r.left+r.width/2>innerWidth/2 ? -1 : 1;
     const draw=chomping ? chomp(piece,ctx,mobile) :
-      kind==="cocoon" ? cocoon(piece,ctx) : dissolve(piece,ctx,mobile,wind);
+      kind==="cocoon" ? cocoon(piece,ctx) : dissolve(piece,ctx,wind);
     const duration=chomping ? 960 : kind==="cocoon" ? 745 : 1340;
     const start=performance.now();
     function frame(now) {
