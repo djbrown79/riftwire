@@ -318,6 +318,9 @@ body:has(> dialog[open]) main :is(.card-fx,.ls-stage),
 .arrive{z-index:1}
 .zapped{animation:flash .35s}
 #effects .combat-fx{position:absolute;z-index:1}
+#effects .spell-fx{position:absolute;inset:0;z-index:2}
+.spell-fx svg{position:absolute;overflow:visible;stroke:none}
+.spell-fx svg>g{opacity:0;transform-origin:0 0}
 #effects .health-change{position:absolute;z-index:4;color:var(--glow);font:700 max(4.4rem,26px)/1 var(--hud);
   white-space:nowrap;text-align:center;paint-order:stroke fill;-webkit-text-stroke:.15em #070a14;
   text-shadow:0 .09em .1em #000,0 0 .4em color-mix(in srgb,var(--glow) 48%,transparent)}
@@ -5313,6 +5316,12 @@ if (typeof module !== "undefined") module.exports = reinforcementEffects;
 <script>
 "use strict";
 
+// The same biscuit falls from the card illustration and the cast portal.
+const pugBiscuit = `<path stroke="#ffec95" stroke-width="3" fill="url(#fx-baked)"
+    d="M-19-9C-22-29-52-18-40 0C-53 18-23 28-19 9H19C25 29 52 18 40 0C52-20 23-28 19-9Z"/>
+    <path d="M-16-5H16M-30-10L-34-8M29-10L34-8" stroke="#ffcb61" stroke-width="3"/>
+    <path d="M-13 2H13" stroke="#763412" stroke-width="4" stroke-dasharray=".1 8"/>`;
+
 // The Snort Squad, level III. Keep the paintings underneath each effect.
 function pugEffects(layers) {
   const {repeat,svg,scene,at,group,light,star,gleam,path,trace,ring,part} = layers;
@@ -5414,16 +5423,12 @@ function pugEffects(layers) {
     ));
 
   // Biscuits fall out of the golden portal, then the entire pack gains protection.
-  const biscuit = `<path stroke="#ffec95" stroke-width="3" fill="url(#fx-baked)"
-    d="M-19-9C-22-29-52-18-40 0C-53 18-23 28-19 9H19C25 29 52 18 40 0C52-20 23-28 19-9Z"/>
-    <path d="M-16-5H16M-30-10L-34-8M29-10L34-8" stroke="#ffcb61" stroke-width="3"/>
-    <path d="M-13 2H13" stroke="#763412" stroke-width="4" stroke-dasharray=".1 8"/>`;
   const treats = scene("treat-storm",-.86,svg(
     at(248,34,'<g transform="scale(1 .57)">'+group("fx-turn",ring(119,"#ffdb69",5,"49 22 13 37"))+'</g>'+
       group("treat-portal",light(106,"gold"))+
       repeat(7,i=>at(0,0,group("treat-drop",
         '<path fill="#ff9e18" opacity=".73" d="M-20 0 0-143 9-43 15-73 21 0Z"/><path fill="#fff5a6" d="M-7 0 0-117 10 0Z"/>'+
-        light(51,"gold")+group("treat-spin",biscuit,i*.32),i*.32),[49,-43,26,-23,67,-62,7][i])))+
+        light(51,"gold")+group("treat-spin",pugBiscuit,i*.32),i*.32),[49,-43,26,-23,67,-62,7][i])))+
     [[70,263],[214,221],[361,274]].map(([x,y],i)=>at(x,y,
       group("treat-guard",'<path d="M-69 12A70 70 0 0 1 69 12" stroke="#ffdd79" stroke-width="7"/>'+
       '<path d="M-59 2A60 60 0 0 1 59 2" stroke="white" stroke-width="2"/>',i===1?.26:.56))).join("")
@@ -6303,6 +6308,189 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
 <script>
 "use strict";
 
+// Pick targets from the public board before the spell resolves. A custom
+// deck can cast a Snort Squad spell without every ally being a Pug.
+const SpellFX=(()=>{
+  const R=typeof module==="undefined" ? Riftwire : require("./game.js");
+  const impact={boop:420,biscuits:520,toot:390};
+  function plan(card,side,lane,players) {
+    const {skill,target}=R.info(card);
+    if (!Object.hasOwn(impact,skill)) return null;
+    const owner=target==="ally" ? side : 1-side;
+    const targets=[{side:owner,lane,role:skill}];
+    if (skill==="toot") {
+      for (const l of [lane-1,lane+1]) {
+        if (players[owner].board[l]?.atk) targets.push({side:owner,lane:l,role:"downwind",dir:Math.sign(l-lane)});
+      }
+    } else {
+      players[side].board.forEach((unit,l)=>{
+        if (!R.isPug(unit) || (owner===side && lane===l)) return;
+        targets.push({side,lane:l,role:skill==="boop"?"rally":"snack"});
+      });
+    }
+    return {skill,level:card.level,hit:impact[skill],targets};
+  }
+
+  function play(layer,aim,cast) {
+    const {skill,level,hit,targets}=cast;
+    const {at,light,ring,repeat,star}=cardLayers("pug");
+    const ns="http://www.w3.org/2000/svg";
+    const group=document.createElement("div");
+    group.className="spell-fx";
+    group.dataset.spell=skill;
+    group.setAttribute("aria-hidden","true");
+    const anchors=[], animations=[];
+    // Draw each effect in lane-width coordinates. Animate the individual
+    // layers with transforms and opacity, including on touch screens.
+    function stage(target) {
+      const svg=document.createElementNS(ns,"svg");
+      svg.setAttribute("viewBox","-100 -100 200 200");
+      svg.setAttribute("fill","none");
+      svg.dataset.role=target.role;
+      group.append(svg);
+      anchors.push({target,svg});
+      return (markup,delay,duration,frames,easing="linear")=>{
+        const el=document.createElementNS(ns,"g");
+        el.innerHTML=markup;
+        svg.append(el);
+        animations.push(el.animate(frames.map(([transform,opacity,offset])=>
+          ({transform,opacity,offset})),{duration,delay,easing}));
+      };
+    }
+    // Hints, scrolling and the impact render can move or replace a target.
+    function position() {
+      for (const anchor of anchors) {
+        const {side,lane}=anchor.target;
+        if (!anchor.el?.isConnected) anchor.el=aim(side,lane);
+        const r=anchor.el.getBoundingClientRect();
+        const size=r.width*1.08;
+        const style=`left:${r.left+(r.width-size)/2}px;top:${r.top+(r.height-size)/2}px;width:${size}px;height:${size}px`;
+        if (anchor.style!==style) {
+          anchor.style=style;
+          anchor.svg.style.cssText=style;
+        }
+      }
+      if (group.isConnected) requestAnimationFrame(position);
+    }
+    const paw='<use href="#paw" x="-21" y="-21" width="42" height="42"/>';
+    const rays=(count,color,length)=>repeat(count,i=>at(0,0,
+      `<path d="M-3 -31 L0 -${length-i%3*13} 3 -31Z" fill="${i%2?color:"#fffde9"}"/>`,360*i/count));
+    const flash=(draw,color,hue)=>{
+      draw(light(96,hue)+rays(12+level*4,color,107)+star,hit,340,
+        [["scale(.18)",1],["scale(.88)",.94,.24],["scale(1.24)",0]],"ease-out");
+      for(let i=0;i<level;i++) draw(ring(75,color,4)+ring(68,"white",1.6,"18 12 4 8"),
+        hit+i*55,385,[["scale(.12)",1],["scale(1.4)",0]],"ease-out");
+    };
+
+    // A plated gauntlet emerges from a pink rift, draws back one
+    // imperious finger and taps dead center. Mirror near the right edge.
+    function boop(draw) {
+      const {side,lane}=targets[0];
+      const bounds=aim(side,lane).getBoundingClientRect();
+      const dir=bounds.left+bounds.width/2>innerWidth*.55 ? -1 : 1;
+      const gauntlet=`<g stroke="#180d26" stroke-width="3" stroke-linejoin="round">
+        <path fill="#371938" stroke="#ff90df" d="M2 0Q5-15 27-14L96-21 131-38 176-36 195 23 164 66 117 62 86 40 78 15 18 13Q2 13 2 0Z"/>
+        <path fill="#ffcee9" d="M1 1Q4-13 27-12L31 7 20 12Q6 12 1 1Z"/>
+        <path fill="#9e467a" d="M31-13L63-17 66 9 35 9Z M67-17L97-22 106 5 71 10Z"/>
+        <path fill="#723057" d="M102-23L132-39 166-34 181 9 150 37 112 18Z"/>
+        <path fill="#32182e" stroke="#ffe4ed" d="M164-36L211-51 224 38 183 54 165 34 183 11Z"/>
+        <path stroke="#ff59c6" stroke-width="6" d="M179-28L196 13 181 36M193-31L210 11 197 31"/>
+        ${repeat(3,i=>at(81+i*19,14+i*10,'<path fill="#873962" d="M0 0L20-3 32 15 20 29 6 22Z"/><path stroke="#ffc2f3" d="M5 3L17 2 24 13"/>',-10))}
+        <path stroke="#fff8fb" stroke-width="4" d="M8-4L22-8M35-8L57-11M73-12L93-16M112-25L134-33 156-28"/>
+        <g color="#ffddff" stroke="none" transform="translate(141 -2) rotate(-18) scale(.85)">${paw}</g>
+        ${light(24,"void")}</g>`;
+      draw(light(83,"void")+ring(72,"#ff88df",5,"25 13 3 6")+ring(57,"#fff1ff",2,"68 22"),
+        0,hit,[["scale(1.6) rotate(-65deg)",0],["scale(1) rotate(5deg)",.85,.56],["scale(.25) rotate(60deg)",1]]);
+      const finger=(x,a)=>`translateX(${x*dir}px) scaleX(${dir}) rotate(${a}deg)`;
+      draw(gauntlet,0,hit+305,[[finger(175,-14),0],[finger(42,-9),1,.28],
+        [finger(74,-15),1,.45],[finger(0,0),1,hit/(hit+305)],[finger(1,0),1,.66],[finger(167,-18),0]]);
+      flash(draw,"#ff58c9","void");
+    }
+    function rally(draw) {
+      draw(light(71,"void")+`<circle r="27" fill="#56104b" stroke="#ff9ee8" stroke-width="3"/>
+        <g color="#fff4de">${paw}</g>
+        <path d="M-31-22L0-40 31-22M-31-36L0-54 31-36" stroke="#ff7adc" stroke-width="8"/>`,
+        hit,590,[["translateY(109px) scale(.4)",0],["translateY(66px) scale(1)",1,.32],
+          ["translateY(52px) scale(1.05)",1,.57],["translateY(27px) scale(1.12)",0]]);
+    }
+
+    // Open the gates of breakfast. A full meteor shower for the chosen
+    // ally, one smaller ration for each of the other Pugs.
+    function treats(draw,primary) {
+      const count=primary ? 2+level : 1;
+      if (primary) {
+        draw('<path fill="#ffc936" opacity=".32" d="M-54-126H54L83 30H-83Z"/>'+
+          at(0,-124,'<g transform="scale(1 .3)">'+light(105,"gold")+ring(76,"#fff8bc",6)+ring(92,"#ffbf43",7,"25 10 4 9")+'</g>'),
+          0,hit+120,[["scaleX(.1)",0],["scaleX(1)",1,.24],["scaleX(1)",1,.76],["scaleX(.2)",0]]);
+      }
+      for(let i=0;i<count;i++) {
+        const x=(i-(count-1)/2)*32;
+        const delay=primary ? 82+Math.abs(x)*1.6 : 170;
+        const move=(y,k)=>`translate(${x*k}px,${y}px)`;
+        draw('<path fill="#ffb023" d="M-11 0L0-98 12 0Z"/><path fill="#fffbc5" d="M-5 0L0-74 5 0Z"/>'+light(44,"gold"),
+          delay,hit-delay,[[move(-118,.55),0],[move(-94,.7),.85,.42],[move(35,1),0]],"ease-in");
+        const fall=(y,k,angle,s)=>move(y,k)+` rotate(${angle*(i%2?-1:1)}deg) scale(${s})`;
+        draw(pugBiscuit,delay,hit-delay+220,[[fall(-119,.55,-155,.2),0],[fall(-98,.7,-85,.66),1,.23],
+          [fall(27,1,28,primary ? .86 : .72),1,(hit-delay)/(hit-delay+220)],[fall(0,1.2,85,.2),0]]);
+      }
+      draw(light(77,"gold")+rays(14,"#ffc849",92),hit,320,[["translateY(28px) scale(.1)",1],["translateY(28px)",0]],"ease-out");
+      draw([-1,0,1].map(i=>at(i*52,Math.abs(i)*-33,
+        '<path fill="#92ffbd" stroke="#063938" stroke-width="2" d="M-5-18H5V-5H18V5H5V18H-5V5H-18V-5H-5Z"/>')).join(""),
+        hit+30,540,[["translateY(117px)",0],["translateY(86px)",1,.27],["translateY(24px)",0]]);
+    }
+
+    // The forbidden cheese goes critical. A pressure front rolls into
+    // occupied flanks, carrying the same falling chevrons as the epicenter.
+    function wind(draw) {
+      draw(light(103,"toxic")+ring(70,"#dbff67",6,"48 12 4 9")+
+        repeat(3,i=>at(0,0,'<path fill="#18260d" stroke="#dfff65" stroke-width="2" d="M-10-16L-30-48A57 57 0 0 1 30-48L10-16Q0-22-10-16Z"/>',120*i))+
+        '<circle r="12" fill="#162104"/>',0,hit,
+        [["scale(.15) rotate(-160deg)",0],["scale(1) rotate(-20deg)",1,.72],["scale(.63) rotate(0deg)",1]]);
+      const cloud=`<path fill="#3b6317" stroke="#baff43" stroke-width="4"
+        d="M-67 66Q-8 36-32-10Q-75-3-77-22C-120-19-117-72-85-73Q-82-111-45-102Q-19-138 17-112Q57-123 74-91C113-92 124-36 89-30Q71-1 33-11Q12 33 66 66Z"/>
+        <path fill="#85bf1b" d="M-95-52Q-93-72-70-71Q-70-96-43-86Q-9-121 15-98Q49-110 66-78Q97-78 97-52L72-60Q48-43 31-62Q1-43-23-62Q-59-45-69-60Z"/>
+        <path stroke="#edff89" stroke-width="5" d="M-66-81Q-62-93-43-88Q-24-116 3-103M53-86L65-76 80-73M-17-5Q-6 22-26 46"/>
+        <path fill="#101b0a" d="M-54-57L-11-40Q-48-20-54-57M54-57L11-40Q48-20 54-57M-14-26Q0-37 14-26L0-15Z"/>
+        ${at(-32,-42,light(14,"toxic"))+at(32,-42,light(14,"toxic"))}`;
+      flash(draw,"#bcff28","toxic");
+      draw(cloud,hit,630,[["translateY(50px) scale(.1)",1],["translateY(-11px) scale(.86)",.96,.26],
+        [`translateY(-36px) scale(${.9+level*.06})`,.85,.58],["translateY(-79px) scale(1.25)",0]]);
+      draw(ring(78,"#dfff63",7)+ring(95,"#faffcd",3),hit,435,
+        [["translateY(54px) scale(.1,.04)",1],["translateY(54px) scale(1.8,.38)",0]],"ease-out");
+    }
+    function weaken(draw,dir) {
+      if (dir) {
+        const gust=light(79,"toxic")+'<path stroke="#d6ff62" stroke-width="6" d="M-105-11H9C48-11 46-62 14-58Q-12-52 4-33M-75 8H42Q81 8 67 39Q55 58 38 40M-104 23H9"/>';
+        const drift=x=>`translateX(${dir*x}px) scaleX(${dir})`;
+        draw(gust,hit-115,535,[[drift(-166),0],[drift(-68),.88,.29],[drift(47),.78,.68],[drift(110),0]]);
+      }
+      draw('<path fill="#caff40" stroke="#20390c" stroke-width="3" d="M-32-24L0-9 32-24V-8L0 8 -32-8ZM-32 1L0 16 32 1V17L0 33 -32 17Z"/>',
+        hit+40,500,[["translateY(-15px)",0],["translateY(43px)",1,.32],["translateY(97px)",0]]);
+    }
+    for(const target of targets) {
+      const draw=stage(target);
+      switch(target.role) {
+        case "boop": boop(draw); break;
+        case "rally": rally(draw); break;
+        case "biscuits": treats(draw,true); break;
+        case "snack": treats(draw,false); break;
+        case "toot": wind(draw); weaken(draw); break;
+        case "downwind": weaken(draw,target.dir); break;
+      }
+    }
+    layer.append(group);
+    position();
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>group.remove());
+    return hit;
+  }
+  return {plan,play};
+})();
+if (typeof module!=="undefined") module.exports=SpellFX;
+
+</script>
+<script>
+"use strict";
+
 // Capture outgoing cards before rendering their replacements.
 function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
   const layer=document.querySelector("#effects");
@@ -6579,7 +6767,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
   }
   // Stagger the end-turn discards. Individual plays also close the gap
   // between the remaining cards, including row changes on narrow screens.
-  function take(index,destination) {
+  function take(index,destination,casting=false) {
     if (!enabled()) return;
     const cards=[...hand.children], bounds=cards.map(rect);
     const positions=bounds.map(midpoint);
@@ -6594,6 +6782,16 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
       ghost.classList.remove("selected","suggested");
       ghost.inert=true;
       ghost.style.cssText+=`;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px`;
+      if (casting) {
+        // The spell itself travels on the battlefield. Consume its card here.
+        card.style.visibility="hidden";
+        transient(ghost,[
+          {opacity:1,transform:"none"},
+          {opacity:1,transform:"translateY(-12%) scale(1.08)",offset:.32},
+          {opacity:0,transform:"translateY(-42%) scale(.08) rotate(12deg)"}
+        ],300);
+        return;
+      }
       transient(ghost,[
         {opacity:1,transform:"none"},
         {opacity:.95,offset:.55},
@@ -6744,6 +6942,11 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     source.classList.add("moving");
     return ()=>beam(source,target,color);
   }
+  function spell(card,side,lane,players) {
+    if (!enabled()) return 0;
+    const cast=SpellFX.plan(card,side,lane,players);
+    return cast ? SpellFX.play(layer,aim,cast) : 0;
+  }
   function revealSpell(card,info,side,lane,label) {
     const color=side && info.skill!=="detonate" ? "#66ffbf" : "var(--pink)";
     const target=mark(side,lane,color);
@@ -6782,7 +6985,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     for (const el of hand.children) el.style.visibility="";
   }
   return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,setPrompt,
-    revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
+    spell,revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
 
 </script>
@@ -7611,14 +7814,27 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     }
     if (game.result) outcome();
   }
-  function use(lane) {
-    const card=selection(), old=snapshot();
+  async function use(lane) {
+    const index=selected, card=selection(), c=R.info(card);
+    const cast=motion.spell(card,0,lane,game.players);
+    let settle;
+    if (cast) {
+      const token=generation;
+      busy=true;
+      selected=-1;
+      render(true);
+      message(c.name+" · "+c.text);
+      settle=motion.take(index,null,true);
+      await wait(cast);
+      if (token!==generation) return;
+      busy=false;
+    }
+    const old=snapshot();
     const effects=[];
-    if (!R.play(game,0,selected,lane,effects,old.health)) return;
+    if (!R.play(game,0,index,lane,effects,old.health)) return render();
     const sources=enemySources(effects);
     busy=sources.length>0;
-    const c=R.info(card);
-    const settle=motion.take(selected,motion.aim(targetSide(0,c),lane));
+    if (!cast) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
     selected=-1;
     const deaths=renderEffect(old,c.attack ? lane : undefined);
     settle?.();
@@ -7658,6 +7874,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
                        : motion.revealSpell(source,c,side,lane,name);
     await wait(1250);
     if (token!==generation || fast) return;
+    const cast=!ability && motion.spell(source,1,lane,game.players);
+    if (cast) return wait(cast);
     fire();
     beep(380,.18,910,"sine");
     await wait(210);
