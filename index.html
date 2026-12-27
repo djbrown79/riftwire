@@ -3386,7 +3386,13 @@ const Riftwire = (() => {
     const p = g.players[side], u = p.board[lane];
     if (!u || !damage) return;
     const c = info(u);
-    events.health?.push({side,lane,delta:-Math.min(u.hp,damage)});
+    if (events.health) {
+      const loss={side,lane,delta:-Math.min(u.hp,damage)};
+      // A spell can also change attack before the lethal hit. Keep its final
+      // visible stats for the animation without retaining it on the board.
+      if (damage>=u.hp) loss.defeated={...u,hp:0};
+      events.health.push(loss);
+    }
     u.hp -= damage;
     if (u.hp <= 0) {
       p.board[lane] = null;
@@ -5802,6 +5808,17 @@ function combatViewport(f,target,layer,density,mobile) {
   return {left,top,width:Math.max(1,right-left),height:Math.max(1,bottom-top),ratio};
 }
 
+// Direct strikes and spell damage leave defeated units at the same angle.
+const defeatedAngle=(side,lane)=>(side ? -1 : 1)*(lane%2 ? -9 : 9);
+function unitRecoil(el,offset,angle,fall,delay=0) {
+  return el.animate([
+    {transform:"none"},
+    {transform:`${offset(1)} rotate(${fall ? fall*1.45 : angle}deg) scale(.92)`,offset:.22},
+    {transform:`${offset(-.28)} rotate(${fall ? fall*.85 : -2}deg) scale(1.02)`,offset:.65},
+    {transform:fall ? `rotate(${fall}deg)` : "none"}
+  ],{duration:220,delay});
+}
+
 // Keep the engine's simultaneous trades intact, even if a unit receives a
 // lethal hit before its turn in the replay. A guard only ever strikes back.
 function combatSequence(impacts,active,players) {
@@ -5822,7 +5839,7 @@ function combatSequence(impacts,active,players) {
     const {side,lane,core,damage}=swing;
     const victim=!core && players[1-side].board[lane];
     const restAngle=tilts[side][lane] || 0;
-    const fallAngle=victim && damage>=victim.hp ? (side ? 1 : -1)*(lane%2 ? -9 : 9) : 0;
+    const fallAngle=victim && damage>=victim.hp ? defeatedAngle(1-side,lane) : 0;
     if (fallAngle) tilts[1-side][lane]=fallAngle;
     const power=swing.damage/(swing.damage+8);
     const guard=!swing.attacking;
@@ -6223,13 +6240,7 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
         {transform:"none"}
       ],{duration:CORE_HIT.settle,delay:f.contact});
     }
-    const fall=f.fallAngle;
-    return el.animate([
-      {transform:"none"},
-      {transform:`${offset(1)} rotate(${fall ? fall*1.45 : f.dir*(2+f.power*4)}deg) scale(.92)`,offset:.22},
-      {transform:`${offset(-.28)} rotate(${fall ? fall*.85 : -2}deg) scale(1.02)`,offset:.65},
-      {transform:fall ? `rotate(${fall}deg)` : "none"}
-    ],{duration:220,delay:f.contact});
+    return unitRecoil(el,offset,f.dir*(2+f.power*4),f.fallAngle,f.contact);
   }
 
   // The moving card is the clock for its particles, damage and audio.
@@ -6401,11 +6412,11 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     return el;
   }
   const nextNumber=new Map();
-  function floatNumber(side,lane,{x,y},hp,atk=0,strike=false) {
+  function floatNumber(side,lane,{x,y},hp,atk=0,immediate=false) {
     const key=side*(Riftwire.LANES+1)+lane;
-    const now=performance.now(), start=strike ? now : Math.max(now,nextNumber.get(key) || 0);
-    // Swings already include recovery time before the next effect.
-    nextNumber.set(key,start+(strike ? 0 : 420));
+    const now=performance.now(), start=immediate ? now : Math.max(now,nextNumber.get(key) || 0);
+    // Strikes and lethal spells include recovery time before the next effect.
+    nextNumber.set(key,start+(immediate ? 0 : 420));
     const signed=n=>n>0 ? "+"+n : n<0 ? "−"+Math.abs(n) : "0";
     const label=marker("health-change",x,y,hp<0?"#ff414b":hp>0?"#45ff89":"#9cdfff");
     if (hp || !atk) label.textContent=signed(hp);
@@ -6448,8 +6459,13 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     const hits=[];
     function collect(side,lane,hp,atk=0) {
       const amounts=[];
+      let defeated=false;
       for (const event of health) {
         if (event.side!==side || event.lane!==lane) continue;
+        if (event.defeated) {
+          defeated=true;
+          atk=event.defeated.atk-before[side].board[lane].atk;
+        }
         hp-=event.delta;
         if (amounts.at(-1)*event.delta>0) amounts[amounts.length-1]+=event.delta;
         else amounts.push(event.delta);
@@ -6457,7 +6473,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
       // Health buffs on surviving cards come from the before/after snapshots.
       if (hp || (atk && !amounts.length)) amounts.push(hp);
       if (!amounts.length) return;
-      hits.push({side,lane,point:center(aim(side,lane)),amounts,atk});
+      hits.push({side,lane,point:center(aim(side,lane)),amounts,atk,defeated});
     }
     players.forEach((p,i)=>{
       const prev=before[i];
@@ -6472,9 +6488,14 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
         collect(i,l,(next?.hp||0)-u.hp,next ? next.atk-u.atk : 0);
       });
     });
-    for (const {side,lane,point,amounts,atk} of hits) {
-      amounts.forEach((hp,i)=>floatNumber(side,lane,point,hp,i===amounts.length-1?atk:0));
-      if (players[side].board[lane]) cell(side,lane).classList.add("zapped");
+    for (const {side,lane,point,amounts,atk,defeated} of hits) {
+      amounts.forEach((hp,i)=>floatNumber(side,lane,point,hp,i===amounts.length-1?atk:0,defeated && !i));
+      if (defeated) {
+        const piece=cell(side,lane).querySelector(".piece");
+        const angle=defeatedAngle(side,lane);
+        piece.style.transform=`rotate(${angle}deg)`;
+        unitRecoil(piece,n=>`translateY(${(side?-8:8)*n}%)`,0,angle);
+      } else if (players[side].board[lane]) cell(side,lane).classList.add("zapped");
     }
   }
   async function fight(before,impacts,active,beep) {
@@ -6634,7 +6655,8 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
     for (const slot of document.querySelectorAll(".slot.occupied")) {
       const side=Number(slot.dataset.side), lane=Number(slot.dataset.lane);
       const replaced=side===replaceSide && lane===replaceLane;
-      if (!replaced && players[side].board[lane]) continue;
+      // Replacements slide out immediately, before any casualties recoil.
+      if (replaceLane!==undefined ? !replaced : players[side].board[lane]) continue;
       leaving.push({slot,side,lane,replaced,r:rect(slot)});
     }
     for (const {slot,side,lane,replaced,r} of leaving) {
@@ -7243,9 +7265,11 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     // A later heal can restore the exact pre-battle markup.
     painted.delete(slot);
   }
-  function drawSlots(side) {
+  function drawSlots(side,fallen) {
     const row=$(side?"#foe":"#home");
     game.players[side].board.forEach((card,lane)=>{
+      // Keep defeated units on the display only, until their damage is readable.
+      card??=fallen?.find(e=>e.side===side && e.lane===lane)?.defeated;
       let slot=row.children[lane];
       if (!slot) {
         slot=document.createElement("button");
@@ -7304,7 +7328,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   }
   function turnPrompt(card) {
     if (game.result) return game.result;
-    if (busy) return "Vex-9 is deploying…";
+    if (busy) return game.active ? "Vex-9 is deploying…" : "Resolving your play…";
     if (card) return selectionPrompt(card);
     const {board,plays,turn}=player();
     if (board.some((u,i)=>u && R.activateTargets(game,0,i).length)) return "Tap an Activate unit to use its ability for free";
@@ -7373,11 +7397,11 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (hint?.action.type==="discard" && levelOnly) $('#prompt [data-action="level"]').classList.add("suggested");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
-  function drawBoard() {
+  function drawBoard(fallen) {
     hideUnitPreview();
     $("#profiles").innerHTML = profile(game.players[1],1)+profile(player(),0);
-    drawSlots(1);
-    drawSlots(0);
+    drawSlots(1,fallen);
+    drawSlots(0,fallen);
     if (selection()) updateTargets();
   }
   function syncArt() {
@@ -7417,7 +7441,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (game.active) return "VEX-9";
     return resolvingEffect ? "EFFECT" : "IN BATTLE";
   }
-  function render(resolvingEffect=false) {
+  function render(resolvingEffect=false,fallen) {
     clearHint();
     const p = player();
     document.body.classList.toggle("snort",theme==="pug");
@@ -7427,7 +7451,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     $('nav [data-action="builder"]').disabled=busy;
     $("#tutorial").disabled=busy;
     paint($("#turn"),`TURN <strong>${String(game.turn).padStart(2,"0")}</strong>`);
-    drawBoard();
+    drawBoard(fallen);
     $("#actions").classList.toggle("busy",busy);
     const plays=game.players[game.active].plays, budget=game.turn===1 ? 1 : R.PLAYS;
     $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
@@ -7558,11 +7582,28 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       await wait(2100+450*(group.length-1));
     }
   }
-  async function finishPlay(sources) {
+  function renderEffect(old,replaceLane) {
+    const side=game.active;
+    const fallen=movingEffects() ? old.health.filter(e=>e.defeated) : [];
+    if (replaceLane!==undefined) motion.departures(game.players,side,replaceLane);
+    if (fallen.length) busy=true;
+    render(busy && !side,fallen);
+    if (!fallen.length) return;
+    // All victims of the same effect recoil and leave together. The match
+    // has already resolved, so quitting here must not touch the next board.
+    const token=generation;
+    return wait(480).then(()=>{
+      if (token!==generation) return;
+      motion.departures(game.players);
+      drawBoard();
+      syncArt();
+    });
+  }
+  async function finishPlay(sources,deaths) {
     save();
-    if (sources.length) {
+    if (sources.length || deaths) {
       const token=generation;
-      await showTriggers(sources,token);
+      await Promise.all([deaths,showTriggers(sources,token)]);
       if (token!==generation) return;
       motion.hideCast();
       busy=false;
@@ -7578,14 +7619,13 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     busy=sources.length>0;
     const c=R.info(card);
     const settle=motion.take(selected,motion.aim(targetSide(0,c),lane));
-    motion.departures(game.players,0,c.attack ? lane : undefined);
     selected=-1;
-    render(busy);
+    const deaths=renderEffect(old,c.attack ? lane : undefined);
     settle?.();
     deploy(0,lane,card,old);
     const {quip,swarm,rogue}=c;
     if (quip && !game.result) message(icon(rogue?"crown":swarm?"swarm":"paw")+quip);
-    finishPlay(sources);
+    finishPlay(sources,deaths);
     motion.levelUp(card);
   }
   async function preview(action,token) {
@@ -7637,8 +7677,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
         const old=snapshot(), effects=[];
         R.applyAction(game,action,effects,old.health);
         const played=action.type==="play" ? R.info(action.card) : null;
-        if (played || action.type==="activate") motion.departures(game.players,1,played?.attack ? action.lane : undefined);
-        render();
+        const deaths=renderEffect(old,played?.attack ? action.lane : undefined);
         if (action.type==="activate") {
           showAbility(1,action.from,old);
         } else if (action.type==="discard") {
@@ -7652,7 +7691,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
           message("Vex-9 played "+played.name+" · Lv."+action.card.level+" → "+target);
         }
         if (!fast && action.type!=="discard") readUntil=performance.now()+1700;
-        await wait(played?.attack ? 900 : 660);
+        await Promise.all([deaths,wait(played?.attack ? 900 : 660)]);
         await showTriggers(enemySources(effects),token);
       }
       if (token!==generation) return;
@@ -8171,9 +8210,9 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       const sources=enemySources(effects);
       busy=sources.length>0;
       activating=-1;
-      motion.departures(game.players);
-      render(busy); showAbility(0,from,old);
-      finishPlay(sources);
+      const deaths=renderEffect(old);
+      showAbility(0,from,old);
+      finishPlay(sources,deaths);
       return;
     }
     if (!side && !selection() && el.classList.contains("usable")) return chooseAbility(lane);
@@ -8272,7 +8311,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if(!el) return;
     e.preventDefault();
     const d=el.dataset;
-    inspect(d.card?player().hand[d.card]:game.players[d.side].board[d.lane]);
+    const card=d.card?player().hand[d.card]:game.players[d.side].board[d.lane];
+    if (card) inspect(card);
   });
   document.addEventListener("dragstart",e=>{
     const source=e.target.closest('.mobile[draggable="true"]');
