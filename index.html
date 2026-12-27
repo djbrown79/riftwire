@@ -318,6 +318,8 @@ body:has(> dialog[open]) main :is(.card-fx,.ls-stage),
 .arrive{z-index:1}
 .zapped{animation:flash .35s}
 #effects .combat-fx{position:absolute;z-index:1}
+#effects .unit-death{position:absolute;z-index:1;text-align:center}
+.unit-death canvas{position:absolute;left:-80%;top:-75%;width:260%;height:200%}
 #effects :is(.spell-fx,.unit-fx){position:absolute;inset:0;z-index:2}
 :is(.spell-fx,.unit-fx) svg{position:absolute;overflow:visible;stroke:none}
 :is(.spell-fx,.unit-fx) svg>g{opacity:0;transform-origin:0 0}
@@ -2444,17 +2446,17 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .slot{min-height:0}
 #match .slot:hover:not(.moving),#match .profile:hover{transform:none}
 #match .slot.empty svg{width:26px;height:26px}
-#match .piece{border-width:1.5px}
-#match .piece .art{width:max(100%,calc(var(--tile) - 25px));left:50%;translate:-50% 0}
-#match .piece .name{display:none}
+:is(#match,.unit-death) .piece{border-width:1.5px}
+:is(#match,.unit-death) .piece .art{width:max(100%,calc(var(--tile) - 25px));left:50%;translate:-50% 0}
+:is(#match,.unit-death) .piece .name{display:none}
 #match .unit-badges{margin:0 auto 2px;gap:2px}
 #match .unit-badge{font-size:13px;gap:1px;padding:2px;background:#070d1af5}
 #match .unit-badge span{display:none}
 #match .unit-badge .unit-icon{width:15px;height:15px}
 #match .unit-badges:has(:nth-child(3)) .unit-badge{padding-inline:0;font-size:11px}
 #match .unit-badges:has(:nth-child(3)) .unit-icon{width:12px}
-#match .level,#effects>.card .level{font-size:13px;gap:0;padding:3px 4px 3px 2px}
-#match .level svg,#effects>.card .level svg{width:12px;height:12px}
+:is(#match,.unit-death) .level,#effects>.card .level{font-size:13px;gap:0;padding:3px 4px 3px 2px}
+:is(#match,.unit-death) .level svg,#effects>.card .level svg{width:12px;height:12px}
 #match .condition{top:1px;right:1px;font-size:13px;padding:3px}
 #match .usable .condition{display:none}
 #match .mobile [data-trait=mobility],#match .usable [data-trait="activate"]{background:var(--cyan);color:#031126}
@@ -2462,9 +2464,9 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .usable [data-trait="activate"]:after{content:"Use";font-size:12px}
 #match .slot.target .condition{display:none}
 #match .slot.target.occupied .piece:after{top:3px;right:3px;width:21px;height:21px}
-#match .unit-stats,#effects>.card .unit-stats{padding:3px 4px;gap:1px;background:#080e1bf2}
-#match .unit-stats .stat,#effects>.card .stat{font-size:clamp(16px,4.6vw,21px);min-width:0;gap:1px;letter-spacing:-.05em}
-#match .unit-stats svg,#effects>.card .stat svg{width:clamp(9px,2.9vw,14px);height:13px;flex-shrink:1}
+:is(#match,.unit-death) .unit-stats,#effects>.card .unit-stats{padding:3px 4px;gap:1px;background:#080e1bf2}
+:is(#match,.unit-death) .unit-stats .stat,#effects>.card .stat{font-size:clamp(16px,4.6vw,21px);min-width:0;gap:1px;letter-spacing:-.05em}
+:is(#match,.unit-death) .unit-stats svg,#effects>.card .stat svg{width:clamp(9px,2.9vw,14px);height:13px;flex-shrink:1}
 
 #match .actions{display:flex;align-items:center;gap:var(--gap);justify-content:space-between}
 #match .actions .turn-info{width:auto;min-width:0;flex:1.38;display:grid;gap:3px}
@@ -2655,7 +2657,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
 @media(max-height:610px) and (orientation:portrait){
   :root{--tile:71px;--hand:83px;--face:44px;--rail:18px}
   #match .arena{gap:4px}
-  #match .unit-stats{padding:1px 2px}
+  :is(#match,.unit-death) .unit-stats{padding:1px 2px}
   #match .actions h2{font-size:11.5px}
   #match #actions button{font-size:13px}
   #match .actions svg{display:none}
@@ -2680,8 +2682,8 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   #match .profile .stat{font-size:19px}
   #match .rank{font-size:11px}
   #match .actions h2,#match #actions button{font-size:14px}
-  #match .unit-stats .stat{font-size:16px}
-  #match .unit-stats svg{width:11px}
+  :is(#match,.unit-death) .unit-stats .stat{font-size:16px}
+  :is(#match,.unit-death) .unit-stats svg{width:11px}
   #match .tray .card .name{font-size:14px}
   #reader .card{--art:90px}
   #match #prompt .aim-copy{font-size:14px}
@@ -2729,8 +2731,8 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   #match .count,#hand-label{font-size:12px}
   #match .count{padding:2px 4px}
   #match .tray .card .name{font-size:12px}
-  #match .unit-stats{padding-inline:1px}
-  #match .unit-stats .stat{font-size:15px}
+  :is(#match,.unit-death) .unit-stats{padding-inline:1px}
+  :is(#match,.unit-death) .unit-stats .stat{font-size:15px}
   #match .level{font-size:11px}
   #match #prompt button{font-size:13px;padding-inline:5px}
   #match #prompt{gap:2px}
@@ -8681,6 +8683,241 @@ if (typeof module!=="undefined") module.exports=SpellFX;
 <script>
 "use strict";
 
+// The killer determines how the victim disappears. During a trade the
+// replay snapshot still contains both attackers, even at zero health.
+const DeathFX=(()=>{
+  const R=typeof module==="undefined" ? Riftwire : require("./game.js");
+
+  function kind(side,lane,{before,actor,source}) {
+    const killer=before ? before[1-side].board[lane] : actor===1-side && source;
+    if (R.isPug(killer)) return "chomp";
+    if (R.isSwarm(killer)) return "dissolve";
+  }
+
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const tau=2*Math.PI;
+
+  // The mask and all particles use the same 100 by 100 card coordinates.
+  // Clip the actual card, including its numbers, without rasterizing the DOM.
+  function cut(piece,edge) {
+    const line=edge.map((y,x)=>x+"% "+y.toFixed(2)+"%");
+    piece.style.clipPath="polygon(0 100%,"+line.join(",")+",100% 100%)";
+  }
+
+  // Each bite takes a curved chunk from the previous silhouette. Smaller
+  // scallops along that curve leave individual tooth impressions.
+  const bites=[
+    {at:90,x:13,y:-5,rx:55,ry:43},
+    {at:280,x:87,y:5,rx:59,ry:52},
+    {at:470,x:15,y:38,rx:59,ry:47},
+    {at:660,x:68,y:55,rx:86,ry:83}
+  ];
+  function biteEdge(index) {
+    const {x,y,rx,ry}=bites[index];
+    return Array.from({length:101},(_,i)=>{
+      const t=(i-x)/rx;
+      if (Math.abs(t)>1) return 0;
+      const tooth=((i+index*5)%13)/6.5-1;
+      return Math.max(0,Math.min(100,y+ry*Math.sqrt(1-t*t)+7*Math.sqrt(1-tooth*tooth)));
+    });
+  }
+
+  // The snub nose, paired jowls and gold-plated underbite close together.
+  function jaws(ctx,bite,time) {
+    const open=Math.abs(time)/85;
+    if (open>=1) return;
+    ctx.save();
+    ctx.translate(bite.x<50?27:73,Math.min(80,bite.y+bite.ry*.5));
+    ctx.rotate(bite.x<50?-.35:.35);
+    ctx.scale(1,.77);
+    ctx.globalAlpha=Math.min(1,2.6*(1-open));
+    ctx.lineJoin="round";
+    const ink="#160f21", gold="#ffb32b", ivory="#fff7d7";
+    function shape(path,color,border=0) {
+      const p=new Path2D(path);
+      ctx.fillStyle=color;
+      ctx.fill(p);
+      if (border) {
+        ctx.strokeStyle=ink;
+        ctx.lineWidth=border;
+        ctx.stroke(p);
+      }
+    }
+    const gap=21*open*open;
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(side,1);
+      if (time>=0) {
+        ctx.save();
+        ctx.translate(time*.14,0);
+        shape("M29 0L52 -4L36 2L44 9Z M28 -8L43 -20L35 -7Z",gold);
+        ctx.restore();
+      }
+      ctx.translate(0,-gap);
+      shape("M0 -17 Q13 -29 25 -16 L30 -6 L22 0 L0 -5Z",ink);
+      shape("M0 -7 L0 1 Q4 4 6 0 Q9 5 12 0 L15 -8Z",ivory,1.3);
+      shape("M13 -8 Q15 4 20 6 L24 -7Z",ivory,1.4);
+      shape("M0 -16 Q16 -31 25 -13 L23 -3 Q13 -9 0 -5Z","#775147",1.6);
+      shape("M4 -15 Q15 -25 23 -12 L17 -14 L17 -11Z","#ffce83");
+      shape("M11 -11h3v2h-3Z M17 -9h2v2h-2Z",ink);
+      // Lower canines close outside the upper teeth.
+      ctx.translate(0,2*gap);
+      shape("M0 5 L19 6 L29 2 L24 17 L10 22 H0Z",ink);
+      shape("M0 9 L6 9 L7 3 L11 2 L15 7 L24 7 Q26 0 25 -9 Q20 1 16 2 L12 0 L0 1Z",ivory,1.3);
+      shape("M0 13 H13 L26 7 L21 16 L10 20 H0Z",gold);
+      shape("M5 15 H15 L18 14 L13 17 H5Z",ink);
+      ctx.restore();
+    }
+    ctx.translate(0,-gap);
+    shape("M-12 -20 Q0 -26 12 -20 Q12 -11 0 -7 Q-12 -11 -12 -20Z",ink);
+    shape("M-9 -19 Q0 -23 9 -19 L4 -16 Q0 -18 -4 -16Z","#948da0");
+    ctx.restore();
+  }
+
+  function chomp(piece,ctx,mobile) {
+    let index=0;
+    const edge=Array(101).fill(0), crumbs=[];
+    function bite(b) {
+      const arc=biteEdge(index);
+      for (let i=0;i<(mobile?15:26);i++) {
+        const x=Math.round(Math.random()*100);
+        if (arc[x]<=edge[x]) continue;
+        crumbs.push({
+          x,y:arc[x],at:b.at,dx:(Math.random()-.5)*67,dy:12+Math.random()*32,
+          size:1.5+Math.random()*3.2,color:["#ffeec4","#ffab35","#ff7245","#fff"][i%4]
+        });
+      }
+      for (let x=0;x<=100;x++) edge[x]=Math.max(edge[x],arc[x]);
+      cut(piece,edge);
+    }
+    return time=>{
+      while (index<bites.length && time>=bites[index].at) {
+        bite(bites[index]);
+        index++;
+      }
+      for (const b of bites) jaws(ctx,b,time-b.at);
+      if (!index) return;
+      const b=bites[index-1], snap=1-clamp((time-b.at)/145);
+      piece.style.translate=(b.x<50?1:-1)*snap*5+"% "+snap*3+"%";
+      piece.style.scale=1-.07*snap;
+      for (const c of crumbs) {
+        const t=(time-c.at)/295;
+        if (t>=1) continue;
+        const size=c.size*(1-t);
+        ctx.globalAlpha=1-t*t;
+        ctx.fillStyle=c.color;
+        ctx.fillRect(c.x+c.dx*t,c.y-c.dy*t+42*t*t,size,size*.72);
+      }
+    };
+  }
+
+  // A ragged diagonal front sweeps down through the card. Flecks detach
+  // exactly as it reaches them, then curl upward in streams of fine ash.
+  function dissolve(piece,ctx,mobile,wind) {
+    const front=Array.from({length:101},(_,x)=>
+      (x-50)*wind*.38+4*Math.sin(x*.19)+2*Math.sin(x*.61)+9*(Math.random()-.5));
+    // Reuse one soft brush for a veil of powder behind the tumbling flakes.
+    const brush=document.createElement("canvas");
+    brush.width=brush.height=32;
+    const soft=brush.getContext("2d"), mist=soft.createRadialGradient(16,16,0,16,16,16);
+    mist.addColorStop(0,"#a3d8cb");
+    mist.addColorStop(1,"#72899b00");
+    soft.fillStyle=mist;
+    soft.fillRect(0,0,32,32);
+    const dust=[], density=mobile?29:43;
+    const palette=["#0c1624","#222d40","#49566a","#829098","#d7e4da","#69ffd2","#ceff83"];
+    for (let i=0;i<density*density;i++) {
+      const x=(i%density+Math.random())*100/density;
+      const y=(Math.floor(i/density)+Math.random())*100/density;
+      const glow=Math.random()<.085;
+      dust.push({
+        x,y,at:(y-front[Math.round(x)]+32)*4.7,
+        life:300+Math.random()*255,dx:wind*(16+Math.random()*54),dy:18+Math.random()*50,
+        phase:y*.12+x*.06+Math.random(),size:(.15+Math.random()**3)*100/density,
+        powder:i%13===0,
+        color:palette[glow?5+i%2:i%5],glow
+      });
+    }
+    return time=>{
+      if (time<790) {
+        const edge=front.map(d=>100*clamp((d+time/4.7-32)/100));
+        cut(piece,edge);
+        ctx.fillStyle="#89ffcf";
+        for (let x=0;x<=100;x++) {
+          const y=edge[x];
+          if (y>0 && y<100) {
+            ctx.globalAlpha=.32+.28*Math.sin(x+time*.03);
+            ctx.fillRect(x,y-1,1.2,2.4);
+          }
+        }
+      } else piece.style.visibility="hidden";
+      for (const p of dust) {
+        const t=(time-p.at)/p.life;
+        if (t<0 || t>=1) continue;
+        const curl=Math.sin(t*Math.PI)*Math.sin(p.phase+tau*t*.7);
+        const x=p.x+p.dx*t+curl*12, y=p.y-p.dy*t+Math.sin(t*4)*curl*11;
+        const size=p.size*(1-t*.85);
+        if (p.powder || p.glow) {
+          const r=p.powder ? 8+t*7 : size*3;
+          ctx.globalAlpha=(1-t)**2*(p.glow ? .7 : .23);
+          ctx.drawImage(brush,x-r,y-r,2*r,2*r);
+        }
+        ctx.globalAlpha=1-t*t;
+        ctx.fillStyle=p.color;
+        if (size<1.35) ctx.fillRect(x,y,size,size);
+        else {
+          const tilt=Math.sin(t*10+p.phase)*size;
+          ctx.beginPath();
+          ctx.moveTo(x-size,y+tilt);
+          ctx.lineTo(x+size,y-tilt);
+          ctx.lineTo(x+tilt,y+size);
+          ctx.fill();
+        }
+      }
+    };
+  }
+
+  function play(layer,piece,r,kind,color,mobile) {
+    const group=document.createElement("div");
+    group.className="unit-death";
+    group.dataset.death=kind;
+    group.setAttribute("aria-hidden","true");
+    group.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--team:${color}`;
+    group.style.transform=piece.style.transform;
+    piece.style.transform="";
+    // Keep the bitmap local to this lane, with space for escaping debris.
+    const canvas=document.createElement("canvas");
+    const ratio=Math.min(devicePixelRatio,mobile?1.25:2);
+    canvas.width=Math.ceil(r.width*2.6*ratio);
+    canvas.height=Math.ceil(r.height*2*ratio);
+    const ctx=canvas.getContext("2d");
+    ctx.setTransform(canvas.width/260,0,0,canvas.height/200,canvas.width*80/260,canvas.height*75/200);
+    group.append(piece,canvas);
+    layer.append(group);
+    const chomping=kind==="chomp";
+    const wind=r.left+r.width/2>innerWidth/2 ? -1 : 1;
+    const draw=chomping ? chomp(piece,ctx,mobile) : dissolve(piece,ctx,mobile,wind);
+    const start=performance.now();
+    function frame(now) {
+      if (!group.isConnected) return;
+      const elapsed=now-start;
+      if (elapsed>=(chomping?960:1340)) return group.remove();
+      ctx.clearRect(-80,-75,260,200);
+      draw(elapsed);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    // Allow the last crumbs and sparks to settle during the next action.
+    return chomping?690:790;
+  }
+  return {kind,play,biteEdge};
+})();
+if (typeof module!=="undefined") module.exports=DeathFX;
+
+</script>
+<script>
+"use strict";
+
 // Capture outgoing cards before rendering their replacements.
 function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats,beep,crush,effectSound}) {
   const layer=document.querySelector("#effects");
@@ -9054,8 +9291,10 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats,beep,crush
     ],360,source?0:130);
     burst(bounds,side?"var(--pink)":"var(--cyan)",source?185:270);
   }
-  function departures(players,replaceSide,replaceLane) {
-    if (!enabled()) return;
+  function departures(players,cause) {
+    if (!enabled()) return 0;
+    const {replaceSide,replaceLane}=cause;
+    let duration=0;
     const leaving=[];
     for (const slot of document.querySelectorAll(".slot.occupied")) {
       const side=Number(slot.dataset.side), lane=Number(slot.dataset.lane);
@@ -9069,6 +9308,11 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats,beep,crush
       const piece=slot.querySelector(".piece").cloneNode(true);
       piece.querySelector(".art").replaceChildren();
       piece.querySelectorAll(".condition,.unit-badges").forEach(el=>el.remove());
+      const kind=DeathFX.kind(side,lane,cause);
+      if (kind) {
+        duration=Math.max(duration,DeathFX.play(layer,piece,r,kind,color,mobile));
+        continue;
+      }
       piece.style.cssText+=`;position:absolute;--team:${color};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
       if (replaced) {
         transient(piece,[{opacity:1},{opacity:0,transform:"translateX(4rem) rotate(12deg) scale(.55)"}],255);
@@ -9089,6 +9333,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats,beep,crush
         ],340,i*22);
       }
     }
+    return duration;
   }
   // Draw one directional pulse using live screen coordinates. Nothing
   // here needs to know which deck is playing or inspect either hand.
@@ -12637,7 +12882,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const effect=UnitFX.deployment(card,side,lane,old.before,game.players);
     if (!effect) return 0;
     busy=true;
-    motion.departures(game.players,side,lane);
+    motion.departures(game.players,{replaceSide:side,replaceLane:lane});
     const display=old.before.map((p,i)=>({...p,turn:game.players[i].turn,board:p.board.slice()}));
     const {atk,hp,name,text}=R.info(card);
     old.arrived={...game.players[side].board[lane],atk,hp};
@@ -12728,10 +12973,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
       await wait(2100+450*(group.length-1));
     }
   }
-  function renderEffect(old,effects,replaceLane) {
+  function renderEffect(old,effects,source,replaceLane) {
     const side=game.active;
     const fallen=movingEffects() ? old.health.filter(e=>e.defeated) : [];
-    if (replaceLane!==undefined && !old.arrived) motion.departures(game.players,side,replaceLane);
+    if (replaceLane!==undefined && !old.arrived) motion.departures(game.players,{replaceSide:side,replaceLane});
     if (fallen.length || game.result) busy=true;
     render(busy && !side,fallen);
     motion.triggers(effects,old,game.players);
@@ -12741,9 +12986,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const token=generation;
     return wait(480).then(()=>{
       if (token!==generation) return;
-      motion.departures(game.players);
+      const duration=motion.departures(game.players,{source,actor:side});
       drawBoard();
       syncArt();
+      if (duration) return wait(duration);
     });
   }
   async function finishPlay(sources,deaths) {
@@ -12791,7 +13037,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       if (token!==generation) return;
     }
     busy=sources.length>0;
-    const deaths=renderEffect(old,effects,c.attack ? lane : undefined);
+    const deaths=renderEffect(old,effects,card,c.attack ? lane : undefined);
     settle?.();
     deploy(0,lane,card,old);
     const {quip,swarm,rogue}=c;
@@ -12857,7 +13103,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
           await wait(delay);
           if (token!==generation) return;
         }
-        const deaths=renderEffect(old,effects,played?.attack ? action.lane : undefined);
+        const source=action.type==="activate" ? old.before[1].board[action.from] : action.card;
+        const deaths=renderEffect(old,effects,source,played?.attack ? action.lane : undefined);
         if (action.type==="activate") {
           showAbility(1,action.from,old);
         } else if (action.type==="discard") {
@@ -12937,13 +13184,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
       await wait(delay);
       if (token!==generation) return;
     }
-    motion.departures(game.players);
+    const duration=motion.departures(game.players,{before:old.before});
     render();
     motion.changes(game.players,old);
     gainSound(old);
     message("Combat resolved");
     if (effects.some(e=>R.info(e.card).skill==="nap")) pugSounds.snore();
-    await Promise.all([previews,wait(animated ? 530 : 320)]);
+    await Promise.all([previews,wait(Math.max(duration,animated ? 530 : 320))]);
     if (token===generation && !game.active && sources.length) motion.hideCast();
   }
   async function advance(endTurn) {
@@ -13460,7 +13707,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const sources=enemySources(effects);
       busy=sources.length>0;
       activating=-1;
-      const deaths=renderEffect(old,effects);
+      const deaths=renderEffect(old,effects,old.before[0].board[from]);
       showAbility(0,from,old);
       finishPlay(sources,deaths);
       return;
