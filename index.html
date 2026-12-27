@@ -9510,6 +9510,7 @@ const DeathFX=(()=>{
 
   function kind(side,lane,{before,actor,source}) {
     const killer=before ? before[1-side].board[lane] : actor===1-side && source;
+    if (killer && R.info(killer).prism) return "refraction";
     if (killer && R.info(killer).spider) return "cocoon";
     if (R.isPug(killer)) return "chomp";
     if (R.isSwarm(killer)) return "dissolve";
@@ -9789,6 +9790,99 @@ const DeathFX=(()=>{
     };
   }
 
+  // The card folds shut like a book. Its spine becomes the body of a
+  // glass moth, with a pair of wings unfolding along the same hinge.
+  // Paint the facets once, then move only whole layers, even on phones.
+  function refraction(group,piece,wind) {
+    function layer(parent,paths="") {
+      const el=group.ownerDocument.createElement("span");
+      el.style.cssText="position:absolute;inset:0";
+      if (paths) el.innerHTML=`<svg viewBox="0 0 100 100" style="width:100%;height:100%;overflow:visible;stroke:none">${paths}</svg>`;
+      parent.append(el);
+      return el;
+    }
+    function tween(el,delay,duration,frames,easing="ease-in-out") {
+      el.animate(frames,{delay,duration,fill:"both",easing});
+    }
+    const creases=`<path d="M0 0 50 50 0 100V65L50 50 0 35Z" fill="#57eeff" opacity=".45"/>
+      <path d="M0 0H50V100L0 100 50 50Z" fill="#ffa278" opacity=".5"/>
+      <path d="M0 0 50 50 0 100M50 0V100M0 35 50 50 0 65M50 0 0 35V65L50 100" stroke="#fff6ca" stroke-width="1.4"/>`;
+    for (const side of [-1,1]) {
+      const page=layer(group);
+      page.style.clipPath=side<0 ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)";
+      page.append(side<0 ? piece : piece.cloneNode(true));
+      const seams=layer(page,creases);
+      seams.firstElementChild.setAttribute("preserveAspectRatio","none");
+      if (side>0) seams.style.transform="scaleX(-1)";
+      tween(seams,0,150,[{opacity:0},{opacity:1}]);
+      tween(page,95,235,[
+        {transform:"perspective(400px) rotateY(0deg) scaleY(1)"},
+        {transform:`perspective(400px) rotateY(${side*90}deg) scaleY(.55)`}
+      ]);
+    }
+
+    // A brief pulse in the shape of the Prism Shift emblem marks the fold.
+    const flash=layer(group,`<path d="M50 1 96 47 50 99 4 47Z M4 47H96 M50 1 32 47 50 99 68 47Z"
+      fill="#ffca80" fill-opacity=".14" stroke="#fff6bd" stroke-width="1.3"/>`);
+    flash.style.background="radial-gradient(closest-side,#fffdd1,#ff905969 54%,transparent)";
+    tween(flash,205,380,[
+      {opacity:0,transform:"scale(.08,.85)"},
+      {opacity:1,transform:"scale(.68)",offset:.4},
+      {opacity:0,transform:"scale(1.3)"}
+    ],"ease-out");
+    const moth=layer(group);
+    const wing=`<path d="M50 52 33 26 1 11 9 41 23 51 14 63 23 76 14 94 42 71Z"
+        fill="#301452" stroke="#ffe2ba" stroke-width="2"/>
+      <path d="M1 11 33 26 50 52 16 35Z" fill="#ff8683"/>
+      <path d="M1 11 16 35 9 41Z M16 35 50 52 23 51Z" fill="#d64cff"/>
+      <path d="M1 11 33 26 22 27Z M22 27 50 52 16 35Z" fill="#fff6c6"/>
+      <path d="M9 41 16 35 23 51Z M23 51 50 52 14 63Z" fill="#7685ff"/>
+      <path d="M14 63 50 52 23 76Z M14 94 42 71 50 52Z" fill="#44f4e9"/>
+      <path d="M14 94 27 70 50 52 34 72Z" fill="#877aff"/>
+      <path d="M17 60 36 56 26 68Z M7 20 19 27 15 30Z" fill="#202054"/>
+      <path d="M20 61 30 59 26 64Z M14 94 27 70 23 76Z" fill="#fff"/>
+      <path d="M1 11 50 52 14 63M14 94 50 52 33 26" stroke="#fff0d6" stroke-width=".9"/>`;
+    for (const side of [-1,1]) {
+      const panel=layer(moth,wing);
+      // Skew at the hinge so the wingtips sweep up on each downbeat.
+      const beat=(offset,width,angle)=>({offset,easing:"ease-in-out",transform:`scaleX(${-side*width}) skewY(${angle}deg)`});
+      tween(panel,260,770,[
+        beat(0,0,18),beat(.24,1,0),beat(.39,.23,21),beat(.55,1,-6),
+        beat(.68,.3,18),beat(.83,1,0),beat(1,.08,22)
+      ],"linear");
+    }
+    const body=layer(moth,`<path d="M50 43Q45 25 33 22M50 43Q55 25 67 22" stroke="#fffacf" stroke-width="1.6"/>
+      <path d="M50 31 57 50 50 77 43 50Z" fill="#ff9950" stroke="#fff6d4" stroke-width="1.6"/>
+      <path d="M50 32 50 77 43 50Z" fill="#fff6ac"/>
+      <path d="M50 42 54 50 50 59 46 50Z" fill="#fff"/>`);
+    tween(body,145,285,[
+      {opacity:0,transform:"scale(.2,2.9)"},
+      {opacity:1,transform:"scale(1.9,2.1)",offset:.45},
+      {opacity:1,transform:"none"}
+    ]);
+    tween(moth,320,760,[
+      {transform:"none"},
+      {transform:`translate(0,-6%) rotate(${-wind*9}deg) scale(1.12)`,offset:.12},
+      {transform:`translate(${-wind*11}%,-15%) rotate(${wind*15}deg) scale(.95)`,offset:.33},
+      {transform:`translate(${wind*15}%,-44%) rotate(${wind*28}deg) scale(.82)`,opacity:1,offset:.61},
+      {transform:`translate(${wind*42}%,-110%) rotate(${-wind*8}deg) scale(.08)`,opacity:0}
+    ],"ease-in");
+    // A trail of diamond-shaped pixels lingers behind the last wingbeat.
+    for (let i=0;i<3;i++) {
+      const sparks=layer(group,`<path fill="${["#fff2a9","#64fffe","#ff96fa"][i]}"
+        d="M14 36 17 43 14 49 11 43Z M74 60 76 64 74 72 72 64Z M37 76 40 82 37 91 34 82Z M89 31 91 36 89 41 87 36Z"/>`);
+      const x=wind*(i*12-6), y=-i*21;
+      tween(sparks,405+i*151,485,[
+        {transform:`translate(${x}%,${y}%) scale(.3)`,opacity:0},
+        {transform:`translate(${x}%,${y}%) scale(.92)`,opacity:1,offset:.35},
+        {transform:`translate(${x}%,${y+16}%) rotate(${wind*23}deg) scale(1.14)`,opacity:0}
+      ]);
+    }
+    const fade=group.animate([{opacity:1,offset:.86},{opacity:0}],1200);
+    fade.onfinish=fade.oncancel=()=>group.remove();
+    return 790;
+  }
+
   function play(layer,piece,r,kind,color,mobile) {
     const group=layer.ownerDocument.createElement("div");
     group.className="unit-death";
@@ -9799,6 +9893,7 @@ const DeathFX=(()=>{
     piece.style.transform="";
     const wind=r.left+r.width/2>layer.ownerDocument.defaultView.innerWidth/2 ? -1 : 1;
     layer.append(group);
+    if (kind==="refraction") return refraction(group,piece,wind);
     if (mobile && kind==="dissolve") return mobileDissolve(group,piece,r,wind);
     // Keep the bitmap local to this lane, with space for escaping debris.
     const canvas=document.createElement("canvas");
