@@ -2367,6 +2367,361 @@ dialog:is([data-view=result],[data-view=graduation]) #content{
 @keyframes final-title{from{opacity:0;scale:1.65;letter-spacing:.14em}65%{opacity:1;scale:.96}}
 @keyframes final-details{from{opacity:0;transform:translateY(10px)}}
 </style>
+  <style id="phone-style" media="(max-width:700px), (pointer:coarse) and (max-width:1024px) and (max-height:550px), (pointer:coarse) and (orientation:portrait) and (max-width:850px)">/* Phone layout. The link's media query also drives the touch controls. */
+:root,:root:has(body.training){
+  font-size:clamp(5px,1.5vw,8px);--bar:48px;--gutter:clamp(6px,2vw,14px);
+  --gap:clamp(4px,1.25vw,9px);--rail:clamp(19px,3.3dvh,30px);
+  --tile:clamp(72px,min(calc(23dvh - 65px),33vw),154px);--hand:clamp(88px,min(16dvh,35vw),155px);
+  --face:clamp(48px,8dvh,74px);--tap:clamp(44px,6.3dvh,56px);
+  --read:clamp(15px,4.25vw,19px);
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+body{min-height:100dvh}
+header{height:var(--bar);flex:none;padding:0 12px;gap:8px}
+header .brand:after,.turn:before,.turn:after,header nav i{display:none}
+header .brand svg{width:28px;height:26px;filter:none}
+header .brand span,body:not(.choosing) .brand span{font-size:15px}
+[data-turn] #turn{font-size:14px;gap:5px;flex-direction:row;letter-spacing:.04em;white-space:nowrap}
+[data-turn] #turn strong{display:none}
+#phone-menu,.choosing #phone-tutorial{display:flex;align-items:center;gap:6px;min-height:44px;font:700 16px var(--hud)}
+#phone-menu svg{width:21px;height:21px;color:var(--active,var(--cyan))}
+.choosing #phone-tutorial{color:var(--gold);margin-left:auto;padding:0 8px}
+#controls:not(:popover-open){display:none}
+#controls:popover-open{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;position:fixed;inset:var(--bar) 6px auto auto;
+  margin:0;width:min(96vw,390px);max-height:calc(100dvh - var(--bar) - 8px);overflow:auto;
+  background:#091425;border:1px solid #416381;border-top:2px solid var(--active,var(--cyan));
+  padding:10px;box-shadow:0 14px 35px #000a;
+}
+#controls::backdrop{background:#0306158a}
+#controls button{min-height:48px;justify-content:center;gap:7px;font:700 15px var(--hud);
+  border:1px solid #344765;padding:6px;clip-path:none;background:#121f34}
+#controls button span,#controls button svg{display:inline}
+#controls svg{width:20px;height:20px}
+#controls :is(#music,#audio,[data-action=settings]):after{content:attr(aria-label)}
+#controls #music:after{content:"Music"}
+#controls #music[aria-pressed=true]:after{content:"Music on"}
+#controls [data-action=quit]{border-color:#8b4054}
+#controls #tutorial span,#controls [data-action=log] span,#controls [data-action=help] span{display:inline}
+#intro{font-size:16px;padding:12px 0 20px}
+#intro .deck-tile b{font-size:clamp(14px,4vw,18px)}
+#intro #difficulty button{min-height:44px}
+#intro .primary{min-height:48px}
+
+#match:not([hidden]){
+  margin:0 auto;padding:var(--gutter) var(--gutter) max(var(--gutter),env(safe-area-inset-bottom));
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;row-gap:var(--gap);
+  height:calc(100dvh - var(--bar));min-height:510px;width:100%;max-width:720px;
+}
+#match :is(.profiles,.board,.actions,.arena,.tray){width:100%;margin:0;min-width:0}
+#match .arena{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--gap) + 4px)}
+#match .profiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#match .profile{
+  display:grid;grid-template-columns:var(--face) 1fr;grid-template-rows:1fr 6px 1fr;
+  width:auto;height:var(--face);column-gap:7px;align-items:center;padding-right:5px;
+  background:linear-gradient(90deg,#050a18f5,#070f20cc);box-shadow:none;
+}
+#match .profile.enemy{order:1}
+#match .portrait{height:100%;grid-row:1/-1;border-width:2px}
+#match .portrait .art{top:0;clip-path:none}
+#match .profile-name{margin:0;font-size:clamp(12px,3.6vw,17px);letter-spacing:0}
+.profile-name small,#match .rank svg{display:none}
+#match .profile .stat{font-size:clamp(19px,5.4vw,25px);gap:3px}
+#match .profile .stat svg{width:15px;height:15px}
+#match .meter{height:100%}
+#match .rank{font-size:clamp(11px,3.1vw,14px);letter-spacing:0;margin:0;gap:1px}
+#match .rank i{height:5px}
+#match .network{letter-spacing:0;font-size:clamp(10px,2.6vw,12px)}
+#match .profile.target:after{left:calc(var(--face) - 22px);top:3px;width:20px;height:20px}
+
+/* The art, abilities and two numbers are the battlefield readout.
+   The card name and rules are available on tap. */
+#match .row,#rail{gap:var(--gap);grid-template-rows:100%}
+#match .row{height:var(--tile)}
+#rail{height:var(--rail)}
+#rail:before{inset-inline:0}
+#rail b{width:34px;height:calc(var(--rail) - 4px);font-size:14px}
+#match .slot{min-height:0}
+#match .slot:hover:not(.moving),#match .profile:hover{transform:none}
+#match .slot.empty svg{width:26px;height:26px}
+#match .piece{border-width:1.5px}
+#match .piece .art{width:max(100%,calc(var(--tile) - 25px));left:50%;translate:-50% 0}
+#match .piece .name{display:none}
+#match .unit-badges{margin:0 auto 2px;gap:2px}
+#match .unit-badge{font-size:13px;gap:1px;padding:2px;background:#070d1af5}
+#match .unit-badge span{display:none}
+#match .unit-badge .unit-icon{width:15px;height:15px}
+#match .unit-badges:has(:nth-child(3)) .unit-badge{padding-inline:0;font-size:11px}
+#match .unit-badges:has(:nth-child(3)) .unit-icon{width:12px}
+#match .level,#effects>.card .level{font-size:13px;gap:0;padding:3px 4px 3px 2px}
+#match .level svg,#effects>.card .level svg{width:12px;height:12px}
+#match .condition{top:1px;right:1px;font-size:13px;padding:3px}
+#match .usable .condition{display:none}
+#match .mobile [data-trait=mobility],#match .usable [data-trait="activate"]{background:var(--cyan);color:#031126}
+#match .usable [data-trait="activate"] .unit-icon{color:inherit}
+#match .usable [data-trait="activate"]:after{content:"Use";font-size:12px}
+#match .slot.target .condition{display:none}
+#match .slot.target.occupied .piece:after{top:3px;right:3px;width:21px;height:21px}
+#match .unit-stats,#effects>.card .unit-stats{padding:3px 4px;gap:1px;background:#080e1bf2}
+#match .unit-stats .stat,#effects>.card .stat{font-size:clamp(16px,4.6vw,21px);min-width:0;gap:1px;letter-spacing:-.05em}
+#match .unit-stats svg,#effects>.card .stat svg{width:clamp(9px,2.9vw,14px);height:13px;flex-shrink:1}
+
+#match .actions{display:flex;align-items:center;gap:var(--gap);justify-content:space-between}
+#match .actions .turn-info{width:auto;min-width:0;flex:1.38;display:grid;gap:3px}
+#match .actions h2{margin:0;letter-spacing:0;font-size:clamp(12px,3.6vw,16px)}
+#match .actions h2:before,#match .actions h2:after{display:none}
+#match .plays{margin:0;font-size:12px;letter-spacing:0;gap:3px}
+#match .plays strong{font-size:15px}
+#match .charge{width:10px;height:9px;margin:0}
+#match #actions button{margin:0;min-height:var(--tap);width:auto;flex:1.15;gap:4px;letter-spacing:0;
+  font-size:clamp(14px,3.9vw,18px);white-space:nowrap;padding:0 5px}
+#match #actions #hint{flex:.72}
+#match .actions .primary svg{display:none}
+#match #actions button.primary:disabled{font-size:13px}
+#match .actions svg{width:17px;height:17px}
+#match .actions .battle{margin-bottom:0}
+#match .prompt{display:flex;flex-direction:column;align-items:stretch;min-height:0;width:100%;margin:0;container-type:size;
+  font-size:var(--read);gap:4px;letter-spacing:0;position:relative}
+#match .prompt:before,#match .prompt:after{display:none}
+#match #prompt{width:100%;max-width:none;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+  font-size:var(--read);line-height:1.22;gap:5px;flex-wrap:wrap;flex-shrink:0;padding:3px 6px}
+#match #prompt:has(button){justify-content:center}
+#match .prompt:has(#prompt button)+.tray{grid-template-rows:0 auto;gap:0}
+#match .prompt:has(#prompt button)+.tray :is(.stack,#hand-label){visibility:hidden}
+#match #prompt .aim-copy{display:block;flex-basis:100%;font-size:clamp(14px,3.8vw,17px)}
+#match #prompt:has(.aim-copy){padding:0 0 5px}
+#match .prompt:not(.advising):has(#reader:not([hidden])){background:#061020e3}
+#match #prompt button{min-height:40px;padding:0 9px;font-size:15px}
+#match #prompt [data-action=cancel]{color:white;background:#24334a;border-radius:4px}
+#match .advising #prompt,.training #match #prompt{padding:8px 10px;align-content:start}
+#prompt .hint-copy,#prompt .lesson-copy{flex:1 1 100%}
+#prompt .lesson-step{font-size:12px}
+#prompt .coach{display:none}
+#prompt :is(.hint-copy,.lesson-copy) strong{font-size:calc(var(--read) + 2px);display:block}
+#match #prompt .guided{margin:2px auto}
+#match .prompt:not(.advising):has(#reader[hidden]):not(:has(.lesson-copy)) #prompt{
+  text-wrap:balance;
+  background:linear-gradient(90deg,transparent,#0c172be6 12% 88%,transparent);
+  border-block:1px solid #697e994f;padding:14px 6%;line-height:1.35;font-size:calc(var(--read) + 2px)
+}
+
+/* One large reading surface, independent of the five touch targets. */
+#reader:not([hidden]){min-height:0;overflow:auto;flex:0 1 auto;border-left:3px solid var(--active)}
+#reader button{width:100%;display:block;padding:0;font:500 var(--read) Barlow,Arial,sans-serif}
+#match #reader .unit-stats{justify-content:space-between;padding-inline:9px}
+#match #reader .unit-stats svg{width:15px;height:16px}
+#reader .card{
+  --art:clamp(80px,13dvh,132px);
+  width:100%;height:auto;min-height:var(--art);padding:5px 8px 5px calc(var(--art) + 10px);
+  display:flex;justify-content:center;gap:3px;background:linear-gradient(110deg,#1e2a43,#0a1427 86%);
+  clip-path:none;color:white;text-shadow:none
+}
+#reader .card:before{display:none}
+#reader :is(.name,.trait,.text,.art){display:block;text-align:left}
+#reader .card-art{display:contents}
+#reader .card-art:after{display:none}
+#reader .art{top:0;left:0;width:var(--art);z-index:0}
+#reader .card .name{margin:0;order:-1;font-size:calc(var(--read) + 3px);white-space:normal}
+#reader .trait,#reader .text{margin:0;padding:0;position:static;clip-path:none;background:none;
+  font-size:var(--read);line-height:1.17;color:#edf4ff}
+#reader .trait{font-size:calc(var(--read) - 1px);color:var(--cyan)}
+#reader .card .unit-stats,#reader .kind{left:0;right:auto;width:var(--art);height:25px;top:calc(var(--art) - 25px);
+  background:#060b18ee;padding:2px 6px;font-size:14px}
+#reader .card:not(.spell) .kind{display:none}
+#reader .card .level{top:0;left:0}
+/* Reserve the target instructions and buttons first. Drop the duplicate
+   illustration when there isn't space to read a multi-ability card. */
+@container (max-height:210px){
+  #reader .card{--read:15px;--art:90px;padding-block:2px;gap:1px}
+  #reader .card .name{font-size:17px}
+}
+@container (max-height:180px) or (max-width:320px){
+  #reader .card{padding:4px 7px;gap:1px;min-height:0}
+  #reader .card :is(.art,.unit-stats,.kind,.level){display:none}
+  #reader .card .text,#reader .card .trait{font-size:14px}
+  #reader .card .name{font-size:16px}
+}
+#match .tray{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;align-items:center}
+#match .tray .stack{min-width:0;min-height:38px;width:100%;justify-content:center}
+#match .tray .stack>:not(.count){display:none}
+#match .count{font-size:13px;letter-spacing:.03em;gap:5px;color:#c1d1e8;padding:4px 8px;background:#101d32;border:1px solid #384a67;border-radius:4px}
+#match .count b{font-size:17px;color:var(--cyan)}
+#hand-label{display:block;font:700 14px var(--hud);color:#d1dfef}
+#match .tray #hand{width:100%;min-width:0;grid-row:2;grid-column:1/-1;height:var(--hand);
+  min-height:0;flex-wrap:nowrap;gap:var(--gap);touch-action:pan-y pinch-zoom}
+#hand .card,#effects>.card{width:calc((100% - 4 * var(--gap))/5);height:100%;padding:1px;overflow:hidden;
+  clip-path:none;justify-content:flex-end;text-align:center;touch-action:pan-y pinch-zoom}
+#hand .card:before,#effects>.card:before{inset:1px}
+:is(#hand,#effects)>.card :is(.text,.trait,.info),:is(#hand,#effects)>.card:not(.spell) .kind{display:none}
+:is(#hand,#effects)>.card .card-art{height:auto;flex:1;min-height:0;clip-path:none}
+:is(#hand,#effects)>.card .art{top:0;width:max(100%,calc(var(--hand) - 53px));left:50%;translate:-50% 0}
+:is(#hand,#effects)>.card .name{display:grid;place-items:center;white-space:normal;line-height:1.02;
+  font-size:clamp(12px,3.65vw,17px);height:2.25em;margin:1px 2px;text-wrap:balance;overflow-wrap:anywhere}
+:is(#hand,#effects)>.card :is(.unit-stats,.kind){height:24px;width:100%;position:static;font-size:12px;letter-spacing:0;padding:0 3px}
+#hand .card.spell .kind svg{width:12px}
+#hand .card:hover{transform:none}
+#hand .card.selected{transform:translateY(-6px);outline:2px solid white;box-shadow:0 0 12px #74ebff8c}
+#match #hand.spent:not(.dimmed){opacity:.82}
+#hand.spent .card{filter:none}
+
+/* Enemy plays take over the same space as the hand and the reader. */
+#match:has(#cast:not([hidden])) .prompt,#match .tray:has(#cast:not([hidden])) :is(.stack,#hand-label){visibility:hidden}
+#match #cast:not([hidden]){display:grid;inset:auto 0 0;grid-template-columns:1fr 1fr;gap:8px;
+  padding:6px 0;align-content:end;background:linear-gradient(transparent,#080f21 12% 97%,transparent)}
+#match #cast .cast-cards{grid-column:1/-1;grid-row:1;gap:6px;justify-self:center;align-items:end}
+#cast .cast-source,#cast .cast-dest{width:auto;font-size:16px;overflow-wrap:anywhere}
+#cast small{font-size:13px;line-height:1.1}
+#cast .cast-source:before,#cast .cast-dest:after{display:none}
+#match #cast .card{width:min(45vw,190px);height:auto;min-height:190px;padding-bottom:30px}
+#match #cast .card-art{height:auto;padding-top:min(10dvh,90px)}
+#match #cast .trait{display:block;position:static;font-size:14px;padding:3px;clip-path:none}
+#match #cast .name{font-size:17px;margin:4px 7px;white-space:normal}
+#match #cast .text{font-size:15px;line-height:1.13;margin:0 7px;color:white}
+#cast .kind,#cast .unit-stats{height:27px;font-size:12px}
+#match #cast .spell:not(:last-child){width:min(22vw,90px);min-height:0;padding-bottom:0}
+#match #cast .spell:not(:last-child) .text{display:none}
+#match #cast .spell:not(:last-child) :is(.name,.kind){position:static;font-size:13px;height:auto}
+
+/* One evolution at a time. Adjacent levels peek into the scrollport. */
+dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
+.modal-top{padding:5px 12px}
+.modal-top h2{font-size:21px}
+.modal-top button{min-width:44px;min-height:44px;justify-content:center;font-size:19px}
+#content{padding:12px;font-size:16px;line-height:1.4}
+#content :is(p,.icon-key){max-width:none}
+#content :is(.fine,h3,.lesson-link,.quiet){font-size:16px}
+#content .primary,#content .quiet{font-size:16px;min-height:44px}
+#content .event{width:100%;grid-template-columns:28px 61px 1fr}
+#content .switch{min-height:44px}
+#content input[type=checkbox]{width:20px;height:20px}
+.evolve{position:relative;flex-wrap:nowrap;justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;
+  padding:0 0 10px;gap:14px;scrollbar-color:var(--cyan) #21304a}
+.evolve>div{flex:0 0 84%;scroll-snap-align:center}
+.evolve>div:first-child{margin-left:8%}
+.evolve>div:last-child{margin-right:8%}
+.evolve h3{margin-top:0}
+#content .evolve .card{max-width:300px;margin:auto;padding-bottom:44px}
+#content .evolve .card-art{height:clamp(108px,22dvh,200px)}
+#content .evolve .name{font-size:22px}
+#content .evolve .text{font-size:18px;line-height:1.18}
+#content .evolve .trait{font-size:16px}
+#content .evolve .unit-stats,#content .evolve .kind{height:40px}
+#content .evolve .stat{font-size:23px}
+#content .evolve .stat svg{width:19px;height:19px}
+#content .evolve .level{font-size:17px}
+#content .evolve .kind{font-size:15px}
+.evolve .quip,.evolve .ability-text{width:auto;max-width:none;font-size:16px}
+.pile-grid,#builder #collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pile-grid button,.pick>button{width:100%;min-width:0}
+:is(#content,#builder) .card{width:100%;height:100%;padding-bottom:35px}
+:is(#content,#builder) .card-art{height:clamp(86px,24vw,130px)}
+:is(#content,#builder) .name{white-space:normal;font-size:16px}
+:is(#content,#builder) .text{font-size:15px;line-height:1.15}
+:is(#content,#builder) .trait{font-size:13px}
+:is(#content,#builder) .unit-stats,:is(#content,#builder) .kind{height:32px}
+:is(#content,#builder) .stat{font-size:18px}
+:is(#content,#builder) .level{font-size:14px}
+:is(#content,#builder) .kind{letter-spacing:0;font-size:12px}
+#builder .tools{flex-wrap:nowrap;gap:6px;padding:7px}
+#builder .tools label{font-size:0;gap:0}
+#builder .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+#builder .filters span{display:none}
+#builder .filters button{white-space:nowrap;flex:none;padding:10px 9px}
+#builder :is(#deck-picker,#preview-level,#deck-name,#new-deck){font-size:15px}
+#builder .pick{display:flex;flex-direction:column;min-width:0}
+#builder .pick>button{flex:1}
+#builder .quantity button{height:42px;width:44px;font-size:20px}
+#builder :is(.quantity,.filters button,.deck-row,.file-actions,#deck-status){font-size:15px}
+
+@media(max-height:790px) and (orientation:portrait){
+  :root{--bar:44px;--gutter:5px;--gap:4px;--read:15px;--tap:44px}
+  #match .arena{gap:6px}
+  #match .tray{gap:2px}
+  #match #prompt{gap:3px}
+}
+@media(max-height:610px) and (orientation:portrait){
+  :root{--tile:71px;--hand:83px;--face:44px;--rail:18px}
+  #match .arena{gap:4px}
+  #match .unit-stats{padding:1px 2px}
+  #match .actions h2{font-size:11.5px}
+  #match #actions button{font-size:13px}
+  #match .actions svg{display:none}
+  #match .plays{font-size:11px}
+  #match .charge{width:8px}
+  #match .count{font-size:12px;padding:2px 4px}
+  #hand-label{font-size:13px}
+  #match #prompt button{font-size:14px;padding-inline:5px}
+}
+
+@media(orientation:landscape){
+  :root,:root:has(body.training){font-size:6px;--gutter:6px;--gap:5px;--bar:42px;
+    --face:clamp(44px,13dvh,66px);--rail:20px;--tap:44px;--hand:clamp(90px,29dvh,138px);
+    --tile:calc((100dvh - var(--bar) - var(--face) - var(--tap) - var(--rail) - 26px)/2);--read:16px}
+  #match:not([hidden]){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+    min-height:260px;max-width:none;column-gap:14px}
+  #match .arena{grid-row:1/-1;gap:7px}
+  #match .prompt{grid-area:1/2}
+  #match .tray{grid-area:2/2}
+  #match .profile-name{font-size:14px}
+  #match .profile .stat{font-size:19px}
+  #match .rank{font-size:11px}
+  #match .actions h2,#match #actions button{font-size:14px}
+  #match .unit-stats .stat{font-size:16px}
+  #match .unit-stats svg{width:11px}
+  #match .tray .card .name{font-size:14px}
+  #reader .card{--art:90px}
+  #match #prompt .aim-copy{font-size:14px}
+  #match #cast .card{width:23vw}
+  #match #cast .spell:not(:last-child){width:10vw}
+  #intro .match-setup{grid-template-columns:1.15fr 1fr;gap:10px}
+  #intro .match-panel,#intro .match-options{display:block}
+  #intro .rival{height:45px;width:100%;padding:0 12px;align-items:center}
+  #intro .rival strong{font-size:18px}
+  #intro .rival span{display:none}
+  #intro .rival .art{width:40%;top:50%;transform:translateY(-50%);mask-image:linear-gradient(90deg,transparent,black)}
+  #intro .intro-heading{margin:0 0 8px}
+  #intro #intro-title{font-size:22px}
+  #intro .match-options{padding:10px}
+  #intro #deck-summary{margin-top:8px}
+  #intro #deck-summary strong{font-size:17px}
+  #intro #deck-summary :is(h2,div){display:none}
+  #intro #deck-grid{grid-template-columns:1fr 1fr;gap:6px;max-height:80dvh}
+  #intro .deck-tile{aspect-ratio:auto;min-height:66px}
+  #intro .deck-tile .art{width:55%;top:50%;translate:0 -50%;mask-image:linear-gradient(90deg,black 55%,transparent)}
+  #intro .deck-tile b{position:static;margin:0 3% 0 48%;display:block;font-size:15px}
+  #intro .deck-tile[aria-pressed=true] b:before{bottom:.35em;left:.35em}
+  #builder{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh}
+  #builder .modal-top{padding:2px 8px;flex-wrap:nowrap}
+  #builder #builder-title{font-size:16px}
+  #builder #deck-picker{width:32%;order:0}
+  #builder .workspace{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  #builder .composition{overflow:auto;padding:8px}
+  #builder .composition label,#builder .breakdown,#builder .empty-list{font-size:14px}
+  #builder .composition #lineup{flex:1 0 100px}
+  #builder .deck-buttons button{font-size:15px;padding:0 6px;min-height:42px}
+  #builder .file-actions{gap:4px;flex-wrap:wrap}
+  #builder .file-actions button{min-height:40px}
+}
+@media(orientation:landscape) and (max-width:730px), (orientation:landscape) and (max-height:355px){
+  :root{--read:15px;--gap:3px;--gutter:4px}
+  #match:not([hidden]){column-gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #match .profile{column-gap:4px;padding-right:2px}
+  #match .profile-name{font-size:12px}
+  #match .profile .stat{font-size:16px}
+  #match .profile .stat svg{width:11px}
+  #match .actions h2,#match #actions button{font-size:12px}
+  #match #actions svg,#match .charge{display:none}
+  #match .count,#hand-label{font-size:12px}
+  #match .count{padding:2px 4px}
+  #match .tray .card .name{font-size:12px}
+  #match .unit-stats{padding-inline:1px}
+  #match .unit-stats .stat{font-size:15px}
+  #match .level{font-size:11px}
+  #match #prompt button{font-size:13px;padding-inline:5px}
+  #match #prompt{gap:2px}
+  #match #prompt .aim-copy{font-size:13px}
+}
+</style>
 </head>
 <body class="choosing">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2526,7 +2881,11 @@ dialog:is([data-view=result],[data-view=graduation]) #content{
   <header>
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
     <div class="turn" id="turn" aria-live="polite" aria-atomic="true"></div>
-    <nav aria-label="Game controls">
+    <button id="phone-tutorial" data-action="tutorial" hidden>Tutorial</button>
+    <button id="phone-menu" popovertarget="controls" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg> Menu
+    </button>
+    <nav id="controls" aria-label="Game controls">
       <button data-action="tutorial" id="tutorial" title="Play the Snort Squad tutorial"><svg class="solid"><use href="#paw"/></svg><span>Tutorial</span></button>
       <button data-action="restart" class="lesson-only">Restart</button>
       <button data-action="builder" title="Deck builder" aria-label="Deck builder"><svg><use href="#pile"/></svg><span>Deck builder</span></button>
@@ -2613,9 +2972,13 @@ dialog:is([data-view=result],[data-view=graduation]) #content{
       </div>
       <div class="actions" id="actions"></div>
     </section>
-    <div class="prompt"><span id="prompt" role="status"></span></div>
+    <div class="prompt">
+      <div id="reader" hidden></div>
+      <span id="prompt" role="status"></span>
+    </div>
     <section class="tray" aria-label="Your cards">
       <button class="stack" data-action="draw" id="draw"></button>
+      <span id="hand-label" hidden>Tap or slide to read</span>
       <div id="hand"></div>
       <div id="cast" aria-hidden="true" hidden>
         <div class="cast-source">VEX-9<small>CASTS</small></div>
@@ -10629,6 +10992,61 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
 <script>
 "use strict";
 
+// Use the same controls, game state and legal targets in both layouts.
+// Read the breakpoint from the stylesheet so rotation also works offline.
+function phoneControls({onLayout,canBrowse,browse}) {
+  const mode=matchMedia(document.querySelector("#phone-style").media);
+  const menu=document.querySelector("#controls");
+  const hand=document.querySelector("#hand");
+  let swipe;
+  function layout() {
+    swipe=null;
+    menu.toggleAttribute("popover",mode.matches);
+    document.querySelector("#phone-menu").hidden=!mode.matches;
+    document.querySelector("#reader").hidden=true;
+  }
+  layout();
+  mode.addEventListener("change",()=>{
+    layout();
+    onLayout();
+  });
+  menu.addEventListener("click",event=>{
+    if (mode.matches && event.target.closest("button")) menu.hidePopover();
+  });
+
+  // Sliding only selects a card. A separate tap on a lit target commits it.
+  hand.addEventListener("pointerdown",event=>{
+    if (!mode.matches || !event.isPrimary || event.pointerType==="mouse" || !canBrowse()) return;
+    const card=event.target.closest("[data-card]");
+    if (card) swipe={id:event.pointerId,x:event.clientX};
+  });
+  hand.addEventListener("pointermove",event=>{
+    if (swipe?.id!==event.pointerId || !canBrowse()) return;
+    if (!swipe.active && Math.abs(event.clientX-swipe.x)<8) return;
+    const card=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-card]");
+    if (!card || !hand.contains(card) || swipe.card===card) return;
+    swipe.active=true;
+    swipe.card=card;
+    browse(Number(card.dataset.card));
+  });
+  hand.addEventListener("pointercancel",()=>{swipe=null;});
+  hand.addEventListener("pointerup",event=>{
+    if (swipe?.id!==event.pointerId) return;
+    if (swipe.active) {
+      // Touch browsers can dispatch a click on the original card after a slide.
+      const block=e=>{e.preventDefault();e.stopPropagation();};
+      hand.addEventListener("click",block,{once:true,capture:true});
+      setTimeout(()=>hand.removeEventListener("click",block,true),0);
+    }
+    swipe=null;
+  });
+  return mode;
+}
+
+</script>
+<script>
+"use strict";
+
 (() => {
   const R = Riftwire, $ = s=>document.querySelector(s);
   const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm","crown"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
@@ -10675,6 +11093,11 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
     return lanes.filter(lane=>allowed.includes(lane));
   }
   const selection = () => !game ? null : activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : player().hand[selected];
+  const phone=phoneControls({
+    canBrowse:()=>game && !busy && !tutorial && !game.result && player().plays,
+    browse:i=>{if (i!==selected) select(i,true);},
+    onLayout:()=>{if (game && !$("#match").hidden && !busy) message();}
+  });
   const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : targetSide(0,R.info(selection()))===0;
   const wait = ms => new Promise(resolve=>setTimeout(resolve,fast ? 25 : ms));
 
@@ -10874,16 +11297,26 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
   function message(text,lesson) {
     clearTimeout(timer);
     const card=selection();
+    if (hint && card && !matchesHint(hint.action)) clearHint();
+    if (phone.matches) {
+      const face=card && !hint && !tutorial;
+      paint($("#reader"),face ?
+        `<button data-action="inspect" title="Inspect all levels">${cardFace(card,{fullText:true,deferArt:true})}</button>` : "");
+      $("#reader").hidden=!face;
+      $("#hand-label").textContent=busy || game.result ? "Your hand" : tutorial ? "Training" :
+        card ? "Tap to switch" : player().plays ? "Tap or slide to read" : "Tap to inspect";
+    }
     if (tutorial) return guide(card,text,lesson);
     const levelOnly=R.canDiscard(game,0,selected) ?
       `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
-    if (hint && card && !matchesHint(hint.action)) clearHint();
     const prompt=hint ? `<span class="hint-copy">
       <strong>${hint.winning?"Win this turn · ":""}${escapeText(hint.title)}</strong>${escapeText(hint.why)}
       <span class="hint-strategy"><b>Plan</b> ${escapeText(hint.strategy)}</span></span>` :
       text || turnPrompt(card);
-    const controls=levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
-    motion.setPrompt(prompt+controls,!!hint);
+    const info=phone.matches ? card : moving>=0 || activating>=0;
+    const controls=levelOnly + (info ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
+    const aim=phone.matches && card && !hint ? `<span class="aim-copy">${prompt}</span>` : prompt;
+    motion.setPrompt(aim+controls,!!hint);
     if (hint?.action.type==="discard" && levelOnly) $('#prompt [data-action="level"]').classList.add("suggested");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
@@ -10981,7 +11414,7 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
     if (busy) return;
     if (tutorial && i>=0 && !tutorial.canSelect(player().hand[i])) return remind();
     if (i>=0 && (!player().plays || game.result)) return inspect(player().hand[i]);
-    if (i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
+    if (!phone.matches && i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
       message(R.info(player().hand[i]).target==="ally"?"Deploy a unit first":"No enemy units in play");
       return;
@@ -10991,7 +11424,7 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
     markSelection();
     updateTargets();
     message();
-    if (i>=0) beep();
+    if (i>=0 && !(phone.matches && drag)) beep();
   }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
   const castFace=card=>cardFace(card,{fullText:true,deferArt:!loopsEnabled()});
@@ -11095,7 +11528,8 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
   }
   async function showTriggers(sources,token) {
     if (!sources.length || token!==generation) return;
-    const count=motion.unitCapacity();
+    // Give each trigger the large phone preview, keeping prior spells beside it.
+    const count=phone.matches ? 1 : motion.unitCapacity();
     for (let i=0;i<sources.length;i+=count) {
       if (token!==generation || fast) return;
       const group=sources.slice(i,i+count);
@@ -11442,6 +11876,11 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
     const back=["draw","discard"].includes(from) ? `<button class="quiet" data-action="${from}">Back to pile</button>` : "";
     show("inspect",c.name,`<div class="evolve">${evolution(card)}</div>
       ${notes}${c.rogue?threatRules:""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>${back}`);
+    if (phone.matches) {
+      const row=$(".evolve");
+      const current=row.querySelector(".current");
+      row.scrollLeft=current.offsetLeft-(row.clientWidth-current.offsetWidth)/2;
+    }
   }
   function pile(key) {
     const cards=player()[key].slice();
@@ -11750,7 +12189,9 @@ if (typeof module!=="undefined") module.exports=createVexSounds;
       ${hasAdvisor()?"<h3>Move advisor</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p>":""}
       ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
-      <p>Deploying over an ally replaces it without a death effect. Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels.</p>
+      <p>Deploying over an ally replaces it without a death effect. ${phone.matches ?
+        "Slide across your hand to read cards. Tap Info to compare levels. Tap a unit to inspect it, move it or activate its ability. You can also hold a card to inspect it." :
+        "Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels."}</p>
       ${UnitIcons.legend()}
       <h3>Summoning sickness · Zz</h3>
       <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat, move or activate until their owner’s next turn. Deploy, spell, death and survival effects still work.</p>
