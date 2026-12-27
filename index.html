@@ -735,49 +735,73 @@ dialog p{overflow-wrap:anywhere}
   @keyframes hit-fade{30%{opacity:.6}}
 }
 
-/* Hints use a steady gold outline so the suggested lane stands
-   apart from the moving cyan markers for all legal targets. */
+/* Keep the gold outline legible throughout the pulse and in quick mode. */
 #hint{display:flex;align-items:center;justify-content:center;gap:.75rem;margin:0 auto 1.2rem;
   min-height:4.6rem;width:100%;font:700 1.85rem var(--hud);color:var(--gold);
   background:#231e1b;border:1px solid #bd8a3c;border-radius:.55rem;letter-spacing:.04em}
 #hint[aria-pressed=true],#hint:enabled:hover{background:var(--gold);color:#191522}
 #hint:disabled{color:#90a29e;background:#0b1a20;border-color:#293d43}
-:is(.chorus,.snort) .suggested{outline:max(2px,.32rem) solid var(--gold);outline-offset:.3rem;z-index:2;clip-path:none}
+:is(.chorus,.snort) .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
 :is(.chorus,.snort) .suggested:focus-visible{outline-offset:.5rem}
 :is(.chorus,.snort) .slot.target.suggested:after,:is(.chorus,.snort) .profile.target.suggested .portrait:after{display:none}
 :is(.chorus,.snort) #hand .suggested,:is(.chorus,.snort) #hand .suggested.selected{background:var(--gold)}
 :is(.chorus,.snort) .slot.empty.suggested{opacity:1;--line:var(--gold)}
-:is(.chorus,.snort) .slot.empty.suggested svg{color:var(--gold)}
+:is(.chorus,.snort) .slot.empty.suggested:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
+:is(.chorus,.snort) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
+/* Pull the lit corners inward without scaling the card or its hit area. */
+@keyframes hint-lock{
+  0%,100%{opacity:.5;transform:scale(1.055)}
+  38%,55%{opacity:1;transform:scale(.98)}
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) #match .slot.empty.suggested svg{animation:target-pulse 1.1s ease-in-out infinite}
+  body:not(.quick) #match .suggested:not(.profile):after,
+  body:not(.quick) #match .profile.suggested:before{
+    content:"";display:block;position:absolute;inset:-.85rem;z-index:4;pointer-events:none;
+    --light:linear-gradient(#fffbdc,#fffbdc);
+    --bar:min(3.3rem,42%) max(4px,.72rem);
+    --stem:max(4px,.72rem) min(3.3rem,42%);
+    background:
+      var(--light) left top/var(--bar),var(--light) left top/var(--stem),
+      var(--light) right top/var(--bar),var(--light) right top/var(--stem),
+      var(--light) left bottom/var(--bar),var(--light) left bottom/var(--stem),
+      var(--light) right bottom/var(--bar),var(--light) right bottom/var(--stem);
+    background-repeat:no-repeat;clip-path:none;
+    box-shadow:0 0 1.8rem .15rem #ffad32dc,inset 0 0 2rem .25rem #ffb330cc;
+    animation:hint-lock 1.1s ease-in-out -.2s infinite;
+  }
+  body:not(.quick) #hint{transition:background-color .18s,color .18s}
+}
 .prompt.advising:before,.prompt.advising:after{display:none}
 .prompt.advising{margin-block:.6rem 1.8rem}
-.advising #prompt{max-width:min(98vw,105rem);padding:.9rem 2rem;gap:1.6rem;
+.advising>span{width:min(98vw,105rem);padding:.9rem 2rem;gap:1.6rem;
   border-left:.35rem solid var(--gold);background:linear-gradient(100deg,#29231cef,#091c23ec);
   text-align:left;font-size:1.65rem}
-#prompt .hint-copy{display:block;line-height:1.25;flex:1}
+.advising .hint-copy{display:block;line-height:1.25;flex:1}
 .hint-copy strong{display:block;color:var(--gold);font:700 1.95rem/1.25 var(--hud);margin-bottom:.2rem}
-#prompt .hint-strategy{display:block;margin-top:.35rem;color:var(--white)}
+.advising .hint-strategy{display:block;margin-top:.35rem;color:var(--white)}
 .hint-strategy b{color:var(--cyan);font:700 .9em var(--hud);text-transform:uppercase;letter-spacing:.06em;margin-right:.35em}
-.advising #prompt button{flex:none}
+.advising button{flex:none}
 @media(min-aspect-ratio:4/3){
   main:has(.prompt.advising){padding-block:1.4rem .4rem}
-  .advising #prompt{padding-block:.65rem}
+  .advising>span{padding-block:.65rem}
   .hint-copy strong{display:inline;margin-right:1rem}
 }
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
   #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
   :is(.chorus,.snort) .actions:has(#hint) :is(.primary,.battle){width:22rem}
-  .advising #prompt{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
+  .advising>span{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
   .hint-copy strong{font-size:2.6rem}
 }
 @media(max-width:700px) and (max-aspect-ratio:11/10){
   #hint{width:11rem;font-size:2.2rem;gap:.45rem}
   :is(.chorus,.snort) .actions:has(#hint) .turn-info{min-width:16rem}
   :is(.chorus,.snort) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
-  .advising #prompt{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
-  #prompt .hint-copy{flex-basis:100%}
+  .advising>span{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
+  .advising .hint-copy{flex-basis:100%}
   .hint-copy strong{font-size:2.4rem}
 }
-.advising #prompt button[data-action="level"]:not(.suggested){color:var(--muted);border-color:#587177;background:none}
+.advising button[data-action="level"]:not(.suggested){color:var(--muted);border-color:#587177;background:none}
 </style>
   <style>/* Direct strike. The blade follows the lead arm through the slash. */
 .blade-arm{animation-name:blade-draw;transform-origin:53% 52%}
@@ -3358,7 +3382,7 @@ const Riftwire = (() => {
   function triggered(events,side,u,lane) {
     events.effects?.push({side,lane,card:{id:u.id,level:u.level}});
   }
-  function hit(g,side,lane,damage,events) {
+  function hit(g,side,lane,damage,events,impact) {
     const p = g.players[side], u = p.board[lane];
     if (!u || !damage) return;
     const c = info(u);
@@ -3371,6 +3395,7 @@ const Riftwire = (() => {
       if (c.skill==="burst" || c.skill==="ashes") triggered(events,side,u,lane);
     } else if (c.skill==="rage") {
       u.atk+=c.value;
+      if (impact) impact.rage=c.value;
       triggered(events,side,u,lane);
     }
   }
@@ -3616,10 +3641,13 @@ const Riftwire = (() => {
       if (!units.some(canAttack)) continue;
       // Snapshot both attacks before removing either unit or applying triggers.
       const strikes = units.map((u,i) => !u ? 0 : units[1-i] ? damage(u,units[1-i]) : u.atk);
+      // Keep immediate stat changes with their strike, separate from end-of-battle buffs.
+      const laneHits=impacts && [];
       units.forEach((u,i) => {
         if (!u) return;
         const c = info(u), target = units[1-i], attacking=canAttack(u);
         const coreBefore=g.players[1-i].hp;
+        const impact=impacts && {lane:l,side:i,attacking,damage:target ? strikes[i] : 0};
         if (effects && target && (c.skill==="duel" || (c.skill==="armor" &&
             (target.atk || info(target).skill==="duel")))) triggered(events,i,u,l);
         if (attacking && c.skill==="uplink" && linked[i]) core(g,1-i,-c.value);
@@ -3627,15 +3655,18 @@ const Riftwire = (() => {
         else {
           if (attacking && c.skill==="pierce" && strikes[i]>target.hp) core(g,1-i,target.hp-strikes[i]);
           if (attacking && c.skill==="venom") core(g,1-i,-c.value);
-          hit(g,1-i,l,strikes[i],events);
+          hit(g,1-i,l,strikes[i],events,impact);
         }
         if (effects && attacking) {
           const bonus=target ? coreBefore>g.players[1-i].hp : c.skill==="rush";
           if (bonus || (c.skill==="leech" && strikes[i])) triggered(events,i,u,l);
         }
         // Optional presentation data. Keep it out of saves and AI trials.
-        impacts?.push({lane:l,side:i,attacking,damage:target ? strikes[i] : 0,
-          coreDamage:coreBefore-g.players[1-i].hp});
+        if (impact) {
+          impact.coreDamage=coreBefore-g.players[1-i].hp;
+          laneHits[i]=impact;
+          impacts.push(impact);
+        }
         if (attacking && c.skill==="leech" && strikes[i]) healing[i]+=c.value;
       });
       units.forEach((u,i)=>{
@@ -3643,6 +3674,7 @@ const Riftwire = (() => {
         const c = info(u);
         if (c.skill==="grow") {
           boost(u,c.value);
+          if (laneHits) laneHits[i].grow=c.value;
           triggered(events,i,u,l);
         }
       });
@@ -5747,7 +5779,7 @@ if (typeof module !== "undefined") module.exports = rogueEffects;
 
 const WINDUP_SCALE=1.2;
 // Shared offsets from contact for the card and the portrait, in milliseconds.
-const CORE_HIT={drive:40,hold:78,rebound:145,settle:240};
+const CORE_HIT={drive:36,jolt:116,lift:136,returnStart:200,settle:220};
 // The compositor and canvas effects use the same cubic curves.
 const PULL_EASING="cubic-bezier(.333333,0,.666667,1)";
 const STRIKE_EASING="cubic-bezier(.333333,0,.666667,0)";
@@ -5777,22 +5809,47 @@ function combatSequence(impacts,active,players) {
   for (const hit of impacts.slice().sort((a,b)=>a.lane-b.lane ||
     Number(b.attacking)-Number(a.attacking) || Number(b.side===active)-Number(a.side===active)
   )) {
-    const {side,lane,attacking,damage,coreDamage}=hit;
+    const {side,lane,attacking,coreDamage}=hit;
     // A blocker can absorb the entire blow. Use the original board to
     // distinguish that exchange from a direct attack through an empty lane.
-    if (players[1-side].board[lane]) swings.push({side,lane,attacking,damage,core:false});
+    if (players[1-side].board[lane]) swings.push({...hit,core:false});
     if (coreDamage) swings.push({side,lane,attacking,damage:coreDamage,core:true});
   }
+  // Store the tilt by unit so even a lethal counterattack (including its
+  // Pierce follow-through) starts and finishes at the fallen angle.
+  const tilts=[[],[]];
   return swings.map(swing=>{
+    const {side,lane,core,damage}=swing;
+    const victim=!core && players[1-side].board[lane];
+    const restAngle=tilts[side][lane] || 0;
+    const fallAngle=victim && damage>=victim.hp ? (side ? 1 : -1)*(lane%2 ? -9 : 9) : 0;
+    if (fallAngle) tilts[1-side][lane]=fallAngle;
     const power=swing.damage/(swing.damage+8);
     const guard=!swing.attacking;
     const windup=Math.round(WINDUP_SCALE*((guard?110:155)+power*(guard?150:245)));
     const pull=(guard ? .065 : .10)+power*(guard ? .17 : .30);
-    return {...swing,power,windup,pull};
+    return {...swing,power,windup,pull,restAngle,fallAngle};
   });
 }
 
-if (typeof module!=="undefined") module.exports={combatViewport,combatSequence,prepareStrike,swingFrames,strikeProgress,corePoint};
+// Advance only the display snapshot. Even a defeated unit keeps its original
+// counterstrike, and later lanes and end-of-battle effects stay hidden.
+function replayStrike(players,{side,lane,core,damage,rage=0,grow=0}) {
+  const foe=players[1-side], victim=core ? foe : foe.board[lane];
+  const hp=-Math.min(victim.hp,damage);
+  victim.hp+=hp;
+  if (rage) victim.atk+=rage;
+  const changes=[{side:1-side,lane:core ? foe.board.length : lane,unit:victim,hp,atk:rage}];
+  if (grow) {
+    const unit=players[side].board[lane];
+    unit.atk+=grow;
+    unit.hp+=grow;
+    changes.push({side,lane,unit,hp:grow,atk:grow});
+  }
+  return changes;
+}
+
+if (typeof module!=="undefined") module.exports={combatViewport,combatSequence,replayStrike,prepareStrike,swingFrames,strikeProgress,corePoint,CORE_HIT};
 
 function combatBounds(el) {
   const {left,top,width:w,height:h}=el.getBoundingClientRect();
@@ -5819,16 +5876,19 @@ function prepareStrike(f) {
   const range=advance/f.h;
   const arrival=Math.round(110+85*Math.sqrt(range)+16*range);
   const release=arrival+f.windup;
-  const contact=release+240;
+  const contact=release+195;
   const recovery=Math.round(180+38*range);
   const edge=direction.uy>0 ? 1 : -1;
   const angle=Math.atan2(-edge*direction.ux,edge*direction.uy)*180/Math.PI;
-  const sweep=(direction.ux>0 ? -1 : 1)*(32+22*f.power);
+  const sweep=(direction.ux>0 ? -1 : 1)*(38+22*f.power);
+  // Push through the portrait. If the portrait travels as far as the
+  // striking edge, the two appear to skim one another and bounce apart.
+  const drive=f.h*(.25+.16*f.power);
+  const kick=drive*.26;
   return {...f,aim:direction,advance,arrival,release,contact,edge,angle,sweep,
-    pivot:.48*f.h,reach:direction.distance-f.h/2,duration:contact+CORE_HIT.rebound+recovery+55};
+    drive,kick,pivot:.48*f.h,reach:direction.distance-f.h/2,duration:contact+CORE_HIT.returnStart+recovery+55};
 }
 
-const coreDrive=f=>f.h*(.10+.13*f.power);
 const strikeLift=f=>1.08+f.power*.12;
 
 // Swing around the back edge like a hinge, lifting the striking edge
@@ -5837,8 +5897,8 @@ function corePose(f,raised,progress) {
   return {
     travel:f.advance-f.pull*f.h*raised+(f.reach-f.advance)*progress,
     turn:f.sweep*raised,
-    pitch:(34+20*f.power)*raised,
-    size:1+.08*(1-progress)+(strikeLift(f)-1.08)*raised
+    pitch:(51+16*f.power)*raised,
+    size:1+.08*(1-progress)+(.16+.15*f.power)*raised
   };
 }
 
@@ -5869,17 +5929,19 @@ function coreFrames(f,mobile) {
       `perspective(${3*h}px) rotateX(${f.edge*pitch}deg) scale(${size})`,
     filter:mobile?"none":`brightness(${light})`,offset:ms/duration,easing
   });
-  const rest={travel:0,angle:0};
-  const drive={travel:f.reach+coreDrive(f),turn:-f.sweep*.19,pitch:-9};
+  const rest={travel:0,angle:f.restAngle || 0};
+  const drive={travel:f.reach+f.drive,turn:-f.sweep*.13,pitch:-7};
+  const lifted={travel:f.reach-.17*h,turn:f.sweep*.28,pitch:38,size:1.2};
   return [
     swing(0,rest,1),
     swing(f.arrival,corePose(f,0,0),1.1,PULL_EASING),
     swing(release,corePose(f,1,0),1.22,STRIKE_EASING),
-    swing(contact,corePose(f,0,1),1.6),
-    swing(contact+CORE_HIT.drive,drive,1.36),
-    swing(contact+CORE_HIT.hold,drive,1.2),
-    swing(contact+CORE_HIT.rebound,{travel:f.reach-.19*h,turn:f.sweep*.16,pitch:15,size:1.04},1.08,"ease-in-out"),
-    swing(duration-55,{travel:-.025*h,angle:0,size:1.015},1.04),
+    swing(contact,corePose(f,0,1),1.6,"cubic-bezier(.25,.35,.45,1)"),
+    // Reverse immediately at full extension. Only linger at the apex.
+    swing(contact+CORE_HIT.drive,drive,1.28,"cubic-bezier(.2,.46,.32,1)"),
+    swing(contact+CORE_HIT.lift,lifted,1.15),
+    swing(contact+CORE_HIT.returnStart,{...lifted,pitch:42,size:1.23},1.1,"ease-in-out"),
+    swing(duration-55,{...rest,travel:-.025*h,size:1.015},1.04),
     swing(duration,rest,1)
   ];
 }
@@ -5891,7 +5953,7 @@ function swingFrames(f,mobile) {
   const twist=(f.attacking?6:3)+power*14;
   const lift=strikeLift(f);
   const pose=(ms,x,y,angle,size,light,easing="ease-out")=>({
-    transform:`translate(${x}px,${y}px) rotate(${angle*tilt}deg) scale(${size})`,
+    transform:`translate(${x}px,${y}px) rotate(${angle*tilt+(f.restAngle||0)}deg) scale(${size})`,
     filter:mobile?"none":`brightness(${light})`,offset:ms/duration,easing
   });
   const reach=f.front-f.y;
@@ -6086,6 +6148,16 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     const shock=f.core || f.style==="smash";
     ctx.globalAlpha=(1-p)**2;
     flare(x,y,w*(shock ? .71 : .44),f.color);
+    // A short flash across the striking edge, before the rings spread out.
+    if (f.core && t<85) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(Math.atan2(f.aim.uy,f.aim.ux));
+      ctx.scale(.2,1);
+      ctx.globalAlpha=1-t/85;
+      flare(0,0,w*.85,"#ffffff");
+      ctx.restore();
+    }
     if (shock) {
       arc(x,y,w*(.1+.61*Math.sqrt(p)),f.color,w*.032*(1-p));
       arc(x,y,w*(.06+.48*Math.sqrt(p)),"#ffffff",w*.013*(1-p));
@@ -6121,27 +6193,42 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     if (f.damage) impact(f,target,t-f.contact);
   }
 
+  // The card covers most of the portrait at full extension. Transfer the
+  // shock to its frame and meter without moving the board or floating text.
+  function coreJolt(f) {
+    const {ux,uy}=f.aim;
+    const amount=Math.min(8,f.h*(.025+.035*f.power));
+    const shift=n=>`translate(${ux*amount*n}px,${uy*amount*n}px)`;
+    return f.target.el.closest(".profile").animate([
+      {transform:"none"},
+      {transform:shift(1),offset:.15},
+      {transform:shift(-.52),offset:.39},
+      {transform:shift(.22),offset:.65},
+      {transform:"none"}
+    ],{duration:CORE_HIT.jolt,delay:f.contact});
+  }
+
   function recoil(f) {
     const {target}=f;
     const el=f.core ? target.el : target.el.querySelector(".piece");
-    const kick=f.core ? coreDrive(f) : target.h*(.04+f.power*.1);
+    const kick=f.core ? f.kick : target.h*(.04+f.power*.1);
     const {ux,uy}=f.aim;
     const across=f.core ? -Math.sign(f.sweep)*kick*.65 : 0;
     const offset=n=>`translate(${(ux*kick-uy*across)*n}px,${(uy*kick+ux*across)*n}px)`;
     if (f.core) {
       return el.animate([
         {transform:"none",easing:"ease-out"},
-        {transform:`${offset(1)} rotate(${-f.sweep*.16}deg) scale(.84)`,offset:CORE_HIT.drive/CORE_HIT.settle},
-        {transform:`${offset(.9)} rotate(${-f.sweep*.14}deg) scale(.89)`,offset:CORE_HIT.hold/CORE_HIT.settle,easing:"ease-out"},
-        {transform:`${offset(-.22)} rotate(${f.sweep*.06}deg) scale(1.035)`,offset:CORE_HIT.rebound/CORE_HIT.settle},
+        {transform:`${offset(1)} rotate(${-f.sweep*.18}deg) scale(.73)`,offset:CORE_HIT.drive/CORE_HIT.settle,easing:"ease-out"},
+        {transform:`${offset(-.2)} rotate(${f.sweep*.045}deg) scale(1.03)`,offset:CORE_HIT.lift/CORE_HIT.settle},
         {transform:"none"}
       ],{duration:CORE_HIT.settle,delay:f.contact});
     }
+    const fall=f.fallAngle;
     return el.animate([
       {transform:"none"},
-      {transform:`${offset(1)} rotate(${f.dir*(2+f.power*4)}deg) scale(.92)`,offset:.22},
-      {transform:`${offset(-.28)} rotate(-2deg) scale(1.02)`,offset:.65},
-      {transform:"none"}
+      {transform:`${offset(1)} rotate(${fall ? fall*1.45 : f.dir*(2+f.power*4)}deg) scale(.92)`,offset:.22},
+      {transform:`${offset(-.28)} rotate(${fall ? fall*.85 : -2}deg) scale(1.02)`,offset:.65},
+      {transform:fall ? `rotate(${fall}deg)` : "none"}
     ],{duration:220,delay:f.contact});
   }
 
@@ -6152,9 +6239,16 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
     f.el.classList.add("engaged");
     const swing=f.el.querySelector(".piece").animate(swingFrames(f,mobile),f.duration);
     const animations=[swing,recoil(f)];
+    if (f.core) animations.push(coreJolt(f));
     const cancel=()=>animations.forEach(a=>a.cancel());
     signal.addEventListener("abort",cancel,{once:true});
     let frameId,launched=false,hit=false;
+    function land() {
+      hit=true;
+      // Recoil animates over this resting pose, which the shreds inherit.
+      if (f.fallAngle) f.target.el.querySelector(".piece").style.transform=`rotate(${f.fallAngle}deg)`;
+      onHit(f);
+    }
     function frame() {
       const t=swing.currentTime ?? 0;
       if (ctx) draw(f,view,t);
@@ -6163,15 +6257,16 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
         beep(410+f.power*150,.1,150,"sine");
       }
       if (!hit && t>=f.contact) {
-        hit=true;
         beep(220-f.power*120,.15,50,"triangle");
-        onHit(f);
+        land();
       }
       frameId=requestAnimationFrame(frame);
     }
     frameId=requestAnimationFrame(frame);
     try {
       await swing.finished;
+      // A stalled frame can skip straight from wind-up to recovery.
+      if (!hit && !signal.aborted) land();
     } catch (error) {
       if (error.name!=="AbortError") throw error;
     } finally {
@@ -6198,7 +6293,7 @@ async function animateCombat(players,impacts,active,cell,layer,beep,mobile,signa
 "use strict";
 
 // Capture outgoing cards before rendering their replacements.
-function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
+function battleMotion({cell,cardFace,enabled,mobile,syncArt,showStats}) {
   const layer=document.querySelector("#effects");
   const hand=document.querySelector("#hand");
   const cast=document.querySelector("#cast");
@@ -6221,6 +6316,78 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
   function animate(el,frames,duration,delay=0) {
     return el.animate(frames,{duration,delay,easing:"cubic-bezier(.2,.72,.25,1)",fill:"backwards"});
   }
+  const arena=document.querySelector(".arena"), tray=document.querySelector(".tray");
+  const prompt=document.querySelector("#prompt");
+  const hintAnimations=new Set();
+  let outgoingHint;
+  function stopHintMotion() {
+    for (const animation of hintAnimations) animation.cancel();
+    hintAnimations.clear();
+    outgoingHint?.remove();
+    outgoingHint=null;
+  }
+  function hintTween(el,frames,duration,delay) {
+    const animation=animate(el,frames,duration,delay);
+    hintAnimations.add(animation);
+    animation.onfinish=animation.oncancel=()=>hintAnimations.delete(animation);
+  }
+  function fadeHint(bounds,opacity) {
+    // The live status and controls change immediately. Only their inert
+    // visual copy remains while the gap closes.
+    const copy=prompt.cloneNode(true);
+    copy.removeAttribute("id");
+    copy.removeAttribute("role");
+    copy.querySelector(".suggested")?.classList.remove("suggested");
+    const ghost=document.createElement("div");
+    ghost.className="prompt advising";
+    ghost.inert=true;
+    ghost.style.cssText=`position:absolute;left:${bounds.left}px;top:${bounds.top}px;width:${bounds.width}px;min-height:0;margin:0`;
+    ghost.append(copy);
+    outgoingHint=ghost;
+    transient(ghost,[{opacity},{opacity:0,transform:"translateY(-.5rem)",clipPath:"inset(35% 0)"}],145);
+  }
+  function setPrompt(html,advising) {
+    const bar=prompt.parentElement;
+    const wasAdvising=bar.classList.contains("advising");
+    // Measure the visible positions before cancelling a previous transition.
+    // On a phone the board stays put, while a centered board moves as well.
+    const moving=enabled() && (advising || wasAdvising);
+    const sections=[arena,tray,prompt];
+    const before=moving && sections.map(rect);
+    const closing=moving && wasAdvising && !advising;
+    const opacity=closing && getComputedStyle(prompt).opacity;
+    if (moving) stopHintMotion();
+    if (closing) fadeHint(before[2],opacity);
+    bar.classList.toggle("advising",advising);
+    prompt.innerHTML=html;
+    if (!moving) return;
+
+    // Lay out once at the final size, then slide the two groups from their
+    // old positions. Card hover, deal and targeting transforms stay intact.
+    const after=sections.map(rect);
+    const duration=advising ? 340 : 250;
+    for (const i of [0,1]) {
+      const dy=before[i].top-after[i].top;
+      if (dy) hintTween(sections[i],[{transform:`translateY(${dy}px)`},{transform:"none"}],duration);
+    }
+    if (advising!==wasAdvising) {
+      hintTween(prompt,[
+        {opacity:0,transform:"translateY(.8rem)",clipPath:"inset(40% -1rem)"},
+        {opacity:1,transform:"none",clipPath:"inset(-1rem)"}
+      ],duration,advising ? 30 : 65);
+    } else {
+      // Selecting the suggested card can add a row of controls below the advice.
+      const dy=before[2].top-after[2].top;
+      const crop=Math.max(0,after[2].height-before[2].height);
+      if (dy || crop) hintTween(prompt,[
+        {transform:`translateY(${dy}px)`,clipPath:`inset(-1rem -1rem ${crop}px)`},
+        {transform:"none",clipPath:"inset(-1rem)"}
+      ],duration);
+      for (const button of prompt.querySelectorAll("button")) {
+        hintTween(button,[{opacity:0,transform:"translateY(-.5rem)"},{opacity:1,transform:"none"}],200,60);
+      }
+    }
+  }
   function transient(el,frames,duration,delay=0) {
     layer.append(el);
     const done=()=>el.remove();
@@ -6234,10 +6401,11 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
     return el;
   }
   const nextNumber=new Map();
-  function floatNumber(side,lane,{x,y},hp,atk=0) {
+  function floatNumber(side,lane,{x,y},hp,atk=0,strike=false) {
     const key=side*(Riftwire.LANES+1)+lane;
-    const now=performance.now(), start=Math.max(now,nextNumber.get(key) || 0);
-    nextNumber.set(key,start+420);
+    const now=performance.now(), start=strike ? now : Math.max(now,nextNumber.get(key) || 0);
+    // Swings already include recovery time before the next effect.
+    nextNumber.set(key,start+(strike ? 0 : 420));
     const signed=n=>n>0 ? "+"+n : n<0 ? "−"+Math.abs(n) : "0";
     const label=marker("health-change",x,y,hp<0?"#ff414b":hp>0?"#45ff89":"#9cdfff");
     if (hp || !atk) label.textContent=signed(hp);
@@ -6312,15 +6480,18 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
   async function fight(before,impacts,active,beep) {
     const controller=new AbortController();
     combat=controller;
-    // Deduct only the hits we show from the display snapshot. The final
-    // comparison still picks up healing, buffs and damage from death effects.
-    function onHit({side,lane,core,target,damage:amount}) {
-      const p=before[1-side], victim=core ? p : p.board[lane];
-      const damage=Math.min(victim.hp,amount);
-      victim.hp-=damage;
-      floatNumber(1-side,core?Riftwire.LANES:lane,target,-damage);
+    function onHit(strike) {
+      for (const {side,lane,unit,hp,atk} of replayStrike(before,strike)) {
+        showStats(side,lane,unit);
+        floatNumber(side,lane,side===strike.side ? strike : strike.target,hp,atk,true);
+      }
     }
     try {
+      // Lock strike coordinates only once a dismissed hint has settled.
+      if (hintAnimations.size) {
+        await Promise.allSettled([...hintAnimations].map(a=>a.finished));
+        if (controller.signal.aborted) return;
+      }
       await animateCombat(before,impacts,active,cell,layer,beep,mobile,controller.signal,onHit);
     } finally {
       if (combat===controller) combat=null;
@@ -6399,7 +6570,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
       const ghost=card.cloneNode(true);
       ghost.querySelector(".art").replaceChildren();
       ghost.removeAttribute("data-card");
-      ghost.classList.remove("selected");
+      ghost.classList.remove("selected","suggested");
       ghost.inert=true;
       ghost.style.cssText+=`;position:absolute;left:${r.x}px;top:${r.y}px;width:${r.width}px;height:${r.height}px`;
       transient(ghost,[
@@ -6471,7 +6642,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
       const piece=slot.querySelector(".piece").cloneNode(true);
       piece.querySelector(".art").replaceChildren();
       piece.querySelectorAll(".condition,.unit-badges").forEach(el=>el.remove());
-      piece.style.cssText=`position:absolute;--team:${color};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+      piece.style.cssText+=`;position:absolute;--team:${color};left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
       if (replaced) {
         transient(piece,[{opacity:1},{opacity:0,transform:"translateX(4rem) rotate(12deg) scale(.55)"}],255);
         continue;
@@ -6580,6 +6751,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
   }
   function reset() {
     combat?.abort();
+    stopHintMotion();
     nextNumber.clear();
     hideCast();
     for (const animation of layer.querySelector(".shuffle-fx")?.getAnimations() || []) animation.cancel();
@@ -6587,7 +6759,7 @@ function battleMotion({cell,cardFace,enabled,mobile,syncArt}) {
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,
+  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,setPrompt,
     revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
 
@@ -6761,7 +6933,7 @@ function createCardView(icon,loopsEnabled) {
       return `<div class="${copy.level===card.level?"current":""}"><h3>LEVEL ${copy.level}</h3>${cardFace(copy)}${ability}${quip}</div>`;
     }).join("");
   }
-  return {art,cardArt,level,stat,cardFace,fullCard,piece,evolution,watchArt,setArt};
+  return {art,cardArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt};
 }
 
 // Delegate to the board so replacing the lane buttons needs no new listeners.
@@ -7025,7 +7197,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     osc.connect(gain).connect(context.destination);
     osc.start(); osc.stop(at+duration);
   }
-  const {art,cardArt,level,stat,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
+  const {art,cardArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
   const hideUnitPreview=bindUnitPreview($(".board"),$("#unit-preview"),slot=>{
     if (busy || dialog.open || $("#builder").open) return;
@@ -7052,6 +7224,25 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     el.innerHTML=html;
     painted.set(el,html);
   }
+  function slotLabel(side,lane,card,c) {
+    const name=`${side?"Enemy":"Your"} lane ${lane+1}`;
+    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}` : name+", empty";
+  }
+  // Replace only the readout. Remounting a piece would interrupt its recoil
+  // and the artwork animation before the next strike.
+  function showStats(side,lane,unit) {
+    const slot=cell(side,lane);
+    if (lane===R.LANES) {
+      slot.querySelector(".stat").outerHTML=stat(unit.hp,true);
+      slot.querySelector(".meter b").style.width=unit.hp/R.MAX_HP*100+"%";
+      return;
+    }
+    const c=R.info(unit);
+    slot.querySelector(".unit-stats").outerHTML=stats(unit,c);
+    slot.setAttribute("aria-label",slotLabel(side,lane,unit,c));
+    // A later heal can restore the exact pre-battle markup.
+    painted.delete(slot);
+  }
   function drawSlots(side) {
     const row=$(side?"#foe":"#home");
     game.players[side].board.forEach((card,lane)=>{
@@ -7063,7 +7254,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
         row.append(slot);
       }
       const c = card && R.info(card);
-      const label = `${side?"Enemy":"Your"} lane ${lane+1}`+(card?`, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}`:", empty");
+      const label = slotLabel(side,lane,card,c);
       const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && !tutorial && c?.ability && R.activateTargets(game,side,lane).length>0;
       const status = [c?.defender && "Defender", c?.aggressive && "Aggressive",
@@ -7133,7 +7324,6 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     if (!hint) return;
     hint=null;
     $("#hint")?.setAttribute("aria-pressed","false");
-    $(".prompt").classList.remove("advising");
     for (const el of document.querySelectorAll(".suggested")) el.classList.remove("suggested");
   }
   function matchesHint(action) {
@@ -7149,10 +7339,14 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       return message();
     }
     const advice=MatchAdvisor.suggest(game);
-    if (selection() && !matchesHint(advice.action)) select(-1);
+    if (selection() && !matchesHint(advice.action)) {
+      // Clear targeting without painting an intermediate prompt.
+      selected=moving=activating=-1;
+      markSelection();
+      updateTargets();
+    }
     hint=advice;
     $("#hint").setAttribute("aria-pressed","true");
-    $(".prompt").classList.add("advising");
     const {type,index,lane,from,to}=hint.action;
     const mark=el=>el.classList.add("suggested");
     if (type==="battle" || type==="end") mark($(`#actions [data-action="${type}"]`));
@@ -7174,7 +7368,8 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
       <strong>${hint.winning?"Win this turn · ":""}${escapeText(hint.title)}</strong>${escapeText(hint.why)}
       <span class="hint-strategy"><b>Plan</b> ${escapeText(hint.strategy)}</span></span>` :
       text || turnPrompt(card);
-    $("#prompt").innerHTML = prompt + levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
+    const controls=levelOnly + (moving>=0 || activating>=0 ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
+    motion.setPrompt(prompt+controls,!!hint);
     if (hint?.action.type==="discard" && levelOnly) $('#prompt [data-action="level"]').classList.add("suggested");
     if (text && !busy) timer=setTimeout(()=>message(),2200);
   }
@@ -7283,7 +7478,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
   }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
   const castFace=card=>cardFace(card,{fullText:true,deferArt:!loopsEnabled()});
-  const motion=battleMotion({cell,cardFace:castFace,enabled:movingEffects,mobile,syncArt});
+  const motion=battleMotion({cell,cardFace:castFace,enabled:movingEffects,mobile,syncArt,showStats});
   reduced.addEventListener("change",()=>{
     motion.reset();
     syncArt();
@@ -7674,6 +7869,7 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
     motion.reset();
     hideUnitPreview();
     clearHint();
+    $(".prompt").classList.remove("advising");
     if (dialog.open) dialog.close();
     busy=false;
     selected=moving=activating=-1;
