@@ -451,10 +451,14 @@ dialog p{overflow-wrap:anywhere}
   border-bottom:2px solid #30405b}
 .filters [data-filter="prism"],.other-form{color:#ffb99d}
 .other-form{display:block;font:700 .96em var(--hud);white-space:nowrap}
+.shift-ready{position:absolute;right:0;top:21%;display:flex;align-items:center;gap:.18em;
+  padding:.14em .28em;background:#261223f5;color:#ffdbb9;border:1px solid #ffb99d;
+  border-radius:.35em 0 0 .35em;font:700 1.38rem/1 var(--hud)}
 .other-preview{display:flex;align-items:center;gap:1rem;width:100%;text-align:left;
   padding:.6rem 1rem;border:1px solid #b28073;background:#241824;color:#ffe2d5}
 .other-preview .thumb{flex:none}
 .other-preview svg:last-child{margin-left:auto}
+.slot[data-form] .host-count{top:21%;padding-block:.06em}
 .slot[data-form]:before{content:attr(data-form);position:absolute;z-index:2;pointer-events:none;
   left:0;right:0;top:34%;padding:.32em .1em;background:#261223ee;color:#ffdbb9;
   font:700 1.57rem/1.1 var(--hud);border-block:1px solid #ffb99d}
@@ -2057,7 +2061,10 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .usable [data-trait="activate"] .unit-icon{color:inherit}
 #match .usable [data-trait="activate"]:after{content:"Use";font-size:12px}
 #match .slot.target .condition{display:none}
-#match .slot[data-form]:before{font-size:clamp(10px,2.95vw,14px)}
+#match .slot[data-form] .host-count,#match .shift-ready{top:max(20px,21%)}
+#match .shift-ready{font-size:clamp(9px,2.45vw,13px)}
+#match .host-count~.shift-ready span{display:none}
+#match .slot[data-form]:before{top:max(36px,34%);font-size:clamp(10px,2.95vw,14px)}
 #match .slot.target.occupied .piece:after{top:3px;right:3px;width:21px;height:21px}
 :is(#match,.unit-death) .unit-stats,#effects>.card .unit-stats{padding:3px 4px;gap:1px;background:#080e1bf2}
 :is(#match,.unit-death) .unit-stats .stat,#effects>.card .stat{font-size:clamp(16px,4.6vw,21px);min-width:0;gap:1px;letter-spacing:-.05em}
@@ -4123,7 +4130,9 @@ const Riftwire = (() => {
     }
     healing.forEach((n,i)=>{ if (n && g.players[i].hp) core(g,i,n,events); });
   }
-  // Only the body changes. A debuff can push the weaker form below zero.
+  const DOUBLE_SHIFT=3;
+  const doubleShiftText=`+${DOUBLE_SHIFT}/+${DOUBLE_SHIFT}`;
+  // A debuff can push the weaker form below zero.
   // Remember that shortfall so shifting back never restores lost attack.
   function shifted(u) {
     const from=info(u), next={...u,id:from.alternate};
@@ -4131,13 +4140,19 @@ const Riftwire = (() => {
     next.atk=Math.max(0,attack);
     if (attack<0) next.suppressed=-attack;
     else delete next.suppressed;
+    // Count on the body so a move carries progress and a fresh copy doesn't.
+    next.shifts=Math.min(2,(u.shifts||0)+1);
+    if (u.shifts===1) boost(next,DOUBLE_SHIFT);
     return next;
   }
   function shift(g,side,lane) {
     const board=g.players[side].board, u=board[lane];
     if (!isMorph(u)) return;
     board[lane]=shifted(u);
-    if (g.log) note(g,side,`${info(u).name} → ${info(board[lane]).name} in lane ${lane+1}.`);
+    if (g.log) {
+      const bonus=u.shifts===1 ? ` · Double Shift ${doubleShiftText}` : "";
+      note(g,side,`${info(u).name} → ${info(board[lane]).name} in lane ${lane+1}${bonus}.`);
+    }
   }
   function castOnAlly(g,side,lane,c,events) {
     const p = g.players[side], ally = p.board[lane], n = c.value;
@@ -4476,6 +4491,8 @@ const Riftwire = (() => {
       u.sleeping=false;
       u.moved=false;
       u.activated=false;
+      // The Focused planner also wakes simulated boards without calling endTurn.
+      if (u.shifts) delete u.shifts;
     }
   }
   function endTurn(g,random=Math.random) {
@@ -4484,6 +4501,7 @@ const Riftwire = (() => {
     // Refresh only the departing hand. Sleepers stay asleep through the
     // opposing turn, even across a rank-up.
     const p=g.players[g.active];
+    for (const u of p.board) if (u?.shifts) delete u.shifts;
     p.plays=0;
     p.discard.push(...p.hand);
     p.turn++;
@@ -4885,7 +4903,7 @@ const Riftwire = (() => {
   return {nanoValue,create,deal,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
-    takeoverDamage,infectionStatus,WEB_BONUS,MAX_HP,OPENING_HP,PLAYS,LANES,turnInRank};
+    takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
 
@@ -5522,6 +5540,14 @@ const MatchAdvisor=(()=>{
   function prismStrategy(line,end) {
     const [first,next]=line;
     const lead=next ? "Then "+followUp(next)+". " : "";
+    if (next) {
+      const before=first.state.players[0].board;
+      const lane=next.state.players[0].board.findIndex((u,i)=>before[i]?.shifts===1 && u?.shifts===2);
+      if (lane>=0) {
+        const name=R.info(next.state.players[0].board[lane]).name;
+        return lead+`The second Shift brings back ${name} in lane ${lane+1} with ${R.doubleShiftText}. That bonus stays through later shifts.`;
+      }
+    }
     const battle=line.find(n=>n.step.type==="battle");
     if (battle) {
       const [us,them]=battle.previous.state.players;
@@ -5538,7 +5564,7 @@ const MatchAdvisor=(()=>{
           if (excess>0) return lead+`Sun Dragon pierces through ${blocker.name} in lane ${i+1} for ${excess} extra core damage.`;
         }
         if (!foe && c.skill==="pierce")
-          return lead+`Sun Dragon can deal ${u.atk} in lane ${i+1}. Shifting back to Stream Koi before battle would cost you damage.`;
+          return lead+`Sun Dragon can deal ${u.atk} in lane ${i+1}. Keep this form to pierce blockers on later turns.`;
         if (foe && c.skill==="venom")
           return lead+`Moon Moth can hit the core for ${c.value} even with ${R.info(foe).name} in the way.`;
       }
@@ -5646,7 +5672,8 @@ const MatchAdvisor=(()=>{
       if (R.info(p.board[from]).ability==="shift") {
         const u=us.board[lane];
         return advice(`Activate Iris Prime in lane ${from+1} → lane ${lane+1}`,
-          `Turn ${R.info(p.board[lane]).name} into ${R.info(u).name} (${u.atk}/${u.hp}) with +${p.board[from].level} HP for free.`);
+          `Turn ${R.info(p.board[lane]).name} into ${R.info(u).name} (${u.atk}/${u.hp}) for free. +${p.board[from].level} HP from Iris.`+
+          (p.board[lane].shifts===1 ? ` Double Shift adds ${R.doubleShiftText}.` : ""));
       }
       if (R.info(p.board[from]).ability==="bloom") {
         const flanks=[from-1,from+1].filter(i=>v.board[i]);
@@ -5692,7 +5719,8 @@ const MatchAdvisor=(()=>{
         return advice(title,`Create ${R.info(u).name} (${u.atk}/${u.hp}) in lane ${to+1}. Keep ${R.info(ally).name} in place.`);
       }
       const shifts=us.board.flatMap((u,i)=>u && R.isMorph(p.board[i]) &&
-        (!c.attack || i!==lane) && R.info(p.board[i]).alternate===u.id ? [R.info(u).name] : []);
+        (!c.attack || i!==lane) && R.info(p.board[i]).alternate===u.id ?
+          [R.info(u).name+(p.board[i].shifts===1 ? ` (Double Shift ${R.doubleShiftText})` : "")] : []);
       const effect=c.attack ? `Deploy ${c.atk}/${c.hp}.`+(c.aggressive && !g.combatDone?" It can attack immediately.":"") :
         c.skill==="cache" ? `Give ${R.info(ally).name} +${c.value}/+${c.value}.` : `Deal ${c.value} damage.`;
       return advice(title,effect+(shifts.length ? " Shift into "+shifts.join(", ")+"." : ""));
@@ -9778,8 +9806,9 @@ function createCardView(icon,loopsEnabled) {
     const veins="M0 13 21 22 21 39 44 48M100 24 80 40 64 40 39 62M48 0 60 23 55 42M0 74 29 56 33 37M100 75 67 58 57 68";
     const host=card.infection || card.controlled ? `<svg class="host-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${veins}"/><path d="${veins}"/></svg>
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
+    const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
     const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
-    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${UnitIcons.badges(c,card.level,card.webbed,card.infection>=2 || card.controlled)}<span class="name">${c.name}</span>${stats(card,c)}</span>`;
+    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,card.infection>=2 || card.controlled)}<span class="name">${c.name}</span>${stats(card,c)}</span>`;
   }
 
   function evolution(card) {
@@ -11461,9 +11490,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     el.innerHTML=html;
     painted.set(el,html);
   }
+  const shiftReady=`Shift again this turn for ${R.doubleShiftText}.`;
   function slotLabel(side,lane,card,c) {
     const name=`${side?"Enemy":"Your"} lane ${lane+1}`;
-    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}` : name+", empty";
+    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
   }
   // Replace only the readout. Remounting a piece would interrupt its recoil
   // and the artwork animation before the next strike.
@@ -11564,7 +11594,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (plays===1) return "Battle now or play your second card";
     if (theme==="vex") return "Seed a foe with Patient Zero. At 3 stacks, Singularity can take control.";
     if (theme==="prism") return board.some(R.isMorph) ?
-      "Iris and Prism spells can shift your Morphs. Check the arrows for their other forms." :
+      `Shift a Morph twice this turn for ${R.doubleShiftText}. Try Iris Prime and Split Ray.` :
       "Deploy a Morph. Its other form is shown beside the arrows.";
     if (theme==="pug") return turn>1 ? "Choose a card. The pack awaits." : "Choose a pug, then tap a paw to deploy.";
     if (theme==="swarm") return R.swarmSize(player())>=3 ? "We are linked. All drones online." : "Deploy three Swarm units to link the hive.";
@@ -12246,7 +12276,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#content").scrollTop=0;
   }
   const shiftRules=`<p><b>Shift</b> swaps a Morph’s form in its lane. It keeps its level, wounds, buffs, Webs and used actions. A sleeping unit stays asleep. The card you played still evolves in your discard.</p>
-    <p><b>Mirror Fork</b> creates a fresh copy of the other form at the spell’s level. It fills the right lane first, then the left if needed. Only Moon Moth enters ready.</p>`;
+    <p><b>Double Shift</b> · The second time a Morph shifts in one turn, it gains ${R.doubleShiftText} until it leaves play. Each Morph can earn this once per turn. The arrows above its abilities show when one more Shift will do it.</p>
+    <p><b>Mirror Fork</b> creates a fresh copy of the other form at the spell’s level. Copying does not count as a Shift. It fills the right lane first, then the left if needed. Only Moon Moth enters ready.</p>`;
   const webStatus = `Webbed units cannot move and take ${R.WEB_BONUS} extra combat damage from spiders.`;
   const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs last until the unit leaves play and never stack.</p>`;
   const infectionRules=`<h3>Assimilation · Infection</h3>
@@ -12258,7 +12289,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!R.isMorph(card)) return "";
     const other=card.atk===undefined ? {id:R.info(card).alternate,level:card.level} : R.shifted(card);
     const c=R.info(other);
-    const details=[`${other.atk??c.atk}/${other.hp??c.hp}`,c.defender && "Defender",
+    const details=[`${other.atk??c.atk}/${other.hp??c.hp}`,card.shifts===1 && `Includes Double Shift ${R.doubleShiftText}`,
+      c.defender && "Defender",
       c.mobility && !other.webbed && "Mobility "+c.mobility,c.text].filter(Boolean);
     return `<button class="other-preview" data-inspect="${other.id}-${other.level}">
       <span class="thumb">${cardArt(other,true)}</span><span>${UnitIcons.glyph("shift")} Shifts into <b>${c.name}</b><br>
