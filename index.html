@@ -3672,6 +3672,7 @@ const Riftwire = (() => {
   // A zero-attack foe is still held. Track only the power actually taken
   // so releases never invent attack or erase later buffs and debuffs.
   const held=u=>u?.holdLoss!==undefined;
+  const activationBlocked=u=>held(u) || u.infection>=2 || !!u.controlled;
   const heldCount=p=>p.board.filter(held).length;
   const nearest=(a,b,center)=>Math.abs(a-center)-Math.abs(b-center)||a-b;
   function holdTargets(board,lane,c) {
@@ -3872,7 +3873,7 @@ const Riftwire = (() => {
     const p=g.players[side], u=p.board[from];
     if (g.result || g.active!==side || !Number.isInteger(from) || !u || u.sleeping || u.activated) return [];
     const {ability,friendlyAbility}=info(u);
-    if (!ability || u.infection>=2 || u.controlled) return [];
+    if (!ability || activationBlocked(u)) return [];
     if (ability==="forge" && p.hp<=u.level+2) return [];
     if (ability==="possess" && g.combatDone) return [];
     const board=friendlyAbility ? p.board : g.players[1-side].board;
@@ -4584,7 +4585,7 @@ const Riftwire = (() => {
   return {nanoValue,create,deal,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
-    held,heldCount,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,
+    held,heldCount,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
     takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
@@ -5451,7 +5452,9 @@ const MatchAdvisor=(()=>{
       switch (c.skill) {
         case "virus": case "hotline": case "queue": {
           const lanes=R.holdTargets(v.board,lane,c);
-          const effect=lanes.length ? "Put "+lanes.map(i=>R.info(v.board[i]).name).join(", ")+" On Hold for −2 attack through Vex’s turn." : "";
+          const blocksAbility=lanes.some(i=>R.info(v.board[i]).ability);
+          const effect=lanes.length ? "Put "+lanes.map(i=>R.info(v.board[i]).name).join(", ")+
+            " On Hold. Up to −2 attack"+(blocksAbility?" and no Activate":"")+" through Vex’s turn." : "";
           return advice(title,((c.skill==="virus" ? `Deal ${c.value} damage. ` : "")+effect).trim() || "Set up a blocker and evolve Michael for a bigger queue.");
         }
         case "refund": return advice(title,held ? `Steal ${Math.min(c.value,foe.atk)} attack from the held caller.` : "Contest this lane even without a caller to drain.");
@@ -9059,7 +9062,7 @@ const UnitIcons = (() => {
       "Strikes back when attacked but never starts combat."],
     armor:["Armor","#8ebbff","M12 2 3 5v6q0 7 9 11 9-4 9-11V5ZM8 11h8",
       "Reduces incoming combat damage."],
-    hold:["On Hold","#ffae50","M5 3h5v18H5zM14 3h5v18h-5z","Loses up to 2 attack through the end of its owner’s turn. Holds do not stack."],
+    hold:["On Hold","#ffae50","M5 3h5v18H5zM14 3h5v18h-5z","Loses up to 2 attack and cannot activate through the end of its owner’s turn. Holds do not stack."],
     quota:["Quota","#5effbe","M2 20h20M5 17v-3m6 3v-6m6 6V8M3 10l6-5 4 2 7-5m-5 0h5v5","Grows each time its side puts a new foe On Hold."],
     aggressive:["Aggressive","#ffd25e","M14 2 4 14h7l-1 8 10-12h-7Z",
       "Can act immediately on deployment."],
@@ -9277,9 +9280,9 @@ function createCardView(icon,loopsEnabled) {
   }
   function cardFace(card,{index,fullText=false,deferArt=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
-    const traits = [R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
+    const traits = [R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"+(c.ability?" · No Activate":"")],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
       c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
-      c.ability && !(card.infection>=2 || card.controlled) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
+      c.ability && !R.activationBlocked(card) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
     const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
     const effect=UnitIcons.effect(c);
     const other=R.isMorph(card) ? R.info({id:c.alternate,level:card.level}) : null;
@@ -9289,7 +9292,7 @@ function createCardView(icon,loopsEnabled) {
     const tag = inHand ? "button" : "div";
     return `<${tag} class="card ${c.attack?"":"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
-      <span class="card-art">${cardArt(card,deferArt)}${trait?`<span title="${c.activation||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
+      <span class="card-art">${cardArt(card,deferArt)}${trait?`<span title="${(!R.activationBlocked(card) && c.activation)||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name${c.scam && c.name.length>=19?" long-name":""}">${name}</span>
       <span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>
       ${c.attack?stats(card,c):""}<span class="kind">${c.attack?(other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT"):icon("bolt")+(c.rogue?" EXPLOIT":" SPELL")}</span>
@@ -9307,7 +9310,7 @@ function createCardView(icon,loopsEnabled) {
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
     const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
     const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
-    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,card.infection>=2 || card.controlled,R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
+    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
 
   function evolution(card) {
@@ -11040,7 +11043,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const shiftReady=`Shift again this turn for ${R.doubleShiftText}.`;
   function slotLabel(side,lane,card,c) {
     const name=`${side?"Enemy":"Your"} lane ${lane+1}`;
-    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${R.held(card)?"On Hold. ":""}${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
+    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${R.held(card)?"On Hold. Cannot activate. ":""}${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
   }
   // Replace only the readout. Remounting a piece would interrupt its recoil
   // and the artwork animation before the next strike.
@@ -11073,10 +11076,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const label = slotLabel(side,lane,card,c);
       const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && c?.ability && (!tutorial || tutorial.step().from===lane) && R.activateTargets(game,side,lane).length>0;
-      const status = [R.held(card) && "On Hold",R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
+      const status = [R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
         card?.sleeping && "Summoning sickness · Can defend only", card?.moved && "Already moved",
         c?.mobility && (ready?"Select to move · ":"")+"Mobility "+c.mobility,
-        c?.ability && (card.activated ? "Already activated · " : usable?"Select to activate · ":"Activate · ")+c.activation
+        c?.ability && !R.activationBlocked(card) && (card.activated ? "Already activated · " : usable?"Select to activate · ":"Activate · ")+c.activation
       ].filter(Boolean).join(" · ");
       const badge = card?.sleeping ? "Zz" : usable ? "Activate" : card?.activated || card?.moved ? "✓" : "";
       slot.className=[
@@ -11845,7 +11848,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const shiftRules=`<p><b>Shift</b> swaps a Morph’s form in its lane. It keeps its level, wounds, buffs, Webs and used actions. A sleeping unit stays asleep. The card you played still evolves in your discard.</p>
     <p><b>Double Shift</b> · The second time a Morph shifts in one turn, it gains ${R.doubleShiftText} until it leaves play. Each Morph can earn this once per turn. The arrows above its abilities show when one more Shift will do it.</p>
     <p><b>Mirror Fork</b> creates a fresh copy of the other form at the spell’s level. Copying does not count as a Shift. It fills the right lane first, then the left if needed. Only Moon Moth enters ready.</p>`;
-  const holdRules = `<p><b>On Hold</b> · Lose up to 2 attack until the end of your own turn. Held units can fight, move and activate. Holds never stack. Replacing a unit clears its hold.</p>
+  const holdRules = `<p><b>On Hold</b> · Lose up to 2 attack and disable Activate through the end of the unit’s own turn. Held units can still fight, move and trigger automatic effects. Holds never stack. Replacing a unit clears its hold.</p>
     <p>New calls skip held units. Nearest targets and open Transfer lanes break ties to the left. Transfer needs an empty enemy lane and moves a survivor to the one closest to the Manager.</p>`;
   const webStatus = `Webbed units cannot move and take ${R.WEB_BONUS} extra combat damage from spiders.`;
   const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs last until the unit leaves play and never stack.</p>`;
@@ -11871,6 +11874,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const c=R.info(card);
     const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health. Privilege Shift can level up this unit independently of the card in your deck.</p>`;
     const status=card.sleeping ? "Summoning sickness. This unit can defend but cannot initiate combat, move or activate until its owner’s next turn." :
+      R.held(card) && c.ability ? "On Hold disables Activate until this unit’s turn ends." :
       card.activated ? "Already activated this turn." :
       c.ability && player().board.includes(card) && !R.activateTargets(game,0,player().board.indexOf(card)).length ?
         "No valid activation target." : card.moved ? "This unit already moved this turn." : "";
