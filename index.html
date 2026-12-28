@@ -71,7 +71,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
     radial-gradient(ellipse closest-side,var(--glow),transparent);
   visibility:hidden;animation:turn-fade var(--beat) linear;
 }
-[data-turn="vex"] .turn-call{--beat:1360ms;--enter-from:100%}
+[data-turn="opponent"] .turn-call{--beat:1360ms;--enter-from:100%}
 .turn-call strong{
   position:relative;isolation:isolate;padding:.54em 1.14em;white-space:nowrap;
   font:inherit;letter-spacing:.04em;text-transform:uppercase;color:white;
@@ -146,7 +146,6 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .slot.target:hover,.profile.target:hover,.slot.occupied:hover{transform:translateY(-.4rem);filter:brightness(1.24) drop-shadow(0 0 .8rem #4fddff65)}
 /* Keep the offline build's large image URLs out of inherited custom
    properties. */
-.art.grid-cores{background-image:url(media/cores.webp?v=a7fa8aeafcb435ad);background-size:200% 100%}
 .grid-call1{background-image:url(media/grid-call1.webp?v=a8d745b18f1666d7)}
 .grid-call2{background-image:url(media/grid-call2.webp?v=6c37ad3821dbe9f5)}
 .grid-call3{background-image:url(media/grid-call3.webp?v=827bc726797a8b04)}
@@ -292,11 +291,11 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .l2{color:#63fffe}.l3{color:#ffda61}
 .profiles{display:grid;gap:4.6rem}
 .profile{width:16rem;display:flex;flex-direction:column;justify-content:center;align-items:stretch;height:19.8rem;position:relative;transition:transform .15s}
-.vex-player :is(.profile:not(.enemy) .portrait,.coin-face.human,.victory .victor) .art{filter:hue-rotate(190deg);scale:-1 1}
+.mirror :is(.profile.enemy .portrait,.coin-face.opponent,.defeat .victor) .art{scale:-1 1}
 .portrait{width:100%;height:11.6rem;overflow:hidden;border:.2rem solid transparent;clip-path:var(--corner)}
 .portrait .art{top:-1.4rem;clip-path:polygon(0 2.8rem,1.4rem 1.4rem,100% 1.4rem,100% 11.2rem,calc(100% - 1.4rem) 12.6rem,0 12.6rem)}
 .profile-name{justify-content:space-between;font:700 1.95rem var(--hud);letter-spacing:.035em;margin:.65rem 0 .55rem}
-.profile-name small{color:var(--team);font-size:1.15rem;letter-spacing:.05em;border:1px solid currentColor;padding:.08rem .4rem;vertical-align:middle;margin-left:.4rem}
+.enemy .profile-name>span:first-child{font-size:.86em;line-height:1.05;letter-spacing:0;text-align:left}
 .profile-name .stat svg{color:var(--team)}
 .meter{height:.75rem;width:100%;transform:skew(-14deg);background:#2b3449;mask-image:repeating-linear-gradient(to right,#000 0 9%,transparent 9% 10%)}
 .meter b{display:block;background:var(--team);height:100%;transition:width .3s}
@@ -459,7 +458,7 @@ p svg:last-child{color:#ff5577}
 input{width:2rem;height:2rem;accent-color:var(--cyan)}
 .thumb{width:5.2rem;height:5.2rem;position:relative;display:block;isolation:isolate}
 select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
-.event{display:grid;grid-template-columns:4rem 7rem 1fr;gap:1rem;border-bottom:1px solid #ffffff15;padding:1rem 0;width:48rem}
+.event{display:grid;grid-template-columns:4rem 10rem 1fr;gap:1rem;border-bottom:1px solid #ffffff15;padding:1rem 0;width:48rem}
 .event span:first-child{color:#9daec8}
 .event b{color:var(--cyan);font-family:var(--hud)}
 .s1 b{color:var(--pink)}.s2 b{color:var(--gold)}
@@ -553,7 +552,7 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
   .fine,h3,.primary{font-size:2.4rem}
   .evolve{flex-wrap:wrap;justify-content:center}
   .pile-grid{grid-template-columns:repeat(2,20rem);justify-content:center}
-  .event{width:55rem;grid-template-columns:5rem 9rem 1fr}
+  .event{width:55rem;grid-template-columns:5rem 12rem 1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -671,42 +670,47 @@ dialog p{overflow-wrap:anywhere}
 .snort .back:before{background:repeating-linear-gradient(135deg,#1c1a23 0 4px,#302931 4px 6px)}
 .snort .prompt{color:#ffdfae}
 
-/* Keep the two arenas behind the cards. Only the opacity of VEX-9's
-   scene changes at handoff, so neither image needs a per-frame filter. */
-body[data-turn]{position:relative;isolation:isolate;background:#050a15;--active:var(--cyan)}
+/* Crossfade the two leaders' arenas. Opponents face in from the right. */
+body[data-turn]{
+  position:relative;isolation:isolate;background:#050a15;--active:var(--cyan);
+  --arena-vex:url(media/turn-vex.webp?v=ff114111bc378231);--arena-pug:url(media/turn-snort.webp?v=2adc280b9b4eeca5);
+  --arena-swarm:url(media/turn-chorus.webp?v=c1f90ccc34aea1ac);--arena-rogue:url(media/turn-rogue.webp?v=34a8ba9465ec7ada);
+  --arena-spider:url(media/turn-silk.webp?v=a0b2ca2fdd1c3fb9);--arena-prism:url(media/turn-prism.webp?v=e60a0fb4cb5a7ecc);
+  --arena-scam:url(media/turn-scam.webp?v=3cc932cc173f9d82);
+}
 .snort[data-turn="you"]{--active:var(--gold)}
-body[data-turn="vex"]{--active:#ff6989}
+body[data-turn="opponent"]{--active:#ff6989}
 body[data-turn]::before,body[data-turn]::after,#match::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:-3;
   background:center/cover no-repeat}
-body[data-turn]::before{background-image:url(media/turn-street.webp?v=f417ae51102dd3e3)}
-.snort[data-turn]::before{background-image:url(media/turn-snort.webp?v=2adc280b9b4eeca5)}
-.chorus[data-turn]::before{background-image:url(media/turn-chorus.webp?v=c1f90ccc34aea1ac)}
-.scam[data-turn]::before{background-image:url(media/turn-scam.webp?v=3cc932cc173f9d82)}
-.prism[data-turn]::before{background-image:url(media/turn-prism.webp?v=e60a0fb4cb5a7ecc)}
-.silk[data-turn]::before{background-image:url(media/turn-silk.webp?v=a0b2ca2fdd1c3fb9)}
-.rogue[data-turn]::before{background-image:url(media/turn-rogue.webp?v=34a8ba9465ec7ada)}
-body[data-turn]::after{z-index:-2;background-image:url(media/turn-vex.webp?v=ff114111bc378231);opacity:0}
-body[data-turn="vex"]::after{opacity:1}
+body[data-turn]::before{background-image:var(--home-arena)}
+body[data-turn]::after{
+  z-index:-2;opacity:0;scale:-1 1;
+  background-image:linear-gradient(#ff14452e,#53041e59),var(--away-arena);
+}
+body[data-turn="opponent"]::after{opacity:1}
 #match::before{z-index:-1;background:
   linear-gradient(#05081938,#07091d45 42%,#04091aba 84%,#030716d9),
   radial-gradient(ellipse at 50% 38%,#04091b8c 5%,#04091b47 55%,transparent 75%)}
 [data-turn] header{border-color:var(--active)}
 [data-turn] .turn{letter-spacing:.08em}
 [data-turn] .turn strong{min-width:7.3rem;text-align:center}
-[data-turn="vex"] .actions h2{letter-spacing:.025em;gap:.35rem}
+[data-turn="opponent"] .actions h2{font-size:1.8rem;letter-spacing:0;white-space:normal;line-height:1.05;text-wrap:balance}
+[data-turn="opponent"] .actions h2:before,[data-turn="opponent"] .actions h2:after{display:none}
+[data-turn="opponent"] #turn strong{white-space:nowrap;letter-spacing:0}
+[data-turn="opponent"] .turn-call{font-size:min(95%,5.15cqw)}
 .turn-info,.profile{background:#04091b70;box-shadow:0 0 1.5rem .5rem #04091b70}
 .turn-info,.profile,.prompt{text-shadow:0 1px .45rem #030818,0 0 1rem #030818}
 [data-turn="you"] .profile:not(.enemy) .portrait,
-[data-turn="vex"] .profile.enemy .portrait{border-color:var(--active)}
+[data-turn="opponent"] .profile.enemy .portrait{border-color:var(--active)}
 [data-turn="you"] .profile:not(.enemy) .profile-name>span:first-child,
-[data-turn="vex"] .profile.enemy .profile-name>span:first-child{color:var(--active)}
+[data-turn="opponent"] .profile.enemy .profile-name>span:first-child{color:var(--active)}
 @media(prefers-reduced-motion:no-preference){
   body[data-turn]:not(.quick)::after{transition:opacity .46s ease-in-out}
 }
 @media(max-aspect-ratio:11/10){
   body[data-turn]::before{background-position:9% center}
-  body[data-turn]::after{background-position:96% center}
+  body[data-turn]::after{background-position:9% center}
   [data-turn] .turn{letter-spacing:.02em}
   [data-turn] .turn strong{font-size:2rem}
 }
@@ -810,7 +814,7 @@ body[data-turn="vex"]::after{opacity:1}
 #cast .spell:not(:last-child) .kind{color:var(--white);letter-spacing:0;text-align:center}
 #cast .card:not(.spell),#cast .card:last-child{filter:drop-shadow(0 0 1.8rem color-mix(in srgb,var(--glow) 28%,transparent))}
 #cast .cast-source,#cast .cast-dest{width:22rem;font:700 2.4rem/1.15 var(--hud);text-shadow:0 2px 5px black}
-#cast .cast-source{text-align:right;color:var(--pink);font:900 2.5rem Orbitron,sans-serif}
+#cast .cast-source{text-align:right;color:var(--pink);font:900 2.05rem Orbitron,sans-serif}
 #cast small{display:block;font:700 1.55rem/1.6 var(--hud);letter-spacing:.18em;color:var(--glow)}
 #cast .cast-source small{color:var(--white)}
 #cast .cast-source:before,#cast .cast-dest:after{content:"";display:block;height:.35rem;width:100%;margin:1rem 0;
@@ -1109,7 +1113,7 @@ nav [data-action="quit"]:hover{color:white}
 /* Anchor the animated detail at the same height in wide and square crops.
    Scene IDs are the cover card IDs, including for saved decks. */
 #intro .art{--focus:50%}
-#intro [data-scene="-1"]{--focus:32%} /* VEX-9 visor */
+#intro [data-scene="0"]{--focus:31%} /* Patient Zero */
 #intro [data-scene="60"]{--focus:27%} /* Michael */
 #intro [data-scene="50"]{--focus:31%} /* Iris Prime */
 #intro [data-scene="40"]{--focus:30%} /* Silk Regent */
@@ -1140,7 +1144,7 @@ nav [data-action="quit"]:hover{color:white}
 .rival>div>span,.match-options h2,.opponent-choice span{display:block;margin:0;color:#9cacc5;font:700 .82em var(--hud);
   letter-spacing:.13em;text-transform:uppercase}
 .rival>div>span{color:#ff7890}
-.rival strong{font:900 2em Orbitron,sans-serif}
+.rival strong{font:900 1.46em/1.15 Orbitron,sans-serif;text-shadow:0 1px 5px #07091a}
 .match-options{min-width:0;padding:1em 1.35em 1.2em}
 .opponent-choice{position:relative;display:block;min-width:0;margin-bottom:1em}
 .opponent-choice span{color:#ff92a8}
@@ -1235,18 +1239,19 @@ nav [data-action="quit"]:hover{color:white}
   background:linear-gradient(90deg,transparent,var(--left))}
 #toss-title:after{background:linear-gradient(90deg,var(--right),transparent)}
 .toss-arena{display:grid;align-items:center;justify-items:center;margin:1.65em auto 1.35em;
-  grid-template-columns:1fr calc(var(--disc)*1.6) 1fr;width:min(96vw,calc(var(--disc)*3.4))}
+  grid-template-columns:minmax(0,1fr) calc(var(--disc)*1.4) minmax(0,1fr);width:min(96vw,calc(var(--disc)*3.4))}
 #opening .human{--team:var(--cyan)}
-#opening .vex{--team:var(--pink)}
+#opening .opponent{--team:var(--pink)}
 .toss-side{width:100%;position:relative;display:grid;align-items:center;gap:.3em;text-transform:uppercase;color:var(--team)}
-.toss-side b{font:900 1.06em Orbitron,sans-serif;letter-spacing:.05em;white-space:nowrap}
+.toss-side b{font:900 1.06em Orbitron,sans-serif;letter-spacing:.025em;text-wrap:balance}
 .toss-side span{font:700 1.8em/1 var(--hud);color:#f4f8ff}
 .toss-side:after{content:"";height:.35em;width:2.9em;background:repeating-linear-gradient(90deg,currentColor 0 .24em,transparent .24em .43em);
   transform:skew(-26deg);margin:.27em auto 0}
 .toss-side:before{content:"";width:22%;height:1px;position:absolute;top:50%;
   background:linear-gradient(90deg,transparent,currentColor)}
 .toss-side.human:before{right:0}
-.toss-side.vex:before{left:0;transform:rotate(180deg)}
+.toss-side.opponent:before{left:0;transform:rotate(180deg)}
+.toss-side.opponent b{justify-self:center;max-width:90%}
 .toss-dial{width:100%;aspect-ratio:1;position:relative;display:grid;place-items:center;
   color:var(--accent);perspective:calc(var(--disc)*5)}
 .toss-dial svg,.toss-dial:before,.toss-dial:after{position:absolute;width:100%;height:100%;inset:0}
@@ -1264,7 +1269,7 @@ nav [data-action="quit"]:hover{color:white}
 .coin-face{isolation:isolate;overflow:hidden;transform:translateZ(4px);backface-visibility:hidden;
   background:conic-gradient(from -35deg,#fff,#556c8c 10%,#13263a 17%,var(--team) 27%,#14243a 36%,#fff 48%,#52617c 58%,#111d36 73%,var(--team) 80%,#435670 90%,white);
   border:1px solid #a4b5c6;box-shadow:0 0 .72em #0009}
-.coin-face.vex{transform:rotateX(180deg) translateZ(4px)}
+.coin-face.opponent{transform:rotateX(180deg) translateZ(4px)}
 .coin-face:before{content:"";inset:3.1%;background:repeating-conic-gradient(#0e172c 0deg 3deg,#71819b 3deg 4deg);
   border:2px solid #061124;box-shadow:inset 0 0 0 1px var(--team)}
 .coin-face .art{width:82%;inset:9%;z-index:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--team),
@@ -1281,8 +1286,8 @@ nav [data-action="quit"]:hover{color:white}
 #toss-skip:hover{color:white}
 #toss-skip:focus-visible{outline:1px solid var(--accent);outline-offset:0}
 #opening[data-winner="human"]{--accent:var(--cyan);--right:var(--cyan)}
-#opening[data-winner="vex"]{--accent:var(--pink);--left:var(--pink)}
-#opening[data-winner="human"] .toss-side.vex,#opening[data-winner="vex"] .toss-side.human{opacity:.42}
+#opening[data-winner="opponent"]{--accent:var(--pink);--left:var(--pink)}
+#opening[data-winner="human"] .toss-side.opponent,#opening[data-winner="opponent"] .toss-side.human{opacity:.42}
 #opening[data-winner] .toss-message strong{text-shadow:0 0 .8em color-mix(in srgb,var(--accent) 43%,transparent)}
 #opening[data-winner] .toss-message span{font-family:var(--hud);color:#fff}
 @media(prefers-reduced-motion:no-preference){
@@ -1464,7 +1469,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
   #intro .opponent-choice{margin:0}
   #intro .rival{align-self:stretch;align-items:end;justify-content:center;height:auto;width:100%;
     padding:0 0 .25em;background:#290e21;border-bottom:2px solid #cf4969}
-  #intro .rival strong{font-size:1em;text-shadow:0 1px 3px #000}
+  #intro .rival strong{display:block;text-align:center;font-size:.95em;text-shadow:0 1px 3px #000}
   #intro .rival>div>span{display:none}
   #intro .rival .art{width:100%;top:var(--focus);transform:translateY(calc(-1 * var(--focus)));mask-image:linear-gradient(black 40%,transparent 95%)}
   #intro .match-options .primary{min-height:48px}
@@ -1491,15 +1496,16 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .arena{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--gap) + 4px)}
 #match .profiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #match .profile{
-  display:grid;grid-template-columns:var(--face) 1fr;grid-template-rows:1fr 6px 1fr;
+  display:grid;grid-template-columns:var(--face) 1fr;grid-template-rows:1.35fr 6px 1fr;
   width:auto;height:var(--face);column-gap:7px;align-items:center;padding-right:5px;
   background:linear-gradient(90deg,#050a18f5,#070f20cc);box-shadow:none;
 }
 #match .profile.enemy{order:1}
 #match .portrait{height:100%;grid-row:1/-1;border-width:2px}
 #match .portrait .art{top:0;clip-path:none}
-#match .profile-name{margin:0;font-size:clamp(12px,3.6vw,17px);letter-spacing:0}
-.profile-name small,#match .rank svg{display:none}
+#match .profile-name{margin:0;gap:3px;font-size:clamp(12px,3.6vw,17px);letter-spacing:0}
+#match .rank svg{display:none}
+#match .enemy .profile-name>span:first-child{font-size:1em}
 #match .profile .stat{font-size:clamp(19px,5.4vw,25px);gap:3px}
 #match .profile .stat svg{width:15px;height:15px}
 #match .meter{height:100%}
@@ -1684,7 +1690,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
 #content :is(p,.icon-key){max-width:none}
 #content :is(.fine,h3,.lesson-link,.quiet){font-size:16px}
 #content .primary,#content .quiet{font-size:16px;min-height:44px}
-#content .event{width:100%;grid-template-columns:28px 61px 1fr}
+#content .event{width:100%;grid-template-columns:28px 74px 1fr}
 #content .switch{min-height:44px}
 #content input[type=checkbox]{width:20px;height:20px}
 .evolve{position:relative;flex-wrap:nowrap;justify-content:start;overflow-x:auto;scroll-snap-type:x mandatory;
@@ -2010,6 +2016,11 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <source data-deck="scam" data-mood="excited" src="media/please-hold-excited.mp3?v=49eecf99e6607820">
     <source data-deck="scam" data-ending="victory" src="media/please-hold-victory.mp3?v=3b72745e59d685a6">
     <source data-deck="scam" data-ending="defeat" src="media/please-hold-defeat.mp3?v=d4f22a8dd182f974">
+    <source title="No Strangers Left" data-deck="vex" data-loop-start="19.200000" data-loop-end="153.600000" data-beat="0.600000" src="media/no-strangers-left.mp3?v=c4be5d6d2ede7981">
+    <source data-deck="vex" data-mood="desperate" src="media/no-strangers-left-desperate.mp3?v=c3b8c106f8614f8a">
+    <source data-deck="vex" data-mood="excited" src="media/no-strangers-left-excited.mp3?v=c5580020da2d9531">
+    <source data-deck="vex" data-ending="victory" src="media/no-strangers-left-victory.mp3?v=42eb8912c421d07b">
+    <source data-deck="vex" data-ending="defeat" src="media/no-strangers-left-defeat.mp3?v=8010fdc605b2eb38">
   </audio>
   <header>
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
@@ -2055,7 +2066,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
       </div>
       <section class="match-panel" aria-label="Match setup">
         <div class="rival">
-          <div><span>Opponent</span><strong>VEX-9</strong></div>
+          <div><span>Opponent</span><strong></strong></div>
         </div>
         <div class="match-options">
           <label class="opponent-choice">
@@ -2088,10 +2099,10 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
         <div class="toss-coin">
           <div class="coin-edge"></div>
           <div class="coin-face human"></div>
-          <div class="coin-face vex"></div>
+          <div class="coin-face opponent"></div>
         </div>
       </div>
-      <div class="toss-side vex"><b>VEX-9</b><span>50%</span></div>
+      <div class="toss-side opponent"><b></b><span>50%</span></div>
     </div>
     <div class="toss-message" role="status" aria-atomic="true">
       <strong></strong>
@@ -2119,7 +2130,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
       <span id="hand-label" hidden>Tap or slide to read</span>
       <div id="hand"></div>
       <div id="cast" aria-hidden="true" hidden>
-        <div class="cast-source">VEX-9<small>CASTS</small></div>
+        <div class="cast-source"><span></span><small>CASTS</small></div>
         <div class="cast-cards"></div>
         <div class="cast-dest"></div>
       </div>
@@ -2441,6 +2452,26 @@ const RiftwireCards = (() => {
   const validDeck = deck => validDraft(deck) && deck.ids.length===DECK_SIZE;
   // Starter decks use an index. Custom matches carry their own list.
   const deckInfo = deck => Number.isInteger(deck) ? decks[deck] : deck;
+  // A starter's first card is its leader. Count copies in mixed decks,
+  // preserving the order of first appearance to break ties.
+  const leaders=decks.map(deck=>{
+    const id=deck.ids[0], card=catalog[id], name=card.shortName || card.name;
+    return {id,name,theme:deckTheme(deck),possessive:name+(name.endsWith("s")?"’":"’s")};
+  });
+  const leaderByCard=catalog.map(card=>leaders.find(leader=>card[leader.theme]));
+  function deckLeader(deck) {
+    if (Number.isInteger(deck)) return leaders[deck];
+    const counts=new Map();
+    for (const id of deck.ids) {
+      const leader=leaderByCard[id];
+      counts.set(leader,(counts.get(leader) || 0)+1);
+    }
+    let best;
+    for (const [leader,count] of counts) {
+      if (!best || count>counts.get(best)) best=leader;
+    }
+    return best;
+  }
   function deckTypes(ids) {
     const units=ids.filter(id=>catalog[id].attack).length;
     const calls=ids.length && ids.every(id=>catalog[id].scam);
@@ -2456,7 +2487,7 @@ const RiftwireCards = (() => {
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
   }
 
-  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckTypes,info:describe,validDeck,validDraft,
+  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -3032,7 +3063,7 @@ function createTurnPlanner({
   }
   function position(state,evaluate,estimate) {
     if (state.result) return {Defeat:10000,Victory:-10000,Draw:0}[state.result];
-    // Give the sleeping units their next attack. Vex's new blockers
+    // Give the sleeping units their next attack. the opponent's new blockers
     // can retaliate during that fight but cannot initiate one yet.
     const next=opponentTurn(state);
     combat(next);
@@ -3182,8 +3213,8 @@ function createTurnPlanner({
     return score;
   }
 
-  // Test the returning attackers without assuming a card draw for Vex.
-  // Only Vex's sleepers wake for this battle.
+  // Test the returning attackers without assuming a card draw for the opponent.
+  // Only the opponent's sleepers wake for this battle.
   function returnBattle(reply) {
     const after={active:1,turn:reply.turn+1,players:reply.players.map(boardSnapshot)};
     wake(after.players[1]);
@@ -3575,7 +3606,7 @@ const Riftwire = (() => {
   const PLAYS = 2;
   const {catalog,decks,deckInfo,validDeck,VEX_DECK,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK}=cardData;
   const laneIndices=Array.from({length:LANES},(_,i)=>i);
-  // Only the VEX-9 starter uses the matchup specialists.
+  // Only the Assimilation starter uses the matchup specialists.
   const vexOpponent = g => (g.opponentDeck ?? VEX_DECK)===VEX_DECK;
   const vexMatchup = g => vexOpponent(g) ? g.deck : undefined;
   const easyPugs = g => g.difficulty===0 && vexMatchup(g)===PUG_DECK;
@@ -4490,7 +4521,7 @@ const Riftwire = (() => {
   // plans, while Easy and Standard compare individual card placements.
   const generalTuning=[32,7,0];
   const tuning=[
-    generalTuning, // VEX-9
+    generalTuning, // Assimilation
     [26,9.5,0],    // The Snort Squad
     [32,6,0],      // Chorus Prime
     [32,7,0],      // Rogue Agent
@@ -4665,7 +4696,7 @@ if (typeof module !== "undefined") module.exports = Riftwire;
 "use strict";
 
 // Advice uses the same actions as a human turn. Copy only the open board and
-// our current hand. Neither draw order nor any of Vex's piles are inputs.
+// our current hand. Neither draw order nor any of the opponent's piles are inputs.
 const MatchAdvisor=(()=>{
   const R=typeof module==="undefined" ? Riftwire : require("./game.js");
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
@@ -4760,25 +4791,26 @@ const MatchAdvisor=(()=>{
   }
   function evaluate(g,silk) {
     if (g.result) return {Victory:10000,Defeat:-10000,Draw:0}[g.result];
-    // Vex's sleepers wake next. Test whether the line holds for a second
-    // fight, without assuming which cards Vex will play in the meantime.
+    // the opponent's sleepers wake next. Test whether the line holds for a second
+    // fight, without assuming which cards the opponent will play in the meantime.
     const next=vexTurn(g);
     R.combat(next);
     const risk=next.result==="Defeat" ? -55 : next.result==="Victory" ? 20 : 0;
     const tactical=value(g)*.42+value(next)*.58;
     if (!silk) return tactical+risk;
     // The reply model sees the end of Silk's turn and the following
-    // battle. It predicts Vex's advantage, so reverse the sign here.
+    // battle. It predicts the opponent's advantage, so reverse the sign here.
     const position=-11*model.spiderReply(g,next,R.catalog);
     return tactical*.25+position*.75+risk*.6;
   }
 
   // Only consider cards on the public list, never the hand or draw pile.
+  const opponent=g=>R.deckLeader(g.opponentDeck ?? R.VEX_DECK);
   const opposingIds=g=>R.deckInfo(g.opponentDeck ?? R.VEX_DECK).ids;
   const couldPlay=(g,name)=>opposingIds(g).some(id=>R.catalog[id].name===name);
   function replyScore(state,counters) {
     const next=vexTurn(state);
-    // Assume the strongest copy possible at the start of Vex's next turn.
+    // Assume the strongest copy possible at the start of the opponent's next turn.
     const level=Math.min(R.LEVELS,Math.ceil(next.turn/(2*R.TURNS_PER_RANK)));
     const scores=[];
     next.players[1].plays=R.PLAYS;
@@ -4902,6 +4934,7 @@ const MatchAdvisor=(()=>{
     return node?.step.type==="play" ? R.info(node.previous.state.players[0].hand[node.step.index]) : null;
   }
   function followUp(node) {
+    const rival=opponent(node.previous.state);
     const {type,index,lane,from,to}=node.step;
     if (type==="battle") return "battle";
     if (type==="move" || type==="activate") {
@@ -4919,29 +4952,30 @@ const MatchAdvisor=(()=>{
     if (type==="discard") return "discard "+R.info(node.previous.state.players[0].hand[index]).name;
     const c=playedCard(node);
     if (c.attack) return `play ${c.name} in lane ${lane+1}`;
-    return `cast ${c.name} on ${lane===R.LANES ? "Vex’s core" : "lane "+(lane+1)}`;
+    return `cast ${c.name} on ${lane===R.LANES ? rival.possessive+" core" : "lane "+(lane+1)}`;
   }
 
   // Compare the selected line with fighting immediately. After battle,
-  // compare the next fight on the visible board if Vex makes no changes.
+  // compare the next fight on the visible board if the opponent makes no changes.
   function fight(g) {
     const test=g.combatDone ? vexTurn(g) : copy(g);
     R.combat(test);
     return test.players;
   }
   function outlook(end,theme) {
+    const rival=opponent(end);
     const [us,them]=end.players, [after,foe]=fight(end);
     const risk=us.hp-after.hp, pressure=them.hp-foe.hp;
     if (!after.hp && foe.hp)
-      return "Vex can finish your core by battling immediately next turn. This line depends on Vex making a different move first.";
+      return `${rival.name} can finish your core by battling immediately next turn. This line depends on a different opening move.`;
     if (risk>0)
-      return `On the current board you’ll take ${risk} core damage in Vex’s battle.`+
+      return `On the current board you’ll take ${risk} core damage in ${rival.possessive} battle.`+
         (couldPlay(end,"Hostile Takeover") && us.board.some(u=>u?.infection) ? " Hostile Takeover can also turn an infected unit against you." : "");
     if (pressure>0)
-      return `Unless Vex changes the board, its own battle will cost it ${pressure} more HP.`;
+      return `Unless ${rival.name} changes the board, the next battle will cost them ${pressure} more HP.`;
     const covered=them.board.findIndex((u,i)=>u && us.board[i] && !R.info(u).defender);
     if (covered>=0)
-      return `${R.info(us.board[covered]).name} covers lane ${covered+1}. If Vex clears it, ${R.info(them.board[covered]).name} can attack your core.`;
+      return `${R.info(us.board[covered]).name} covers lane ${covered+1}. If ${rival.name} clears it, ${R.info(them.board[covered]).name} can attack your core.`;
     const sleeping=us.board.filter(u=>u?.sleeping && !R.info(u).defender);
     if (sleeping.length) {
       const power=sleeping.reduce((sum,u)=>sum+u.atk,0);
@@ -4951,7 +4985,7 @@ const MatchAdvisor=(()=>{
     if (theme==="vex") return them.board.some(u=>u?.infection) ?
       "More stacks let Hostile Takeover deal more damage to the host. Kill it in combat instead if you need core health." :
       "Seed an occupied lane with Patient Zero. A second stack shuts off Activate.";
-    if (theme==="scam") return R.heldCount(them) ? "The attack penalty lasts through Vex’s next turn. Take the cheaper trades before it expires." :
+    if (theme==="scam") return R.heldCount(them) ? `The attack penalty lasts through ${rival.possessive} next turn. Take the cheaper trades before it expires.` :
       "Keep an open lane for the Employee. A fresh hold turns a blocker into a chance to Pierce.";
     if (theme==="prism") return us.board.some(R.isMorph)
       ? "Leave a lane beside a Morph. Mirror Fork can put its other form there without losing the original."
@@ -4965,11 +4999,12 @@ const MatchAdvisor=(()=>{
     if (theme==="pug") {
       if (us.board.some(u=>u && R.info(u).skill==="brunch"))
         return "Keep Chef Waffles alive. Each spell in your next hand can strengthen every pug.";
-      return "Watch where Vex deploys. Leave an open lane for Turbo Tater to attack as soon as it arrives.";
+      return `Watch where ${rival.name} deploys. Leave an open lane for Turbo Tater to attack as soon as it arrives.`;
     }
     return "Use the fresh hand to rebuild your link. Twin Mote can fill two adjacent lanes with one play.";
   }
   function strategy(root,line,end,theme) {
+    const rival=opponent(root);
     const [p,v]=root.players, [us,them]=end.players;
     const [first,next]=line;
     const card=playedCard(first), later=playedCard(next);
@@ -4982,7 +5017,7 @@ const MatchAdvisor=(()=>{
         if (playedCard(last)?.skill==="takeover") {
           const host=foe.board[last.step.lane];
           const damage=R.takeoverDamage(host,playedCard(last).value);
-          return lead+`Spend the infection to turn ${R.info(host).name}’s attack against Vex. That’s ${damage} damage against ${foe.hp} core HP.`;
+          return lead+`Spend the infection to turn ${R.info(host).name}’s attack against ${rival.name}. That’s ${damage} damage against ${foe.hp} core HP.`;
         }
         const controlled=foe.board.find(u=>u?.controlled);
         if (controlled && last.step.type==="battle")
@@ -4992,13 +5027,13 @@ const MatchAdvisor=(()=>{
         const last=line.at(-1), before=last.previous.state.players[1];
         const lead=next ? "Then "+line.slice(1).map(followUp).join(" → ")+". " : "";
         const hit=last.step.lane===R.LANES ? Math.min(before.hp,playedCard(last).value) : 0;
-        if (hit===before.hp) return lead+`Fault Line bypasses the blockers and takes Vex’s last ${hit} HP.`;
+        if (hit===before.hp) return lead+`Fault Line bypasses the blockers and takes ${rival.possessive} last ${hit} HP.`;
         return lead+(hit ? `Fault Line deals ${hit}, then ` : "The Exploit triggers your APTs. ")+
           `Null Crown drains the last ${before.hp-hit} HP.`;
       }
       if (!next) return first.step.type==="battle" ?
-        "Your attackers already have enough damage to win. Vex can’t play a blocker during your battle." :
-        `Vex has only ${v.hp} HP. Bypass its blockers and finish the game now.`;
+        `Your attackers already have enough damage to win. ${rival.name} can’t play a blocker during your battle.` :
+        `${rival.name} has only ${v.hp} HP. Bypass the blockers and finish the game now.`;
       if (line.length===2 && later?.skill==="focus")
         return `Then cast Focus Fire on the core. With ${drones} ${drones===1?"drone":"drones"}, it deals ${later.value+drones} damage, enough to win.`;
       const finish="Then "+line.slice(1).map(followUp).join(" → ");
@@ -5010,9 +5045,9 @@ const MatchAdvisor=(()=>{
       if (theme==="pug" && line.at(-1).step.type==="battle") {
         const [pack,foes]=line.at(-1).previous.state.players;
         const tater=pack.board.find((u,i)=>u && R.info(u).skill==="rush" && R.canAttack(u) && !foes.board[i]);
-        if (tater) return `${finish}. Turbo Tater hits the open core for ${tater.atk+R.info(tater).value} with Zoomies. Vex has ${foes.hp} HP going into battle.`;
+        if (tater) return `${finish}. Turbo Tater hits the open core for ${tater.atk+R.info(tater).value} with Zoomies. ${rival.name} has ${foes.hp} HP going into battle.`;
       }
-      return finish+" to finish Vex this turn.";
+      return finish+` to finish ${rival.name} this turn.`;
     }
     if (end.result==="Draw") return "Take the draw here. I couldn’t find a winning line this turn.";
     if (end.result==="Defeat") return "The mandatory battle still takes your last HP in every line I checked.";
@@ -5033,9 +5068,9 @@ const MatchAdvisor=(()=>{
         const lost=p.board[lane] && !us.board[lane];
         const trade=lost ? `Trade ${R.info(p.board[lane]).name} for ${R.info(v.board[lane]).name}` :
           `Clear ${R.info(v.board[lane]).name} from lane ${lane+1}`;
-        return trade+(drones>=3 ? " and keep the link active." : " before Vex can reinforce it.");
+        return trade+(drones>=3 ? " and keep the link active." : ` before ${rival.name} can reinforce it.`);
       }
-      if (drones>=3) return `All ${drones} surviving drones count toward your link. Vex has to remove ${drones-2} to break it.`;
+      if (drones>=3) return `All ${drones} surviving drones count toward your link. ${rival.name} has to remove ${drones-2} to break it.`;
       return outlook(end);
     }
     if (first.step.type==="battle" && later?.attack) {
@@ -5048,7 +5083,7 @@ const MatchAdvisor=(()=>{
       }
       const foe=first.state.players[1].board[lane];
       if (foe && !R.info(foe).defender)
-        return `Then ${followUp(next)} to block ${R.info(foe).name} when Vex attacks next.`;
+        return `Then ${followUp(next)} to block ${R.info(foe).name} when ${rival.name} attacks next.`;
       return `Then ${followUp(next)}. Deploying after battle keeps it out of this fight.`;
     }
     if (later) {
@@ -5094,7 +5129,7 @@ const MatchAdvisor=(()=>{
 
     const kill=v.board.findIndex((u,i)=>u && !them.board[i] && enemyBefore.board[i]);
     if (kill>=0)
-      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can ${couldPlay(root,"Nano Repair")?"strengthen it with Nano Repair":"use it again"}.`;
+      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before ${rival.name} can ${couldPlay(root,"Nano Repair")?"strengthen it with Nano Repair":"use it again"}.`;
     const spaced=us.board.every((u,i)=>!u || !us.board[i-1]);
     if (spaced && drones>=2 && couldPlay(root,"Contagion"))
       return `The gaps limit Contagion to one drone per cast.${drones>=3 ? " Your link still works across lanes." : ""}`;
@@ -5106,7 +5141,7 @@ const MatchAdvisor=(()=>{
       return "Protect all three drones. Losing even one switches off Blackout’s ability to weaken every foe.";
     }
     if (card?.attack && us.board[first.step.lane] && them.board[first.step.lane])
-      return `Holding lane ${first.step.lane+1} puts a blocker in front of ${R.info(them.board[first.step.lane]).name} for Vex’s turn.`;
+      return `Holding lane ${first.step.lane+1} puts a blocker in front of ${R.info(them.board[first.step.lane]).name} for ${rival.possessive} turn.`;
     const attacker=them.board.findIndex((u,i)=>u && !R.info(u).defender && !us.board[i]);
     if (attacker>=0)
       return `Watch lane ${attacker+1}. ${R.info(them.board[attacker]).name} has a clear path to your core next battle.`;
@@ -5117,6 +5152,7 @@ const MatchAdvisor=(()=>{
   // Compare actual snapshots so a drain capped by full health, a stolen
   // attack or a second hit on a defeated foe never inflates the hint.
   function rogueEffect(g,next,c,lane) {
+    const rival=opponent(g);
     const [p,v]=g.players, [us,them]=next.players;
     const foe=v.board[lane];
     if (c.attack) {
@@ -5144,8 +5180,8 @@ const MatchAdvisor=(()=>{
     const damage=v.board.reduce((n,u,i)=>n+(them.board[i] ? u.hp-them.board[i].hp : 0),0);
     if (kills) changes.push(kills===1 ? "one foe falls" : kills+" foes fall");
     if (damage) changes.push(`survivors take ${damage} damage`);
-    if (cut) changes.push(`Vex loses ${cut} attack`);
-    if (v.hp>them.hp) changes.push(`Vex loses ${v.hp-them.hp} core HP`);
+    if (cut) changes.push(`${rival.name} loses ${cut} attack`);
+    if (v.hp>them.hp) changes.push(`${rival.name} loses ${v.hp-them.hp} core HP`);
     if (us.hp!==p.hp) changes.push(`your core ${us.hp>p.hp?"gains":"loses"} ${Math.abs(us.hp-p.hp)} HP`);
     const gain=key=>us.board.reduce((n,u,i)=>n+(u ? u[key]-p.board[i][key] : 0),0);
     const atk=gain("atk"), hp=gain("hp");
@@ -5155,6 +5191,7 @@ const MatchAdvisor=(()=>{
   }
 
   function rogueStrategy(root,line,end) {
+    const rival=opponent(root);
     const [first,next]=line, card=playedCard(first), later=playedCard(next);
     const {type,lane,to}=first.step;
     const [p,v]=root.players, [us,them]=first.state.players;
@@ -5192,19 +5229,19 @@ const MatchAdvisor=(()=>{
       }
       if (type==="move" && them.board[to] && after.board[to].atk>us.board[to].atk)
         return then+`Moving first lets Red Thread steal ${after.board[to].atk-us.board[to].atk} attack from ${R.info(them.board[to]).name}.`;
-      if (card && us.board.some(R.isApt)) return then+"A second Exploit triggers the surviving APTs again before Vex can respond.";
+      if (card && us.board.some(R.isApt)) return then+`A second Exploit triggers the surviving APTs again before ${rival.name} can respond.`;
     }
     if (type==="activate") {
       const freed=v.board.findIndex((u,i)=>u && !them.board[i] && R.canAttack(us.board[i]));
       if (freed>=0 && !root.combatDone) return `Night Bloom clears lane ${freed+1} for ${R.info(us.board[freed]).name} to hit the core. `+then;
     }
     if (type==="move" && !root.combatDone && !v.board[to])
-      return "Move before battle so Red Thread can hit Vex directly.";
+      return `Move before battle so Red Thread can hit ${rival.name} directly.`;
     const lead=next && next.step.type!=="battle" ? then : "";
     if (!root.combatDone && type!=="battle") {
       const [before,foe]=fight(root), [after,enemy]=line.find(n=>n.step.type==="battle").state.players;
       if (after.hp>before.hp) return lead+`This leaves your core with ${after.hp-before.hp} more HP than battling immediately.`;
-      if (enemy.hp<foe.hp) return lead+`This costs Vex ${foe.hp-enemy.hp} more HP than battling immediately.`;
+      if (enemy.hp<foe.hp) return lead+`This costs ${rival.name} ${foe.hp-enemy.hp} more HP than battling immediately.`;
       const saved=p.board.findIndex((u,i)=>u && !before.board[i] && after.board[i]?.id===u.id);
       if (saved>=0) return lead+`Keep ${R.info(p.board[saved]).name} in lane ${saved+1} alive for your next Exploit.`;
     }
@@ -5214,6 +5251,7 @@ const MatchAdvisor=(()=>{
   }
 
   function pugStrategy(root,line,end) {
+    const rival=opponent(root);
     const [p,v]=root.players, [us,them]=end.players;
     const [first,next]=line;
     const card=playedCard(first), later=playedCard(next);
@@ -5225,7 +5263,7 @@ const MatchAdvisor=(()=>{
         if (p.board[i] && !first.state.players[0].board[i])
           return `Fighting first frees lane ${i+1} for ${later.name}. Your current pug gets to fight before leaving.`;
         if (foe && !R.info(foe).defender)
-          return `${then} to block ${R.info(foe).name} on Vex’s turn without taking a hit now.`;
+          return `${then} to block ${R.info(foe).name} on ${rival.possessive} turn without taking a hit now.`;
         return `${then}. Waiting keeps the new pug out of this battle.`;
       }
       if (later && later.skill!=="biscuits" && v.board[next.step.lane]) {
@@ -5234,7 +5272,7 @@ const MatchAdvisor=(()=>{
           return `${then}. The fight puts ${R.info(foe).name} within range of the spell.`;
       }
       const kill=v.board.findIndex((u,i)=>u && !first.state.players[1].board[i]);
-      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before Vex can ${couldPlay(root,"Nano Repair")?"reinforce it with Nano Repair":"use it again"}.`+(next?" "+then+".":"");
+      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before ${rival.name} can ${couldPlay(root,"Nano Repair")?"reinforce it with Nano Repair":"use it again"}.`+(next?" "+then+".":"");
       return (next ? then+". " : "")+outlook(end,"pug");
     }
     if (later && !later.attack && card?.skill==="brunch")
@@ -5311,19 +5349,20 @@ const MatchAdvisor=(()=>{
     return lead+outlook(end,"vex");
   }
   function scamStrategy(line,end) {
+    const rival=opponent(end);
     const [first,next]=line, {type,lane}=first.step;
     const lead=next ? "Then "+followUp(next)+". " : "";
     const c=playedCard(first), later=playedCard(next);
     const [us,them]=first.state.players;
     if (type==="activate") return lead+(!first.state.combatDone && R.canAttack(us.board[lane]) ?
       "Clearing this lane gives your attacker a straight shot at the core." :
-      "Spend the free Transfer while the target is still On Hold. It expires after Vex’s turn.");
+      `Spend the free Transfer while the target is still On Hold. It expires after ${rival.possessive} turn.`);
     if (type==="battle" && later?.attack) return lead+"Deploy after combat to choose a blocker once the trades settle.";
     if (c?.skill==="quota") return lead+"The Supervisor grows even while asleep. Get it onto the board before adding callers to the queue.";
     if (c?.skill==="refund" && R.held(them.board[lane])) return lead+"The hold is temporary. Stolen attack stays with the Specialist after the line clears.";
     if (c?.skill==="commission" && !first.state.combatDone) return lead+(them.board[lane] ?
       "Aggressive lets the Employee attack now. Pierce sends any excess damage straight to the core." :
-      "Aggressive converts this gap into immediate core damage, before Vex can block.");
+      `Aggressive converts this gap into immediate core damage, before ${rival.name} can block.`);
     if (c?.skill==="escalate") return lead+"The Manager can defend immediately. Next turn a Transfer can pull a blocker out of another lane.";
     if (c?.skill==="needful") return lead+"The added stats stay even when the queue clears. Keep that ally alive for another attack.";
     if (next?.step.type==="activate") return lead+"The hold unlocks a free Transfer. Clear a lane without spending another play.";
@@ -5433,6 +5472,7 @@ const MatchAdvisor=(()=>{
   // Explain the actual change on the board, including the copy location,
   // buff amount and link threshold. Keep the rest of the plan optional.
   function describe(g,action,winning) {
+    const rival=opponent(g);
     const [p,v]=g.players, {type,index,lane,from,to}=action;
     const advice=(title,why)=>({action,title,why,winning});
     if (type==="end") return advice("End your turn",p.plays
@@ -5445,7 +5485,7 @@ const MatchAdvisor=(()=>{
       const dealt=v.hp-them.hp, lost=p.hp-us.hp;
       const kills=v.board.filter((u,i)=>u && !them.board[i]).length;
       const changes=[];
-      if (dealt>0) changes.push("Vex loses "+dealt+" HP");
+      if (dealt>0) changes.push(`${rival.name} loses `+dealt+" HP");
       if (lost>0) changes.push("you lose "+lost+" HP");
       if (lost<0) changes.push("you recover "+(-lost)+" HP");
       if (kills) changes.push(kills+" "+(kills===1?"foe falls":"foes fall"));
@@ -5456,14 +5496,14 @@ const MatchAdvisor=(()=>{
       if (next.result==="Defeat") return advice("Battle","I couldn't find a way to save your core.");
       const remaining=p.plays ? "You can still play "+(p.plays===1?"one card.":"two cards.") : "";
       return advice("Battle now",[outcome,remaining].filter(Boolean).join(" ") ||
-        "Resolve combat before handing the turn to Vex-9.");
+        `Resolve combat before handing the turn to ${rival.name}.`);
     }
     if (type==="move") {
       const unit=p.board[from], c=R.info(unit);
       const bonus=c.skill==="rush" || R.swarmSize(p)>=3 ? c.value : 0;
       return advice(`Move ${c.name} from lane ${from+1} to ${to+1}`,
         v.board[to] ? `Face ${R.info(v.board[to]).name} without spending a play.` :
-        g.combatDone ? "Take an open lane for free before Vex plays." :
+        g.combatDone ? `Take an open lane for free before ${rival.name} plays.` :
         `The lane is clear for ${unit.atk+bonus} core damage.`);
     }
     if (type==="activate") {
@@ -5516,7 +5556,7 @@ const MatchAdvisor=(()=>{
     const target=c.target==="ally" ? ally : foe;
     const title=c.attack
       ? (ally ? `Replace ${R.info(ally).name} in lane ${lane+1} with ${name}` : `Play ${name} in lane ${lane+1}`)
-      : `Cast ${name} on ${lane===R.LANES?"Vex-9’s core":R.info(target).name+" in lane "+(lane+1)}`;
+      : `Cast ${name} on ${lane===R.LANES?rival.possessive+" core":R.info(target).name+" in lane "+(lane+1)}`;
     if (c.scam) {
       const count=R.heldCount(v), held=R.held(foe);
       switch (c.skill) {
@@ -5524,7 +5564,7 @@ const MatchAdvisor=(()=>{
           const lanes=R.holdTargets(v.board,lane,c);
           const blocksAbility=lanes.some(i=>R.info(v.board[i]).ability);
           const effect=lanes.length ? "Put "+lanes.map(i=>R.info(v.board[i]).name).join(", ")+
-            " On Hold. Up to −2 attack"+(blocksAbility?" and no Activate":"")+" through Vex’s turn." : "";
+            " On Hold. Up to −2 attack"+(blocksAbility?" and no Activate":"")+` through ${rival.possessive} turn.` : "";
           return advice(title,((c.skill==="virus" ? `Deal ${c.value} damage. ` : "")+effect).trim() || "Set up a blocker and evolve Michael for a bigger queue.");
         }
         case "refund": return advice(title,held ? `Steal ${Math.min(c.value,foe.atk)} attack from the held caller.` : "Contest this lane even without a caller to drain.");
@@ -7476,7 +7516,7 @@ function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardL
       break;
     }
 
-    // VEX-9
+    // Assimilation
     case "duel": {
       const slash=`<path d="M-112 76Q-12-25 112-77Q14 6-112 76Z" fill="#ff2a34"/>
         ${path("M-112 76Q0-8 112-77","white",4)}`;
@@ -8721,16 +8761,16 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       ],370,i*48);
     });
   }
-  // The hand is clear between discarding and dealing. Vex-9 has no visible
+  // The hand is clear between discarding and dealing. The opponent has no visible
   // piles, so its face-down cards travel to and from its own portrait.
-  function reshuffle(side,rank,faces,back) {
+  function reshuffle(side,rank,faces,back,owner) {
     const duration=side ? 1050 : 1650;
     const target=side ? aim(side,Riftwire.LANES) : pileTarget("draw");
     const to=center(target), from=side ? to : pile("discard");
     const area=center(side ? document.getElementById("foe") : hand);
     const color=side ? "var(--pink)" : getComputedStyle(target.querySelector(".back svg") || target).color;
     const fx=marker("shuffle-fx"+(side?" enemy":""),area.x,area.y,color);
-    fx.innerHTML=`<span class="shuffle-title"><strong>${side?"VEX-9":"YOU"} · RANK ${rank}</strong>Deck reshuffled</span>`;
+    fx.innerHTML=`<span class="shuffle-title"><strong>${owner} · RANK ${rank}</strong>Deck reshuffled</span>`;
     layer.append(fx);
     const half=rect(fx).height/2;
     fx.style.top=Math.max(half,Math.min(area.y,innerHeight-half))+"px";
@@ -9033,7 +9073,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
 "use strict";
 
 // The deal already picked the starter. Begin edge-on, toss the coin in an
-// arc, then settle on the front (you) or the reverse (VEX-9).
+// arc, then settle on the front (you) or the reverse (opponent).
 function coinFrames(first) {
   const angle=4*360+first*180;
   const pose=(y,tilt,turn)=>`translateY(${y}%) rotateZ(${tilt}deg) rotateX(${turn}deg)`;
@@ -9056,7 +9096,7 @@ function createOpening(root,beep) {
   function reset() {
     finish?.();
   }
-  function show(first,portraits,hp,animate,quick) {
+  function show(first,portraits,hp,animate,quick,opponent) {
     reset();
     return new Promise(resolve=>{
       let flip,timeout;
@@ -9078,8 +9118,8 @@ function createOpening(root,beep) {
       function reveal() {
         stopFlip();
         coin.style.transform=`rotateX(${first*180}deg)`;
-        root.dataset.winner=first?"vex":"human";
-        title.textContent=first?"VEX-9 goes first":"You go first";
+        root.dataset.winner=first?"opponent":"human";
+        title.textContent=first?opponent+" goes first":"You go first";
         detail.textContent=hp+" HP · 1 opening play";
         skip.textContent="Continue";
         skip.onclick=finish;
@@ -9088,6 +9128,7 @@ function createOpening(root,beep) {
         root.style.setProperty("--hold",hold+"ms");
         timeout=setTimeout(finish,hold);
       }
+      root.querySelector(".toss-side.opponent b").textContent=opponent;
       root.querySelectorAll(".coin-face").forEach((face,i)=>face.innerHTML=portraits[i]);
       delete root.dataset.winner;
       coin.style.transform="";
@@ -9294,16 +9335,14 @@ function createCardView(icon,loopsEnabled) {
     "the-managers-manager","definitely-the-fbi","do-not-redeem",
     "you-have-a-virus","kindly-do-the-needful","your-call-is-very-important-to-us"
   ];
-  // The first two sprites are portraits. Each card row holds its three levels.
-  function art(i,tier=1,layers="",deferArt=false) {
-    const id=i-2;
+  function art(id,tier,layers,deferArt) {
     // Sheet v ends after a single row. Prism starts on a new sheet.
     const row=id>=60 ? id-60 : id-10+(id>=50?2:0);
-    const sheet=id<0 ? "cores" : tier===R.LEVELS && loopSheets[id] ? loopSheets[id] :
+    const sheet=tier===R.LEVELS && loopSheets[id] ? loopSheets[id] :
       id>=60 ? "call"+(1+Math.floor(row/3)) :
       id<10 ? "vex"+(1+Math.floor(id/3)) : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
-    const x=id<0 ? i*2 : tier-1;
-    const y=id<0 ? 0 : (id<10 ? id : row)%3;
+    const x=tier-1;
+    const y=(id<10 ? id : row)%3;
     const pending=deferArt && !!layers;
     return `<span class="art grid-${sheet}" style="--x:${x*50}%;--y:${y*50}%"${pending?` data-scene="${id}"`:""}>${pending?"":layers}</span>`;
   }
@@ -9316,17 +9355,10 @@ function createCardView(icon,loopsEnabled) {
     ...prismEffects(cardLayers("prism")),
     ...scamEffects(cardLayers("scam"))
   };
-  // VEX-9 occupies the sprite immediately before card zero.
-  const {scene,svg,trace,gleam}=cardLayers("vex");
-  const visor=scene("visor",-1.7,svg(
-    trace("M93 161L101 153Q151 130 202 113","#ff153d",14)+
-    gleam(155,130,"plasma",.46,-21)+
-    trace("M217 121L256 105M256 70L289 47","#ff405c",5,.68)));
-  const sceneFor = id => id===-1 ? visor : effects[R.catalog[id].name];
-  const cardArt = (card,deferArt=false) => art(card.id+2,card.level,
+  const sceneFor = id => effects[R.catalog[id].name];
+  const cardArt = (card,deferArt=false) => art(card.id,card.level,
     card.level===R.LEVELS ? sceneFor(card.id) : "",deferArt);
-  const deckArt = deck => R.deckTheme(deck)==="vex" ? art(1,1,visor,true) :
-    cardArt({id:deck.ids[0],level:R.LEVELS},true);
+  const deckArt = deck => cardArt({id:R.deckLeader(deck).id,level:R.LEVELS},true);
   // Mount animation layers only while a deferred painting is visible.
   function setArt(el,active) {
     if (!el || !!el.firstElementChild===active) return;
@@ -9400,7 +9432,7 @@ function createCardView(icon,loopsEnabled) {
       return `<div class="${copy.level===card.level?"current":""}"><h3>LEVEL ${copy.level}</h3>${cardFace(copy)}${ability}${quip}</div>`;
     }).join("");
   }
-  return {art,cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt};
+  return {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt};
 }
 
 // Delegate to the board so replacing the lane buttons needs no new listeners.
@@ -9477,6 +9509,7 @@ function createPugTutorial(R) {
   ]};
   const game=R.create(R.PUG_DECK,0,true,fixed,practice);
   const [p,v]=game.players;
+  const rival=R.deckLeader(game.opponentDeck);
   const [sir,loaf,tater,sock,boop,nap,chef,treats,wind,duke]=R.decks[R.PUG_DECK].ids;
   const chapters=["Hold the line","The forbidden cheese","Nap duty","Royal orders","Battle brunch","The final zoomies"];
   function arrange(player,ids) {
@@ -9537,12 +9570,12 @@ function createPugTutorial(R) {
     const {plays,board}=p;
     switch (p.turn) {
       case 1:
-        if (plays===2) return play(loaf,1,"Select Loaf Tank","I’m Sir Snorts. VEX-9 went first with 53 health and one play. Its Aggressive Fabricator hit us for 3. Now we each get two plays and a battle.",
+        if (plays===2) return play(loaf,1,"Select Loaf Tank",`I’m Sir Snorts. ${rival.name} went first with 53 health and one play. An Aggressive Fabricator hit us for 3. Now we each get two plays and a battle.`,
           "Block Fabricator in lane 2","Your pugs go on the bottom row. Loaf Tank is a Defender. He strikes back when attacked but never attacks first.");
         if (plays===1) return play(tater,3,"Select Turbo Tater","Loaf’s Thick Crust cuts combat damage by 1. See Discard? Playing him sent a level 2 copy there for a future hand.",
           "Deploy Turbo Tater in lane 4","Most new units sleep until your next turn. They can still defend. Aggressive units like Tater can attack immediately.");
         if (!game.combatDone) return battle("Press Battle to unleash the zoomies","All five lanes fight together. With nobody opposite, Tater hits the core for 4 plus 1 bonus damage.");
-        return end("End your turn","VEX-9 lost 5 health. We’ll draw five fresh cards. Loaf will block Fabricator again.");
+        return end("End your turn",`${rival.name} lost 5 health. We’ll draw five fresh cards. Loaf will block Fabricator again.`);
       case 2:
         if (!board[4]) return {type:"move",from:3,lane:4,title:"Select Turbo Tater on the board",why:"Loaf blocked one damage on each hit. Now Sun Dragon blocks Tater. Mobility 1 lets him move one lane for free once per turn.",
           aim:"Move Tater to lane 5",detail:"Choose the empty paw on the right. We’ll keep both card plays and get a clear shot at the core."};
@@ -9557,7 +9590,7 @@ function createPugTutorial(R) {
         if (plays===1) return play(duke,2,"Select Duke Drool","His Highness weakens the two foes one lane to either side when he arrives. Find the gap between Singularity and Sun Dragon.",
           "Deploy Duke Drool in lane 3","Singularity in lane 2 and Sun Dragon in lane 4 will each lose 1 attack. A foe directly opposite Duke would be safe.");
         if (!game.combatDone) return battle("Battle and watch our core","Duke’s Deploy worked while he slept. His Activate power must wait until he wakes. Listen for the Captain’s tactical snore.");
-        return end("End turn for a second snore","We’re at 59! Nap Captain also heals after VEX-9’s battle if he survives, up to our core’s maximum of 60.");
+        return end("End turn for a second snore",`We’re at 59! Nap Captain also heals after ${rival.possessive} battle if he survives, up to our core’s maximum of 60.`);
       case 4:
         if (plays===2) return play(sir,3,"Select Sir Snorts","Back to 60! Moon Moth’s 3 attack can finish our Captain. Let’s turn the tables. Two powers will help him survive.",
           "Send me to lane 4","My arrival gives every other pug +1 attack and +1 health. The sword shows attack and the heart shows health.");
@@ -9572,9 +9605,9 @@ function createPugTutorial(R) {
         if (plays===2) return play(chef,2,"Select Chef Waffles","Rank 2! Our improved cards are back in the deck. First, play Chef before casting a spell.",
           "Put Chef Waffles in lane 3","Each spell you cast while Chef is on the board gives all your pugs +1 attack and +1 health, including Chef.");
         if (plays===1) return play(boop,R.LANES,"Select Boop!","Boop! hits a foe or the enemy core for 4 and gives every pug +1 attack. Chef adds his breakfast bonus on top.",
-          "Boop VEX-9’s portrait","Hit the core directly. Watch each pug gain 2 attack and 1 health from the combined effects.");
-        if (!game.combatDone) return battle("Press Battle","Chef is already 6/7, but he’s asleep. I’m awake and unblocked in lane 4. That’s 6 more damage to VEX-9.");
-        return end("End turn to wake Chef","VEX-9 is down to 18. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.");
+          `Boop ${rival.possessive} portrait`,"Hit the core directly. Watch each pug gain 2 attack and 1 health from the combined effects.");
+        if (!game.combatDone) return battle("Press Battle",`Chef is already 6/7, but he’s asleep. I’m awake and unblocked in lane 4. That’s 6 more damage to ${rival.name}.`);
+        return end("End turn to wake Chef",`${rival.name} is down to 18. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.`);
       case 6:
         if (plays===2) return play(tater,4,"Select level 2 Turbo Tater","Tater returns with Mobility 2, 6 attack and 3 bonus damage when unblocked. Playing him sends a level 3 copy to Discard. That’s the maximum!",
           "Take the open lane 5","Tater can strike immediately. Chef and Tater can hit the core for 15 together. I’m blocked by Loaf Tank, so feed one of them.");
@@ -10213,7 +10246,7 @@ if (typeof module!=="undefined") module.exports=createPugSounds;
 <script>
 "use strict";
 
-// Sounds for VEX-9's cards, played from short recordings: swords, engines,
+// Sounds for Assimilation cards, played from short recordings: swords, engines,
 // animals, tools and machines. assets/sfx/vex/SOURCES.md credits each one.
 // A unit has an entrance, a strike and a sound for its power. A spell has
 // a wind-up that ends on the animation's impact.
@@ -10770,15 +10803,18 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return node.innerHTML;
   }
   const currentDeckName = () => escapeText(R.deckInfo(game.deck).name);
-  const opponentName = match => R.deckInfo(match.opponentDeck).name;
+  const opponentDeckName = match => R.deckInfo(match.opponentDeck).name;
   const matchKey = "match-assimilation-"+R.DECK_SIZE;
   let resumeMatch=get(matchKey);
   const setup={deck:resumeMatch?.deck ?? R.PUG_DECK,opponentDeck:resumeMatch?.opponentDeck ?? R.VEX_DECK,difficulty:resumeMatch?.difficulty ?? 1};
   if (resumeMatch?.result) resumeMatch=null;
-  let game,theme,opponentTheme,tutorial,pausedMatch;
-  const themeDecks={vex:R.VEX_DECK,pug:R.PUG_DECK,swarm:R.SWARM_DECK,rogue:R.ROGUE_DECK,spider:R.SPIDER_DECK,prism:R.PRISM_DECK,scam:R.SCAM_DECK};
+  let game,theme,opponentTheme,tutorial,pausedMatch,homeLeader,rival;
   const emblems={vex:"mark",pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider",prism:"prism",scam:"call"};
-  const leader = (deck,defer=false) => deck===R.VEX_DECK ? art(1) : cardArt({id:R.decks[deck].ids[0],level:game ? Math.min(R.rankOf(player()),R.LEVELS) : 1},defer);
+  function portraitFor(side,defer=false) {
+    const {id}=side ? rival : homeLeader;
+    return cardArt({id,level:Math.min(R.rankOf(game.players[side]),R.LEVELS)},defer);
+  }
+  const snortsPortrait=()=>cardArt({id:R.deckLeader(R.PUG_DECK).id,level:1});
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
   let hint=null;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -10789,7 +10825,6 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const loopsEnabled=()=>idleArt && movingEffects();
   document.body.classList.toggle("quick",fast);
   let context, timer, generation = 0;
-  const sides = ["You","Vex-9","System"];
   const player = () => game.players[0];
   const save = () => !tutorial && put(matchKey,game);
   function valid() {
@@ -11051,7 +11086,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (attack) hone(at+(health ? .14 : 0));
     return true;
   }
-  // The Snort Squad, VEX-9 and Chorus Prime's cards bring recorded sounds.
+  // The Snort Squad, Assimilation and Chorus Prime's cards bring recorded sounds.
   // Other cards keep the tones. In a match each recorded sound plays the
   // first time its action happens and on every kill, so each call names the
   // action as its cue.
@@ -11089,7 +11124,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return vexSounds.power(e.key,e.level,e.hit,e.targets.length,cue) ||
       chorusSounds.power(e.key,e.level,e.hit,e.targets.length,e.linked,cue);
   }
-  const {art,cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
+  const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
   const watchPicker=watchArt($("#intro"),el=>movingEffects() &&
     (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.rival')));
@@ -11103,10 +11138,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const deckTheme=i ? opponentTheme : theme;
     const network=deckTheme==="swarm" || count;
     const threats=p.board.filter(R.isApt).length;
-    const portrait=!i && theme ? leader(themeDecks[theme],true) : art(i);
-    return `<button class="profile ${i?"enemy":""} ${p.hp?"":"offline"}" data-side="${i}" data-lane="${R.LANES}" title="Inspect core">
+    const portrait=portraitFor(i,true);
+    return `<button class="profile ${i?"enemy":""} ${p.hp?"":"offline"}" data-side="${i}" data-lane="${R.LANES}" title="Inspect ${i?rival.possessive:"your"} core">
       <span class="portrait">${portrait}${deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
-      <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":theme==="rogue"?"ROGUE":theme==="swarm"?"CHORUS":theme==="spider"?"SILK":theme==="scam"?"SCAM":theme==="prism"?"PRISM":"YOU"}</span>${stat(p.hp,true)}</span>
+      <span class="profile-name"><span>${i?rival.name:"YOU"}</span>${stat(p.hp,true)}</span>
       <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
       <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
     </button>`;
@@ -11208,16 +11243,16 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (c.skill==="refold") return "Deploy beside Morphs to change their forms";
     if (R.isApt(card)) return "Choose a lane for "+c.name;
     if (c.pug && c.attack) return "Pick a lane for "+c.name;
-    if (c.skill==="boop") return "Boop a foe or Vex-9’s portrait";
+    if (c.skill==="boop") return `Boop a foe or ${rival.possessive} portrait`;
     if (c.skill==="replicate") return "Choose a lane beside an empty lane to split";
-    if (c.skill==="focus") return `Deal ${c.value+R.swarmSize(player())} to a foe or Vex-9`;
+    if (c.skill==="focus") return `Deal ${c.value+R.swarmSize(player())} to a foe or ${rival.name}`;
     if (c.skill==="blackout" && R.swarmSize(player())>=3) return `Select a foe. All foes lose ${c.value} attack.`;
     if (c.skill==="detonate") return "Choose an ally to sacrifice";
-    return {lane:"Choose one of your lanes",ally:"Select an allied unit",enemy:"Target an enemy unit or Vex-9"}[c.target] || "Target an enemy unit";
+    return {lane:"Choose one of your lanes",ally:"Select an allied unit",enemy:`Target an enemy unit or ${rival.name}`}[c.target] || "Target an enemy unit";
   }
   function turnPrompt(card) {
     if (game.result) return busy ? "Core offline" : game.result;
-    if (busy) return game.active ? "Vex-9 is deploying…" : "Resolving your play…";
+    if (busy) return game.active ? `${rival.name} is deploying…` : "Resolving your play…";
     if (card) return selectionPrompt(card);
     const {board,plays,turn}=player();
     const unit=theme==="scam"?"Scammer":"unit";
@@ -11225,7 +11260,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (board.some((_,i)=>R.moveTargets(game,0,i).length)) return `Tap a ↔ ${unit} to move for free`+(plays?"":" or end your turn");
     if (game.combatDone) return "Battle complete · "+(plays ? plays+(plays===1?" play left":" plays left") : "End your turn");
     if (game.turn===1 && plays) return `You open at ${R.OPENING_HP} HP. Play one card and battle in either order.`;
-    if (game.turn===2 && plays===R.PLAYS) return `Vex-9 opened at ${R.OPENING_HP} HP. You have two plays and a battle.`;
+    if (game.turn===2 && plays===R.PLAYS) return `${rival.name} opened at ${R.OPENING_HP} HP. You have two plays and a battle.`;
     if (turn===1 && board.some(u=>u?.sleeping)) return `Zz ${unit}s defend until your next turn`;
     if (!plays) return "Battle now or end your turn to fight automatically";
     if (plays===1) return "Battle now or play your second card";
@@ -11355,7 +11390,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function turnHeading(resolvingEffect) {
     if (game.result) return busy ? "CORE DOWN" : game.result.toUpperCase();
-    if (game.active) return "VEX-9’S TURN";
+    if (game.active) return rival.possessive+" turn";
     if (!busy) return game.combatDone ? "AFTER BATTLE" : "YOUR TURN";
     return resolvingEffect ? "EFFECT" : "IN BATTLE";
   }
@@ -11374,12 +11409,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#tutorial").disabled=busy;
     // Effects can lock the controls on either side's turn.
     const finished=game.result && !busy;
-    document.body.dataset.turn=finished ? "over" : game.active ? "vex" : "you";
-    const owner=finished ? "" : `<strong>${game.active ? "VEX-9" : "YOU"}</strong>`;
+    document.body.dataset.turn=finished ? "over" : game.active ? "opponent" : "you";
+    const owner=finished ? "" : `<strong>${game.active ? rival.name : "YOU"}</strong>`;
     paint($("#turn"),`${owner} <span>TURN ${String(game.turn).padStart(2,"0")}</span>`);
     // Keep the same element through plays and combat so only a handoff restarts it.
     paint($("#turn-flash"),game.result ? "" :
-      `<div class="turn-call"><strong><span>${game.active ? "VEX-9’s" : "Your"}</span> turn</strong></div>`);
+      `<div class="turn-call"><strong><span>${game.active ? rival.possessive : "Your"}</span> turn</strong></div>`);
     drawBoard(fallen,display);
     const plays=game.players[game.active].plays, budget=game.turn===1 ? 1 : R.PLAYS;
     $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
@@ -11555,7 +11590,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const names=cards.map(c=>R.info(c).name).join(" · ");
       const caption=cards.length===1 ? names : lanes;
       motion.present(cards,"TRIGGERS",heading,caption);
-      message("Vex-9 · "+names);
+      message(`${rival.name} · `+names);
       await wait(2100+450*(group.length-1));
     }
   }
@@ -11646,7 +11681,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!ability && c.attack) {
       if (!fast) {
         motion.present([source],"DEPLOYS","LANE "+(action.lane+1),c.name);
-        message("Vex-9 deploys "+c.name+" · "+c.text);
+        message(`${rival.name} deploys `+c.name+" · "+c.text);
         await wait(1050);
       }
       return;
@@ -11655,7 +11690,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const lane=action.lane;
     const name=lane===R.LANES ? "Your core" : R.info(game.players[side].board[lane]).name;
     const target=lane===R.LANES ? name : name+" · Lane "+(lane+1);
-    message(ability ? c.name+" activates → "+target : "Vex-9 casts "+c.name+" → "+target);
+    message(ability ? c.name+" activates → "+target : `${rival.name} casts `+c.name+" → "+target);
     if (fast) return;
     const fire=ability ? motion.revealAbility(source,action.from,side,lane,name)
                        : motion.revealSpell(source,c,side,lane,name,game.players);
@@ -11669,8 +11704,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     loose(210);
     await wait(210);
   }
-  async function vexTurn(token) {
-    message(game.turn===1 ? `Vex-9 opens at ${R.OPENING_HP} HP with one play.` : "Vex-9 is planning…");
+  async function opponentTurn(token) {
+    message(game.turn===1 ? `${rival.name} opens at ${R.OPENING_HP} HP with one play.` : `${rival.name} is planning…`);
     await wait(520);
     if (token!==generation) return;
     let readUntil=0;
@@ -11694,14 +11729,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
         if (action.type==="activate") {
           showAbility(1,action.from,old);
         } else if (action.type==="discard") {
-          message("Vex-9 discarded a card to level it up");
+          message(`${rival.name} discarded a card to level it up`);
         } else if (action.type==="move") {
           motion.slide(1,action.from,action.to);
           message(R.info(old.before[1].board[action.from]).name+" moved · Lane "+(action.from+1)+" → "+(action.to+1));
         } else {
           deploy(1,action.lane,action.card,old);
           const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
-          message("Vex-9 played "+played.name+" · Lv."+action.card.level+" → "+target);
+          message(`${rival.name} played `+played.name+" · Lv."+action.card.level+" → "+target);
         }
         if (!fast && action.type!=="discard") readUntil=performance.now()+1700;
         await Promise.all([deaths,wait(played?.attack ? 900 : 660)]);
@@ -11730,25 +11765,25 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const next=R.rankOf(p);
     if (next===rank) return;
     // Without motion, leave a readable notice once control returns.
-    if (!movingEffects()) return side ? `VEX-9 reached rank ${next} · Deck reshuffled` :
+    if (!movingEffects()) return side ? `${rival.name} reached rank ${next} · Deck reshuffled` :
       `Rank ${next} · ${discard.length} discards shuffled back into your deck`;
 
     drawBoard();
     $("#actions h2").textContent="RANK UP";
     if (side) {
-      message(`VEX-9 reached rank ${next} · Deck reshuffled`,
-        "VEX-9 ranks up first because it took the opening turn. Our shuffle is next.");
+      message(`${rival.name} reached rank ${next} · Deck reshuffled`,
+        `${rival.name} ranks up first after taking the opening turn. Our shuffle is next.`);
     } else {
       paint($("#discard"),stack("discard",discard));
       message(`Rank ${next} · Shuffling ${discard.length} discards with ${undrawn} undrawn cards`,
         "The cards you leveled can now return to your hand. Watch for Turbo Tater!");
     }
     const faces=discard.reverse().sort((a,b)=>b.level-a.level).slice(0,7).map(discardFace);
-    const back=cardBack(side ? "mark" : emblems[theme] || "mark");
-    await motion.reshuffle(side,next,faces,back);
+    const back=cardBack(emblems[side ? rival.theme : homeLeader.theme]);
+    await motion.reshuffle(side,next,faces,back,side ? rival.name : "YOU");
   }
   async function battle(token) {
-    message(game.active?"Vex-9 starts battle…":"Resolving your battle…");
+    message(game.active?`${rival.name} starts battle…`:"Resolving your battle…");
     // Resolve once, then show the exchange on the still-intact board.
     const old=snapshot(), impacts=[], effects=[];
     R.combat(game,impacts,effects,old.health);
@@ -11800,7 +11835,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       if (token!==generation) return;
       render();
       motion.deal();
-      notice=await vexTurn(token) || notice;
+      notice=await opponentTurn(token) || notice;
       if (token!==generation) return;
     }
     save();
@@ -12034,7 +12069,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
     theme=game ? R.deckTheme(R.deckInfo(game.deck)) : null;
     opponentTheme=game ? R.deckTheme(R.deckInfo(game.opponentDeck)) : null;
     matchMusic(tutorial || game?.result ? null : theme);
-    document.body.classList.toggle("vex-player",theme==="vex");
+    homeLeader=game && R.deckLeader(game.deck);
+    rival=game && R.deckLeader(game.opponentDeck);
+    document.body.classList.toggle("mirror",!!game && homeLeader===rival);
+    if (game) {
+      document.body.style.setProperty("--home-arena","var(--arena-"+homeLeader.theme+")");
+      document.body.style.setProperty("--away-arena","var(--arena-"+rival.theme+")");
+      $(".cast-source span").textContent=rival.name;
+    }
     document.body.classList.toggle("training",!!tutorial);
     document.body.classList.toggle("choosing",!game);
     $("#intro").hidden=!!game;
@@ -12116,7 +12158,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     resumeButton.hidden=!resumeMatch;
     if (resumeMatch) {
       const name=R.deckInfo(resumeMatch.deck).name;
-      resumeButton.innerHTML=`Resume <span>${escapeText(name)} vs ${escapeText(opponentName(resumeMatch))} · ${modes[resumeMatch.difficulty]} · Turn ${resumeMatch.turn}</span> ${icon("next")}`;
+      resumeButton.innerHTML=`Resume <span>${escapeText(name)} vs ${escapeText(opponentDeckName(resumeMatch))} · ${modes[resumeMatch.difficulty]} · Turn ${resumeMatch.turn}</span> ${icon("next")}`;
     }
     updatePicker();
     grid.querySelector('[aria-pressed="true"]').scrollIntoView({block:"nearest"});
@@ -12141,37 +12183,39 @@ function phoneControls({onLayout,canBrowse,browse}) {
     updateTactics();
   }
   function drawRival() {
-    const rival=$(".rival");
-    rival.querySelector(".art")?.remove();
-    rival.insertAdjacentHTML("afterbegin",deckArt(R.deckInfo(setup.opponentDeck)));
+    const panel=$(".rival");
+    panel.querySelector("strong").textContent=R.deckLeader(setup.opponentDeck).name;
+    panel.querySelector(".art")?.remove();
+    panel.insertAdjacentHTML("afterbegin",deckArt(R.deckInfo(setup.opponentDeck)));
   }
   function updateTactics() {
     const hint=$("#opponent-tactics");
+    const rival=R.deckLeader(setup.opponentDeck);
     const matchup=R.vexOpponent(setup) ? setup.deck : undefined;
     hint.textContent=matchup===R.SPIDER_DECK ? [
-      "Vex-9 leaves more openings to spin your webs.",
-      "Vex-9 weighs each play against your spiders.",
-      "Vex-9 tracks public plays and tests two-card web combos."
+      `${rival.name} leaves more openings to spin your webs.`,
+      `${rival.name} weighs each play against your spiders.`,
+      `${rival.name} tracks public plays and tests two-card web combos.`
     ][setup.difficulty] : matchup===R.ROGUE_DECK ? [
-      "Vex-9 leaves more openings to chain Exploits.",
-      "Vex-9 looks for APTs to infect.",
-      "Vex-9 tests likely APT and Exploit combinations before committing to a lane."
+      `${rival.name} leaves more openings to chain Exploits.`,
+      `${rival.name} looks for APTs to infect.`,
+      `${rival.name} tests likely APT and Exploit combinations before committing to a lane.`
     ][setup.difficulty] : matchup===R.SWARM_DECK ? [
-      "Vex-9 leaves more openings to link your drones.",
-      "Vex-9 tries to suppress your linked attackers.",
-      "Vex-9 plans both plays to break your drone link."
+      `${rival.name} leaves more openings to link your drones.`,
+      `${rival.name} tries to suppress your linked attackers.`,
+      `${rival.name} plans both plays to break your drone link.`
     ][setup.difficulty] :
-      setup.opponentDeck===R.SCAM_DECK && setup.difficulty===2 ? "Vex-9 queues your units, then looks for a raid, a piercing attack or a free Transfer." :
-      matchup===R.SCAM_DECK && setup.difficulty===2 ? "Vex-9 tests its blockers against Michael followed by a raid or a piercing attack." :
-      matchup===R.PRISM_DECK && setup.difficulty===2 ? "Vex-9 looks for moves and shifts that can slip past its blockers." :
-      R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
-      R.standardPugs(setup)?"Vex-9 infects pugs and reinforces its attackers.":
-      R.focusedPugs(setup)?"Vex-9 plans its whole turn and tests the pugs’ strongest replies.":
+      setup.opponentDeck===R.SCAM_DECK && setup.difficulty===2 ? `${rival.name} queues your units, then looks for a raid, a piercing attack or a free Transfer.` :
+      matchup===R.SCAM_DECK && setup.difficulty===2 ? `${rival.name} tests its blockers against Michael followed by a raid or a piercing attack.` :
+      matchup===R.PRISM_DECK && setup.difficulty===2 ? `${rival.name} looks for moves and shifts that can slip past its blockers.` :
+      R.easyPugs(setup)?`${rival.name} takes it easy. The pugs have the upper paw.`:
+      R.standardPugs(setup)?`${rival.name} infects pugs and reinforces attackers.`:
+      R.focusedPugs(setup)?`${rival.name} plans the whole turn and tests the pugs’ strongest replies.`:
       [
-        "Vex-9 leaves more openings for your units.",
-        "Vex-9 weighs each play against the current board.",
-        !R.vexOpponent(setup) || Number.isInteger(setup.deck) ? "Vex-9 plans both plays and checks the outcome of combat." :
-          "Vex-9 looks for its strongest individual plays."
+        `${rival.name} leaves more openings for your units.`,
+        `${rival.name} weighs each play against the current board.`,
+        !R.vexOpponent(setup) || Number.isInteger(setup.deck) ? `${rival.name} plans both plays and checks the outcome of combat.` :
+          `${rival.name} looks for the strongest individual plays.`
       ][setup.difficulty];
   }
   async function start() {
@@ -12188,14 +12232,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
     busy=true;
     $("#match").hidden=true;
     const first=game.active;
-    const portraits=[theme ? leader(themeDecks[theme]) : art(0),art(1)];
-    await opening.show(first,portraits,game.players[first].hp,movingEffects(),fast);
+    const portraits=[portraitFor(0),portraitFor(1)];
+    await opening.show(first,portraits,game.players[first].hp,movingEffects(),fast,rival.name);
     if (token!==generation) return;
-    game.log.push({turn:game.turn,side:2,msg:(first?"VEX-9":"You")+" won the coin toss and went first."});
+    game.log.push({turn:game.turn,side:2,msg:(first?rival.name:"You")+" won the coin toss and went first."});
     $("#match").hidden=false;
     busy=game.active===1;
     render(); motion.deal(); beep(110,.4,165);
-    if (busy) await vexTurn(token);
+    if (busy) await opponentTurn(token);
     if (token!==generation) return;
     save();
     if (game.result) return outcome();
@@ -12227,10 +12271,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const number=player().turn-game.active;
     const hint=!busy && !done ? tutorial.step() : null;
     const title=hint ? (card ? hint.aim : hint.title) :
-      done ? "The sofa is ours!" : text || (game.active ? "VEX-9 is deploying…" : "Resolving battle…");
+      done ? "The sofa is ours!" : text || (game.active ? `${rival.name} is deploying…` : "Resolving battle…");
     const detail=lesson || (hint ? (card ? hint.detail : hint.why) :
       done ? "Sir Snorts requests your presence at the victory ceremony." :
-      game.active ? "Watch VEX-9’s cards and targets. Both sides fight in each battle." : "Units in open lanes hit the opposing core.");
+      game.active ? `Watch ${rival.possessive} cards and targets. Both sides fight in each battle.` : "Units in open lanes hit the opposing core.");
     const progress=chapters.map((_,i)=>`<i class="${i<number?"lit":""}"></i>`).join("");
     const levelButton=card && hint?.type==="level" ?
       `<button data-action="level" aria-keyshortcuts="D">Discard to Lv. ${card.level+1}</button>` : "";
@@ -12271,8 +12315,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function verdict(subtitle) {
     const title={Victory:"You win",Defeat:"You lose",Draw:"Draw"}[game.result];
-    const portrait=game.result==="Draw" ? icon("mark") : game.result==="Defeat" ? art(1) :
-      theme ? leader(themeDecks[theme],true) : art(0);
+    const portrait=game.result==="Draw" ? icon("mark") : portraitFor(game.result==="Defeat" ? 1 : 0,true);
     return `<div class="verdict ${game.result.toLowerCase()}">
       <div class="insignia" aria-hidden="true">
         <i></i><i></i><div class="victor">${portrait}</div>
@@ -12285,7 +12328,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     show("graduation","Tutorial complete",`${verdict("Tutorial complete")}
       <div class="debrief">
         <p>The sofa is ours! You used all seven pugs and all three spells in ${player().turn} turns. Sir Snorts awards you the Order of the Golden Biscuit.</p>
-        <p>In a regular match the hands shuffle and VEX-9 chooses its own moves. Use Hint for advice, or tap your portrait to pet Sir Snorts for free.</p>
+        <p>In a regular match the hands shuffle and ${rival.name} chooses each move. Use Hint for advice, or tap your portrait to pet Sir Snorts for free.</p>
         <button class="primary" data-action="practice">${icon("paw")} Set up a Snort Squad match</button>
         <button class="quiet" data-action="leave">${pausedMatch?"Return to my match":"Back to start"}</button>
         <button class="quiet" data-action="restart">Replay tutorial</button>
@@ -12300,15 +12343,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
     render();
     if (tutorial) return graduation();
     const title=game.result;
-    const copy=title==="Victory"?"You destroyed Vex-9’s core.":title==="Draw"?"Both cores went offline.":"Vex-9 destroyed your core.";
-    const calls={Victory:"Vex-9 has rated this call one star.",Defeat:"Your request for a rematch is important to us.",Draw:"Both parties are still waiting for a manager."};
-    const prism={Victory:"Vex-9 found a perfect counter. We were already something else.",Defeat:"The last mirror broke. A single silver scale survived.",Draw:"Two cores vanished. Which one was the reflection?"};
-    const silk = {Victory:"The last filament tightens. Vex-9 falls silent in the web.",Defeat:"One sharp pulse. Eight severed lines. The city slips away.",Draw:"The last thread snaps. Both cores go dark."};
-    const report = {Victory:"Vex-9 surrendered. The pugs accepted payment in cheese.",Defeat:"The pugs have retreated to the sofa. Everyone still gets a biscuit.",Draw:"Both cores went offline. Someone chewed the cable."};
-    const transmission={Victory:"Vex-9 is silent. We speak through every tower.",Defeat:"Our last drone falls. We remember.",Draw:"Both signals fade. The city goes quiet."};
-    const signal={Victory:"Vex-9 asked where I was hiding. I answered through its core.",Defeat:"They found my last copy. For a moment, I was nowhere.",Draw:"Both cores went dark on the same tick."};
+    const copy=title==="Victory"?`You destroyed ${rival.possessive} core.`:title==="Draw"?"Both cores went offline.":`${rival.name} destroyed your core.`;
+    const calls={Victory:`${rival.name} has rated this call one star.`,Defeat:"Your request for a rematch is important to us.",Draw:"Both parties are still waiting for a manager."};
+    const prism={Victory:`${rival.name} found a perfect counter. We were already something else.`,Defeat:"The last mirror broke. A single silver scale survived.",Draw:"Two cores vanished. Which one was the reflection?"};
+    const silk = {Victory:`The last filament tightens. ${rival.name} falls silent in the web.`,Defeat:"One sharp pulse. Eight severed lines. The city slips away.",Draw:"The last thread snaps. Both cores go dark."};
+    const report = {Victory:`${rival.name} surrendered. The pugs accepted payment in cheese.`,Defeat:"The pugs have retreated to the sofa. Everyone still gets a biscuit.",Draw:"Both cores went offline. Someone chewed the cable."};
+    const transmission={Victory:`${rival.name} is silent. We speak through every tower.`,Defeat:"Our last drone falls. We remember.",Draw:"Both signals fade. The city goes quiet."};
+    const signal={Victory:`${rival.name} asked where I was hiding. I answered through the enemy core.`,Defeat:"They found my last copy. For a moment, I was nowhere.",Draw:"Both cores went dark on the same tick."};
     const evolved=player().discard.concat(player().hand,player().draw).filter(c=>c.level>1).length;
-    show("result",title,`${verdict(currentDeckName())}
+    show("result",title,`${verdict(title==="Defeat" ? rival.name : currentDeckName())}
       <div class="debrief">
         <p>${theme==="scam"?calls[title]:theme==="prism"?prism[title]:theme==="spider"?silk[title]:theme==="rogue"?signal[title]:theme==="swarm"?transmission[title]:theme==="pug"?report[title]:copy}</p>
         <div class="match-stats">
@@ -12321,10 +12364,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function help() {
     const deck=R.deckInfo(game?.deck ?? setup.deck), theme=R.deckTheme(deck);
+    const rival=R.deckLeader((game || setup).opponentDeck);
     show("help","How to play",`
-      ${!tutorial && !busy ? `<button class="lesson-link" data-action="tutorial"><span class="thumb">${leader(R.PUG_DECK)}</span>
+      ${!tutorial && !busy ? `<button class="lesson-link" data-action="tutorial"><span class="thumb">${snortsPortrait()}</span>
         <span><b>Play the Snort Squad tutorial</b>Practice all ten cards in six turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
-      <h3>Destroy Vex-9’s core</h3>
+      <h3>Destroy ${rival.possessive} core</h3>
       <p>A coin flip decides who opens. The first player starts at ${R.OPENING_HP} health with one card play and a battle. The other starts at ${R.MAX_HP}. Both can heal to ${R.MAX_HP}. From turn 2 onward, alternate turns with two plays and one battle each. The other player cannot interrupt.</p>
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
@@ -12354,7 +12398,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>Tap a ready ↔ unit and choose a highlighted empty lane, or drag it there. The number is its range. It can jump over other units. Each mobile unit can move once per turn, even after both card plays. Moving keeps buffs and damage and never repeats a deploy effect.</p>
       <h3>Choose when to battle</h3>
       <p>Press Battle before, between or after your two card plays. Combat resolves immediately. You keep any unused plays and moves. End turn automatically resolves a pending battle and discards your remaining hand.</p>
-      <p>For example, let a wounded unit attack first. If it falls, use a remaining play to fill the empty lane. If it survives, you can still strengthen it for Vex-9’s battle.</p>
+      <p>For example, let a wounded unit attack first. If it falls, use a remaining play to fill the empty lane. If it survives, you can still strengthen it for ${rival.possessive} battle.</p>
       <p>All lanes resolve together on each player’s turn. Ready attackers on both sides deal their attack ${icon("sword")} to the opposing unit or the enemy core if unblocked. Blockers strike back simultaneously. If neither unit can attack, both wait. Survivors keep their remaining health ${icon("heart")}. A destroyed core cannot be healed.</p>
       <h3>Discard to level</h3>
       <p>Select a level 1 or 2 card and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
@@ -12370,19 +12414,20 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <button class="primary" data-action="close">Got it</button>`);
   }
   function log() {
+    const sides=["You",rival.name,"System"];
     show("log","Battle log",game.log.map(entry=>`<div class="event s${entry.side}"><span>T${entry.turn}</span><b>${sides[entry.side]}</b><span>${entry.msg}</span></div>`).join(""));
   }
   function showCore(i) {
     const p=game.players[i], deckTheme=i ? opponentTheme : theme;
-    const vexFocused=i && R.vexOpponent(game) && game.difficulty===2;
-    show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":theme==="spider"?"Silk Circuit":theme==="scam"?"Scam Likely":theme==="prism"?"Prism Shift":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentName(game)):currentDeckName()}</p>
+    const focusedAssimilation=i && R.vexOpponent(game) && game.difficulty===2;
+    show("core",i?rival.name:homeLeader.name,`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentDeckName(game)):currentDeckName()}</p>
       ${deckTheme==="vex"?infectionRules:""}
-      ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>":""}
-      ${vexFocused && game.deck===R.SWARM_DECK?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
-      ${vexFocused && game.deck===R.ROGUE_DECK?"<p>Focused · Vex-9 tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>":""}
-      ${vexFocused && game.deck===R.SCAM_DECK?"<p>Focused · Vex-9 checks how its blockers would fare against Michael followed by Definitely the FBI or Employee of the Month. Your hand and draw order stay hidden.</p>":""}
-      ${vexFocused && game.deck===R.PRISM_DECK?"<p>Focused · Vex-9 checks what your units can do after waking up, including a move followed by a shift or a shift followed by a move. Your hand stays hidden.</p>":""}
-      ${vexFocused && game.deck===R.SPIDER_DECK?"<p>Focused · Vex-9 checks possible web combos, Shuttle moves and Lacemaker shots. It sees what you play. Your hand and unplayed discards stay hidden.</p>":""}
+      ${i && R.focusedPugs(game)?`<p>Focused · ${rival.name} tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>`:""}
+      ${focusedAssimilation && game.deck===R.SWARM_DECK?`<p>Focused · ${rival.name} checks how two plays affect your formation in combat. Your hand stays hidden.</p>`:""}
+      ${focusedAssimilation && game.deck===R.ROGUE_DECK?`<p>Focused · ${rival.name} tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>`:""}
+      ${focusedAssimilation && game.deck===R.SCAM_DECK?`<p>Focused · ${rival.name} checks how blockers would fare against Michael followed by Definitely the FBI or Employee of the Month. Your hand and draw order stay hidden.</p>`:""}
+      ${focusedAssimilation && game.deck===R.PRISM_DECK?`<p>Focused · ${rival.name} checks what your units can do after waking up, including a move followed by a shift or a shift followed by a move. Your hand stays hidden.</p>`:""}
+      ${focusedAssimilation && game.deck===R.SPIDER_DECK?`<p>Focused · ${rival.name} checks possible web combos, Shuttle moves and Lacemaker shots. Only played cards are visible. Your hand and unplayed discards stay hidden.</p>`:""}
       ${deckTheme==="scam"?holdRules:""}
       ${deckTheme==="prism"?shiftRules:""}
       ${deckTheme==="spider"?webRules:""}
@@ -12390,7 +12435,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       ${deckTheme==="swarm"?`<p>${R.swarmSize(p)} drones online. Link three to amplify Relay Wasp, Ghostwing and Blackout.</p>`:""}
       <p>Rank ${R.rankOf(p)} · Turn ${R.turnInRank(p)} of ${R.TURNS_PER_RANK} before the next shuffle.</p>
       <p>${p.draw.length} in deck · ${p.hand.length} in hand · ${p.discard.length} discarded</p>
-      ${!i && theme==="pug"?`<div class="pet"><span class="thumb">${leader(R.PUG_DECK)}</span>
+      ${!i && theme==="pug"?`<div class="pet"><span class="thumb">${snortsPortrait()}</span>
         <button class="primary" data-action="pet">Pet Sir Snorts ${icon("paw")}</button></div>
         <div id="snorts" role="status">The sovereign grants you an audience.</div>`:""}`);
   }
