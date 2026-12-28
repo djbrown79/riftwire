@@ -115,6 +115,15 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art{width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1;overflow:hidden}
 .art.grid-sunrise{aspect-ratio:628/600;background:url(media/iris-still.webp?v=eddb68591998381d) center/cover}
 .art.grid-overmind{background:url(media/overmind-still.webp?v=cc3c38384fa35b2d) center/cover}
+.art.grid-twin-mote{background:url(media/twin-mote-still.webp?v=8c7bdd42c8a3538e) center/cover}
+.art.grid-relay-wasp{background:url(media/relay-wasp-still.webp?v=a992fca7ab306b29) center/cover}
+.art.grid-bulwark{background:url(media/bulwark-still.webp?v=7f601b66e42c821f) center/cover}
+.art.grid-reclaimer{background:url(media/reclaimer-still.webp?v=fac699eb9727523f) center/cover}
+.art.grid-ghostwing{background:url(media/ghostwing-still.webp?v=631a4107b11d8f4f) center/cover}
+.art.grid-focus-fire{background:url(media/focus-fire-still.webp?v=87676df5dd03c4f5) center/cover}
+.art.grid-mesh-shield{background:url(media/mesh-shield-still.webp?v=b78ed29827bcde03) center/cover}
+.art.grid-blackout{background:url(media/blackout-still.webp?v=61a00fddfa08cc69) center/cover}
+.art.grid-prism-moth{background:url(media/prism-moth-still.webp?v=99639adc1c7529b3) center/cover}
 .art.grid-null-crown{background:url(media/null-crown-still.webp?v=3a74e6ff79081aa8) center/cover}
 .card-loop,.card-loop canvas{display:block;width:100%;height:100%}
 /* Level 3 artwork. The original, still .art remains visible without motion.
@@ -1099,185 +1108,6 @@ body[data-turn="vex"]::after{opacity:1}
 @keyframes duke-sun{
   0%,100%{opacity:.15;transform:rotate(-9deg)}
   52%{opacity:.95;transform:rotate(9deg)}}
-</style>
-  <style>/* Chorus Prime III. The shared clock puts each primary action near 50%
-   so deployment briefly synchronizes the layers on the board. */
-.chorus-fx .fx-move{animation-fill-mode:backwards}
-
-/* Twin Mote */
-.mote-arc{animation-name:mote-arc}
-.mote-copy{animation-name:mote-copy;transform-origin:73% 35%}
-.mote-west{--out:-38%;--end:-69%}
-.mote-east{--out:-1%;--end:32%}
-@keyframes mote-arc{
-  0%,31%,57%,100%{opacity:0}
-  38%,49%{opacity:1;filter:drop-shadow(0 0 5px #18abff)}
-  42%{opacity:.3}}
-@keyframes mote-copy{
-  0%,46%{opacity:0;transform:translate(-19%,0) scale(.04)}
-  52%{opacity:1;transform:translate(-19%,5%) scale(.16)}
-  66%{transform:translate(var(--out),17%) scale(.39)}
-  74%{opacity:1}
-  91%,100%{opacity:0;transform:translate(var(--end),35%) scale(.87)}}
-
-/* Relay Wasp */
-.wasp-left,.wasp-right{animation-name:wasp-beat;transform-origin:44% 23%;--wing:-7deg}
-.wasp-right{transform-origin:63% 23%;--wing:7deg}
-.wasp-sting{animation-name:wasp-sting}
-.wasp-pulse{animation-name:wasp-pulse}
-@keyframes wasp-beat{
-  0%,23%,35%,47%,59%,76%,100%{transform:none}
-  29%,41%,53%,65%{transform:rotate(var(--wing)) scaleY(.78)}}
-@keyframes wasp-sting{
-  0%,42%,65%,100%{opacity:0;transform:scale(.18,.05)}
-  50%{opacity:1;transform:scale(1.26,1)}
-  56%{opacity:.85;transform:scale(.56,1.1)}}
-@keyframes wasp-pulse{
-  0%,44%{opacity:0;transform:translateY(0) scale(.45)}
-  49%{opacity:1}61%,100%{opacity:0;transform:translateY(179px) scale(1.74)}}
-
-/* Bulwark */
-.bulwark-rain{animation-name:bulwark-rain;animation-timing-function:linear}
-.bulwark-cell{animation-name:bulwark-cell}
-.bulwark-front{animation-name:bulwark-front}
-.bulwark-optic{animation-name:bulwark-optic}
-@keyframes bulwark-rain{
-  0%,100%{opacity:0}
-  0%{transform:translateY(-80px)}
-  20%,80%{opacity:.51}
-  100%{transform:translateY(630px)}}
-@keyframes bulwark-cell{
-  0%,32%{opacity:0;transform:scale(.15)}
-  44%{opacity:1;transform:scale(1)}
-  56%{opacity:.6}71%,100%{opacity:0;transform:scale(.93)}}
-@keyframes bulwark-front{
-  0%,38%{opacity:0;transform:translateY(34px)}
-  48%{opacity:.94;filter:drop-shadow(0 0 7px aqua)}
-  62%,100%{opacity:0;transform:translateY(-22px)}}
-@keyframes bulwark-optic{0%,26%,83%,100%{opacity:0}57%{opacity:.97}}
-
-/* Reclaimer */
-.reclaim-web{animation-name:reclaim-web;transform-origin:230px 123px}
-.reclaim-wreck{animation-name:reclaim-wreck;transform-origin:32% 49%}
-.reclaim-shard{animation-name:reclaim-shard}
-.reclaim-reactor{animation-name:reclaim-reactor}
-@keyframes reclaim-web{
-  0%,13%,73%,100%{opacity:0;transform:scaleY(1)}
-  32%{opacity:.75;transform:scaleY(1.06)}
-  48%{opacity:.94;transform:scaleY(.91)}}
-@keyframes reclaim-wreck{
-  0%,13%{opacity:0;transform:translate(8%,32%) scale(1.6) rotate(-41deg)}
-  22%{opacity:1;transform:translate(9%,18%) scale(1.48) rotate(0)}
-  36%{transform:translate(17%,1%) rotate(32deg)}
-  45%{opacity:1;transform:translate(20%,-13%) scale(.74) rotate(-59deg)}
-  51%,100%{opacity:0;transform:translate(23%,-20%) scale(.12) rotate(-147deg)}}
-@keyframes reclaim-shard{
-  0%,27%{opacity:0;transform:translateY(150px) rotate(70deg)}
-  39%{opacity:1}52%,100%{opacity:0;transform:translateY(0) scale(.3) rotate(-52deg)}}
-@keyframes reclaim-reactor{
-  0%,46%,87%,100%{opacity:0;transform:scale(.24)}
-  60%{opacity:1;transform:scale(1.34)}}
-
-/* Ghostwing */
-.ghost-corona{animation-name:ghost-corona}
-.ghost-bank{animation-name:ghost-bank;transform-origin:62% 30%}
-.ghost-gaze{animation-name:ghost-gaze}
-.ghost-escort{animation-name:ghost-escort;animation-timing-function:linear}
-@keyframes ghost-corona{
-  0%,19%{opacity:0;transform:scale(.98)}
-  33%{opacity:.84}59%,100%{opacity:0;transform:scale(1.72)}}
-@keyframes ghost-bank{
-  0%,10%,83%,100%{transform:none}
-  38%{transform:translateY(-1.7%) rotate(2deg) scale(1.03)}
-  56%{transform:translateY(-.7%) rotate(-1deg) scale(1.01)}}
-@keyframes ghost-gaze{
-  0%,25%,73%,100%{opacity:0;transform:scale(.25)}
-  44%{opacity:1;transform:scale(1.31)}}
-@keyframes ghost-escort{
-  0%,36%{transform:translate(-89px,30px) scale(.42)}
-  52%{transform:translate(246px,6px) scale(.85)}
-  72%,100%{transform:translate(982px,-8px) scale(1.53)}}
-
-/* Focus Fire */
-.focus-lance{animation-name:focus-lance}
-.focus-impact{animation-name:focus-impact}
-.focus-front{animation-name:focus-front}
-.focus-ember{animation-name:focus-ember}
-@keyframes focus-lance{
-  0%,36%,72%,100%{opacity:0;transform:scale(.18,.1)}
-  46%{opacity:1;transform:scale(.55,1)}
-  51%{opacity:1;transform:scale(1.67,1)}
-  63%{opacity:.84;transform:scale(.58,1)}}
-@keyframes focus-impact{
-  0%,43%,80%,100%{opacity:0;transform:scale(.12)}
-  52%{opacity:1;transform:scale(1.22)}
-  68%{opacity:.34;transform:scale(1.58)}}
-@keyframes focus-front{
-  0%,46%{opacity:0;transform:scale(.15)}
-  52%{opacity:1}72%,100%{opacity:0;transform:scale(3.54)}}
-@keyframes focus-ember{
-  0%,47%{opacity:0;transform:translateY(-9px)}
-  51%{opacity:1}68%,100%{opacity:0;transform:translateY(-156px) rotate(43deg)}}
-
-/* Mesh Shield */
-.mesh-rock{animation-name:mesh-rock}
-.mesh-plate{animation-name:mesh-plate}
-.mesh-glint{animation-name:mesh-glint}
-.mesh-chip{animation-name:mesh-chip}
-.mesh-shell{animation-name:mesh-shell}
-@keyframes mesh-rock{
-  0%,31%{opacity:0;transform:translateY(-212px)}
-  43%,47%{opacity:1}
-  48%{transform:translateY(0)}
-  53%,100%{opacity:0;transform:scale(1,.01)}}
-@keyframes mesh-plate{
-  0%,44%,78%,100%{opacity:0;transform:scale(.62)}
-  50%{opacity:1;transform:scale(1)}
-  64%{opacity:.43;transform:scale(.98)}}
-@keyframes mesh-glint{
-  0%,44%,63%,100%{opacity:0;transform:scale(.17)}
-  49%{opacity:1;transform:scale(1.13)}}
-@keyframes mesh-chip{
-  0%,48%{opacity:0;transform:translateY(-2px)}
-  52%{opacity:1}66%,100%{opacity:0;transform:translateY(-132px) rotate(-185deg)}}
-@keyframes mesh-shell{
-  0%,49%,84%,100%{opacity:0;transform:scale(.93)}
-  60%{opacity:.93;transform:scale(1.01)}}
-
-/* Blackout */
-.blackout-pull{animation-name:blackout-pull}
-.blackout-core{animation-name:blackout-core}
-.blackout-pulse{animation-name:blackout-pulse}
-.blackout-shadow{animation-name:blackout-shadow}
-.blackout-horizon{animation-name:blackout-horizon;stroke-dasharray:.26 1.05}
-.blackout-grid{animation-name:blackout-grid}
-@keyframes blackout-pull{
-  0%{opacity:0;transform:rotate(0) scale(1.5)}
-  18%,37%{opacity:.85}
-  53%,100%{opacity:0;transform:rotate(185deg) scale(.46)}}
-@keyframes blackout-core{
-  0%,100%{opacity:0;transform:scale(.91)}
-  27%,73%{opacity:1;transform:scale(1)}
-  46%{opacity:1;transform:scale(1.23)}}
-@keyframes blackout-pulse{
-  0%,35%{opacity:0;transform:scale(.53)}
-  42%{opacity:1}69%,100%{opacity:0;transform:scale(5.45)}}
-@keyframes blackout-shadow{
-  0%,41%,100%{opacity:0;clip-path:circle(0 at 51% 30%)}
-  53%{opacity:.78;clip-path:circle(41% at 51% 30%)}
-  63%,76%{opacity:.9;clip-path:circle(98% at 51% 30%)}
-  94%{opacity:0;clip-path:circle(98% at 51% 30%)}}
-@keyframes blackout-horizon{0%,37%{stroke-dashoffset:-1.05}62%,100%{stroke-dashoffset:.3}}
-@keyframes blackout-grid{
-  0%,36%,49%,100%{opacity:0}
-  43%{opacity:.96}}
-.moth-left,.moth-right{animation-name:moth-wing;transform-origin:51% 34%}
-.moth-left{--tilt:6deg}
-.moth-right{--tilt:-6deg}
-@keyframes moth-wing{
-  0%,30%,54%,100%{transform:none}
-  17%,67%,84%{transform:rotate(var(--tilt)) scaleX(.93)}
-  45%,50%{transform:scale(1.04);filter:brightness(1.45)}}
 </style>
   <style>/* Rogue Agent III. Match the shared arrival cue at mid-cycle. Keep
    delayed layers in their starting pose until the first animation. */
@@ -2395,6 +2225,15 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
   <video id="overmind-swarm" src="media/overmind.mp4?v=ed0a5cc29988224c" hidden muted loop playsinline preload="none"></video>
+  <video id="twin-mote" src="media/twin-mote.mp4?v=0a778b4f318fc727" hidden muted loop playsinline preload="none"></video>
+  <video id="relay-wasp" src="media/relay-wasp.mp4?v=e166691bd2cbbd48" hidden muted loop playsinline preload="none"></video>
+  <video id="bulwark-aegis" src="media/bulwark.mp4?v=4e44e09fecf8d7cf" hidden muted loop playsinline preload="none"></video>
+  <video id="reclaimer-web" src="media/reclaimer.mp4?v=406faa99e075e5ef" hidden muted loop playsinline preload="none"></video>
+  <video id="ghostwing-eclipse" src="media/ghostwing.mp4?v=254d06e98e04f126" hidden muted loop playsinline preload="none"></video>
+  <video id="focus-fire" src="media/focus-fire.mp4?v=c148d82d01b30ff1" hidden muted loop playsinline preload="none"></video>
+  <video id="mesh-shield" src="media/mesh-shield.mp4?v=ab5bf65940a14c8b" hidden muted loop playsinline preload="none"></video>
+  <video id="blackout-vortex" src="media/blackout.mp4?v=54fe8087a617080a" hidden muted loop playsinline preload="none"></video>
+  <video id="prism-moth" src="media/prism-moth.mp4?v=c27489c5d6998a60" hidden muted loop playsinline preload="none"></video>
   <video id="null-crown" src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
   <video id="iris-sunrise" src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
   <audio id="score" preload="none">
@@ -6322,150 +6161,21 @@ if (typeof module !== "undefined") module.exports = pugEffects;
 <script>
 "use strict";
 
-// The original painting supplies each ship, skyline and planet. Keep the
-// effects in the same square coordinate system for every crop of the tile.
-function chorusEffects(layers) {
-  const {repeat,scene,svg,at,group,light,star,gleam,path,trace,ring,part}=layers;
-  const flat=(y,body)=>`<g transform="scale(1 ${y})">${body}</g>`;
-  const flare=(r,color,lag=0)=>group("fx-burst",light(r,color)+star,lag);
-  const orbit=(x,y,r,tilt,color)=>at(x,y,flat(.31,group("fx-turn",
-    ring(r,color,3,"65 15 8 30 14 42")+at(r,0,light(22,"ion")+ring(7,"white",2)))),tilt);
-
-  // Two detached copies of the small, faceted sphere grow from the arc
-  // between the cores and swing forward into the satellite procession.
-  const replica="246,118 263,98 286,89 315,87 342,97 360,118 369,146 362,175 342,196 311,205 280,200 257,183 243,161 241,140";
-  const motes=scene("twin-mote",-.8,
-    svg(orbit(123,128,122,-13,"#83bdff")+orbit(305,146,91,14,"#72c6ff")+
-      at(166,118,flare(57,"ion",-.51))+at(282,141,flare(50,"ion",-.51))+
-      group("mote-arc",path("M166 118 191 126 199 118 217 148 222 136 247 152 253 137 282 141","#67caff",8)+
-        path("M166 118 191 126 199 118 217 148 222 136 247 152 253 137 282 141","#fff",3))+
-      at(225,144,flare(67,"ion")))+
-    part("mote-copy mote-west",replica)+part("mote-copy mote-east",replica));
-
-  // The outer escorts feed the wing roots. Both wings beat on their
-  // hinges and all six veins fire into the same needle.
-  const wasp=scene("relay-wasp",-2.47,
-    part("wasp-left","0,0 77,0 172,67 187,93 152,127 55,159 98,109 0,106")+
-    part("wasp-right","258,88 324,0 418,0 418,116 355,108 402,162 289,138")+
-    svg(trace("M40 173Q85 102 186 98L201 114","#ffab19",5,-.73)+
-      trace("M366 191Q336 117 270 99L201 114","#ffd344",5,-.59)+
-      repeat(3,i=>trace(`M0 ${12+i*68} Q107 ${28+i*41} 185 98 L169 179`,"#ffbf2a",5,-.32+i*.12)+
-        trace(`M418 ${12+i*68} Q319 ${28+i*41} 261 99 L169 179`,"#ffbf2a",5,-.32+i*.12))+
-      gleam(207,111,"gold",-.4,-30)+at(169,177,
-        group("wasp-sting",'<path fill="#ff6b08" d="M-14 0 0 280 15 0Z"/><path fill="#fffbc0" d="M-7 0 0 271 8 0Z"/>'+light(51,"gold"))+
-        repeat(3,i=>group("wasp-pulse",flat(.4,ring(29,"#fff7aa",5)),i*.14)),30)));
-
-  // A charge climbs the citadel mast. Interlocking plates light up
-  // from the center out, sheltering the city under a moving rain curtain.
-  const hex="M-17-10 0-20 17-10 17 10 0 20 -17 10Z";
-  const bulwark=scene("bulwark",-2.2,svg(
-    repeat(14,i=>at(15+i*31,0,group("bulwark-rain",
-      path("M0 0v34M13 -100v21M6 -147v12","#befcff",2),i*.37),6))+
-    trace("M219 136 219 29","#2efafa",8,-.97)+
-    at(219,30,flare(50,"ion",-.85))+
-    repeat(13,i=>at(219+(i-6)*34,34+2*(i-6)**2,group("bulwark-cell",
-      `<path d="${hex}" stroke="#caffff" stroke-width="2.5" fill="#40ffeb" fill-opacity=".43"/>`+
-      at(17,30,`<path d="${hex}" stroke="#99fff7" stroke-width="2" fill="#5afcff" fill-opacity=".14"/>`),
-      Math.abs(i-6)*.16-.71),(i-6)*6))+
-    group("bulwark-front",path("M-15 125Q165-45 440 51","#abffff",6))+
-    trace("M32 197Q177 111 252 161M407 198Q365 138 330 171","#52ffdb",5,.38)+
-    at(265,170,group("bulwark-optic",light(27,"jade")))+
-    at(338,172,group("bulwark-optic",light(20,"jade")))));
-
-  // The web tightens. A wreck is reeled in along a filament and
-  // disintegrates at the mandibles, powering the dorsal reactor.
-  const reclaimer=scene("reclaimer",-1.26,
-    svg(group("reclaim-web",path("M23 191Q121 273 230 123Q331 244 384 210M94 245Q174 272 304 243M165 349Q196 222 230 123Q232 195 304 278","#f199ff",2))+
-      trace("M21 191Q169 292 230 123","#b561ff",6,-.83)+
-      trace("M380 211Q313 224 230 123","#dd73ff",6,-.57)+
-      trace("M166 349Q173 280 230 123","#bd4cff",6,-.31))+
-    part("reclaim-wreck","110,203 120,200 121,196 128,196 134,188 139,195 150,192 160,199 151,207 154,212 125,224 113,221")+
-    svg(at(230,123,
-      repeat(10,i=>at(0,0,group("reclaim-shard",
-        '<path fill="#fff2ff" stroke="#cd75ff" stroke-width="2" d="M0 0 5 8 -2 19 -4 9Z"/>',
-        i*.05-.26),i*19-80))+flare(51,"void"))+
-      at(226,62,group("reclaim-reactor",flat(1.9,light(39,"void"))))+
-      trace("M229 116L213 72 229 31 214-10","#f09aff",9,1.03)+
-      gleam(228,51,"void",.94,8)));
-
-  // Ghostwing banks out of the eclipse. Its trailing cables catch the
-  // sunlight and smaller rays streak through the foreground in formation.
-  const wingman='<path d="M-122 1 -21 0 -6 6Z" fill="#ff2745" opacity=".75"/>'+
-    '<path d="M-15 3Q-26-15-59-21Q-26-25 5-10L14-12 24-7Q41-4 59 8L20 5Q2 7-26 23L-7 5Z" fill="#130c1b" stroke="#ff777a" stroke-width="2"/>'+
-    '<path d="M1-7 15-3 9 0Z" fill="#fff1ca"/>';
-  const ghost=scene("ghostwing",-.52,
-    svg(at(236,120,group("ghost-corona",path("M-105-56A119 119 0 0 1 118-16","#ffb48a",5)+
-      path("M-112-60A127 127 0 0 1 126-16","#ff3441",3))))+
-    part("ghost-bank","6,46 30,39 72,42 144,61 187,80 226,83 212,73 272,88 285,99 300,96 302,106 356,112 392,117 416,130 373,137 341,149 305,186 281,180 250,185 213,205 176,185 98,157 116,150 68,118 44,77")+
-    svg(trace("M4 45Q69 31 155 67T255 111M413 130Q381 111 284 108","#ff4859",5,-.55)+
-      trace("M239 139C202 196 139 143 67 207L-10 247","#ee2445",4,.52)+
-      trace("M245 136C174 214 129 152 0 152","#fb5158",4,.62)+
-      trace("M249 137C218 220 146 210 96 296","#fa2127",3,.71)+
-      at(262,107,group("ghost-gaze",flat(.4,light(48,"plasma")+star)),18)+
-      [[250,.8,-.72],[203,.57,-.49],[267,1.12,-.22]].map(([y,size,t])=>
-        at(0,y,`<g transform="scale(${size})">`+group("ghost-escort",wingman,t)+'</g>',-6)).join("")));
-
-  // Focus Fire: the orbital array synchronizes before the central beam
-  // punches down and sends a pressure wave through the skyline.
-  const fire=scene("focus-fire",-1.94,svg(
-    at(215,74,flat(.32,group("fx-turn",ring(178,"#ff7855",5,"63 43 4 9 38 28")+
-      repeat(8,i=>at(0,0,'<circle cy="-178" r="7" fill="#fff6d2"/>',45*i)))))+
-    repeat(11,i=>{
-      const x=33+i*36, y=77+44*Math.sin(i*Math.PI/10);
-      return trace(`M${x} ${y} L224 191`,"#ff372b",5,-.49+Math.abs(i-5)*.071);
-    })+
-    at(224,49,group("focus-lance",
-      '<path fill="#ff462e" opacity=".55" d="M-12 0H12L23 216H-23Z"/><path fill="#fffdc4" d="M-3 0H3L8 216H-8Z"/>'+
-      at(0,108,flat(7,light(23,"plasma")))))+
-    at(224,258,group("focus-impact",light(135,"plasma")+flat(.4,light(213,"gold")))+
-      flat(.25,repeat(2,i=>group("focus-front",ring(103,"#ffe097",10)+ring(91,"#fff",3),i*.23)))+
-      repeat(13,i=>at(0,0,group("focus-ember",'<path fill="#fff2a6" d="M0-32 3-7 0 0 -2-9Z"/>',i%4*.07),i*14-84)))
-  ));
-
-  // A glancing hit charges a cluster of cells. Adjacent plates light up
-  // in sequence, sending the projectile back out along a new trajectory.
-  function intercept(x,y,angle,lag) {
-    const plate='<path d="'+hex+'" stroke="#fff78c" stroke-width="3" fill="#57ff88" fill-opacity=".53"/>';
-    return at(x,y,
-      group("mesh-rock",'<path fill="#ff9928" d="M-6 0 0-161 8 0Z"/><path fill="#fffbd2" d="M-3 0 0-90 4 0Z"/>'+light(21,"gold"),lag)+
-      group("mesh-plate",plate,lag)+
-      repeat(6,i=>at(0,0,at(34,0,group("mesh-plate",plate,lag+.13+i*.035)),i*60))+
-      group("mesh-glint",light(59,"gold")+star,lag)+
-      repeat(5,i=>at(0,0,group("mesh-chip",'<path fill="#ffef97" d="M0-8 3 2 -3 6Z"/>',lag+i*.04),i*23-51)),angle);
-  }
-  const mesh=scene("mesh-shield",-2.92,svg(
-    intercept(114,53,-52,-1.12)+intercept(382,135,47,-.38)+intercept(71,134,-61,.12)+
-    at(216,180,group("mesh-shell",ring(181,"#e2ff9a",4)+ring(174,"#54ffad",6,"25 7 64 13")))+
-    trace("M73 169Q220 115 382 189","#85ffc1",7,1.17)+
-    trace("M220 333L220 50","#68ff99",5,1.23)+gleam(220,167,"jade",1.12)
-  ));
-
-  // Blackout: the accretion disk drags starlight inward. An EMP crosses
-  // the planet, leaving the city grid unlit until the field recedes.
-  const blackout=scene("blackout",-1.46,svg(
-    at(215,97,group("blackout-pull",repeat(5,i=>at(0,0,
-      '<path d="M-40 0Q-66-87 74-117Q-39-79-40 0Z" fill="#ebbdff" fill-opacity=".66"/>',i*72))))+
-    at(214,128,flat(.17,repeat(3,i=>group("blackout-pulse",
-      ring(104,"#c171ff",8)+ring(99,"#fff2ff",4),i*.19))),5)+
-    at(215,97,group("blackout-core",light(50,"eclipse")))+
-    group("blackout-shadow",'<path d="M-7 360Q161 124 431 193V430H-7Z" fill="#040415"/>')+
-    group("blackout-horizon",path("M-7 360Q161 124 431 193","#ad75ff",6))+
-    repeat(13,i=>at(44+29*i,230+.0014*(i*29-294)**2,group("blackout-grid",
-      '<path d="M0 34V0M7 12V-17M16 38V-5" stroke="#c3adff" stroke-width="3" stroke-dasharray="2 6 5 4"/>',.044*(12-i))))
-  ));
-
-  const moth=scene("prism-moth",-1.4,
-    part("moth-left","0,0 56,21 183,121 197,155 147,251 124,284 79,207 0,125")+
-    part("moth-right","418,0 367,24 248,121 228,155 283,251 300,284 345,207 418,125")+
-    svg(trace("M215 0V143","#54ffe9",8,-.85)+gleam(215,145,"jade")+
-      ["#ff66e8","#60ffbf","#80dfff"].map((color,i)=>
-        trace(`M215 145 0 ${196+i*23}M215 145 418 ${196+i*23}`,color,7,.23+i*.11)).join("")));
-
+// All Chorus III illustrations use the shared video player. Each scene's
+// custom element matches the id of its muted source in index.html.
+function chorusEffects({scene}) {
+  const loop=tag=>scene(tag,0,`<${tag} class="fx-move card-loop"></${tag}>`);
   return {
-    Overmind:scene("overmind",0,'<overmind-swarm class="fx-move card-loop"></overmind-swarm>'),
-    "Twin Mote":motes, "Relay Wasp":wasp, Bulwark:bulwark,
-    Reclaimer:reclaimer, Ghostwing:ghost, "Focus Fire":fire, "Mesh Shield":mesh, Blackout:blackout,
-    "Prism Moth":moth
+    Overmind:loop("overmind-swarm"),
+    "Twin Mote":loop("twin-mote"),
+    "Relay Wasp":loop("relay-wasp"),
+    Bulwark:loop("bulwark-aegis"),
+    Reclaimer:loop("reclaimer-web"),
+    Ghostwing:loop("ghostwing-eclipse"),
+    "Focus Fire":loop("focus-fire"),
+    "Mesh Shield":loop("mesh-shield"),
+    Blackout:loop("blackout-vortex"),
+    "Prism Moth":loop("prism-moth")
   };
 }
 if (typeof module!=="undefined") module.exports=chorusEffects;
@@ -9754,15 +9464,17 @@ function defineCardLoop(video) {
     disconnectedCallback() { observer.unobserve(this); remove(this); }
   });
 }
-defineCardLoop(document.getElementById("overmind-swarm"));
-defineCardLoop(document.getElementById("null-crown"));
-defineCardLoop(document.getElementById("iris-sunrise"));
+for (const video of document.querySelectorAll("video[loop][id]")) defineCardLoop(video);
 
 // Hands, evolution details, the builder and both preview surfaces use
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon,loopsEnabled) {
   const R=Riftwire;
-  const loopSheets={19:"overmind",28:"null-crown",50:"sunrise"};
+  const loopSheets={
+    19:"overmind",20:"twin-mote",21:"relay-wasp",22:"bulwark",23:"reclaimer",
+    24:"ghostwing",25:"focus-fire",26:"mesh-shield",27:"blackout",
+    28:"null-crown",38:"prism-moth",50:"sunrise"
+  };
   // The first two sprites are portraits. Each card row holds its three levels.
   function art(i,tier=1,layers="",deferArt=false) {
     const id=i-2;
