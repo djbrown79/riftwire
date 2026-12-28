@@ -114,7 +114,9 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art,.fx-part{background-position:var(--x) var(--y);background-size:300% 300%}
 .art{width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1;overflow:hidden}
 .art.grid-sunrise{aspect-ratio:628/600;background:url(media/iris-still.webp?v=eddb68591998381d) center/cover}
-.sunrise,.sunrise canvas{display:block;width:100%;height:100%}
+.art.grid-overmind{background:url(media/overmind-still.webp?v=cc3c38384fa35b2d) center/cover}
+.art.grid-null-crown{background:url(media/null-crown-still.webp?v=3a74e6ff79081aa8) center/cover}
+.card-loop,.card-loop canvas{display:block;width:100%;height:100%}
 /* Level 3 artwork. The original, still .art remains visible without motion.
    Phase offsets keep neighboring cards from firing in unison. */
 .card-fx,.fx-part,.card-fx svg{position:absolute;inset:0;pointer-events:none}
@@ -1102,29 +1104,6 @@ body[data-turn="vex"]::after{opacity:1}
    so deployment briefly synchronizes the layers on the board. */
 .chorus-fx .fx-move{animation-fill-mode:backwards}
 
-/* Overmind */
-.mind-flight{animation-name:mind-flight}
-.mind-corona{animation-name:mind-corona}
-.mind-eye{animation-name:mind-eye}
-.mind-signal{animation-name:mind-signal}
-@keyframes mind-flight{
-  0%,9%{opacity:0;transform:translate(-84px,22px) scale(1.5)}
-  21%{opacity:1}
-  34%{transform:translate(63px,8px) scale(1.14) rotate(-7deg)}
-  50%{opacity:1;transform:translate(112px,-6px) scale(.78) rotate(4deg)}
-  60%,100%{opacity:0;transform:translate(175px,-24px) scale(.12) rotate(20deg)}}
-@keyframes mind-corona{
-  0%,100%{opacity:0;transform:rotate(-30deg) scale(.94)}
-  42%{opacity:.85;transform:rotate(4deg) scale(1)}
-  75%{opacity:0;transform:rotate(28deg) scale(1.15)}}
-@keyframes mind-eye{
-  0%,23%,81%,100%{opacity:0;transform:scale(.25,.05)}
-  46%{opacity:.97;transform:scale(.97)}
-  60%{opacity:.77;transform:scale(1.28,.54)}}
-@keyframes mind-signal{
-  0%,43%{opacity:0;transform:scale(.7)}
-  50%{opacity:.72}74%,100%{opacity:0;transform:scale(4)}}
-
 /* Twin Mote */
 .mote-arc{animation-name:mote-arc}
 .mote-copy{animation-name:mote-copy;transform-origin:73% 35%}
@@ -1303,19 +1282,6 @@ body[data-turn="vex"]::after{opacity:1}
   <style>/* Rogue Agent III. Match the shared arrival cue at mid-cycle. Keep
    delayed layers in their starting pose until the first animation. */
 .rogue-fx .fx-move{animation-fill-mode:backwards}
-
-/* Null Crown */
-.crown-jewel{animation-name:crown-jewel;transform-origin:51% 45%}
-.crown-drain{animation-name:crown-drain}
-@keyframes crown-jewel{
-  0%,100%{transform:scale(1)}
-  32%{transform:scale(.89);filter:brightness(.94) saturate(1.35)}
-  48%{transform:scale(1.32);filter:brightness(1.4)}
-  62%{transform:translateY(-3%) scale(1.07)}}
-@keyframes crown-drain{
-  0%,6%{opacity:0;transform:scale(3.1,1.85)}
-  28%{opacity:.85}
-  43%,100%{opacity:0;transform:scale(.52)}}
 
 /* Echo Loop */
 .loop-replay{animation-name:loop-replay}
@@ -2428,6 +2394,8 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
+  <video id="overmind-swarm" src="media/overmind.mp4?v=ed0a5cc29988224c" hidden muted loop playsinline preload="none"></video>
+  <video id="null-crown" src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
   <video id="iris-sunrise" src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
   <audio id="score" preload="none">
     <source title="After the Rain" src="media/after-the-rain.mp3?v=19934fd64d9de387">
@@ -6363,20 +6331,6 @@ function chorusEffects(layers) {
   const orbit=(x,y,r,tilt,color)=>at(x,y,flat(.31,group("fx-turn",
     ring(r,color,3,"65 15 8 30 14 42")+at(r,0,light(22,"ion")+ring(7,"white",2)))),tilt);
 
-  // The city sends a pulse to the Overmind. Drone squadrons assemble at
-  // the temples before the eyes come online.
-  const scout='<path d="M-14-4L-3-2 0-5 4-2 14-4 7 2 3 2 0 9 -3 2 -8 2Z" fill="#000d1b" stroke="#7affca" stroke-width="1"/><circle cy="1" r="2" fill="#bcffe9"/>';
-  const overmind=scene("overmind",-1.74,svg(
-    at(211,169,group("mind-corona",ring(155,"#b2ffdb",5,"9 7 1 4")))+
-    repeat(5,i=>trace(`M${194+i*14} 343L${207+i*8} 185`,"#21ffaf",4,-.62+i*.12))+
-    [1,-1].map(dir=>`<g transform="translate(${dir===1?0:418} 0) scale(${dir} 1)">`+
-      repeat(4,i=>at(0,88+i*43,group("mind-flight",scout+at(-26,-16,scout)+at(-31,13,scout),
-        -.86+i*.35+dir*.09),i* -9+7))+'</g>').join("")+
-    [170,266].map(x=>at(x,86,group("mind-eye",flat(.68,light(44,"jade"))+
-      '<path fill="#eafffb" d="M-30 0 -5-2 0-9 4-2 30 0 4 2 0 7 -5 2Z"/>'))).join("")+
-    at(220,83,group("mind-signal",ring(57,"#8dffd2",3)))
-  ));
-
   // Two detached copies of the small, faceted sphere grow from the arc
   // between the cores and swing forward into the satellite procession.
   const replica="246,118 263,98 286,89 315,87 342,97 360,118 369,146 362,175 342,196 311,205 280,200 257,183 243,161 241,140";
@@ -6508,7 +6462,8 @@ function chorusEffects(layers) {
         trace(`M215 145 0 ${196+i*23}M215 145 418 ${196+i*23}`,color,7,.23+i*.11)).join("")));
 
   return {
-    Overmind:overmind, "Twin Mote":motes, "Relay Wasp":wasp, Bulwark:bulwark,
+    Overmind:scene("overmind",0,'<overmind-swarm class="fx-move card-loop"></overmind-swarm>'),
+    "Twin Mote":motes, "Relay Wasp":wasp, Bulwark:bulwark,
     Reclaimer:reclaimer, Ghostwing:ghost, "Focus Fire":fire, "Mesh Shield":mesh, Blackout:blackout,
     "Prism Moth":moth
   };
@@ -6524,17 +6479,7 @@ function rogueEffects({repeat,scene,svg,at,group,light,star,gleam,path,trace,rin
   const mirror=content=>content+`<g transform="scale(-1 1)">${content}</g>`;
   const spark=(r,color)=>light(r,color)+flat(.55,star);
 
-  // The halo siphons two streams into the jewel. Charge runs back out
-  // along the crown's five spires, lighting the tallest one last.
-  const crown=scene("null-crown",-1.62,
-    svg(at(214,85,flat(.35,group("fx-turn",
-      ring(130,"#ffc5ef",5,"83 9 3 23 24 62")+repeat(4,i=>at(0,0,at(130,0,light(28,"void")),90*i)))))+
-      at(214,187,mirror(repeat(3,i=>trace(`M230 ${-169+i*36} Q150 ${-40+i*40} 0 0`,"#ff1ca9",8,-1+i*.28))+
-        trace("M0 0 99 53 151-35","#ff56cf",6,.2)+trace("M0 0 62 25 54-106","#ffa3e4",6,.44)+
-        gleam(151,-35,"void",.66,78)+gleam(54,-106,"void",.91,80)))+
-      trace("M214 187V22","#ff4fba",10,.7)+gleam(214,30,"void",1.25,90))+
-    part("crown-jewel","214,125 238,172 257,187 237,198 214,249 190,201 172,187 191,174")+
-    svg(at(214,187,repeat(3,i=>group("crown-drain",path("M0-78 48 0 0 78-48 0Z","#ffe4fb",3),i*.25)))));
+  const crown=scene("null-crown",0,'<null-crown class="fx-move card-loop"></null-crown>');
 
   // Each echo travels from the vanishing point to the painted ribbon.
   // Opposing blue and white pulses accelerate through its crossing.
@@ -6724,7 +6669,7 @@ function prismEffects({scene,svg,at,group,ring,light,trace,repeat,gleam,star}) {
   const halo=(x,y,body)=>at(x,y,group("fx-turn",body));
   const bloom=(x,y,color)=>at(x,y,group("fx-burst",light(77,color)));
   return {
-    "Iris Prime":scene("iris",0,'<iris-sunrise class="fx-move sunrise"></iris-sunrise>'),
+    "Iris Prime":scene("iris",0,'<iris-sunrise class="fx-move card-loop"></iris-sunrise>'),
     "Stream Koi":scene("koi",-.25,svg(
       trace("M403 317C248 453-39 291 74 104Q132 11 304 67","#67eeff",9)+
       repeat(6,i=>at(29+i*32,266+i%2*49,group("fx-wave",ring(8+i,"#bbf6ff",2),i*.13)))+
@@ -9754,7 +9699,7 @@ if (typeof module!=="undefined") module.exports=UnitIcons;
 function defineCardLoop(video) {
   if (!video.requestVideoFrameCallback) return;
   const visible=new Map();
-  // A single large reduction from video can alias the fine lines of the crown.
+  // A single large reduction from video can alias fine details in the artwork.
   // Share a half-size pass for small cards, keeping full detail for previews.
   const half=document.createElement("canvas");
   let scaled=false;
@@ -9809,19 +9754,22 @@ function defineCardLoop(video) {
     disconnectedCallback() { observer.unobserve(this); remove(this); }
   });
 }
+defineCardLoop(document.getElementById("overmind-swarm"));
+defineCardLoop(document.getElementById("null-crown"));
 defineCardLoop(document.getElementById("iris-sunrise"));
 
 // Hands, evolution details, the builder and both preview surfaces use
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon,loopsEnabled) {
   const R=Riftwire;
+  const loopSheets={19:"overmind",28:"null-crown",50:"sunrise"};
   // The first two sprites are portraits. Each card row holds its three levels.
   function art(i,tier=1,layers="",deferArt=false) {
     const id=i-2;
     // Sheet v ends after a single row. Prism starts on a new sheet.
     const row=id-10+(id>=50?2:0);
     const sheet=id<0 ? "cores" : id<10 ? "vex"+(1+Math.floor(id/3)) :
-      id===50 && tier===R.LEVELS ? "sunrise" : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
+      tier===R.LEVELS && loopSheets[id] ? loopSheets[id] : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
     const x=id<0 ? i*2 : tier-1;
     const y=id<0 ? 0 : (id<10 ? id : row)%3;
     const pending=deferArt && !!layers;
