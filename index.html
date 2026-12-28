@@ -58,6 +58,66 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 #rail:before{position:absolute;left:-2.8rem;right:-2.8rem}
 #rail b{position:relative;justify-self:center;display:grid;place-items:center;height:2.7rem;width:4.8rem;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%);background:#445472;font:700 1.5rem var(--hud);color:#c0cde5}
 #rail b:before{content:"";position:absolute;inset:1px;clip-path:inherit;background:#10192e;z-index:-1}
+/* The banner rides over the lane divider. The persistent header is the live region. */
+#turn-flash{
+  position:absolute;inset:0;z-index:4;pointer-events:none;overflow:clip;
+  display:grid;place-items:center;container-type:inline-size;
+  font:900 clamp(15px,min(4.8vw,4.1rem),56px)/1 Orbitron,Arial,sans-serif;
+}
+.turn-call{
+  --beat:1640ms;--enter-from:-100%;--glow:color-mix(in srgb,var(--active) 34%,transparent);
+  display:flex;align-items:center;justify-content:center;width:100%;font-size:min(100%,6.5cqw);
+  background:linear-gradient(90deg,transparent,var(--active) 28% 72%,transparent) center/100% 2px no-repeat,
+    radial-gradient(ellipse closest-side,var(--glow),transparent);
+  visibility:hidden;animation:turn-fade var(--beat) linear;
+}
+[data-turn="vex"] .turn-call{--beat:1360ms;--enter-from:100%}
+.turn-call strong{
+  position:relative;isolation:isolate;padding:.54em 1.14em;white-space:nowrap;
+  font:inherit;letter-spacing:.04em;text-transform:uppercase;color:white;
+  clip-path:polygon(0 50%,.72em 0,calc(100% - .72em) 0,100% 50%,calc(100% - .72em) 100%,.72em 100%);
+  background:linear-gradient(100deg,var(--active),white 50%,var(--active));
+}
+.turn-call strong:before,.turn-call strong:after{content:"";position:absolute;clip-path:inherit}
+.turn-call strong:before{
+  inset:max(2px,.055em) .1em;z-index:-1;
+  background:linear-gradient(100deg,var(--glow),transparent 29% 71%,var(--glow)),#050c1d;
+}
+.turn-call span{color:var(--active);text-shadow:0 0 .5em var(--glow)}
+.turn-call:before,.turn-call:after{
+  content:"";width:1.12em;height:1.48em;flex:none;background:var(--active);
+  clip-path:polygon(0 0,24% 0,70% 50%,24% 100%,0 100%,46% 50%,0 0,40% 0,66% 0,100% 50%,66% 100%,40% 100%,78% 50%,40% 0);
+}
+.turn-call:after{scale:-1 1}
+@keyframes turn-fade{
+  0%,100%{visibility:visible;opacity:0}
+  6%,88%{visibility:visible;opacity:1}
+}
+.quick .turn-call{--beat:1040ms}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .turn-call{animation:turn-fade var(--beat) linear,turn-slide 240ms cubic-bezier(.24,.52,.24,1)}
+  body:not(.quick) .turn-call strong{animation:turn-lock var(--beat) ease-out}
+  body:not(.quick) .turn-call strong:after{
+    inset:0;background:linear-gradient(110deg,transparent 40%,#fff5,transparent 60%);
+    animation:turn-sheen var(--beat) linear;
+  }
+  body:not(.quick) .turn-call:before,body:not(.quick) .turn-call:after{animation:turn-bracket var(--beat) ease-out}
+}
+@keyframes turn-slide{
+  from{transform:translateX(var(--enter-from))}
+  to{transform:translateX(0)}
+}
+@keyframes turn-lock{
+  0%{transform:scale(.98,.92)}
+  8.5%{transform:scale(1.035,1.06)}
+  13%,89%{transform:scale(1)}
+  100%{transform:scale(1.07,.08)}
+}
+@keyframes turn-sheen{0%,6%{transform:translateX(-80%)}30%,100%{transform:translateX(80%)}}
+@keyframes turn-bracket{
+  0%,100%{transform:translateX(-1.3em)}
+  11.5%,88.5%{transform:translateX(.12em)}
+}
 .slot,.piece,.card,.portrait,.back{position:relative;display:block;isolation:isolate}
 .slot{--line:color-mix(in srgb,var(--team) 42%,#223350);transition:transform .16s,filter .16s;min-width:0}
 .slot.empty{clip-path:var(--cut);background:var(--line);display:grid;place-items:center}
@@ -2046,6 +2106,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
         <div class="row enemy" id="foe" aria-label="Enemy lanes"></div>
         <div id="rail" aria-hidden="true"></div>
         <div class="row friendly" id="home" aria-label="Your lanes"></div>
+        <div id="turn-flash" aria-hidden="true"></div>
       </div>
       <div class="actions" id="actions"></div>
     </section>
@@ -11316,6 +11377,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     document.body.dataset.turn=finished ? "over" : game.active ? "vex" : "you";
     const owner=finished ? "" : `<strong>${game.active ? "VEX-9" : "YOU"}</strong>`;
     paint($("#turn"),`${owner} <span>TURN ${String(game.turn).padStart(2,"0")}</span>`);
+    // Keep the same element through plays and combat so only a handoff restarts it.
+    paint($("#turn-flash"),game.result ? "" :
+      `<div class="turn-call"><strong><span>${game.active ? "VEX-9’s" : "Your"}</span> turn</strong></div>`);
     drawBoard(fallen,display);
     const plays=game.players[game.active].plays, budget=game.turn===1 ? 1 : R.PLAYS;
     $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
@@ -11964,6 +12028,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     selected=moving=activating=-1;
     game=match;
     delete document.body.dataset.turn;
+    paint($("#turn-flash"),"");
     for (const sounds of recorded) sounds.setMatch(game);
     tutorial=session;
     theme=game ? R.deckTheme(R.deckInfo(game.deck)) : null;
