@@ -87,6 +87,20 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 /* Keep the offline build's large image URLs out of inherited custom
    properties. */
 .art.grid-cores{background-image:url(media/cores.webp?v=a7fa8aeafcb435ad);background-size:200% 100%}
+.grid-call1{background-image:url(media/grid-call1.webp?v=a8d745b18f1666d7)}
+.grid-call2{background-image:url(media/grid-call2.webp?v=6c37ad3821dbe9f5)}
+.grid-call3{background-image:url(media/grid-call3.webp?v=827bc726797a8b04)}
+.art.grid-call4{background-image:url(media/grid-call4.webp?v=ff2d551ecc613d68);background-size:300% 100%}
+.art.grid-michael-from-microsoft{background:url(media/michael-from-microsoft-still.webp?v=2b9fcdd4056ac96e) center/cover}
+.art.grid-the-floor-supervisor{background:url(media/the-floor-supervisor-still.webp?v=776825dd8064eaeb) center/cover}
+.art.grid-refund-specialist{background:url(media/refund-specialist-still.webp?v=260b9ed10b745ea3) center/cover}
+.art.grid-employee-of-the-month{background:url(media/employee-of-the-month-still.webp?v=36140ecf7e518bc3) center/cover}
+.art.grid-the-managers-manager{background:url(media/the-managers-manager-still.webp?v=80e00d643aadd3ce) center/cover}
+.art.grid-definitely-the-fbi{background:url(media/definitely-the-fbi-still.webp?v=a631bda4e3f505a7) center/cover}
+.art.grid-do-not-redeem{background:url(media/do-not-redeem-still.webp?v=59c890a94e0c5c9c) center/cover}
+.art.grid-you-have-a-virus{background:url(media/you-have-a-virus-still.webp?v=da8f57885bd1b462) center/cover}
+.art.grid-kindly-do-the-needful{background:url(media/kindly-do-the-needful-still.webp?v=236b768c534f6eb4) center/cover}
+.art.grid-your-call-is-very-important-to-us{background:url(media/your-call-is-very-important-to-us-still.webp?v=56dc2ec3a391ebac) center/cover}
 .grid-vex1{background-image:url(media/grid-vex1.webp?v=2debf23e2352ddd6)}
 .grid-vex2{background-image:url(media/grid-vex2.webp?v=257f3ab2aa443266)}
 .grid-vex3{background-image:url(media/grid-vex3.webp?v=d2bd6a6508b7e224)}
@@ -284,6 +298,9 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .slot.moving .piece{box-shadow:inset 0 0 1.8rem var(--cyan)}
 .slot.moving{transform:translateY(-.5rem);filter:drop-shadow(0 0 .8rem #38f6ffbb)}
 .card .level{top:.18rem;left:.18rem;padding:.55rem 1rem .65rem .6rem}
+.short-name{display:none}
+.card .long-name{white-space:normal;font-size:1.55rem;line-height:1.06;text-wrap:balance}
+.piece .name.long-name{font-size:1.26rem}
 .card .name{margin:.85rem 1rem .4rem}
 .card .text{margin:0 1rem;font-size:1.45rem;line-height:1.18;color:#cbd6e8}
 .card .unit-stats{position:absolute;bottom:0;left:.25rem;right:.25rem;height:4.2rem;border-top:1px solid #273044;padding:.15rem 1rem .35rem}
@@ -511,6 +528,12 @@ dialog p{overflow-wrap:anywhere}
 .slot[data-form]:before{content:attr(data-form);position:absolute;z-index:2;pointer-events:none;
   left:0;right:0;top:34%;padding:.32em .1em;background:#261223ee;color:#ffdbb9;
   font:700 1.57rem/1.1 var(--hud);border-block:1px solid #ffb99d}
+.filters [data-filter="scam"]{color:#ffb15c}
+.scam{--cyan:#ffb15c}
+.scam header{background:#201416}
+.scam .back{background:var(--cyan)}
+.scam .back:before{background:repeating-radial-gradient(circle,#57361d 0 2px,#170e11 3px 12px)}
+.scam .friendly .empty svg{width:3.6rem;height:3.6rem}
 .prism{--cyan:#ffb99d}
 .prism header{background:#1c101a}
 .prism .back{background:var(--cyan)}
@@ -523,6 +546,7 @@ dialog p{overflow-wrap:anywhere}
 .silk .back:before{background:repeating-conic-gradient(#40162a 0deg 1deg,#1a0d1b 1deg 22.5deg)}
 .silk .friendly .empty svg{width:3.6rem;height:3.6rem}
 .piece .webbing{width:100%;height:auto;position:absolute;inset:0;pointer-events:none;fill:none;stroke:#b2fff9;stroke-width:1.4;opacity:.7}
+.unit-badge[data-trait="hold"]{color:#ffbf69;border:1px solid currentColor}
 .unit-badge[data-trait="web"]{color:#98fff7;border:1px solid currentColor}
 .filters [data-filter="rogue"],.quip.fragment{color:#ff9de6}
 .rogue{--cyan:#ff8ada}
@@ -535,6 +559,8 @@ dialog p{overflow-wrap:anywhere}
 .slot.trigger:before{content:"";position:absolute;inset:-.5rem;border:2px dashed #ff97ef;
   clip-path:var(--cut);pointer-events:none}
 @media(min-aspect-ratio:4/3){
+  .scam .brand:after{content:"SCAM LIKELY";border-left:1px solid #874a35;padding-left:1.5rem;
+    margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
   .prism .brand:after{content:"PRISM SHIFT";border-left:1px solid #8d4237;padding-left:1.5rem;
     margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
   .silk .brand:after{content:"SILK CIRCUIT";border-left:1px solid #8d4237;padding-left:1.5rem;
@@ -592,6 +618,7 @@ body[data-turn]::before,body[data-turn]::after,#match::before{
 body[data-turn]::before{background-image:url(media/turn-street.webp?v=f417ae51102dd3e3)}
 .snort[data-turn]::before{background-image:url(media/turn-snort.webp?v=2adc280b9b4eeca5)}
 .chorus[data-turn]::before{background-image:url(media/turn-chorus.webp?v=c1f90ccc34aea1ac)}
+.scam[data-turn]::before{background-image:url(media/turn-scam.webp?v=3cc932cc173f9d82)}
 .prism[data-turn]::before{background-image:url(media/turn-prism.webp?v=e60a0fb4cb5a7ecc)}
 .silk[data-turn]::before{background-image:url(media/turn-silk.webp?v=a0b2ca2fdd1c3fb9)}
 .rogue[data-turn]::before{background-image:url(media/turn-rogue.webp?v=34a8ba9465ec7ada)}
@@ -821,13 +848,13 @@ body[data-turn="vex"]::after{opacity:1}
   background:#231e1b;border:1px solid #bd8a3c;border-radius:.55rem;letter-spacing:.04em}
 #hint[aria-pressed=true],#hint:enabled:hover{background:var(--gold);color:#191522}
 #hint:disabled{color:#90a29e;background:#0b1a20;border-color:#293d43}
-:is(.chorus,.snort,.rogue,.silk,.prism) .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
-:is(.chorus,.snort,.rogue,.silk,.prism) .suggested:focus-visible{outline-offset:.5rem}
-:is(.chorus,.snort,.rogue,.silk,.prism) .slot.target.suggested:after,:is(.chorus,.snort,.rogue,.silk,.prism) .profile.target.suggested .portrait:after{display:none}
-:is(.chorus,.snort,.rogue,.silk,.prism) #hand .suggested,:is(.chorus,.snort,.rogue,.silk,.prism) #hand .suggested.selected{background:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism) .slot.empty.suggested{opacity:1;--line:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism) .slot.empty.suggested:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
-:is(.chorus,.snort,.rogue,.silk,.prism) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .suggested:focus-visible{outline-offset:.5rem}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.target.suggested:after,:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .profile.target.suggested .portrait:after{display:none}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) #hand .suggested,:is(.chorus,.snort,.rogue,.silk,.prism,.scam) #hand .suggested.selected{background:var(--gold)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested{opacity:1;--line:var(--gold)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
 /* Pull the lit corners inward without scaling the card or its hit area. */
 @keyframes hint-lock{
   0%,100%{opacity:.5;transform:scale(1.055)}
@@ -872,14 +899,14 @@ body[data-turn="vex"]::after{opacity:1}
 }
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
   #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism) .actions:has(#hint) :is(.primary,.battle){width:22rem}
+  :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .actions:has(#hint) :is(.primary,.battle){width:22rem}
   .advising>span{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
   .hint-copy strong{font-size:2.6rem}
 }
 @media(max-width:700px) and (max-aspect-ratio:11/10){
   #hint{width:11rem;font-size:2.2rem;gap:.45rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism) .actions:has(#hint) .turn-info{width:17.5rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
+  :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .actions:has(#hint) .turn-info{width:17.5rem}
+  :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
   .advising>span{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
   .advising .hint-copy{flex-basis:100%}
   .hint-copy strong{font-size:2.4rem}
@@ -1010,7 +1037,8 @@ nav [data-action="quit"]:hover{color:white}
 #deck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;
   max-height:72vh;padding:3px;overflow-y:auto;scrollbar-color:#44667d #0e1728}
 @media(min-width:701px) and (min-height:551px), (min-width:1025px){
-  .starters .deck-tile{aspect-ratio:1.04}
+  #deck-grid.starters{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .starters .deck-tile{aspect-ratio:.8}
 }
 .deck-tile{position:relative;isolation:isolate;aspect-ratio:1.55;overflow:hidden;
   background:#111c30;clip-path:var(--cut);text-align:left}
@@ -1018,6 +1046,7 @@ nav [data-action="quit"]:hover{color:white}
    Scene IDs are the cover card IDs, including for saved decks. */
 #intro .art{--focus:50%}
 #intro [data-scene="-1"]{--focus:32%} /* VEX-9 visor */
+#intro [data-scene="60"]{--focus:27%} /* Michael */
 #intro [data-scene="50"]{--focus:31%} /* Iris Prime */
 #intro [data-scene="40"]{--focus:30%} /* Silk Regent */
 #intro [data-scene="19"]{--focus:18%} /* Overmind */
@@ -1540,6 +1569,8 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 :is(#hand,#effects)>.card :is(.text,.trait,.info),:is(#hand,#effects)>.card:not(.spell) .kind{display:none}
 :is(#hand,#effects)>.card .card-art{height:auto;flex:1;min-height:0;clip-path:none}
 :is(#hand,#effects)>.card .art{top:0;width:max(100%,calc(var(--hand) - 53px));left:50%;translate:-50% 0}
+:is(#hand,#effects)>.card .full-name{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+:is(#hand,#effects)>.card .short-name{display:block;font-size:clamp(11px,3.2vw,15px)}
 :is(#hand,#effects)>.card .name{display:grid;place-items:center;white-space:normal;line-height:1.02;
   font-size:clamp(12px,3.65vw,17px);height:2.25em;margin:1px 2px;text-wrap:balance;overflow-wrap:anywhere}
 :is(#hand,#effects)>.card :is(.unit-stats,.kind){height:24px;width:100%;position:static;font-size:12px;letter-spacing:0;padding:0 3px}
@@ -1776,6 +1807,9 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
       <path d="M12 4 3 19h18L12 4Zm0 0v10m0 0 9 5m-9-5-9 5"/>
       <g fill="currentColor"><circle cx="12" cy="4" r="2.2"/><circle cx="3" cy="19" r="2.2"/><circle cx="21" cy="19" r="2.2"/><circle cx="12" cy="14" r="2"/></g>
     </symbol>
+    <symbol id="call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 4l5-2 3 6-3 2q1 4 6 6l2-3 6 3-2 5C10 22 2 13 3 4ZM15 3q5 0 6 6m-6-2q2 0 2 2"/>
+    </symbol>
     <symbol id="prism" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
       <path d="M12 1 22 11 12 23 2 11ZM2 11H22M12 1 8 11 12 23 16 11Z"/>
     </symbol>
@@ -1866,6 +1900,16 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   <video id="blackout-vortex" src="media/blackout.mp4?v=54fe8087a617080a" hidden muted loop playsinline preload="none"></video>
   <video id="prism-moth" src="media/prism-moth.mp4?v=c27489c5d6998a60" hidden muted loop playsinline preload="none"></video>
   <video id="null-crown" src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
+  <video id="michael-from-microsoft-iii" src="media/michael-from-microsoft.mp4?v=0279b17525836e42" hidden muted loop playsinline preload="none"></video>
+  <video id="the-floor-supervisor-iii" src="media/the-floor-supervisor.mp4?v=6d39521bd2588228" hidden muted loop playsinline preload="none"></video>
+  <video id="refund-specialist-iii" src="media/refund-specialist.mp4?v=fb046f9d83db2f6f" hidden muted loop playsinline preload="none"></video>
+  <video id="employee-of-the-month-iii" src="media/employee-of-the-month.mp4?v=4861be40642ac65a" hidden muted loop playsinline preload="none"></video>
+  <video id="the-managers-manager-iii" src="media/the-managers-manager.mp4?v=fbf8c98cacbae400" hidden muted loop playsinline preload="none"></video>
+  <video id="definitely-the-fbi-iii" src="media/definitely-the-fbi.mp4?v=40eda0a2deb209e0" hidden muted loop playsinline preload="none"></video>
+  <video id="do-not-redeem-iii" src="media/do-not-redeem.mp4?v=abe42b12594afaa9" hidden muted loop playsinline preload="none"></video>
+  <video id="you-have-a-virus-iii" src="media/you-have-a-virus.mp4?v=b3d164448c2b872f" hidden muted loop playsinline preload="none"></video>
+  <video id="kindly-do-the-needful-iii" src="media/kindly-do-the-needful.mp4?v=c2806d22e685d47a" hidden muted loop playsinline preload="none"></video>
+  <video id="your-call-is-very-important-to-us-iii" src="media/your-call-is-very-important-to-us.mp4?v=ad142879a75de957" hidden muted loop playsinline preload="none"></video>
   <video id="iris-sunrise" src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
   <audio id="score" preload="none">
     <source title="After the Rain" src="media/after-the-rain.mp3?v=19934fd64d9de387">
@@ -2026,6 +2070,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
         <div class="tools">
           <div class="filters" aria-label="Card type">
             <button data-filter="all" aria-pressed="true">All cards</button>
+            <button data-filter="scam" aria-pressed="false">Scam Likely</button>
             <button data-filter="prism" aria-pressed="false">Prism</button>
             <button data-filter="spider" aria-pressed="false">Spiders</button>
             <button data-filter="rogue" aria-pressed="false">Rogue</button>
@@ -2090,7 +2135,8 @@ const RiftwireCards = (() => {
     "#ff746b", "#68e3ff", "#ff9a46", "#bbff46", "#ffda6b", "#c790ff",
     "#ff5376", "#58f7ed", "#ffac49", "#becaff",
     "#ffb591", "#6cdfff", "#ff734b", "#a2edff", "#edff5e",
-    "#80ffda", "#ff68cd", "#ffbc56", "#67ffc3", "#ff8dea"];
+    "#80ffda", "#ff68cd", "#ffbc56", "#67ffc3", "#ff8dea",
+    "#ff9146","#64fad1","#c5f583","#ffcd58","#ff7ec5","#67d4ff","#ff693c","#98ff4c","#ffcc54","#70f3ee"];
   function unit(name, attack, health, skill, values, description) {
     return {name, attack, health, skill, values, description, target:"lane"};
   }
@@ -2100,7 +2146,10 @@ const RiftwireCards = (() => {
   const aggressive = card => ({...card,aggressive:true});
   const defender = card => ({...card,defender:true});
   const activated = (ability,card) => ({...card,ability});
+  const redeemPower=level=>[3,5,8][level-1];
+  const transferDamage=level=>[1,3,5][level-1];
   const abilities = {
+    transfer:{label:n=>"Transfer "+transferDamage(n), text:n=>"Hit a held foe for "+transferDamage(n)+". Move it to the empty enemy lane nearest this Manager."},
     shift: {friendly:true, label:n=>"Shift +"+n+"♥", text:n=>"Shift a Morph and give it +"+n+" HP."},
     seed: {label:()=>"Infect +1",text:()=>"Add 1 infection to a foe."},
     forge: {friendly:true,label:n=>"Forge +"+(n+1),text:n=>`Pay ${n+2} core HP to give another ally +${n+1}/+${n+1}.`},
@@ -2118,6 +2167,12 @@ const RiftwireCards = (() => {
   const rogue = (card,...quips) => ({...card,rogue:true,quips});
 
   const spider = (card,...quips) => ({...card,spider:true,quips});
+  const callLabels={
+    hotline:"Michael",quota:"Floor Boss",refund:"Refund",commission:"Top Rep",
+    escalate:"Manager",raid:"FBI",redeem:"Do NOT Redeem!",virus:"Virus",
+    needful:"Do It",queue:"Hold"
+  };
+  const scam = (card,...quips) => ({...card,scam:true,shortName:callLabels[card.skill],quips});
   const prism = (card,...quips) => ({...card,prism:true,quips});
 
   const repairCost=health=>Math.ceil(health/2);
@@ -2244,7 +2299,27 @@ const RiftwireCards = (() => {
     prism(spell("Glass Cache","ally",[2,4,7],n=>`Give an ally +${n}/+${n}. Shift it if it’s a Morph.`,"cache"),
       "Hold this shape.", "Keep the best parts.", "Skin is a suggestion."),
     prism(spell("Mirror Fork","ally",[1,2,3],n=>`Spawn a Morph’s other form at Lv.${n} beside it.`,"fork"),
-      "I could have been you.", "Both answers were right.", "The mirror steps out first.")
+      "I could have been you.", "Both answers were right.", "The mirror steps out first."),
+    scam(consistent(unit("Michael from Microsoft",[4,7,11],[6,9,14],"hotline",[1,2,3],n=>`Deploy: Put the nearest ${n===1?"foe":n+" foes"} On Hold.`)),
+      "I’m calling about your computer.","Yes, even if it’s unplugged.","I am the entire support department."),
+    scam(unit("The Floor Supervisor",[4,6,9],[6,10,15],"quota",[1,2,3],n=>`Gain +${n}/+${n} per foe you put On Hold.`),
+      "Calls answered: zero.","Your wait improves our numbers.","The queue has hit its quarterly target."),
+    scam(unit("Refund Specialist",[4,7,11],[5,8,12],"refund",[2,4,7],n=>`Deploy: Steal up to ${n} attack from a held foe opposite.`),
+      "A credit to our department.","That minus sign is intentional.","Your balance is now my balance."),
+    scam(aggressive(unit("Employee of the Month",[4,8,14],[4,7,10],"commission",[2,4,6],n=>`Pierce. +${n} attack vs held foes.`)),
+      "One more sale.","I’ve cleared a space on my wall.","The plaque doubles as a battering ram."),
+    scam(defender(activated("transfer",unit("The Manager's Manager",[5,7,10],[7,11,18],"escalate",[],()=>"Defender. Transfer held foes."))),
+      "I’ll get my manager.","You’re through to me again.","There is nobody above me. Please hold."),
+    scam(mobile([1,1,2],unit("Definitely the FBI",[4,7,11],[5,8,12],"raid",[2,4,7],n=>`Deploy: Hit all foes On Hold for ${n}.`)),
+      "Federal Badge Inspector.","The badge is still drying.","The glitter means it’s official."),
+    scam(spell("Do NOT Redeem!","enemy",[4,8,14],(n,l)=>`Hit a foe or core for ${n}. +${redeemPower(l)} vs a held foe.`,"redeem"),
+      "Wait.","WAIT.","WHY WOULD YOU DO THAT?"),
+    scam(spell("You Have a Virus","unit",[2,5,9],(n,l)=>`Hit a foe for ${n}. Put it${l===3?" and its neighbors":""} On Hold.`,"virus"),
+      "We found a bug.","It’s getting bigger.","It just ate the help desk."),
+    scam(spell("Kindly Do the Needful","ally",[2,4,8],n=>`Give an ally +${n}/+${n}. Double with 3+ held foes.`,"needful"),
+      "Just the one button.","You know what to do.","It has been done."),
+    scam(spell("Your Call Is Very Important to Us","unit",[1,3,5],n=>`Put ${n===5?"all foes":n===3?"the nearest 3 foes":"a foe"} On Hold.`,"queue"),
+      "You are next in line.","You are still next in line.","Our offices have closed for the millennium.")
   ];
   // Each form is also a real card. Changing shape never changes base HP.
   for (const [a,b] of [[51,52],[53,54],[55,56]]) {
@@ -2260,18 +2335,20 @@ const RiftwireCards = (() => {
     {name:"Chorus Prime", detail:"Replicate drones and link three to amplify attacks", ids:themedDeck([19,20,21,24,25,22,23,26,27,38])},
     {name:"Rogue Agent", detail:"Cast Exploits to trigger every persistent threat", ids:themedDeck([28,30,33,34,35,29,31,32,36,39])},
     {name:"Silk Circuit", detail:"Web enemy lanes and hunt trapped units with cybernetic spiders", ids:themedDeck([40,43,41,45,47,42,44,46,48,49])},
-    {name:"Prism Shift", detail:"Rewrite a koi into a dragon before combat", ids:themedDeck([50,51,53,55,57,52,54,56,58,59])}
+    {name:"Prism Shift", detail:"Rewrite a koi into a dragon before combat", ids:themedDeck([50,51,53,55,57,52,54,56,58,59])},
+    {name:"Scam Likely",detail:"Put foes On Hold, then cash in on the queue",ids:themedDeck([60,61,62,63,67,64,65,66,68,69])}
   ];
 
   // Custom decks can use the same presentation as a themed starter.
   // Matchup-specific AI still depends on the selected starter index.
-  const themes=["vex","pug","swarm","rogue","spider","prism"];
+  const themes=["vex","pug","swarm","rogue","spider","prism","scam"];
   const deckTheme = deck => themes.find(theme=>deck.ids.every(id=>catalog[id][theme]));
   const PUG_DECK = decks.findIndex(d=>deckTheme(d)==="pug");
   const SWARM_DECK = decks.findIndex(d=>deckTheme(d)==="swarm");
   const ROGUE_DECK = decks.findIndex(d=>deckTheme(d)==="rogue");
   const SPIDER_DECK = decks.findIndex(d=>deckTheme(d)==="spider");
   const PRISM_DECK = decks.findIndex(d=>deckTheme(d)==="prism");
+  const SCAM_DECK = decks.findIndex(d=>deckTheme(d)==="scam");
   function validDraft(deck) {
     if (typeof deck?.name !== "string" || !deck.name.trim() || deck.name.length > NAME_LIMIT ||
         !Array.isArray(deck.ids) || !deck.ids.length || deck.ids.length > DECK_SIZE) return false;
@@ -2291,13 +2368,13 @@ const RiftwireCards = (() => {
     const i = card.level - 1;
     const value = base.values[i] || 0;
     const ability=abilities[base.ability];
-    return {...base, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
+    return {...base, level:card.level, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
       friendlyAbility:!!ability?.friendly, color:colors[card.id], value, text:base.description(value,card.level), quip:base.quips?.[i],
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
   }
 
   return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,info:describe,validDeck,validDraft,
-    DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK};
+    DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
 
@@ -2699,7 +2776,7 @@ if (typeof module!=="undefined") module.exports=PositionModel;
 // Search both plays before committing the first card.
 // All branches use the live rules with private board copies and no battle log.
 function createTurnPlanner({
-  boardSnapshot,play,targets,combat,wake,applyAction,moveTargets,activateTargets,
+  boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
   catalog,nanoValue,pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS
 }) {
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
@@ -2733,6 +2810,9 @@ function createTurnPlanner({
       const health=Math.min(1,u.hp/(u.level*3+3));
       const threat=c.defender ? .62 : 1;
       score+=((u.atk*1.6+2)*(.45+.65*health)+u.hp*.82)*threat;
+      if (u.holdLoss) score+=u.holdLoss*.74;
+      if (c.skill==="quota") score+=n*2.5;
+      if (c.skill==="commission") score+=n*.7;
       if (c.ability) score+=u.level*1.5;
       switch(c.skill) {
         case "reclaim": case "screen": score+=n*2; break;
@@ -2802,6 +2882,7 @@ function createTurnPlanner({
     const turn=state.turn+1;
     const snapshot=g=>({active:0,turn,players:g.players.map(boardSnapshot)});
     const next=snapshot(state);
+    releaseHolds(next.players[1]);
     wake(next.players[0]);
     let worst=Infinity;
     function search(g,remaining) {
@@ -2862,6 +2943,7 @@ function createTurnPlanner({
     next.active=0;
     next.turn++;
     next.combatDone=false;
+    releaseHolds(next.players[1]);
     wake(next.players[0]);
     return next;
   }
@@ -2902,7 +2984,12 @@ function createTurnPlanner({
     // Average three distinct threats so one perfect answer doesn't
     // dictate the entire turn. Units always have a legal lane.
     threats.sort((a,b)=>a-b);
-    return (threats[0]+threats[1]+threats[2])/3;
+    if (!threats.length) {
+      combat(next);
+      return evaluate(next);
+    }
+    const top=threats.slice(0,3);
+    return top.reduce((a,b)=>a+b,0)/top.length;
   }
 
   // A turn can start with a battle or a free action. Keep the strongest
@@ -3328,6 +3415,50 @@ function createTurnPlanner({
       upgradeWeight:danger ? .4 : 1,positionWeight:danger ? .44 : .7
     });
   }
+  // Against the call centre, stress-test the finalists against a public
+  // two-card threat as well as single replies. Michael can make a blocker
+  // vulnerable to a raid or an immediate piercing attack in the same turn.
+  function queueReplies(end,evaluate,cards) {
+    const one=replyScore(end,evaluate,cards);
+    const next=opponentTurn(end);
+    const level=Math.min(LEVELS,Math.ceil(next.turn/(2*TURNS_PER_RANK)));
+    const hand=skill=>[...cards].filter(id=>catalog[id].skill===skill).map(id=>({id,level}));
+    next.players[0].hand=hand("hotline");
+    let worst=Infinity;
+    eachMove(next,0,setup=>{
+      setup.players[0].hand=[...hand("commission"),...hand("raid")];
+      eachMove(setup,0,reply=>{
+        combat(reply);
+        worst=Math.min(worst,evaluate(reply)-(reply.result==="Victory" ? 60 : 0));
+      });
+    });
+    return Number.isFinite(worst) ? one*.74+worst*.26 : one;
+  }
+  function planScam(root,ids,piloting=false,cardsOnly=false) {
+    function queuePower(p,enemy) {
+      let score=strength(p);
+      for (const [i,u] of p.board.entries()) {
+        if (!u) continue;
+        const c=catalog[u.id];
+        // An open lane keeps Transfer available. A held blocker lets
+        // the Employee push damage through to the core.
+        if (c.ability==="transfer" && enemy.board.includes(null) && enemy.board.some(v=>v?.holdLoss!==undefined))
+          score+=u.level*2;
+        if (c.skill==="commission" && enemy.board[i]?.holdLoss!==undefined) score+=c.values[u.level-1];
+      }
+      return score;
+    }
+    return planSpecialist(root,new Set(ids),cardsOnly,{
+      evaluate:state=>{
+        const [p,v]=state.players;
+        return coreValue(v.hp)-coreValue(p.hp)+queuePower(v,p)-queuePower(p,v);
+      },
+      forecast:piloting ? replyScore : queueReplies,
+      formations:true,width:48,limit:8,positionWeight:.57,
+      upgrade:card=>piloting && card.level<LEVELS && ["virus","commission","redeem","raid"].includes(catalog[card.id].skill)
+        ? 3 : specialistEvolution(card)
+    });
+  }
   function planAssimilation(root,ids,prism) {
     return planSpecialist(root,new Set(ids),false,{
       evaluate:state=>{
@@ -3341,7 +3472,7 @@ function createTurnPlanner({
       },formations:true,limit:8,positionWeight:.58
     });
   }
-  return {planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
+  return {planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -3359,7 +3490,7 @@ const Riftwire = (() => {
   const turnInRank = p => (p.turn-1)%TURNS_PER_RANK+1;
   const rankOf = p => Math.ceil(p.turn/TURNS_PER_RANK);
   const PLAYS = 2;
-  const {catalog,decks,deckInfo,validDeck,VEX_DECK,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK}=cardData;
+  const {catalog,decks,deckInfo,validDeck,VEX_DECK,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK}=cardData;
   const laneIndices=Array.from({length:LANES},(_,i)=>i);
   // Only the VEX-9 starter uses the matchup specialists.
   const vexOpponent = g => (g.opponentDeck ?? VEX_DECK)===VEX_DECK;
@@ -3455,6 +3586,7 @@ const Riftwire = (() => {
     const p = g.players[side], other = g.players[1-side];
     if (g.result || g.active!==side || !p.plays || !p.hand[index]) return [];
     const {target:type,skill}=catalog[p.hand[index].id];
+    if (skill==="queue") return laneIndices.filter(l=>other.board[l] && !held(other.board[l]));
     if (skill==="takeover") return laneIndices.filter(l=>other.board[l]?.infection);
     if (skill==="repair" && p.hp<=repairCost(info(p.hand[index]).value)) return [];
     if (skill==="fork") return laneIndices.filter(l=>isMorph(p.board[l]) && copyLane(p,l)!==undefined);
@@ -3524,6 +3656,42 @@ const Riftwire = (() => {
   function web(board,lanes) {
     for (const lane of lanes) if (board[lane]) board[lane].webbed=true;
   }
+  // A zero-attack foe is still held. Track only the power actually taken
+  // so releases never invent attack or erase later buffs and debuffs.
+  const held=u=>u?.holdLoss!==undefined;
+  const heldCount=p=>p.board.filter(held).length;
+  const nearest=(a,b,center)=>Math.abs(a-center)-Math.abs(b-center)||a-b;
+  function holdTargets(board,lane,c) {
+    const fresh=i=>board[i] && !held(board[i]);
+    if (c.skill==="virus")
+      return (c.level===LEVELS ? [lane,...neighbors(lane)] : [lane]).filter(fresh);
+    return laneIndices.filter(fresh).sort((a,b)=>nearest(a,b,lane)).slice(0,c.value);
+  }
+  function putOnHold(g,side,lane,c,events) {
+    const board=g.players[1-side].board, lanes=holdTargets(board,lane,c);
+    if (!lanes.length) return;
+    for (const i of lanes) {
+      const u=board[i];
+      u.holdLoss=Math.min(2,u.atk);
+      u.atk-=u.holdLoss;
+    }
+    for (const [i,u] of g.players[side].board.entries()) if (u && info(u).skill==="quota") {
+      boost(u,info(u).value*lanes.length);
+      triggered(events,side,u,i);
+    }
+  }
+  function releaseHolds(p) {
+    for (const u of p.board) if (held(u)) {
+      const atk=u.atk+u.holdLoss-(u.suppressed||0);
+      u.atk=Math.max(0,atk);
+      if (atk<0) u.suppressed=-atk;
+      else delete u.suppressed;
+      delete u.holdLoss;
+    }
+  }
+  const transferLane=(board,from)=>laneIndices.filter(i=>!board[i]).sort((a,b)=>nearest(a,b,from))[0];
+  const redeemBonus=(c,u)=>c.skill==="redeem" && held(u) ? cardData.redeemPower(c.level) : 0;
+  const needfulBonus=(c,p)=>c.value*(heldCount(p)>=3?2:1);
   const stingBonus=(c,foe)=>c.skill==="sting" && foe?.webbed ? Math.ceil(c.value/2) : 0;
   function weaken(u,n) {
     if (u) u.atk=Math.max(0,u.atk-n);
@@ -3602,6 +3770,7 @@ const Riftwire = (() => {
   function castOnAlly(g,side,lane,c,events) {
     const p = g.players[side], ally = p.board[lane], n = c.value;
     switch (c.skill) {
+      case "needful": boost(ally,needfulBonus(c,g.players[1-side])); break;
       case "cache":
         boost(ally,n);
         shift(g,side,lane);
@@ -3696,6 +3865,7 @@ const Riftwire = (() => {
     const board=friendlyAbility ? p.board : g.players[1-side].board;
     return laneIndices.filter(l=>{
       if (!board[l] || (friendlyAbility && l===from)) return false;
+      if (ability==="transfer") return held(board[l]) && transferLane(board,from)!==undefined;
       if (ability==="seed") return !board[l].controlled && !(board[l].infection>=3);
       if (ability==="possess") return board[l].infection===3;
       if (ability==="command") return isSwarm(board[l]);
@@ -3712,6 +3882,17 @@ const Riftwire = (() => {
     u.activated=true;
     note(g,side,c.name+" activated · "+(c.ability==="bloom"?"both flanks":"lane "+(lane+1))+". "+c.activation);
     switch (c.ability) {
+      case "transfer": {
+        const to=transferLane(enemy.board,from);
+        hit(g,1-side,lane,cardData.transferDamage(n),events);
+        if (enemy.board[lane]?.hp>0) {
+          if (events.health) events.health.at(-1).transferTo=to;
+          enemy.board[to]=enemy.board[lane];
+          enemy.board[lane]=null;
+          note(g,side,`Call transferred from lane ${lane+1} to ${to+1}.`);
+        }
+        break;
+      }
       case "shift": shift(g,side,lane); p.board[lane].hp+=n; break;
       case "seed": infect(enemy.board[lane],1); break;
       case "possess":
@@ -3743,6 +3924,11 @@ const Riftwire = (() => {
     const u = {...card,atk:c.atk,hp:c.hp,sleeping:!c.aggressive};
     p.board[lane] = u;
     switch (c.skill) {
+      case "hotline": putOnHold(g,side,lane,c,events); break;
+      case "refund": if (held(enemy.board[lane])) stealAttack(u,enemy.board[lane],c.value); break;
+      case "raid":
+        for (const i of laneIndices) if (held(enemy.board[i])) hit(g,1-side,i,c.value,events);
+        break;
       case "refold": for (const l of neighbors(lane)) shift(g,side,l); break;
       case "regent": web(enemy.board,[lane,...neighbors(lane)]); break;
       case "lace": web(enemy.board,neighbors(lane)); break;
@@ -3783,6 +3969,9 @@ const Riftwire = (() => {
     const p=g.players[side], enemy=g.players[1-side];
     if (c.target==="ally") {
       castOnAlly(g,side,lane,c,events);
+    } else if (c.skill==="queue" || c.skill==="virus") {
+      putOnHold(g,side,lane,c,events);
+      if (c.skill==="virus") hit(g,1-side,lane,c.value,events);
     } else if (c.skill==="spread") {
       if (enemy.board[lane].infection) for (const l of neighbors(lane)) infect(enemy.board[l],c.value);
       infect(enemy.board[lane],c.value);
@@ -3804,7 +3993,7 @@ const Riftwire = (() => {
         for (const l of [lane,...neighbors(lane)]) weaken(enemy.board[l],Math.ceil(c.value/2));
       }
       if (c.skill==="flashweb") web(enemy.board,[lane,...neighbors(lane)]);
-      hit(g,1-side,lane,spellDamage(c,p)+stingBonus(c,enemy.board[lane]),events);
+      hit(g,1-side,lane,spellDamage(c,p)+stingBonus(c,enemy.board[lane])+redeemBonus(c,enemy.board[lane]),events);
       if (c.skill==="drain") core(g,side,c.value,events);
     }
   }
@@ -3845,7 +4034,7 @@ const Riftwire = (() => {
   function damage(unit,defender) {
     const a = info(unit), d = info(defender);
     const bonus=a.spider && defender.webbed ? WEB_BONUS : 0;
-    return Math.max(0,unit.atk+bonus+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
+    return Math.max(0,unit.atk+bonus+(a.skill==="commission" && held(defender) ? a.value : 0)+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
   function combat(g,impacts,effects,health) {
@@ -3886,12 +4075,13 @@ const Riftwire = (() => {
         const coreBefore=g.players[1-i].hp;
         const impact=impacts && {lane:l,side:i,attacking,damage:target ? strikes[i] : 0};
         if (impact && redirected) impact.redirected=true;
+        if (effects && target && c.skill==="commission" && held(target) && (!attacking || strikes[i]<=target.hp)) triggered(events,i,u,l);
         if (effects && target && (c.skill==="duel" || (c.skill==="armor" &&
             (target.atk || info(target).skill==="duel")))) triggered(events,i,u,l);
         if (attacking && c.skill==="uplink" && linked[i]) core(g,1-i,-c.value);
         if (!target) core(g,1-i,-strikes[i]-(c.skill==="rush"?c.value:0));
         else {
-          if (attacking && c.skill==="pierce" && strikes[i]>target.hp) core(g,1-i,target.hp-strikes[i]);
+          if (attacking && (c.skill==="pierce" || c.skill==="commission") && strikes[i]>target.hp) core(g,1-i,target.hp-strikes[i]);
           if (attacking && c.skill==="venom") core(g,1-i,-c.value);
           if (c.skill==="vector" && strikes[i]) {
             const attack=target.atk;
@@ -3952,6 +4142,7 @@ const Riftwire = (() => {
     // opposing turn, even across a rank-up.
     const p=g.players[g.active];
     for (const u of p.board) if (u?.shifts) delete u.shifts;
+    releaseHolds(p);
     p.plays=0;
     p.discard.push(...p.hand);
     p.turn++;
@@ -4031,7 +4222,15 @@ const Riftwire = (() => {
       if (chorus && swarmSize(enemy)>=3) value+=2;
       return value;
     }
+    function queueValue() {
+      const lanes=holdTargets(enemy.board,lane,c);
+      const supervisors=cpu.board.reduce((sum,u,i)=>sum+(u && info(u).skill==="quota" && (i!==lane || !c.attack)?info(u).value:0),0);
+      const raid=cpu.plays>1 && cpu.hand.find(card=>info(card).skill==="raid");
+      return lanes.reduce((sum,l)=>sum+Math.min(2,enemy.board[l].atk)*1.45+supervisors*2+
+        (raid?Math.min(enemy.board[l].hp,info(raid).value):0),0);
+    }
     if (c.target==="ally") {
+      if (c.skill==="needful") return 2*needfulBonus(c,enemy)+(foe?3:0);
       if (c.skill==="fork") {
         const copy=info({id:info(ally).alternate,level:c.value});
         return copy.atk+copy.hp*.55+(copy.aggressive && !g.combatDone ? copy.atk*.65 : 0);
@@ -4067,7 +4266,9 @@ const Riftwire = (() => {
           return total+Math.min(3-n,c.value)*2+(n<2 && n+c.value>=2 && info(host).ability ? 4 : 0);
         },0);
       }
-      const damage = spellDamage(c,cpu)+stingBonus(c,foe);
+      if (c.skill==="queue") return queueValue();
+      if (c.skill==="virus") return queueValue()+kill(foe,c.value);
+      const damage = spellDamage(c,cpu)+stingBonus(c,foe)+redeemBonus(c,foe);
       if (c.skill==="splitRay") {
         if (!foe && enemy.hp<=damage) return 1000;
         return (foe ? kill(foe,damage) : damage*.8)+laneIndices.reduce((sum,l)=>sum+shiftValue(l),0);
@@ -4084,6 +4285,11 @@ const Riftwire = (() => {
       return value;
     }
     let value = c.atk+c.hp*0.55-(ally ? ally.atk+ally.hp*0.6+4 : 0);
+    if (c.skill==="hotline") value+=queueValue();
+    if (c.skill==="quota" && cpu.plays>1 && cpu.hand.some(card=>["queue","hotline","virus"].includes(info(card).skill))) value+=c.value*2;
+    if (c.skill==="raid") for (const u of enemy.board) if (held(u)) value+=kill(u,c.value);
+    if (c.skill==="refund" && held(foe)) value+=2*Math.min(foe.atk,c.value);
+    if (c.skill==="commission" && held(foe) && !g.combatDone) value+=c.value;
     if (c.skill==="refold") for (const n of neighbors(lane)) value+=shiftValue(n);
     if (c.swarm) {
       const size=swarmSize(cpu)+(isSwarm(ally)?0:1);
@@ -4165,8 +4371,8 @@ const Riftwire = (() => {
     return score;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
-    boardSnapshot,play,targets,combat,wake,applyAction,moveTargets,activateTargets,
+  const {planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
+    boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
     catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
     rogueIds:decks[ROGUE_DECK].ids,spiderIds:decks[SPIDER_DECK].ids,HAND,TURNS_PER_RANK,LEVELS
   });
@@ -4187,7 +4393,8 @@ const Riftwire = (() => {
     ]};
     const [, ,variation,pressure]=weights;
     const matchup=vexMatchup(g);
-    const [first,second]=matchup===ROGUE_DECK ? planRogue(root,rankOf(player),g.roguePlays||[],true) :
+    const [first,second]=matchup===SCAM_DECK ? planScam(root,decks[SCAM_DECK].ids,false,true) :
+      matchup===ROGUE_DECK ? planRogue(root,rankOf(player),g.roguePlays||[],true) :
       matchup===SPIDER_DECK ? planSpiders(root,rankOf(player),g.spiderPlays||[],true) :
       matchup===SWARM_DECK ? planChorus(root,true) :
       matchup===PUG_DECK ? planPugs(root,rankOf(player),g.pugPlays||[],true) :
@@ -4204,7 +4411,8 @@ const Riftwire = (() => {
     [32,6,0],      // Chorus Prime
     [32,7,0],      // Rogue Agent
     [21,2.5,0],    // Silk Circuit
-    [32,7,0]       // Prism Shift
+    [32,7,0],      // Prism Shift
+    [32,7,0]       // Scam Likely
   ];
   // Spend a spare play on a future upgrade if every deployment or cast
   // would be wasted or harmful. A discard is never a public card reveal.
@@ -4290,8 +4498,14 @@ const Riftwire = (() => {
     const state=trial(), prefix=[], cards=[];
     // The one-card opener uses computerPlay just like create(). From then
     // on the specialists plan battle and free actions themselves.
-    if (state.turn>1 && state.difficulty===2 && Number.isInteger(state.deck)) {
-      const steps=state.deck===SPIDER_DECK ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
+    const calls=state.opponentDeck===SCAM_DECK && g.deck!==undefined;
+    // Vary how often the easier pilots look ahead, never the cards dealt.
+    const forecast=state.difficulty===2 || (state.deck===SCAM_DECK && state.turn>1 &&
+      random() < (state.difficulty===1 ? .87 : .65));
+    if (state.turn>1 && forecast && (calls || Number.isInteger(state.deck))) {
+      const steps=calls ? planScam(state,deckInfo(g.deck).ids,true) :
+        state.deck===SCAM_DECK ? planScam(state,decks[SCAM_DECK].ids) :
+        state.deck===SPIDER_DECK ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
         state.deck===SWARM_DECK ? planChorus(state) :
         state.deck===ROGUE_DECK ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
         state.deck===PUG_DECK ? planPugs(state,rankOf(foe),g.pugPlays||[]) :
@@ -4357,6 +4571,7 @@ const Riftwire = (() => {
   return {nanoValue,create,deal,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
+    held,heldCount,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,
     takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
@@ -4409,8 +4624,12 @@ const MatchAdvisor=(()=>{
       const c=R.info(u), health=Math.min(1,u.hp/(3+3*u.level));
       // Direct hits can pick off wounded units before they act.
       score+=(u.atk*(.8+.85*health)+u.hp*.8+1)*(c.defender ? .55 : 1);
+      if (R.held(u)) score+=u.holdLoss*.72;
       if (u.webbed) score-=c.mobility ? 3 : 1.5;
       switch (c.skill) {
+        case "quota": score+=c.value*2.4; break;
+        case "commission": score+=c.value*(R.held(enemy.board[lane]) ? 1.35 : .62); break;
+        case "escalate": if (R.heldCount(enemy) && enemy.board.includes(null)) score+=u.level*2; break;
         case "refold": score+=p.board.some(R.isMorph) ? u.level*2 : 0; break;
         case "duel": if (c.prism && enemy.board[lane]) score+=c.value; break;
         case "venom": if (c.prism) score+=c.value; break;
@@ -4451,6 +4670,7 @@ const MatchAdvisor=(()=>{
   }
   function vexTurn(g) {
     const next={turn:g.turn+1,active:1,combatDone:false,players:g.players.map(R.boardSnapshot)};
+    R.releaseHolds(next.players[0]);
     for (const u of next.players[1].board) if (u) u.sleeping=false;
     return next;
   }
@@ -4516,6 +4736,7 @@ const MatchAdvisor=(()=>{
     }
     if (c.consistent) return 4;
     if (c.vex) return ["oversee","vector","spread","takeover"].includes(c.skill) ? 3 : 1.5;
+    if (c.scam) return ["virus","commission","redeem","raid"].includes(c.skill) ? 3 : 1.4;
     if (c.prism) return c.attack ? 1.5 : 3;
     if (c.rogue) return ["echo","crown","enemy","drain","upgrade"].includes(c.skill) ? 3 : 1.5;
     if (["boop","biscuits","brunch","rush","toot"].includes(c.skill)) return 3;
@@ -4536,7 +4757,8 @@ const MatchAdvisor=(()=>{
       const {state,score}=plan;
       // Keep different lane arrangements. Clusters are vulnerable to Contagion.
       const {hand,board}=state.players[0];
-      const key=state.result || hand.map(c=>c.id+":"+c.level).join(",")+"|"+board.map(u=>u?.id).join(",");
+      let key=state.result || hand.map(c=>c.id+":"+c.level).join(",")+"|"+board.map(u=>u?.id).join(",");
+      if (theme==="scam") key+="|"+state.players[1].board.map(u=>R.held(u)?"H":u?.id).join(",");
       if (!plans.has(key) || score>plans.get(key).score) plans.set(key,plan);
     }
     if (root.combatDone) consider({state:root,action:{type:"end"},score:evaluate(root,silk),bonus:0});
@@ -4601,6 +4823,7 @@ const MatchAdvisor=(()=>{
     if (type==="move" || type==="activate") {
       const c=R.info(node.previous.state.players[0].board[from]);
       if (type==="move") return `move ${c.name} to lane ${to+1}`;
+      if (c.ability==="transfer") return `transfer the call in lane ${lane+1}`;
       if (c.ability==="recycle") return `recycle lane ${lane+1} for core HP`;
       if (c.ability==="seed") return `infect lane ${lane+1}`;
       if (c.ability==="possess") return `take control of lane ${lane+1}`;
@@ -4644,6 +4867,8 @@ const MatchAdvisor=(()=>{
     if (theme==="vex") return them.board.some(u=>u?.infection) ?
       "More stacks let Hostile Takeover deal more damage to the host. Kill it in combat instead if you need core health." :
       "Seed an occupied lane with Patient Zero. A second stack shuts off Activate.";
+    if (theme==="scam") return R.heldCount(them) ? "The attack penalty lasts through Vex’s next turn. Take the cheaper trades before it expires." :
+      "Keep an open lane for the Employee. A fresh hold turns a blocker into a chance to Pierce.";
     if (theme==="prism") return us.board.some(R.isMorph)
       ? "Leave a lane beside a Morph. Mirror Fork can put its other form there without losing the original."
       : "Play a Morph before Iris Prime so you can choose which lane changes when Iris arrives.";
@@ -4713,6 +4938,7 @@ const MatchAdvisor=(()=>{
       return `Look for ${upgrade.name} Lv.${evolved.level} after the reshuffle. ${upgrade.text}`;
     }
     if (theme==="vex") return vexStrategy(line,end);
+    if (theme==="scam") return scamStrategy(line,end);
     if (theme==="prism") return prismStrategy(line,end);
     if (theme==="spider") return spiderStrategy(root,line,end);
     if (theme==="pug") return pugStrategy(root,line,end);
@@ -5000,6 +5226,31 @@ const MatchAdvisor=(()=>{
     }
     return lead+outlook(end,"vex");
   }
+  function scamStrategy(line,end) {
+    const [first,next]=line, {type,lane}=first.step;
+    const lead=next ? "Then "+followUp(next)+". " : "";
+    const c=playedCard(first), later=playedCard(next);
+    const [us,them]=first.state.players;
+    if (type==="activate") return lead+(!first.state.combatDone && R.canAttack(us.board[lane]) ?
+      "Clearing this lane gives your attacker a straight shot at the core." :
+      "Spend the free Transfer while the target is still On Hold. It expires after Vex’s turn.");
+    if (type==="battle" && later?.attack) return lead+"Deploy after combat to choose a blocker once the trades settle.";
+    if (c?.skill==="quota") return lead+"The Supervisor grows even while asleep. Get it onto the board before adding callers to the queue.";
+    if (c?.skill==="refund" && R.held(them.board[lane])) return lead+"The hold is temporary. Stolen attack stays with the Specialist after the line clears.";
+    if (c?.skill==="commission" && !first.state.combatDone) return lead+(them.board[lane] ?
+      "Aggressive lets the Employee attack now. Pierce sends any excess damage straight to the core." :
+      "Aggressive converts this gap into immediate core damage, before Vex can block.");
+    if (c?.skill==="escalate") return lead+"The Manager can defend immediately. Next turn a Transfer can pull a blocker out of another lane.";
+    if (c?.skill==="needful") return lead+"The added stats stay even when the queue clears. Keep that unit alive for another attack.";
+    if (next?.step.type==="activate") return lead+"The hold unlocks a free Transfer. Clear a lane without spending another play.";
+    if (R.heldCount(them)) {
+      if (later?.skill==="raid") return lead+"One raid hits the whole queue. Hold first to catch more targets.";
+      if (later?.skill==="redeem" && R.held(them.board[next.step.lane])) return lead+"The hold raises the damage ceiling so you can remove a tougher blocker.";
+      if (later?.skill==="commission" && R.held(them.board[next.step.lane])) return lead+"The Employee gets bonus attack against that held blocker and can Pierce through it.";
+      if (later?.skill==="refund" && R.held(them.board[next.step.lane])) return lead+"The Specialist can now steal attack permanently.";
+    }
+    return lead+outlook(end,"scam");
+  }
   function prismStrategy(line,end) {
     const [first,next]=line;
     const lead=next ? "Then "+followUp(next)+". " : "";
@@ -5132,6 +5383,12 @@ const MatchAdvisor=(()=>{
         `The lane is clear for ${unit.atk+bonus} core damage.`);
     }
     if (type==="activate") {
+      if (R.info(p.board[from]).ability==="transfer") {
+        const dest=R.transferLane(v.board,from);
+        return advice(`Activate the Manager in lane ${from+1} → lane ${lane+1}`,
+          `Deal ${R.transferDamage(p.board[from].level)} for free. `+(them.board[dest] ?
+            `The caller moves to lane ${dest+1}, the nearest open line.` : "The caller falls before the transfer."));
+      }
       if (R.info(p.board[from]).ability==="shift") {
         const u=us.board[lane];
         return advice(`Activate Iris Prime in lane ${from+1} → lane ${lane+1}`,
@@ -5176,6 +5433,25 @@ const MatchAdvisor=(()=>{
     const title=c.attack
       ? (ally ? `Replace ${R.info(ally).name} in lane ${lane+1} with ${name}` : `Play ${name} in lane ${lane+1}`)
       : `Cast ${name} on ${lane===R.LANES?"Vex-9’s core":R.info(target).name+" in lane "+(lane+1)}`;
+    if (c.scam) {
+      const count=R.heldCount(v), held=R.held(foe);
+      switch (c.skill) {
+        case "virus": case "hotline": case "queue": {
+          const lanes=R.holdTargets(v.board,lane,c);
+          const effect=lanes.length ? "Put "+lanes.map(i=>R.info(v.board[i]).name).join(", ")+" On Hold for −2 attack through Vex’s turn." : "";
+          return advice(title,((c.skill==="virus" ? `Deal ${c.value} damage. ` : "")+effect).trim() || "Set up a blocker and evolve Michael for a bigger queue.");
+        }
+        case "refund": return advice(title,held ? `Steal ${Math.min(c.value,foe.atk)} attack from the held caller.` : "Contest this lane even without a caller to drain.");
+        case "redeem": return advice(title,`Deal ${c.value+R.redeemBonus(c,foe)} damage${held?" including the On Hold bonus":""}.`);
+        case "needful": {
+          const n=R.needfulBonus(c,v);
+          return advice(title,`Give ${R.info(ally).name} +${n}/+${n}.`+(count>=3?" Three or more callers double the bonus.":""));
+        }
+        case "raid": return advice(title,count ? `Hit ${count} held ${count===1?"foe":"foes"} for ${c.value} each.` : "Establish a blocker and upgrade the next raid.");
+        case "commission": return advice(title,`Deploy a ${c.atk}/${c.hp} piercing attacker.`+(held?` +${c.value} attack against the held foe.`:""));
+        default: return advice(title,c.text);
+      }
+    }
     if (c.prism) {
       if (c.skill==="fork") {
         const to=R.copyLane(p,lane), u=us.board[to];
@@ -5278,6 +5554,19 @@ if (typeof module!=="undefined") module.exports=MatchAdvisor;
 <script>
 "use strict";
 
+// Stable deck-file IDs. Retired cards occupy 0–33, the first five
+// factions 34–83, Assimilation 84–93 and Scam Likely 94–103.
+const DeckFile=(()=>{
+  const encode=({name,ids})=>({name,ids:ids.map(id=>id<10?id+84:id<60?id+24:id+34)});
+  function decode(deck) {
+    if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>103)) return null;
+    const ids=deck.ids.filter(id=>id>=34).map(id=>id>=94?id-34:id>=84?id-84:id-24);
+    return ids.length || !deck.ids.length ? {name:deck.name,ids} : null;
+  }
+  return {encode,decode};
+})();
+if (typeof module!=="undefined") module.exports=DeckFile;
+
 function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   const R = Riftwire;
   const panel = document.querySelector("#builder");
@@ -5286,14 +5575,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   const status = $("#deck-status"), fileInput = $("#deck-file");
   const watchCollection=watchArt($("#collection"));
   const storageKey = "decks-v1";
-  // On disk, the five existing factions retain IDs 34–83. Assimilation
-  // starts at 84. Never reinterpret a retired card as a different one.
-  const encode=({name,ids})=>({name,ids:ids.map(id=>id<10?id+84:id+24)});
-  function decode(deck) {
-    if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>93)) return null;
-    const ids=deck.ids.filter(id=>id>=34).map(id=>id>=84?id-84:id-24);
-    return ids.length || !deck.ids.length ? {name:deck.name,ids} : null;
-  }
+  const {encode,decode}=DeckFile;
   const stored = get(storageKey);
   const decks = Array.isArray(stored) ? stored.map(decode).filter(R.validDraft) : [];
   let ids = [], editing = -1, original = "", filter = "all", temporary = false;
@@ -5359,7 +5641,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   // Each tab and its count use the same list of catalog IDs.
   const filters={
     all:()=>true, units:c=>c.attack, spells:c=>!c.attack,
-    pugs:c=>c.pug, swarm:c=>c.swarm, rogue:c=>c.rogue, spider:c=>c.spider, prism:c=>c.prism,
+    pugs:c=>c.pug, swarm:c=>c.swarm, rogue:c=>c.rogue, spider:c=>c.spider, prism:c=>c.prism, scam:c=>c.scam,
     vex:c=>c.vex,
     mobility:c=>c.ranges, consistent:c=>c.consistent, aggressive:c=>c.aggressive,
     defender:c=>c.defender, activate:c=>c.ability
@@ -5695,6 +5977,26 @@ function prismEffects({loop}) {
   };
 }
 if (typeof module!=="undefined") module.exports=prismEffects;
+
+</script>
+<script>
+"use strict";
+
+function scamEffects({loop}) {
+  return {
+    "Michael from Microsoft":loop("michael-from-microsoft-iii"),
+    "The Floor Supervisor":loop("the-floor-supervisor-iii"),
+    "Refund Specialist":loop("refund-specialist-iii"),
+    "Employee of the Month":loop("employee-of-the-month-iii"),
+    "The Manager's Manager":loop("the-managers-manager-iii"),
+    "Definitely the FBI":loop("definitely-the-fbi-iii"),
+    "Do NOT Redeem!":loop("do-not-redeem-iii"),
+    "You Have a Virus":loop("you-have-a-virus-iii"),
+    "Kindly Do the Needful":loop("kindly-do-the-needful-iii"),
+    "Your Call Is Very Important to Us":loop("your-call-is-very-important-to-us-iii")
+  };
+}
+if (typeof module!=="undefined") module.exports=scamEffects;
 
 </script>
 <script>
@@ -6416,6 +6718,20 @@ function drawLevelThree({key,skill,source,targets,hit,linked},stage,layers) {
   }
 
   switch (power) {
+    case "hotline": vortex("#75ffd5","jade"); break;
+    case "transfer": gate("#ff8ac4","void",6); break;
+    case "refund": column("gold","#ffcf61"); break;
+    case "quota": wings("#6dffbb",star); break;
+    case "commission": salvo("#ffc542","gold"); break;
+    case "raid": storm("#62a6ff","plasma"); break;
+    case "redeem": salvo("#ff7145","plasma"); break;
+    case "virus": storm("#abff35","toxic"); break;
+    case "needful": column("jade","#ffcd51",false); break;
+    case "queue":
+      converge(ring(132,"#66ffdc",11,"6 8"),180);
+      scatter(wheel(12,()=>neon("M0-92V-144","#62ffcd",8)),90);
+      shock("jade","#ffba63");
+      break;
     case "infect": case "seed": case "spread": case "carrier": storm("#ff495a","plasma"); break;
     case "oversee": orbit("#ff4559",star,9); break;
     case "vector": case "takeover": salvo("#ff4055","plasma"); break;
@@ -6683,6 +6999,12 @@ const UnitFX=(()=>{
     const adjacent=l=>Math.abs(l-lane)===1;
     let targets;
     switch (c.skill) {
+      case "hotline": targets=R.holdTargets(foe.board,lane,c).map(l=>point(1-side,l)); break;
+      case "raid": targets=matching(foe,1-side,R.held); break;
+      case "refund":
+        if (!R.held(foe.board[lane]) || !foe.board[lane].atk) return;
+        targets=[point(1-side,lane)];
+        break;
       case "infect": if (foe.board[lane]) return cue(card,side,lane,"infect",[point(1-side,lane)],380); return;
       case "refold": targets=matching(p,side,(v,l)=>adjacent(l) && R.isMorph(v)); break;
       case "regent": case "lace":
@@ -6735,12 +7057,13 @@ const UnitFX=(()=>{
       if (!attacking) return reactions;
       const key=c.spider && c.skill==="rush" ? "shuttle" : c.spider && c.skill==="pierce" ? "cleave" :
         c.skill==="rush" && c.pug ? "turbo" : c.skill;
-      if (["pierce","venom","turbo","rush","cleave","shuttle"].includes(key) ||
+      if (["commission","pierce","venom","turbo","rush","cleave","shuttle"].includes(key) ||
           (key==="uplink" && R.swarmSize(before[side])>=3)) {
         reactions.push(cue(card,side,lane,key,[core(1-side)],0));
       }
     } else {
       const target=before[1-side].board[lane], victim=R.info(target);
+      if (c.skill==="commission" && R.held(target)) reactions.push(cue(card,side,lane,"commission",[point(1-side,lane)],0));
       if (c.skill==="vector" && damage) reactions.push(cue(card,side,lane,"vector",[point(1-side,lane)],0));
       if (victim.skill==="armor" && (card.atk || c.skill==="duel"))
         reactions.push(cue(target,1-side,lane,victim.pug?"crust":"armor",[],0));
@@ -6764,6 +7087,7 @@ const UnitFX=(()=>{
       seen.add(id);
       let targets;
       switch (key) {
+        case "quota": targets=[]; break;
         case "nap": case "leech":
           if (!health.some(h=>h.side===side && h.lane===R.LANES && h.delta>0)) continue;
           targets=[core(side)];
@@ -6828,6 +7152,40 @@ function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardL
     ${path("M-5-10Q-21 10-8 16","#fff",5)}`;
 
   switch (key) {
+    case "hotline":
+      charge(icon("call","#ffb446",86)+ring(60,"#56ffd3",3,"12 8"),42);
+      for (const t of targets) {
+        beam(source,t,glow("M0 0H22L31-11 42 15 54-25 62 11 74 0H100","#5affcf",5));
+        pulse(stage(t),ring(45,"#ffb446",6)+glow("M-11-21V21M11-21V21","#ffb446",11));
+      }
+      break;
+    case "transfer":
+      charge(icon("call","#ff86b3"));
+      beam(source,target,glow("M0 0H43L55-8 67 0H100","#ff68ac",6));
+      send(source,target,glow("M-10-13 3 0-10 13M7-13 20 0 7 13","#ffb763",6));
+      wave(stage(target),ring(57,"#ff87ac",6,"44 19"));
+      break;
+    case "refund":
+      for (let i=0;i<level+1;i++) send(target,source,ring(13,"#ffce48",6)+glow("M-7 0H7","#ffe494",4),23*i-20);
+      lift(origin,light(55,"jade")+plus);
+      wave(stage(target),glow("M-25 0H25","#ff764a",10));
+      break;
+    case "quota":
+      lift(origin,rays+glow("M-34 12 0-21 34 12M-34 37 0 4 34 37","#6cffbe",11));
+      wave(origin,ring(58,"#6cffbe",6,"22 9"));
+      break;
+    case "commission":
+      pulse(stage(target),rays+light(78,"gold")+scale(2,star));
+      wave(stage(target),glow("M0-59 15-17 56-17 22 9 35 50 0 24-35 50-22 9-56-17-15-17Z","#ffb329",6));
+      break;
+    case "raid":
+      charge(crest+light(87,"ion"));
+      for (const t of targets) {
+        beam(source,t,path("M0 0H100","#8acaff",5));
+        pulse(stage(t),scale(3,star)+ring(45,"#ffd352",4));
+        for (const d of [-1,1]) wave(stage(t),at(d*35,0,light(60,d<0?"plasma":"ion")));
+      }
+      break;
     case "infect": case "seed": case "carrier": case "vector": {
       const bots=repeat(5+level*2,i=>at(i*13%36-18,i*19%39-20,
         '<rect width="7" height="7" fill="#fe283c" stroke="#fff1d0" stroke-width="1.5"/>',45));
@@ -7273,7 +7631,7 @@ if (typeof module!=="undefined") module.exports=vexSpell;
 // Mixed decks get the same effects as the corresponding starter.
 const SpellFX=(()=>{
   const R=typeof module==="undefined" ? Riftwire : require("./game.js");
-  const impact={splitRay:440,cache:480,fork:520,flashweb:440,sting:460,molt:500,boop:420,biscuits:520,toot:390,focus:520,mesh:490,blackout:510};
+  const impact={redeem:460,virus:430,needful:520,queue:475,splitRay:440,cache:480,fork:520,flashweb:440,sting:460,molt:500,boop:420,biscuits:520,toot:390,focus:520,mesh:490,blackout:510};
   const vexImpact={spread:465,repair:520,takeover:540};
   function plan(card,side,lane,players) {
     const {skill,target,swarm,vex=false}=R.info(card);
@@ -7281,7 +7639,14 @@ const SpellFX=(()=>{
     if (R.info(card).attack) return null;
     const owner=target==="ally" ? side : 1-side;
     const targets=[{side:owner,lane,role:skill}];
-    if (skill==="splitRay") {
+    if (skill==="queue" || skill==="virus") {
+      for (const l of R.holdTargets(players[owner].board,lane,R.info(card)))
+        if (l!==lane) targets.push({side:owner,lane:l,role:"hold"});
+    } else if (skill==="redeem") {
+      targets[0].bonus=R.held(players[owner].board[lane]);
+    } else if (skill==="needful") {
+      targets[0].bonus=R.heldCount(players[1-side])>=3;
+    } else if (skill==="splitRay") {
       players[side].board.forEach((u,l)=>{
         if (R.isMorph(u)) targets.push({side,lane:l,role:"refract"});
       });
@@ -7433,6 +7798,43 @@ const SpellFX=(()=>{
     else for(const target of targets) {
       const draw=stage(target);
       switch(target.role) {
+        case "redeem": {
+          // A gift card snaps in half as the caller screams.
+          for (const d of [-1,1]) {
+            const half=`<g transform="scale(${d} 1)"><path d="M0-31H46Q52-31 52-24V24Q52 31 46 31H0L6 7-5-6Z" fill="#aa3319" stroke="#ffcd62" stroke-width="4"/>
+              <path d="M6-13H50M26 26V-29" stroke="#ffe782" stroke-width="9"/></g>`;
+            draw(half,0,hit+330,[["rotate(-32deg) scale(1.7)",0],["rotate(0deg) scale(1)",1,.4],
+              ["scale(.8)",1,hit/(hit+330)],[`translateX(${d*112}px) rotate(${d*72}deg)`,0]]);
+          }
+          flash(draw,target.bonus?"#ff4c39":"#ff9934","gold");
+          break;
+        }
+        case "virus": {
+          const warning='<path d="M-52 37 0-48 52 37Z" fill="#170627" stroke="#a1ff3a" stroke-width="6"/><path d="M0-19V9M0 17V24" stroke="white" stroke-width="9"/>';
+          for (let i=0;i<2+level;i++) {
+            const x=(i%2?1:-1)*(18+i*9);
+            draw(at(x,i*19-43,warning),i*55,hit+170-i*55,
+              [["scale(.2)",0],["scale(.83)",1,.32],["scale(.8)",1,.68],["scale(.05)",0]]);
+          }
+          flash(draw,"#a0ff38","toxic");
+          break;
+        }
+        case "needful": {
+          const button='<ellipse rx="66" ry="27" fill="#00aa78" stroke="#94ffbf" stroke-width="6"/><path d="M-24 0-7 11 26-12" stroke="white" stroke-width="8"/>';
+          draw(button,0,hit+230,[["scale(.2)",0],["scale(1)",1,.4],["scale(1,.4)",1,hit/(hit+230)],["scale(1.4)",0]]);
+          draw('<path d="M-21-120H21V-22Q0 15-21-22Z" fill="#ffae24" stroke="#fff2a3" stroke-width="5"/>',
+            0,hit+132,[["translateY(-170px)",0],["translateY(-83px)",1,.54],["translateY(8px)",1,hit/(hit+132)],["translateY(-89px)",0]],"ease-in");
+          flash(draw,"#60ffbe","jade");
+          if (target.bonus) flash(draw,"#ffe04c","gold");
+          break;
+        }
+        case "queue": case "hold": {
+          const clock=ring(62,"#70ffe7",6)+ring(52,"white",7,"3 24.2");
+          draw(clock,0,hit+320,[["scale(.1)",0],["scale(1)",1,.27],["scale(1)",1,.66],["scale(.3)",0]]);
+          draw('<path d="M-23-16 0 0V-44" stroke="#ffbb47" stroke-width="6"/>',0,hit,[["rotate(0deg)",0],["rotate(130deg)",1,.28],["rotate(720deg)",1]]);
+          draw('<path d="M-12-22V22M12-22V22" stroke="#ffa94d" stroke-width="14"/>',hit,448,[["scale(2)",0],["scale(1)",1,.24],["scale(1)",0]]);
+          break;
+        }
         case "splitRay":
           draw(repeat(3,i=>at(0,0,`<path d="M0 0 -10-86 0-177 10-86Z" fill="${["#ff8c68","#ffefae","#79fff1"][i]}"/>`,24*i-24)),
             0,hit,[["translateY(-230px)",0],["translateY(-147px)",1,.51],["translateY(0px)",1]],"ease-in");
@@ -7504,6 +7906,7 @@ const DeathFX=(()=>{
 
   function kind(side,lane,{before,actor,source}) {
     const killer=before ? before[1-side].board[lane] : actor===1-side && source;
+    if (killer && R.info(killer).scam) return "disconnect";
     if (killer && R.info(killer).vex) return "assimilate";
     if (killer && R.info(killer).prism) return "refraction";
     if (killer && R.info(killer).spider) return "cocoon";
@@ -7877,6 +8280,30 @@ const DeathFX=(()=>{
     return 790*durationScale;
   }
 
+  // A cascade of rejected calls crashes the display. Collapse the whole
+  // window stack together, leaving just the blinking terminal cursor.
+  function disconnect(group,piece) {
+    const screen=group.ownerDocument.createElement("div");
+    screen.style.cssText="position:absolute;inset:0;background:#0734b6;overflow:hidden";
+    screen.append(piece);
+    group.append(screen);
+    for (let i=0;i<4;i++) {
+      const popup=group.ownerDocument.createElement("div");
+      popup.style.cssText=`position:absolute;left:${4+i*6}%;top:${5+i*13}%;width:78%;height:35%;background:#111627;border:2px solid #ffb15c`;
+      popup.innerHTML='<svg viewBox="0 0 96 50" style="display:block;width:100%;height:100%"><path d="M0 5H96" stroke="#ffb15c" stroke-width="10"/><path d="M10 18L32 40M32 18L10 40" stroke="#ff526e" stroke-width="6"/><path d="M42 22H85M42 32H70" stroke="#fff6e3" stroke-width="4"/></svg>';
+      screen.append(popup);
+      popup.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.1)",offset:.69},{opacity:1,transform:"scale(1)"}],timing(102,i*82));
+    }
+    screen.animate([{transform:"scale(1)"},{transform:"scale(1)",offset:.57},
+      {transform:"scale(1,.035)",offset:.84},{transform:"scale(.03,.02)"}],timing(715));
+    piece.animate([{opacity:1},{opacity:0}],timing(115,278));
+    const cursor=group.ownerDocument.createElement("div");
+    cursor.style.cssText="position:absolute;inset:48% 41%;background:#79ffdb;box-shadow:0 0 8px #3affa4";
+    group.append(cursor);
+    cursor.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1},{opacity:0}],timing(395,595));
+    setTimeout(()=>group.remove(),990*durationScale);
+    return 745*durationScale;
+  }
   function play(layer,piece,r,kind,color,mobile) {
     const group=layer.ownerDocument.createElement("div");
     group.className="unit-death";
@@ -7887,6 +8314,7 @@ const DeathFX=(()=>{
     piece.style.transform="";
     const wind=r.left+r.width/2>layer.ownerDocument.defaultView.innerWidth/2 ? -1 : 1;
     layer.append(group);
+    if (kind==="disconnect") return disconnect(group,piece);
     if (kind==="assimilate") {
       // A red lattice scans the card into packets, then the packets collapse inward.
       group.append(piece);
@@ -8140,7 +8568,14 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       // catches spells, deployments, activations and post-combat effects.
       if (prev.hp>0 && !p.hp) breakCore(i,combatBounds(aim(i,Riftwire.LANES)));
       collect(i,Riftwire.LANES,p.hp-prev.hp);
+      const transfer=health.find(e=>e.side===i && e.transferTo!==undefined);
       prev.board.forEach((u,l)=>{
+        if (transfer && l===transfer.transferTo) return;
+        if (transfer && l===transfer.lane) {
+          slide(i,l,transfer.transferTo);
+          collect(i,l,transfer.delta);
+          return;
+        }
         const next=p.board[l];
         if (arrived && i===playedSide && l===playedLane) {
           collect(i,l,next.hp-arrived.hp,next.atk-arrived.atk);
@@ -8611,6 +9046,8 @@ const UnitIcons = (() => {
       "Strikes back when attacked but never starts combat."],
     armor:["Armor","#8ebbff","M12 2 3 5v6q0 7 9 11 9-4 9-11V5ZM8 11h8",
       "Reduces incoming combat damage."],
+    hold:["On Hold","#ffae50","M5 3h5v18H5zM14 3h5v18h-5z","Loses up to 2 attack through the end of its owner’s turn. Holds do not stack."],
+    quota:["Quota","#5effbe","M2 20h20M5 17v-3m6 3v-6m6 6V8M3 10l6-5 4 2 7-5m-5 0h5v5","Grows each time its side puts a new foe On Hold."],
     aggressive:["Aggressive","#ffd25e","M14 2 4 14h7l-1 8 10-12h-7Z",
       "Can act immediately on deployment."],
     activate:["Activate","#6effca","M12 2v10M6.5 5a9 9 0 1 0 11 0",
@@ -8639,7 +9076,7 @@ const UnitIcons = (() => {
   // Only continuing effects belong on the board. Deployment and draw
   // rules have already resolved, so they stay on the full card.
   const effects={
-    pierce:"pierce",armor:"armor",leech:"leech",duel:"duel",rush:"rush",venom:"venom",uplink:"uplink",
+    commission:"pierce",quota:"quota",pierce:"pierce",armor:"armor",leech:"leech",duel:"duel",rush:"rush",venom:"venom",uplink:"uplink",
     vector:"infection",oversee:"oversee",carrier:"death",reclaim:"loss",
     screen:"survive",nap:"survive",brunch:"spell"
   };
@@ -8648,12 +9085,13 @@ const UnitIcons = (() => {
     const [,color,path]=symbols[key];
     return `<svg class="unit-icon" style="--ink:${color}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
   }
-  function badges(c,level,webbed=false,muted=false) {
+  function badges(c,level,webbed=false,muted=false,held=false) {
     const entries=webbed ? [["web"]] : [];
+    if (held) entries.push(["hold"]);
     if (c.aggressive) entries.push(["aggressive"]);
     if (c.defender) entries.push(["defender"]);
     if (c.mobility && !webbed) entries.push(["mobility",c.mobility]);
-    if (c.ability && !muted) entries.push(["activate",c.vex?"":level,c.activation]);
+    if (c.ability && !muted) entries.push(["activate",c.vex || c.scam?"":level,c.activation]);
     const key=effect(c);
     if (key) entries.push([key,c.value,c.text]);
     if (!entries.length) return "";
@@ -8764,14 +9202,18 @@ function createCardView(icon,loopsEnabled) {
     "silk-regent","shuttle","trapdoor","wirefang","lacemaker",
     "rift-mortar","bloodrunner","flashweb","orbital-sting","diamond-molt",
     "sunrise","stream-koi","sun-dragon","frost-stag","night-prowler",
-    "moon-moth","rift-mantis","split-ray","glass-cache","mirror-fork"
+    "moon-moth","rift-mantis","split-ray","glass-cache","mirror-fork",
+    "michael-from-microsoft","the-floor-supervisor","refund-specialist","employee-of-the-month",
+    "the-managers-manager","definitely-the-fbi","do-not-redeem",
+    "you-have-a-virus","kindly-do-the-needful","your-call-is-very-important-to-us"
   ];
   // The first two sprites are portraits. Each card row holds its three levels.
   function art(i,tier=1,layers="",deferArt=false) {
     const id=i-2;
     // Sheet v ends after a single row. Prism starts on a new sheet.
-    const row=id-10+(id>=50?2:0);
+    const row=id>=60 ? id-60 : id-10+(id>=50?2:0);
     const sheet=id<0 ? "cores" : tier===R.LEVELS && loopSheets[id] ? loopSheets[id] :
+      id>=60 ? "call"+(1+Math.floor(row/3)) :
       id<10 ? "vex"+(1+Math.floor(id/3)) : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
     const x=id<0 ? i*2 : tier-1;
     const y=id<0 ? 0 : (id<10 ? id : row)%3;
@@ -8784,7 +9226,8 @@ function createCardView(icon,loopsEnabled) {
     ...chorusEffects(cardLayers("chorus")),
     ...rogueEffects(cardLayers("rogue")),
     ...spiderEffects(cardLayers("spider")),
-    ...prismEffects(cardLayers("prism"))
+    ...prismEffects(cardLayers("prism")),
+    ...scamEffects(cardLayers("scam"))
   };
   // VEX-9 occupies the sprite immediately before card zero.
   const {scene,svg,trace,gleam}=cardLayers("vex");
@@ -8821,18 +9264,20 @@ function createCardView(icon,loopsEnabled) {
   }
   function cardFace(card,{index,fullText=false,deferArt=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
-    const traits = [(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
+    const traits = [R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
       c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
       c.ability && !(card.infection>=2 || card.controlled) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
     const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
     const effect=UnitIcons.effect(c);
     const other=R.isMorph(card) ? R.info({id:c.alternate,level:card.level}) : null;
     const shift=other ? `<b class="other-form">${UnitIcons.glyph("shift")}${other.name}</b>` : "";
+    const name=inHand && c.shortName
+      ? `<span class="full-name">${c.name}</span><span class="short-name" aria-hidden="true">${c.shortName}</span>` : c.name;
     const tag = inHand ? "button" : "div";
     return `<${tag} class="card ${c.attack?"":"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
       <span class="card-art">${cardArt(card,deferArt)}${trait?`<span title="${c.activation||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
-      <span class="name">${c.name}</span>
+      <span class="name${c.scam && c.name.length>=19?" long-name":""}">${name}</span>
       <span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>
       ${c.attack?stats(card,c):""}<span class="kind">${c.attack?(other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT"):icon("bolt")+(c.rogue?" EXPLOIT":" SPELL")}</span>
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
@@ -8849,7 +9294,7 @@ function createCardView(icon,loopsEnabled) {
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
     const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
     const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
-    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,card.infection>=2 || card.controlled)}<span class="name">${c.name}</span>${stats(card,c)}</span>`;
+    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,card.infection>=2 || card.controlled,R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
 
   function evolution(card) {
@@ -10216,7 +10661,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
 
 (() => {
   const R = Riftwire, $ = s=>document.querySelector(s);
-  const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm","crown","spider","prism"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const icon = id => `<svg class="${["sound","mute","cross","pile","help","history","swarm","crown","spider","prism","call"].includes(id)?"":"solid"}" aria-hidden="true"><use href="#${id}"/></svg>`;
   const dialog = $("dialog");
   const prefix = "riftwire-";
   const get = key => { try { return JSON.parse(localStorage.getItem(prefix+key)); } catch { return null; } };
@@ -10236,8 +10681,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const setup={deck:resumeMatch?.deck ?? R.PUG_DECK,opponentDeck:resumeMatch?.opponentDeck ?? R.VEX_DECK,difficulty:resumeMatch?.difficulty ?? 1};
   if (resumeMatch?.result) resumeMatch=null;
   let game,theme,opponentTheme,tutorial,pausedMatch;
-  const themeDecks={vex:R.VEX_DECK,pug:R.PUG_DECK,swarm:R.SWARM_DECK,rogue:R.ROGUE_DECK,spider:R.SPIDER_DECK,prism:R.PRISM_DECK};
-  const emblems={vex:"mark",pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider",prism:"prism"};
+  const themeDecks={vex:R.VEX_DECK,pug:R.PUG_DECK,swarm:R.SWARM_DECK,rogue:R.ROGUE_DECK,spider:R.SPIDER_DECK,prism:R.PRISM_DECK,scam:R.SCAM_DECK};
+  const emblems={vex:"mark",pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider",prism:"prism",scam:"call"};
   const leader = (deck,defer=false) => deck===R.VEX_DECK ? art(1) : cardArt({id:R.decks[deck].ids[0],level:game ? Math.min(R.rankOf(player()),R.LEVELS) : 1},defer);
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
   let hint=null;
@@ -10566,7 +11011,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const portrait=!i && theme ? leader(themeDecks[theme],true) : art(i);
     return `<button class="profile ${i?"enemy":""} ${p.hp?"":"offline"}" data-side="${i}" data-lane="${R.LANES}" title="Inspect core">
       <span class="portrait">${portrait}${deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
-      <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":theme==="rogue"?"ROGUE":theme==="swarm"?"CHORUS":theme==="spider"?"SILK":theme==="prism"?"PRISM":"YOU"}</span>${stat(p.hp,true)}</span>
+      <span class="profile-name"><span>${i?"VEX-9 <small>AI</small>":theme==="rogue"?"ROGUE":theme==="swarm"?"CHORUS":theme==="spider"?"SILK":theme==="scam"?"SCAM":theme==="prism"?"PRISM":"YOU"}</span>${stat(p.hp,true)}</span>
       <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
       <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
     </button>`;
@@ -10582,7 +11027,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const shiftReady=`Shift again this turn for ${R.doubleShiftText}.`;
   function slotLabel(side,lane,card,c) {
     const name=`${side?"Enemy":"Your"} lane ${lane+1}`;
-    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
+    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${R.held(card)?"On Hold. ":""}${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
   }
   // Replace only the readout. Remounting a piece would interrupt its recoil
   // and the artwork animation before the next strike.
@@ -10615,7 +11060,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const label = slotLabel(side,lane,card,c);
       const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && c?.ability && (!tutorial || tutorial.step().from===lane) && R.activateTargets(game,side,lane).length>0;
-      const status = [R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
+      const status = [R.held(card) && "On Hold",R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
         card?.sleeping && "Summoning sickness · Can defend only", card?.moved && "Already moved",
         c?.mobility && (ready?"Select to move · ":"")+"Mobility "+c.mobility,
         c?.ability && (card.activated ? "Already activated · " : usable?"Select to activate · ":"Activate · ")+c.activation
@@ -10639,7 +11084,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const cardBack = symbol => `<span class="back">${icon(symbol)}</span>`;
   function discardFace(card) {
     const c=R.info(card);
-    return `<span class="recycle" style="--color:${c.color}">${cardArt(card,true)}${level(card)}<span class="name">${c.name}</span></span>`;
+    return `<span class="recycle" style="--color:${c.color}">${cardArt(card,true)}${level(card)}<span class="name">${c.shortName || c.name}</span></span>`;
   }
   function stack(key,cards=player()[key]) {
     const top=cards.at(-1);
@@ -10651,6 +11096,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const c=R.info(card);
     if (activating>=0) return c.activation+" Choose a lit target.";
     if (moving>=0) return "Move "+c.name+" to a lit lane";
+    if (c.skill==="queue") return valid().length ? "Choose a new caller. Ties go to the left." : "No new callers to put On Hold.";
+    if (c.skill==="hotline") return "Choose a lane. Michael puts the nearest new callers On Hold.";
+    if (c.skill==="redeem") return `Hit a foe or core for ${c.value}, or a held foe for ${c.value+R.redeemPower(c.level)}.`;
+    if (c.skill==="needful") {
+      const n=R.needfulBonus(c,game.players[1]);
+      return `Choose an ally to gain +${n}/+${n}.`;
+    }
     if (c.skill==="fork") return valid().length ? "Choose a Morph with a free lane beside it" : "Mirror Fork needs a Morph beside an empty lane";
     if (c.skill==="repair" && player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
     if (c.skill==="takeover") return valid().length ? `Hit the host for ${R.takeoverBacklash(c.value)} per stack and turn its attack on its core.` : "Infect an enemy first.";
@@ -10681,6 +11133,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (turn===1 && board.some(u=>u?.sleeping)) return "Zz units defend until your next turn";
     if (!plays) return "Battle now or end your turn to fight automatically";
     if (plays===1) return "Battle now or play your second card";
+    if (theme==="scam") return game.players[1].board.some(R.held)
+      ? "Callers waiting. Raid the queue or use Transfer to clear a lane."
+      : "Start with Michael or You Have a Virus to put foes On Hold.";
     if (theme==="vex") return "Seed a foe with Patient Zero. At 3 stacks, Singularity can take control.";
     if (theme==="prism") return board.some(R.isMorph) ?
       `Shift a Morph twice this turn for ${R.doubleShiftText}. Try Iris Prime and Split Ray.` :
@@ -10816,6 +11271,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     document.body.classList.toggle("chorus",theme==="swarm");
     document.body.classList.toggle("rogue",theme==="rogue");
     document.body.classList.toggle("silk",theme==="spider");
+    document.body.classList.toggle("scam",theme==="scam");
     document.body.classList.toggle("prism",theme==="prism");
     $("#home").classList.toggle("linked",R.swarmSize(display[0])>=3);
     $('nav [data-action="builder"]').disabled=busy;
@@ -11070,8 +11526,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const deaths=renderEffect(old,effects,card,c.attack ? lane : undefined);
     settle?.();
     deploy(0,lane,card,old);
-    const {quip,swarm,rogue,spider,prism}=c;
-    if (quip && !game.result) message(icon(prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
+    const {quip,swarm,rogue,spider,prism,scam}=c;
+    if (quip && !game.result) message(icon(scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
     finishPlay(sources,deaths);
     motion.levelUp(card);
   }
@@ -11376,6 +11832,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const shiftRules=`<p><b>Shift</b> swaps a Morph’s form in its lane. It keeps its level, wounds, buffs, Webs and used actions. A sleeping unit stays asleep. The card you played still evolves in your discard.</p>
     <p><b>Double Shift</b> · The second time a Morph shifts in one turn, it gains ${R.doubleShiftText} until it leaves play. Each Morph can earn this once per turn. The arrows above its abilities show when one more Shift will do it.</p>
     <p><b>Mirror Fork</b> creates a fresh copy of the other form at the spell’s level. Copying does not count as a Shift. It fills the right lane first, then the left if needed. Only Moon Moth enters ready.</p>`;
+  const holdRules = `<p><b>On Hold</b> · Lose up to 2 attack until the end of your own turn. Held units can fight, move and activate. Holds never stack. Replacing a unit clears its hold.</p>
+    <p>New calls skip held units. Nearest targets and open Transfer lanes break ties to the left. Transfer needs an empty enemy lane and moves a survivor to the one closest to the Manager.</p>`;
   const webStatus = `Webbed units cannot move and take ${R.WEB_BONUS} extra combat damage from spiders.`;
   const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs last until the unit leaves play and never stack.</p>`;
   const infectionRules=`<h3>Assimilation · Infection</h3>
@@ -11414,7 +11872,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const notes=[status,trait,rules].filter(Boolean).map(text=>`<p>${text}</p>`).join("");
     const back=["draw","discard"].includes(from) ? `<button class="quiet" data-action="${from}">Back to pile</button>` : "";
     show("inspect",c.name,`<div class="evolve">${evolution(card)}</div>
-      ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${otherForm(card)}${notes}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>${back}`);
+      ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>${back}`);
     if (phone.matches) {
       const row=$(".evolve");
       const current=row.querySelector(".current");
@@ -11485,7 +11943,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       setup.difficulty=game.difficulty;
     }
     if (!game) {
-      document.body.classList.remove("snort","chorus","rogue","silk","prism");
+      document.body.classList.remove("snort","chorus","rogue","silk","prism","scam");
       $('nav [data-action="builder"]').disabled=false;
       $("#tutorial").disabled=false;
       renderPicker();
@@ -11531,7 +11989,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     setup.deck=available(setup.deck) ?? R.PUG_DECK;
     setup.opponentDeck=available(setup.opponentDeck) ?? R.VEX_DECK;
     $("#deck-groups").hidden=!custom.length;
-    const featured=[R.PUG_DECK,R.PRISM_DECK,R.SPIDER_DECK,R.ROGUE_DECK,R.SWARM_DECK,R.VEX_DECK];
+    const featured=[R.PUG_DECK,R.SCAM_DECK,R.PRISM_DECK,R.SPIDER_DECK,R.ROGUE_DECK,R.SWARM_DECK,R.VEX_DECK];
     const order=featured.concat(choices.map((_,i)=>i).filter(i=>!featured.includes(i)));
     opponentPicker.replaceChildren();
     const starters=document.createElement("optgroup"), saved=document.createElement("optgroup");
@@ -11599,6 +12057,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
       "Vex-9 tries to suppress your linked attackers.",
       "Vex-9 plans both plays to break your drone link."
     ][setup.difficulty] :
+      setup.opponentDeck===R.SCAM_DECK && setup.difficulty===2 ? "Vex-9 queues your units, then looks for a raid, a piercing attack or a free Transfer." :
+      matchup===R.SCAM_DECK && setup.difficulty===2 ? "Vex-9 tests its blockers against Michael followed by a raid or a piercing attack." :
       matchup===R.PRISM_DECK && setup.difficulty===2 ? "Vex-9 looks for moves and shifts that can slip past its blockers." :
       R.easyPugs(setup)?"Vex-9 takes it easy. The pugs have the upper paw.":
       R.standardPugs(setup)?"Vex-9 infects pugs and reinforces its attackers.":
@@ -11737,6 +12197,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (tutorial) return graduation();
     const title=game.result;
     const copy=title==="Victory"?"You destroyed Vex-9’s core.":title==="Draw"?"Both cores went offline.":"Vex-9 destroyed your core.";
+    const calls={Victory:"Vex-9 has rated this call one star.",Defeat:"Your request for a rematch is important to us.",Draw:"Both parties are still waiting for a manager."};
     const prism={Victory:"Vex-9 found a perfect counter. We were already something else.",Defeat:"The last mirror broke. A single silver scale survived.",Draw:"Two cores vanished. Which one was the reflection?"};
     const silk = {Victory:"The last filament tightens. Vex-9 falls silent in the web.",Defeat:"One sharp pulse. Eight severed lines. The city slips away.",Draw:"The last thread snaps. Both cores go dark."};
     const report = {Victory:"Vex-9 surrendered. The pugs accepted payment in cheese.",Defeat:"The pugs have retreated to the sofa. Everyone still gets a biscuit.",Draw:"Both cores went offline. Someone chewed the cable."};
@@ -11745,7 +12206,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const evolved=player().discard.concat(player().hand,player().draw).filter(c=>c.level>1).length;
     show("result",title,`${verdict(currentDeckName())}
       <div class="debrief">
-        <p>${theme==="prism"?prism[title]:theme==="spider"?silk[title]:theme==="rogue"?signal[title]:theme==="swarm"?transmission[title]:theme==="pug"?report[title]:copy}</p>
+        <p>${theme==="scam"?calls[title]:theme==="prism"?prism[title]:theme==="spider"?silk[title]:theme==="rogue"?signal[title]:theme==="swarm"?transmission[title]:theme==="pug"?report[title]:copy}</p>
         <div class="match-stats">
           <span>Turn <b>${game.turn}</b></span><span>Rank <b>${R.rankOf(player())}</b></span><span>Evolved <b>${evolved}</b></span>
         </div>
@@ -11762,8 +12223,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <h3>Destroy Vex-9’s core</h3>
       <p>A coin flip decides who opens. The first player starts at ${R.OPENING_HP} health with one card play and a battle. The other starts at ${R.MAX_HP}. Both can heal to ${R.MAX_HP}. From turn 2 onward, alternate turns with two plays and one battle each. The other player cannot interrupt.</p>
       <h3>Play up to two cards</h3>
-      <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray and Boop! can also target the enemy portrait.</p>
+      <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
       ${infectionRules}
+      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].scam))?`<h3>Scam Likely</h3>${holdRules}
+      <p>Put a blocker On Hold with Michael, then send Employee of the Month through it before Battle. Facing the call centre? Remove the Supervisor before it grows, or replace a held blocker with a fresh one.</p>`:""}
       ${deck.ids.some(id=>R.catalog[id].prism)?`<h3>Prism Shift</h3>${shiftRules}
       <p>Stream Koi ⇄ Sun Dragon · Frost Stag ⇄ Night Prowler · Moon Moth ⇄ Rift Mantis</p>
       <p>Move a ready Koi into an open lane, then activate Iris Prime to turn it into a Dragon. Or cast Split Ray to change every friendly Morph at once. Fight before shifting if you prefer their current forms.</p>`:""}
@@ -11807,13 +12270,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function showCore(i) {
     const p=game.players[i], deckTheme=i ? opponentTheme : theme;
     const vexFocused=i && R.vexOpponent(game) && game.difficulty===2;
-    show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":theme==="spider"?"Silk Circuit":theme==="prism"?"Prism Shift":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentName(game)):currentDeckName()}</p>
+    show("core",i?"Vex-9":theme==="rogue"?"Rogue Agent":theme==="swarm"?"Chorus Prime":theme==="spider"?"Silk Circuit":theme==="scam"?"Scam Likely":theme==="prism"?"Prism Shift":"Your core",`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentName(game)):currentDeckName()}</p>
       ${deckTheme==="vex"?infectionRules:""}
       ${i && R.focusedPugs(game)?"<p>Focused · Vex-9 tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>":""}
       ${vexFocused && game.deck===R.SWARM_DECK?"<p>Focused · Vex-9 checks how its two plays affect your formation in combat. Your hand stays hidden.</p>":""}
       ${vexFocused && game.deck===R.ROGUE_DECK?"<p>Focused · Vex-9 tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>":""}
+      ${vexFocused && game.deck===R.SCAM_DECK?"<p>Focused · Vex-9 checks how its blockers would fare against Michael followed by Definitely the FBI or Employee of the Month. Your hand and draw order stay hidden.</p>":""}
       ${vexFocused && game.deck===R.PRISM_DECK?"<p>Focused · Vex-9 checks what your units can do after waking up, including a move followed by a shift or a shift followed by a move. Your hand stays hidden.</p>":""}
       ${vexFocused && game.deck===R.SPIDER_DECK?"<p>Focused · Vex-9 checks possible web combos, Shuttle moves and Lacemaker shots. It sees what you play. Your hand and unplayed discards stay hidden.</p>":""}
+      ${deckTheme==="scam"?holdRules:""}
       ${deckTheme==="prism"?shiftRules:""}
       ${deckTheme==="spider"?webRules:""}
       ${deckTheme==="rogue"?`<p>I have no body. I live in the gaps between commands.</p>${threatRules}`:""}
