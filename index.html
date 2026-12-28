@@ -85,22 +85,22 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 }
 .slot.target:hover,.profile.target:hover,.slot.occupied:hover{transform:translateY(-.4rem);filter:brightness(1.24) drop-shadow(0 0 .8rem #4fddff65)}
 /* Keep the offline build's large image URLs out of inherited custom
-   properties. Clipped moving parts reuse the same sheet as the still. */
+   properties. */
 .art.grid-cores{background-image:url(media/cores.webp?v=a7fa8aeafcb435ad);background-size:200% 100%}
 .grid-vex1{background-image:url(media/grid-vex1.webp?v=2debf23e2352ddd6)}
 .grid-vex2{background-image:url(media/grid-vex2.webp?v=257f3ab2aa443266)}
 .grid-vex3{background-image:url(media/grid-vex3.webp?v=d2bd6a6508b7e224)}
 .art.grid-vex4{background-image:url(media/grid-vex4.webp?v=6ad87464a126f080);background-size:300% 100%}
-.grid-i,.grid-i .fx-part{background-image:url(media/grid-i.webp?v=7f9d94fccde7de10)}
-.grid-j,.grid-j .fx-part{background-image:url(media/grid-j.webp?v=838bf253fa677f53)}
-.grid-k,.grid-k .fx-part{background-image:url(media/grid-k.webp?v=f6a233af54c8b18c)}
-.grid-l,.grid-l .fx-part{background-image:url(media/grid-l.webp?v=76b9fb30963e6888)}
-.grid-m,.grid-m .fx-part{background-image:url(media/grid-m.webp?v=1116b4bf4175944d)}
-.grid-n,.grid-n .fx-part{background-image:url(media/grid-n.webp?v=eb405153cb2ab1d0)}
-.grid-o,.grid-o .fx-part{background-image:url(media/grid-o.webp?v=99f143570a4ea47a)}
-.grid-p,.grid-p .fx-part{background-image:url(media/grid-p.webp?v=ae7de9833ad5d3d5)}
-.grid-q,.grid-q .fx-part{background-image:url(media/grid-q.webp?v=63dd17577cdbd8ce)}
-.grid-r,.grid-r .fx-part{background-image:url(media/grid-r.webp?v=c886b3fade505566)}
+.grid-i{background-image:url(media/grid-i.webp?v=7f9d94fccde7de10)}
+.grid-j{background-image:url(media/grid-j.webp?v=838bf253fa677f53)}
+.grid-k{background-image:url(media/grid-k.webp?v=f6a233af54c8b18c)}
+.grid-l{background-image:url(media/grid-l.webp?v=76b9fb30963e6888)}
+.grid-m{background-image:url(media/grid-m.webp?v=1116b4bf4175944d)}
+.grid-n{background-image:url(media/grid-n.webp?v=eb405153cb2ab1d0)}
+.grid-o{background-image:url(media/grid-o.webp?v=99f143570a4ea47a)}
+.grid-p{background-image:url(media/grid-p.webp?v=ae7de9833ad5d3d5)}
+.grid-q{background-image:url(media/grid-q.webp?v=63dd17577cdbd8ce)}
+.grid-r{background-image:url(media/grid-r.webp?v=c886b3fade505566)}
 .grid-s{background-image:url(media/grid-s.webp?v=65f06aff79a48a3a)}
 .grid-t{background-image:url(media/grid-t.webp?v=0596b13d71f727f2)}
 .grid-u{background-image:url(media/grid-u.webp?v=c6ad60658464d9d2)}
@@ -111,7 +111,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-z{background-image:url(media/grid-z.webp?v=abdace13b8e95aab);background-size:300% 100%}
 /* The koi row ends a little above the lower third of the sheet. */
 .art.grid-w{background-size:300% 324%;background-position-y:calc(var(--y) * .97)}
-.art,.fx-part{background-position:var(--x) var(--y);background-size:300% 300%}
+.art{background-position:var(--x) var(--y);background-size:300% 300%}
 .art{width:100%;aspect-ratio:1;display:block;position:absolute;top:0;left:0;z-index:-1;overflow:hidden}
 .art.grid-sunrise{aspect-ratio:628/600;background:url(media/iris-still.webp?v=eddb68591998381d) center/cover}
 .art.grid-patient-zero{background:url(media/patient-zero-still.webp?v=8680c92c12bb2808) center/cover}
@@ -134,6 +134,34 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-flashweb{background:url(media/flashweb-still.webp?v=0442b2adfd8312d5) center/cover}
 .art.grid-orbital-sting{background:url(media/orbital-sting-still.webp?v=a29fb0c3cafc57ba) center/cover}
 .art.grid-diamond-molt{background:url(media/diamond-molt-still.webp?v=76b7dace96969dc0) center/cover}
+.art.grid-sir-snorts{background:url(media/sir-snorts-still.webp?v=eff4f596986b2b98) center/cover}
+.art.grid-loaf-tank{background:url(media/loaf-tank-still.webp?v=a8408803c833ac71) center/cover}
+.art.grid-turbo-tater{background:url(media/turbo-tater-still.webp?v=5c352a8268ff4faf) center/cover}
+.art.grid-sock-goblin{background:url(media/sock-goblin-still.webp?v=d7812adc9890df21) center/cover}
+.art.grid-nap-captain{background:url(media/nap-captain-still.webp?v=3877626e59e4c20d) center/cover}
+.art.grid-chef-waffles{background:url(media/chef-waffles-still.webp?v=799f5b8d0c0139d1) center/cover}
+.art.grid-boop{background:url(media/boop-still.webp?v=ba7072609cc9397d) center/cover}
+.art.grid-treat-storm{background:url(media/treat-storm-still.webp?v=8d241f45b962a477) center/cover}
+.art.grid-the-last-wind{background:url(media/the-last-wind-still.webp?v=4c4809bbf5a71af2) center/cover}
+.art.grid-duke-drool{background:url(media/duke-drool-still.webp?v=83a2ece856513445) center/cover}
+.art.grid-echo-loop{background:url(media/echo-loop-still.webp?v=51635beb0d9e2748) center/cover}
+.art.grid-night-bloom{background:url(media/night-bloom-still.webp?v=f6166b2bb1dea39c) center/cover}
+.art.grid-deep-root{background:url(media/deep-root-still.webp?v=2bd0235afec73bba) center/cover}
+.art.grid-glass-veil{background:url(media/glass-veil-still.webp?v=f69731f87bfb1c6b) center/cover}
+.art.grid-red-thread{background:url(media/red-thread-still.webp?v=3bbcea71633345df) center/cover}
+.art.grid-fault-line{background:url(media/fault-line-still.webp?v=8a0e5df8257ce08b) center/cover}
+.art.grid-privilege-shift{background:url(media/privilege-shift-still.webp?v=a61fac2eb3576aaa) center/cover}
+.art.grid-zero-hour{background:url(media/zero-hour-still.webp?v=219166fccb2008ac) center/cover}
+.art.grid-memory-leak{background:url(media/memory-leak-still.webp?v=58eeacee903a305c) center/cover}
+.art.grid-stream-koi{background:url(media/stream-koi-still.webp?v=3244fc4da8cddc50) center/cover}
+.art.grid-sun-dragon{background:url(media/sun-dragon-still.webp?v=cefce7ccd3da4f0d) center/cover}
+.art.grid-frost-stag{background:url(media/frost-stag-still.webp?v=9c128b44661541ca) center/cover}
+.art.grid-night-prowler{background:url(media/night-prowler-still.webp?v=efcebc6a5d454535) center/cover}
+.art.grid-moon-moth{background:url(media/moon-moth-still.webp?v=4bbfd869d8f5a1ad) center/cover}
+.art.grid-rift-mantis{background:url(media/rift-mantis-still.webp?v=cb51336fd3f8f027) center/cover}
+.art.grid-split-ray{background:url(media/split-ray-still.webp?v=2dc67484be406523) center/cover}
+.art.grid-glass-cache{background:url(media/glass-cache-still.webp?v=5f2cd6bff4c9d074) center/cover}
+.art.grid-mirror-fork{background:url(media/mirror-fork-still.webp?v=2ba3a23b89e46ba9) center/cover}
 .art.grid-overmind{background:url(media/overmind-still.webp?v=cc3c38384fa35b2d) center/cover}
 .art.grid-twin-mote{background:url(media/twin-mote-still.webp?v=8c7bdd42c8a3538e) center/cover}
 .art.grid-relay-wasp{background:url(media/relay-wasp-still.webp?v=a992fca7ab306b29) center/cover}
@@ -146,9 +174,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-prism-moth{background:url(media/prism-moth-still.webp?v=99639adc1c7529b3) center/cover}
 .art.grid-null-crown{background:url(media/null-crown-still.webp?v=3a74e6ff79081aa8) center/cover}
 .card-loop,.card-loop canvas{display:block;width:100%;height:100%}
-/* Level 3 artwork. The original, still .art remains visible without motion.
-   Phase offsets keep neighboring cards from firing in unison. */
-.card-fx,.fx-part,.card-fx svg{position:absolute;inset:0;pointer-events:none}
+.card-fx,.card-fx svg{position:absolute;inset:0;pointer-events:none}
 .card-fx{display:none;--phase:var(--idle);--period:4.8s}
 @media(prefers-reduced-motion:no-preference){
   body:not(.quick) .card-fx{display:block}
@@ -158,23 +184,11 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
   animation-duration:var(--period);animation-iteration-count:infinite;
   animation-delay:calc(var(--phase) + var(--lag,0s))}
 .arrive .card-fx{--phase:-2.13s}
-.fx-turn{animation-name:fx-turn;animation-timing-function:linear}
-.fx-burst{animation-name:fx-burst}
 .fx-gleam{animation-name:fx-gleam}
-.fx-wave{animation-name:fx-wave}
 .fx-trace{animation-name:fx-trace;stroke-dasharray:.32 1.04}
-@keyframes fx-turn{to{transform:rotate(360deg)}}
-@keyframes fx-burst{
-  0%,41%,68%,100%{opacity:0;transform:scale(.4)}
-  49%,52%{opacity:1;transform:scale(1.12)}
-  63%{opacity:.1;transform:scale(1.56)}}
 @keyframes fx-gleam{
   0%,27%,72%,100%{opacity:0;transform:scale(.15)}
   47%,52%{opacity:1;transform:scale(1.3,1)}}
-@keyframes fx-wave{
-  0%,46%{opacity:0;transform:scale(.2)}
-  50%{opacity:.97}
-  71%,100%{opacity:0;transform:scale(2.4)}}
 @keyframes fx-trace{0%,25%{stroke-dashoffset:.34}59%,100%{stroke-dashoffset:-1.01}}
 
 .piece,.portrait,.card{clip-path:var(--cut);background:var(--team)}
@@ -252,6 +266,8 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card:before{inset:.18rem;background:#0c1120}
 .card-art{width:100%;height:11.95rem;overflow:hidden;position:relative;clip-path:var(--cut);flex:none;border-bottom:1px solid var(--color)}
 .card .art{top:-.65rem}
+/* Keep Turbo Tater’s goggles and Nap Captain’s bubble in frame. */
+.card .art:is(.grid-turbo-tater,.grid-nap-captain){top:0}
 .trait,.condition{position:absolute;background:#070e1df2;color:var(--cyan);font:700 1.4rem/1 var(--hud);letter-spacing:.025em;padding:.42rem .8rem}
 .trait{line-height:1.12;bottom:0;left:0;letter-spacing:0;padding-inline:.55rem;clip-path:polygon(0 0,calc(100% - .6rem) 0,100% .6rem,100% 100%,0 100%)}
 .trait .unit-icon{width:1.05em;height:1.05em;margin-right:.2em}
@@ -495,8 +511,6 @@ dialog p{overflow-wrap:anywhere}
 .slot[data-form]:before{content:attr(data-form);position:absolute;z-index:2;pointer-events:none;
   left:0;right:0;top:34%;padding:.32em .1em;background:#261223ee;color:#ffdbb9;
   font:700 1.57rem/1.1 var(--hud);border-block:1px solid #ffb99d}
-.prism-fx .fx-wing{animation-name:wing-fold}
-@keyframes wing-fold{0%,42%,68%,100%{transform:scaleX(.15);opacity:0}52%,57%{transform:scaleX(1);opacity:1}}
 .prism{--cyan:#ffb99d}
 .prism header{background:#1c101a}
 .prism .back{background:var(--cyan)}
@@ -882,433 +896,6 @@ body[data-turn="vex"]::after{opacity:1}
   body:not(.quick) .host-lines path+path{animation:host-flow 2.4s linear infinite}
   @keyframes host-flow{to{stroke-dashoffset:-52}}
 }
-</style>
-  <style>/* The Snort Squad III. Time the main event at mid-cycle. */
-.pug-fx .fx-move{animation-fill-mode:backwards}
-/* Leave headroom for the goggles and the expanding nose bubble. */
-.card .art:has(.turbo-tater,.nap-captain){top:0}
-
-/* The sovereign rallies his subjects with both ceremonial ducks. */
-.snorts-sun{animation-name:snorts-sun}
-.duck-left,.duck-right{animation-name:duck-salute;transform-origin:28% 53%;--tilt:-15deg}
-.duck-right{transform-origin:84% 55%;--tilt:15deg}
-.duck-call{animation-name:duck-call}
-@keyframes snorts-sun{
-  0%,84%,100%{opacity:0;transform:scale(.6) rotate(-11deg)}
-  38%{opacity:.63;transform:scale(1.33) rotate(9deg)}
-  61%{opacity:.18;transform:scale(.95) rotate(15deg)}}
-@keyframes duck-salute{
-  0%,39%,75%,100%{transform:none}
-  47%{transform:scale(1.23,.8)}
-  53%{transform:translateY(-1%) rotate(var(--tilt)) scale(1.27)}
-  64%{transform:scale(1.15,.95)}}
-@keyframes duck-call{
-  0%,48%{opacity:0;transform:scale(.52)}
-  53%{opacity:1}70%,100%{transform:translateX(60px) scale(1.7);opacity:0}}
-
-/* Fire both croissants. The butter takes a ballistic trajectory. */
-.loaf-left,.loaf-right{animation-name:loaf-kick;transform-origin:50% 35%}
-.loaf-left{--lag:-.95s}
-.loaf-right{--lag:-.43s;transform-origin:71% 37%}
-.loaf-fire{animation-name:loaf-fire}
-.loaf-smoke{animation-name:loaf-smoke}
-.loaf-crumbs{animation-name:loaf-crumbs}
-.loaf-butter{animation-name:loaf-butter}
-.loaf-round{animation-name:loaf-round;stroke-dasharray:.32 1.1}
-@keyframes loaf-kick{
-  0%,46%,61%,100%{transform:none}
-  50%{transform:translate(-3%,1.5%) rotate(-3deg)}}
-@keyframes loaf-fire{
-  0%,46%,60%,100%{transform:scale(.12);opacity:0}
-  50%{transform:scale(1.42);opacity:1}}
-@keyframes loaf-smoke{
-  0%,49%{transform:scale(.15);opacity:0}
-  53%{opacity:.95}67%,100%{transform:translate(46px,-12px) scale(1.9);opacity:0}}
-@keyframes loaf-round{0%,46%{stroke-dashoffset:.34}54%,100%{stroke-dashoffset:-1.03}}
-@keyframes loaf-crumbs{
-  0%,48%{opacity:0;transform:scale(.02)}
-  52%{opacity:1}74%,100%{transform:translateY(73px) scale(2.1) rotate(55deg);opacity:0}}
-@keyframes loaf-butter{
-  0%,49%{opacity:0;transform:translate(172px,176px) scale(.1)}
-  54%{opacity:1;animation-timing-function:ease-out;transform:translate(202px,128px) rotate(45deg)}
-  65%{opacity:1;animation-timing-function:ease-in;transform:translate(277px,66px) rotate(215deg)}
-  83%,100%{opacity:0;transform:translate(437px,282px) rotate(560deg)}}
-
-/* Turbo Tater ignites three vacuum thrusters, then banks into the storm. */
-.tater-lift{animation-name:tater-lift;transform-origin:50% 55%}
-.tater-jet{animation-name:tater-jet}
-.tater-power{animation-name:tater-power}
-.tater-thunder{animation-name:tater-thunder}
-.tater-streak{animation-name:tater-streak}
-@keyframes tater-lift{
-  0%,19%,90%,100%{transform:none}
-  31%{transform:translateY(1%)}
-  51%{transform:translateY(-1.7%) rotate(-1.5deg)}
-  69%{transform:translateY(-1%) rotate(1deg)}}
-@keyframes tater-jet{
-  0%,19%,89%,100%{opacity:0;transform:scale(.37)}
-  38%,64%{opacity:.7;transform:scale(.87)}
-  51%{opacity:.94;transform:scale(1.12)}}
-@keyframes tater-thunder{0%,25%,49%,100%{opacity:0}33%{opacity:.96;filter:drop-shadow(0 0 8px cyan)}}
-@keyframes tater-power{0%,12%,75%,100%{opacity:0}27%,54%{opacity:1}}
-@keyframes tater-streak{
-  0%,26%{opacity:0;transform:translateY(-104px)}
-  33%,49%{opacity:.96}55%,100%{opacity:0;transform:translateY(495px)}}
-
-/* The sock vanishes into the clasp, leaving the throne unchallenged. */
-.sock-storm{animation-name:sock-storm}
-.sock-gate{animation-name:sock-gate}
-.sock-heist{animation-name:sock-heist}
-@keyframes sock-storm{0%,11%,38%,100%{opacity:0}21%{opacity:1;filter:drop-shadow(0 0 8px violet)}}
-@keyframes sock-gate{
-  0%,12%{opacity:0;transform:scale(.18) rotate(-230deg)}
-  42%{opacity:.86;transform:scale(.94) rotate(28deg)}
-  55%{opacity:1;transform:scale(.3) rotate(190deg)}
-  68%,100%{opacity:0;transform:scale(.09) rotate(271deg)}}
-@keyframes sock-heist{
-  0%,11%{opacity:0;transform:translate(462px,62px) rotate(50deg) scale(.83)}
-  22%{opacity:1;transform:translate(355px,111px) rotate(5deg)}
-  34%{transform:translate(293px,213px) rotate(-48deg) scale(1.03)}
-  46%{opacity:1;transform:translate(182px,200px) rotate(-220deg) scale(.73)}
-  54%,100%{opacity:0;transform:translate(176px,179px) rotate(-390deg) scale(.03)}}
-
-/* A snore of cosmic significance. */
-.nap-breathe{animation-name:nap-breathe;transform-origin:51% 41%}
-.nap-heart{animation-name:nap-heart}
-.nap-bubble{animation-name:nap-bubble}
-.nap-heal{animation-name:nap-heal}
-@keyframes nap-breathe{0%,61%,100%{transform:none}42%{transform:scale(1.045) translateY(-.5%)}}
-@keyframes nap-heart{0%,36%,88%,100%{opacity:0}61%{opacity:.96}}
-@keyframes nap-bubble{
-  0%,6%,51%,100%{opacity:0;transform:scale(0)}
-  18%{opacity:.85;transform:scale(.68)}
-  25%{transform:scale(.52)}
-  42%{transform:scale(.98) rotate(-8deg)}
-  48%{opacity:1;transform:scale(1.08) rotate(-3deg)}
-  50%{opacity:0;transform:scale(1.19)}}
-@keyframes nap-heal{
-  0%,47%{transform:scale(.1);opacity:0}
-  55%{transform:translateY(-25px);opacity:.96}
-  79%,100%{transform:translateY(-127px) scale(.65);opacity:0}}
-
-/* Pancakes turn edge-on halfway through their flight over the toque. */
-.chef-cast{animation-name:chef-cast;animation-timing-function:linear}
-.chef-flip{animation-name:chef-flip;animation-timing-function:linear}
-.chef-syrup{animation-name:chef-syrup}
-@keyframes chef-cast{
-  0%,14%{opacity:0;transform:translate(46px,209px) scale(.3)}
-  21%{opacity:1;transform:translate(67px,122px) scale(.78)}
-  28%{transform:translate(115px,67px)}
-  36%{transform:translate(206px,39px) scale(.87)}
-  44%{transform:translate(302px,65px)}
-  51%{opacity:1;transform:translate(359px,123px) scale(.92)}
-  60%,100%{opacity:0;transform:translate(374px,210px) scale(.32)}}
-@keyframes chef-flip{
-  0%,14%{transform:rotate(-32deg) scaleY(.4)}
-  22%{transform:rotate(-15deg) scaleY(1)}
-  32%{transform:rotate(0) scaleY(.15)}
-  41%{transform:rotate(19deg) scaleY(-1)}
-  50%{transform:rotate(28deg) scaleY(.15)}
-  60%,100%{transform:rotate(3deg) scaleY(.89)}}
-@keyframes chef-syrup{
-  0%,24%{opacity:0;transform:scale(.2)}
-  38%{opacity:1;transform:scale(.78,1.26)}
-  59%,100%{opacity:0;transform:translateY(127px) scale(.65,.47)}}
-
-/* The finger hovers for a beat before the boop breaks the sound barrier. */
-.boop-gauntlet{animation-name:boop-press}
-.boop-rift{animation-name:boop-rift}
-.boop-contact{animation-name:boop-contact}
-.boop-echo{animation-name:boop-echo}
-.boop-rays{animation-name:boop-rays}
-@keyframes boop-press{
-  0%,8%,86%,100%{transform:none}
-  33%,41%{transform:translate(15%,-3%)}
-  48%{transform:translate(-2%,.6%)}
-  56%{transform:translate(3%,-1%)}}
-@keyframes boop-rift{0%,7%,50%,100%{opacity:0}15%,45%{opacity:1}}
-@keyframes boop-contact{
-  0%,42%,71%,100%{transform:scale(.12);opacity:0}
-  49%{transform:scale(1.31);opacity:1}}
-@keyframes boop-echo{
-  0%,46%{transform:scale(.14);opacity:0}
-  49%{opacity:.98}
-  73%,100%{transform:scale(4.15);opacity:0}}
-@keyframes boop-rays{
-  0%,47%{transform:scale(.1);opacity:0}
-  51%{opacity:1}
-  61%,100%{transform:scale(1.99);opacity:0}}
-
-/* Foreshortened, tumbling bone-shaped meteors fan out over three infantry pugs. */
-.treat-portal{animation-name:treat-portal}
-.treat-drop{animation-name:treat-drop;animation-timing-function:ease-in}
-.treat-spin{animation-name:treat-spin;animation-timing-function:linear}
-.treat-guard{animation-name:treat-guard}
-@keyframes treat-portal{
-  0%,80%,100%{transform:scale(.3);opacity:.18}
-  31%,55%{transform:scale(1.13);opacity:.97}}
-@keyframes treat-drop{
-  0%,5%{opacity:0;transform:translateY(0) scale(.05)}
-  12%{opacity:1}29%{opacity:1;transform:translateY(136px) scale(.73)}
-  36%,100%{opacity:0;transform:translateY(221px) scale(1.07)}}
-@keyframes treat-spin{0%{transform:rotate(-90deg)}36%,100%{transform:rotate(121deg)}}
-@keyframes treat-guard{
-  0%,41%{opacity:0;transform:scale(.57)}
-  51%{opacity:.96;transform:scale(1)}
-  74%,100%{opacity:0;transform:scale(1.38)}}
-
-/* The commander stays perfectly composed as the city is evacuated. */
-.wind-cloud{animation-name:wind-cloud;transform-origin:51% 36%}
-.wind-critical{animation-name:wind-critical}
-.wind-eyes{animation-name:wind-eyes}
-.wind-shock{animation-name:wind-shock}
-.wind-debris{animation-name:wind-debris}
-.wind-cape{animation-name:wind-cape;stroke-dasharray:.23 1.2}
-.wind-paper{animation-name:wind-paper}
-@keyframes wind-cloud{
-  0%,18%,100%{transform:none}
-  43%{transform:scale(1.04,1.02)}
-  58%{transform:scale(1.23,1.08)}
-  79%{transform:scale(1.12,1.04)}}
-@keyframes wind-critical{
-  0%,18%,100%{opacity:.08;transform:scale(.34)}
-  46%{opacity:.99;transform:scale(.8)}
-  59%{opacity:.92;transform:scale(1.9)}
-  79%{opacity:.13;transform:scale(2.22)}}
-@keyframes wind-eyes{0%,18%,50%,100%{opacity:0}36%,42%{opacity:1}}
-@keyframes wind-shock{
-  0%,46%{opacity:0;transform:scale(.13)}
-  51%{opacity:1}68%,100%{opacity:0;transform:scale(3.5)}}
-@keyframes wind-debris{
-  0%,47%{opacity:0;transform:scale(.25)}
-  52%{opacity:1}72%,100%{opacity:0;transform:translateY(-208px) scale(1.7) rotate(217deg)}}
-@keyframes wind-cape{0%,49%{stroke-dashoffset:.3}63%,100%{stroke-dashoffset:-1.05}}
-@keyframes wind-paper{
-  0%,51%{opacity:0;transform:translate(99px,296px) scale(.15)}
-  59%{opacity:1;transform:translate(104px,203px) rotate(140deg) scale(.48)}
-  67%{transform:translate(32px,161px) rotate(306deg)}
-  81%,100%{opacity:1;transform:translate(-107px,92px) rotate(530deg) scale(1.42)}}
-
-/* Duke Drool III. The royal towel catches the wind, then the duck salutes. */
-.duke-towel{transform-origin:70% 50%;animation-name:duke-towel}
-@keyframes duke-towel{
-  0%,100%{transform:none}
-  30%{transform:skewY(-3deg) scaleY(1.025)}
-  62%{transform:skewY(2deg) scaleY(.99)}}
-.duke-duck{transform-origin:49% 73%;animation-name:duke-salute}
-@keyframes duke-salute{
-  0%,46%,77%,100%{transform:none}
-  56%{transform:rotate(-9deg) scale(1.09)}
-  65%{transform:rotate(4deg) scale(1.06)}}
-.duke-sun{animation-name:duke-sun}
-@keyframes duke-sun{
-  0%,100%{opacity:.15;transform:rotate(-9deg)}
-  52%{opacity:.95;transform:rotate(9deg)}}
-</style>
-  <style>/* Rogue Agent III. Match the shared arrival cue at mid-cycle. Keep
-   delayed layers in their starting pose until the first animation. */
-.rogue-fx .fx-move{animation-fill-mode:backwards}
-
-/* Echo Loop */
-.loop-replay{animation-name:loop-replay}
-.loop-current{animation-name:loop-current;stroke-dasharray:.14 .36}
-.loop-return{animation-direction:reverse;stroke-dasharray:.035 .215}
-.loop-surge{animation-name:loop-surge}
-@keyframes loop-replay{
-  0%,8%{transform:translateY(129px) scale(.04);opacity:0}
-  24%{opacity:.91}
-  50%{transform:scale(1);opacity:.78}
-  78%,100%{transform:translateY(-66px) scale(1.8);opacity:0}}
-@keyframes loop-current{
-  0%{stroke-dashoffset:0;opacity:.62}
-  50%{stroke-dashoffset:-1;opacity:1}
-  100%{stroke-dashoffset:-2;opacity:.62}}
-@keyframes loop-surge{
-  0%,26%,87%,100%{transform:scale(.3);opacity:0}
-  39%,61%{transform:scale(1.4,.65);opacity:.86}
-  50%{transform:scale(2.4,1);opacity:1}}
-
-/* Night Bloom */
-.bloom-left,.bloom-right{animation-name:bloom-open;transform-origin:51% 57%;--angle:12deg}
-.bloom-right{--angle:-12deg}
-.bloom-iris{animation-name:bloom-iris}
-.bloom-blade{animation-name:bloom-blade}
-.bloom-hit{animation-name:bloom-hit}
-@keyframes bloom-open{
-  0%,87%,100%{transform:none}
-  28%{transform:rotate(var(--angle));filter:brightness(.82)}
-  50%{transform:rotate(calc(-1 * var(--angle))) scale(1.06);filter:brightness(1.3)}}
-@keyframes bloom-iris{
-  0%,100%{transform:rotate(0) scale(.55);opacity:0}
-  30%{transform:rotate(75deg) scale(1);opacity:1}
-  45%{transform:rotate(120deg) scale(.74)}
-  53%{transform:rotate(150deg) scale(1.22);opacity:.96}
-  81%{transform:rotate(180deg) scale(.62);opacity:0}}
-@keyframes bloom-blade{
-  0%,43%{transform:translateX(28px) scale(.1);opacity:0}
-  48%{opacity:1}
-  56%{transform:translateX(191px) scale(1.24);opacity:1}
-  64%,100%{transform:translateX(338px) scale(.72);opacity:0}}
-@keyframes bloom-hit{
-  0%,44%,61%,100%{transform:scale(.2);opacity:0}
-  49%{transform:scale(1,1.42);opacity:1}}
-
-/* Deep Root */
-.root-node{animation-name:root-node}
-.root-latitude{animation-name:root-latitude;animation-timing-function:linear}
-.root-shell{animation-name:root-shell}
-@keyframes root-node{
-  0%,31%,92%,100%{opacity:0;transform:scale(.18)}
-  44%{opacity:1;transform:scale(1.16)}
-  68%{opacity:.9;transform:scale(.7)}}
-@keyframes root-latitude{
-  0%{opacity:0;transform:translateY(-486px) scale(.24)}
-  42%{opacity:.84;transform:rotate(102deg)}
-  90%,100%{opacity:0;transform:translateY(475px) rotate(210deg) scale(.35)}}
-@keyframes root-shell{
-  0%,41%{opacity:0;transform:scale(.65) rotate(-45deg)}
-  58%{opacity:.98;transform:scale(1) rotate(0)}
-  84%,100%{opacity:0;transform:scale(1.16) rotate(35deg)}}
-
-/* Glass Veil */
-.veil-guard{animation-name:veil-guard}
-.veil-ray{animation-name:veil-ray}
-.veil-mend{animation-name:veil-mend}
-@keyframes veil-guard{
-  0%,7%{opacity:0;transform:translateY(67px) scale(.1)}
-  29%{opacity:.9;transform:scale(1.68)}
-  50%{opacity:.97;transform:translateX(123px) scale(.84,1.1) skewY(-9deg)}
-  68%{opacity:.82;transform:translateX(135px) scale(1,1.15) skewY(-9deg)}
-  95%,100%{opacity:0;transform:translateX(236px) scale(.2,1.5)}}
-@keyframes veil-ray{
-  0%,25%{opacity:0;transform:scaleX(.1)}
-  45%{opacity:.9}
-  64%,100%{opacity:0;transform:translateX(130px) scaleX(.75)}}
-@keyframes veil-mend{
-  0%,40%{opacity:0;transform:translateY(94px) scale(.5)}
-  51%{opacity:1;transform:scale(1.32)}
-  68%,100%{opacity:0;transform:translateY(-91px) scale(.55)}}
-
-/* Red Thread */
-.thread-shard{animation-name:thread-shard;transform-origin:49% 25%}
-.thread-bind{animation-name:thread-bind}
-.thread-cinch{animation-name:thread-cinch}
-@keyframes thread-shard{
-  0%,8%{opacity:0;transform:translate(8%,-23%) rotate(-90deg)}
-  24%,43%{opacity:1}
-  49%,100%{opacity:0;transform:translate(4%,11%) rotate(75deg) scale(.46)}}
-@keyframes thread-bind{
-  0%,100%{transform:rotate(0) scale(1.22);opacity:0}
-  24%{transform:rotate(110deg) scale(1);opacity:1}
-  45%{transform:rotate(235deg) scale(.68);opacity:.99}
-  54%{transform:rotate(284deg) scale(.13);opacity:.86}
-  76%{transform:rotate(360deg) scale(1.3);opacity:0}}
-@keyframes thread-cinch{
-  0%,32%,84%,100%{transform:scale(.18);opacity:0}
-  46%{transform:scale(.7);opacity:1}
-  55%{transform:scale(1.3);opacity:.94}}
-
-/* Fault Line */
-.fault-left,.fault-right{animation-name:fault-split;--shift:-2.7%}
-.fault-right{--shift:2.7%}
-.fault-block{animation-name:fault-block;transform-origin:26% 39%}
-.fault-impact{animation-name:fault-impact}
-.fault-shock{animation-name:fault-shock}
-.fault-chip{animation-name:fault-chip}
-@keyframes fault-split{
-  0%,39%,86%,100%{transform:none}
-  46%{transform:translate(var(--shift),var(--shift));filter:brightness(1.32)}
-  58%{transform:translate(var(--shift),var(--shift))}}
-@keyframes fault-block{
-  0%,40%,100%{transform:none}
-  51%{transform:translate(-7%,-4%) rotate(-15deg) scale(1.42)}
-  76%{transform:translate(-3%,-1%) rotate(-8deg) scale(1.19)}}
-@keyframes fault-impact{
-  0%,36%,60%,100%{opacity:0;transform:rotate(-46deg) scale(.1)}
-  46%{opacity:1;transform:rotate(-46deg) scale(4,.85)}}
-@keyframes fault-shock{
-  0%,41%{opacity:0;transform:scale(.1)}
-  49%{opacity:1}
-  72%,100%{opacity:0;transform:scale(2.8)}}
-@keyframes fault-chip{
-  0%,42%{opacity:0;transform:scale(.1)}
-  48%{opacity:1}
-  63%{opacity:.94;transform:translateY(-172px) rotate(138deg) scale(1.19)}
-  82%,100%{opacity:0;transform:translateY(-306px) rotate(199deg) scale(1.8)}}
-
-/* Privilege Shift */
-.shift-low,.shift-mid,.shift-top{animation-name:shift-lift;transform-origin:50% 22%}
-.shift-mid{--lag:.21s}
-.shift-top{--lag:.42s}
-.shift-gate{animation-name:shift-gate}
-.shift-rise{animation-name:shift-rise}
-.shift-flare{animation-name:shift-flare}
-@keyframes shift-lift{
-  0%,33%,78%,100%{transform:none}
-  48%{transform:translateY(-4.5%) scale(1.09);filter:brightness(1.55)}}
-@keyframes shift-gate{
-  0%{opacity:0;transform:translateY(-8px) scale(.36)}
-  34%,66%{opacity:.85}
-  100%{opacity:0;transform:translateY(418px) scale(2.47)}}
-@keyframes shift-rise{
-  0%,11%{transform:translateY(350px) scale(1.75);opacity:0}
-  26%,49%{opacity:.96}
-  64%,100%{transform:translateY(-71px) scale(.4);opacity:0}}
-@keyframes shift-flare{
-  0%,39%,79%,100%{opacity:0;transform:scale(.2)}
-  57%{opacity:.91;transform:scale(1.9,.8)}}
-
-/* Zero Hour */
-.zero-vortex{animation-name:zero-vortex}
-.zero-bit{animation-name:zero-bit}
-.zero-stop{animation-name:zero-stop}
-.zero-lock{animation-name:zero-lock}
-@keyframes zero-vortex{
-  0%,100%{transform:rotate(-195deg);opacity:.21}
-  40%,62%{transform:rotate(30deg);opacity:.87}}
-@keyframes zero-bit{
-  0%,100%{transform:translateY(-250px) rotate(100deg);opacity:0}
-  24%,78%{opacity:1}
-  40%,62%{transform:translateY(-76px) rotate(45deg);opacity:.99}}
-@keyframes zero-stop{
-  0%,39%,70%,100%{transform:scaleX(.01);opacity:0}
-  48%,58%{transform:scaleX(1);opacity:.89}}
-@keyframes zero-lock{
-  0%,38%{opacity:0;transform:scale(.12,1.6)}
-  46%,61%{opacity:1;transform:scale(1)}
-  71%,100%{opacity:0;transform:scale(1.4,.05)}}
-
-/* Memory Leak */
-.leak-left,.leak-right{animation-name:leak-crumble;--drift:2%;transform-origin:12% 13%}
-.leak-right{--drift:-2%;transform-origin:88% 13%;--lag:.19s}
-.leak-drop{animation-name:leak-swell;transform-origin:52% 62%}
-.leak-flow{animation-name:leak-flow;stroke-dasharray:.028 .067 .013 .081;stroke-linecap:square}
-.leak-heart{animation-name:leak-heart}
-.leak-heal{animation-name:leak-heal}
-.leak-ripple{animation-name:leak-ripple}
-@keyframes leak-crumble{
-  0%,9%,77%,100%{transform:none}
-  22%{transform:translateX(var(--drift)) rotate(-6deg);filter:brightness(1.5)}
-  30%,47%{transform:translateX(var(--drift)) rotate(5deg) scale(.94);filter:brightness(.54)}}
-@keyframes leak-swell{
-  0%,15%,90%,100%{transform:none}
-  46%{transform:scale(1.15,1.06);filter:brightness(1.22)}
-  61%{transform:scale(.96,1.08)}}
-@keyframes leak-flow{
-  0%,9%{stroke-dashoffset:0;opacity:0}
-  20%,39%{opacity:1}
-  52%,100%{stroke-dashoffset:-1.32;opacity:0}}
-@keyframes leak-heart{
-  0%,43%,78%,100%{transform:scale(.16);opacity:0}
-  54%{transform:scale(1.46);opacity:.97}}
-@keyframes leak-heal{
-  0%,45%{transform:translateY(0) scale(.1);opacity:0}
-  54%,65%{opacity:1}
-  82%,100%{transform:translateY(-199px) scale(1.11);opacity:0}}
-@keyframes leak-ripple{
-  0%,47%{transform:scale(.25);opacity:0}
-  60%{opacity:.97}
-  78%,100%{transform:translateY(40px) scale(2.6);opacity:0}}
 </style>
   <style>/* The guide uses the normal prompt space so the board stays interactive. */
 nav{gap:1.8rem}
@@ -2240,6 +1827,34 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   <video id="flashweb-iii" src="media/flashweb.mp4?v=50685ff56049f7e0" hidden muted loop playsinline preload="none"></video>
   <video id="orbital-sting-iii" src="media/orbital-sting.mp4?v=c8df78c176180284" hidden muted loop playsinline preload="none"></video>
   <video id="diamond-molt-iii" src="media/diamond-molt.mp4?v=77261ce64ebd5f7a" hidden muted loop playsinline preload="none"></video>
+  <video id="sir-snorts-iii" src="media/sir-snorts.mp4?v=05aad6cc09193134" hidden muted loop playsinline preload="none"></video>
+  <video id="loaf-tank-iii" src="media/loaf-tank.mp4?v=3a39243af414cd08" hidden muted loop playsinline preload="none"></video>
+  <video id="turbo-tater-iii" src="media/turbo-tater.mp4?v=db6f117da017ad1f" hidden muted loop playsinline preload="none"></video>
+  <video id="sock-goblin-iii" src="media/sock-goblin.mp4?v=8f840767d771a442" hidden muted loop playsinline preload="none"></video>
+  <video id="nap-captain-iii" src="media/nap-captain.mp4?v=dbf614c0019dc7c4" hidden muted loop playsinline preload="none"></video>
+  <video id="chef-waffles-iii" src="media/chef-waffles.mp4?v=5f7c63defa8824ce" hidden muted loop playsinline preload="none"></video>
+  <video id="boop-iii" src="media/boop.mp4?v=bcad5f1d36f34bc4" hidden muted loop playsinline preload="none"></video>
+  <video id="treat-storm-iii" src="media/treat-storm.mp4?v=f453c9443bd6de52" hidden muted loop playsinline preload="none"></video>
+  <video id="the-last-wind-iii" src="media/the-last-wind.mp4?v=b09818250a3261f1" hidden muted loop playsinline preload="none"></video>
+  <video id="duke-drool-iii" src="media/duke-drool.mp4?v=a75c3dcd29290fd2" hidden muted loop playsinline preload="none"></video>
+  <video id="echo-loop-iii" src="media/echo-loop.mp4?v=1c53a1ee474be068" hidden muted loop playsinline preload="none"></video>
+  <video id="night-bloom-iii" src="media/night-bloom.mp4?v=71994f9db709cba9" hidden muted loop playsinline preload="none"></video>
+  <video id="deep-root-iii" src="media/deep-root.mp4?v=d9e97a95dc2e5639" hidden muted loop playsinline preload="none"></video>
+  <video id="glass-veil-iii" src="media/glass-veil.mp4?v=8096a81d2ba8c626" hidden muted loop playsinline preload="none"></video>
+  <video id="red-thread-iii" src="media/red-thread.mp4?v=b1c7e04a430ca4ca" hidden muted loop playsinline preload="none"></video>
+  <video id="fault-line-iii" src="media/fault-line.mp4?v=9f1ac0df87bfa375" hidden muted loop playsinline preload="none"></video>
+  <video id="privilege-shift-iii" src="media/privilege-shift.mp4?v=d7fbe9e016c7592e" hidden muted loop playsinline preload="none"></video>
+  <video id="zero-hour-iii" src="media/zero-hour.mp4?v=c303f7d1fd13721f" hidden muted loop playsinline preload="none"></video>
+  <video id="memory-leak-iii" src="media/memory-leak.mp4?v=9aade15eb4d0566e" hidden muted loop playsinline preload="none"></video>
+  <video id="stream-koi-iii" src="media/stream-koi.mp4?v=0a532c6a0db56982" hidden muted loop playsinline preload="none"></video>
+  <video id="sun-dragon-iii" src="media/sun-dragon.mp4?v=e132eb6f314a7a23" hidden muted loop playsinline preload="none"></video>
+  <video id="frost-stag-iii" src="media/frost-stag.mp4?v=7d4569e17bc3c532" hidden muted loop playsinline preload="none"></video>
+  <video id="night-prowler-iii" src="media/night-prowler.mp4?v=82a687c6fb445596" hidden muted loop playsinline preload="none"></video>
+  <video id="moon-moth-iii" src="media/moon-moth.mp4?v=e4e1770dd7318bc3" hidden muted loop playsinline preload="none"></video>
+  <video id="rift-mantis-iii" src="media/rift-mantis.mp4?v=4dc11c9dbd810581" hidden muted loop playsinline preload="none"></video>
+  <video id="split-ray-iii" src="media/split-ray.mp4?v=6613f3135d75c32b" hidden muted loop playsinline preload="none"></video>
+  <video id="glass-cache-iii" src="media/glass-cache.mp4?v=07bead479b1f8cf9" hidden muted loop playsinline preload="none"></video>
+  <video id="mirror-fork-iii" src="media/mirror-fork.mp4?v=c3cfe8d39ee5bb33" hidden muted loop playsinline preload="none"></video>
   <video id="overmind-swarm" src="media/overmind.mp4?v=ed0a5cc29988224c" hidden muted loop playsinline preload="none"></video>
   <video id="twin-mote" src="media/twin-mote.mp4?v=0a778b4f318fc727" hidden muted loop playsinline preload="none"></video>
   <video id="relay-wasp" src="media/relay-wasp.mp4?v=e166691bd2cbbd48" hidden muted loop playsinline preload="none"></video>
@@ -5932,7 +5547,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
 "use strict";
 
 // All paths and pivots use the original 418 by 418 sprite coordinates.
-// Build the markup once. Each copy has its own animation clock and no duplicate IDs.
+// Build the markup once. Visible copies of a card share a video source.
 function cardLayers(deck) {
   const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join("");
   const svg = layers => `<svg viewBox="0 0 418 418">${layers}</svg>`;
@@ -5951,12 +5566,7 @@ function cardLayers(deck) {
     group(motion,path(d,color,width)+path(d,"#fff",width*.35),delay);
   const ring = (r,color,width=3,dash="none") =>
     `<circle r="${r}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
-  // Cut moving details out of the same sheet as the card, keeping the artwork offline.
-  const part = (name,outline) => {
-    const poly=outline.split(" ").map(pair=>pair.split(",").map(n=>(n/418*100).toFixed(2)+"%").join(" ")).join(",");
-    return `<span class="fx-part fx-move ${name}" style="clip-path:polygon(${poly})"></span>`;
-  };
-  return {repeat,svg,scene,loop,at,group,light,star,gleam,path,trace,ring,part};
+  return {repeat,svg,scene,loop,at,group,light,star,gleam,path,trace,ring};
 }
 if (typeof module !== "undefined") module.exports = cardLayers;
 
@@ -5984,157 +5594,27 @@ if (typeof module!=="undefined") module.exports=assimilationEffects;
 <script>
 "use strict";
 
-// The same biscuit falls from the card illustration and the cast portal.
+// Treat Storm uses this biscuit in its spell effect.
 const pugBiscuit = `<path stroke="#ffec95" stroke-width="3" fill="url(#fx-baked)"
     d="M-19-9C-22-29-52-18-40 0C-53 18-23 28-19 9H19C25 29 52 18 40 0C52-20 23-28 19-9Z"/>
     <path d="M-16-5H16M-30-10L-34-8M29-10L34-8" stroke="#ffcb61" stroke-width="3"/>
     <path d="M-13 2H13" stroke="#763412" stroke-width="4" stroke-dasharray=".1 8"/>`;
 
-// The Snort Squad, level III. Keep the paintings underneath each effect.
-function pugEffects(layers) {
-  const {repeat,svg,scene,at,group,light,star,gleam,path,trace,ring,part} = layers;
-  const halo = (r,color) => group("fx-wave",ring(r,color,4));
-  const spark = (r,color,delay=0) => group("fx-burst",light(r,color)+star,delay);
-
-  // Each rubber duck receives the imperial signal and broadcasts it outwards.
-  const snorts = scene("sir-snorts",-1.12,
-    svg(at(216,68,group("snorts-sun",repeat(13,i=>
-      at(0,0,'<path fill="#ffe89c" d="M-1-51 -12-224 10-224 3-56Z"/>',i*14-84))))+
-      gleam(226,53,"gold",-.88,-8)+
-      trace("M170 67Q94 46 45 134Q24 185 113 201","#ffc34e",7,-.52)+
-      trace("M269 66Q358 53 396 140Q421 202 353 212","#ffc34e",7,-.42)+
-      at(113,204,spark(62,"gold"))+at(351,210,spark(62,"gold",.12)))+
-    part("duck-left","90,204 104,199 104,190 110,182 120,180 129,186 136,188 136,194 128,196 127,200 139,207 138,216 129,221 103,221 91,215")+
-    part("duck-right","330,217 341,206 340,197 345,189 353,188 362,194 363,201 357,208 374,213 372,226 345,230 332,225")+
-    svg([[-1,116,203],[1,352,211]].map(([dir,x,y])=>
-      at(x,y,`<g transform="scale(${dir} 1)">`+repeat(3,i=>group("duck-call",
-        path("M19-25Q46-1 19 23","#ffed98",5),i*.14))+'</g>')).join("")+
-      gleam(202,233,"gold",1.08,20)));
-
-  // Both pastry barrels recoil. The return round cracks the crust and ejects butter.
-  const loaf = scene("loaf-tank",-1.92,
-    part("loaf-left","183,135 193,102 222,77 251,66 283,70 303,64 320,73 309,101 276,137 237,159 201,154")+
-    part("loaf-right","273,155 291,124 329,104 366,103 392,101 401,113 383,137 340,173 303,176")+
-    svg([[309,78,-.95],[393,113,-.43]].map(([x,y,t])=>at(x,y,
-      group("loaf-fire",light(84,"plasma")+'<path d="M-4 1 65-22 44-6 163-1 32 12 56 23Z" fill="#fff8a1"/>',t)+
-      group("loaf-smoke",ring(28,"#ffe6ac",5),t),-27)).join("")+
-      trace("M-20 75 171 172","#ff671e",12,-.18,"loaf-round")+
-      trace("M171 172 -14 273","#ffc053",9,.16,"loaf-round")+
-      at(171,172,spark(99,"gold")+group("loaf-crumbs",repeat(15,i=>at(0,0,
-        `<path d="M-6 -${41+i%4*18}l7 -13 6 11 -8 8Z" fill="${i%2?"#ffdb83":"#d28030"}" stroke="#643111" stroke-width="2"/>`,i*24))))+
-      group("loaf-butter",'<path d="M-20-10 19-10 23 9 -18 13Z" fill="#ffdf5d" stroke="#a04e0b" stroke-width="3"/><path fill="#fff6ad" d="M-20-10 19-10 24 1 -13 5Z"/>')));
-
-  // Vacuum cleaner on afterburner. The hull rises before the sky streaks past.
-  const turbo = scene("turbo-tater",-.65,
-    svg(group("tater-thunder",path("M95 5 69 52 49 56 54 84 12 123 45 109 23 156 9 207M318 0 357 52 345 59 397 102 383 95 414 152","#b9f9ff",5))+
-      repeat(9,i=>at([23,47,91,124,163,329,353,391,405][i],0,
-        group("tater-streak",path("M0 -55v"+(42+i%4*28),"#a6faff",i%3+2),i*.15-.68),11)))+
-    part("tater-lift","18,278 26,239 67,204 102,186 117,149 132,122 146,104 164,86 197,66 188,36 206,19 245,8 272,12 302,30 310,68 296,100 304,139 313,193 356,216 386,248 391,291 378,314 299,342 94,336 34,311")+
-    svg([[97,296],[206,280],[297,297]].map(([x,y],i)=>at(x,y,
-      group("tater-jet",'<path fill="#51eaff" opacity=".62" d="M-25 5Q0-8 24 4L12 82 9 43 -3 139 -21 36Z"/><path fill="#f1ffff" d="M-13 0Q0-5 15 0L3 85Z"/>'+light(i===1?65:44,"ion")),16)).join("")+
-      trace("M39 249Q144 183 345 226","#5dfcff",9,-.92)+
-      gleam(251,20,"ion",.14,-13)+at(267,125,group("tater-power",light(43,"ion")))));
-
-  // A single striped sock crosses the event horizon at the royal clasp.
-  const sock = `<path fill="url(#fx-wool)" stroke="#300d38" stroke-width="3" d="M-21-51H20V5Q23 20 9 28L-26 49C-48 62-64 31-44 20L-21 5Z"/>
-    <path fill="#f5dae9" d="M-22-49H20V-39H-22ZM-21-26H20V-14H-21ZM-21-2H20L20 9H-26L-21 5ZM-39 16l17 30 -10 6 -18-29Z"/>
-    <path stroke="#fff1dd" stroke-width="2" opacity=".55" d="M-13-47V6L-45 31M-8-47V5"/> `;
-  const goblin = scene("sock-goblin",-2.87,svg(
-    group("sock-storm",path("M15 0 40 45 24 77 43 70 10 134M342 0 392 59 372 51 405 122","#eeceff",5))+
-    at(176,179,group("sock-gate",light(116,"void")+ring(68,"#e787ff",5,"66 16 11 12")+
-      '<path d="M-72 5C-14-148 135-21 32 35S-47-53 2-4" stroke="#fff3ff" stroke-width="4"/>'))+
-    trace("M426 59C345 212 211 94 176 179","#c178ff",6,-.53)+
-    group("sock-heist",sock)+
-    at(176,179,spark(82,"void",.16))+gleam(222,55,"void",1.1,-10)
-  ));
-
-  // A long inhale, a single expanding nose bubble, then a healing shockwave.
-  const captain = scene("nap-captain",-1.62,
-    part("nap-breathe","140,103 154,77 196,44 234,35 277,42 298,69 309,104 328,117 317,132 291,122 269,130 259,155 214,184 162,142")+
-    svg(at(214,155,group("nap-heart",light(56,"gold")))+
-      at(199,78,group("nap-bubble",
-        '<circle cx="-29" cy="-28" r="41" fill="url(#fx-bubble)" stroke="#fff7ef" stroke-width="2"/><path d="M-58-39Q-52-55-39-57" stroke="white" stroke-width="6"/><circle cx="-28" cy="-58" r="3" fill="white"/>'))+
-      at(165,49,halo(73,"#a1edff"))+
-      repeat(5,i=>at([74,142,213,285,345][i],i%2?180:222,group("nap-heal",
-        light(43,"ion")+'<path fill="#e4fff8" stroke="#76ffe9" stroke-width="2" d="M-5-16H5V-5H16V5H5V16H-5V5H-16V-5H-5Z"/>',i*.08)))+
-      gleam(211,155,"ion",.66)
-    ));
-
-  // Cast iron, maple syrup and a perfectly synchronized three-pancake volley.
-  const pancake = `<ellipse rx="48" ry="27" cy="6" fill="#77340c" stroke="#ffca54" stroke-width="3"/>
-    <ellipse rx="48" ry="26" fill="url(#fx-baked)" stroke="#fff5b9" stroke-width="3"/>
-    <ellipse rx="38" ry="20" fill="none" stroke="#ffbf44" stroke-width="2" stroke-dasharray="6 3 21 9"/>
-    <path d="M-23-2Q4-17 26-6L18 16 6 13 -9 18Z" fill="#994110"/>
-    <path d="M-17-6 4-12 17 0 -6 6Z" fill="#fff3a4" stroke="#ffcc35" stroke-width="2"/>`;
-  const chef = scene("chef-waffles",-2.06,svg(
-    at(211,86,'<g transform="scale(1 .36)">'+group("fx-turn",ring(137,"#fff1b6",5,"102 48 36 88"))+'</g>')+
-    trace("M54 207Q6-11 211 40T363 205","#ffb02d",10,-.35)+
-    at(48,200,spark(61,"gold",-1.38))+at(372,209,spark(73,"gold",.65))+
-    repeat(3,i=>group("chef-cast",group("chef-flip",pancake,i*.49),i*.49))+
-    repeat(4,i=>at(i%2?369-i*5:36+i*8,194,group("chef-syrup",
-      '<path d="M0 0Q12 29 5 63Q1 82-5 61T0 0Z" stroke="#ffe388" stroke-width="2" fill="#dd7c13"/>',i*.38)))
-  ));
-
-  // The gauntlet pulls back, pauses, and delivers one impeccably measured boop.
-  const boop = scene("boop",-1.53,
-    svg(group("boop-rift",
-      '<path d="M245 131 278 115 312 105 418 49V170L340 154 281 153Z" fill="#9e2163"/>'+
-      path("M250 134 305 96 300 105 337 103 365 57M250 134 294 151 316 139 363 168 350 149 419 176","#ff9fe8",6)+
-      at(303,132,light(114,"void"))))+
-    part("boop-gauntlet","257,135 264,126 292,119 296,114 322,109 324,102 368,85 371,78 410,64 418,63 418,158 387,155 375,158 350,151 327,152 316,148 296,150 275,146")+
-    svg(at(254,134,
-      group("boop-contact",light(140,"void")+star)+
-      repeat(3,i=>group("boop-echo",ring(75,"#ffd2ff",i===0?7:4),i*.14))+
-      group("boop-rays",repeat(12,i=>at(0,0,'<path fill="#fff5fc" d="M-4 -40 0-145 5-38Z"/>',30*i))))+
-      trace("M252 133 205 166 227 171 160 230 203 224 140 335","#ff69c2",10,.58)+
-      trace("M258 131 336 208 319 206 361 259 340 253 400 355","#ff62d8",10,.58)
-    ));
-
-  // Biscuits fall out of the golden portal, then the entire pack gains protection.
-  const treats = scene("treat-storm",-.86,svg(
-    at(248,34,'<g transform="scale(1 .57)">'+group("fx-turn",ring(119,"#ffdb69",5,"49 22 13 37"))+'</g>'+
-      group("treat-portal",light(106,"gold"))+
-      repeat(7,i=>at(0,0,group("treat-drop",
-        '<path fill="#ff9e18" opacity=".73" d="M-20 0 0-143 9-43 15-73 21 0Z"/><path fill="#fff5a6" d="M-7 0 0-117 10 0Z"/>'+
-        light(51,"gold")+group("treat-spin",pugBiscuit,i*.32),i*.32),[49,-43,26,-23,67,-62,7][i])))+
-    [[70,263],[214,221],[361,274]].map(([x,y],i)=>at(x,y,
-      group("treat-guard",'<path d="M-69 12A70 70 0 0 1 69 12" stroke="#ffdd79" stroke-width="7"/>'+
-      '<path d="M-59 2A60 60 0 0 1 59 2" stroke="white" stroke-width="2"/>',i===1?.26:.56))).join("")
-  ));
-
-  // The mushroom cloud and pressure front move behind a separate foreground
-  // silhouette. The general never breaks stride or acknowledges the incident.
-  const wind = scene("last-wind",-1.34,
-    part("wind-cloud","45,83 60,37 93,0 338,0 370,35 383,85 357,123 313,142 270,141 304,188 152,191 171,143 110,143 58,118")+
-    svg(at(215,153,group("wind-critical",light(181,"toxic")))+
-      group("wind-eyes",at(161,42,light(38,"toxic")+star,-7)+at(283,45,light(38,"toxic")+star,7))+
-      trace("M174 114 91 158 110 150 59 208 19 182 33 217 -6 286","#c0ff28",9,.17)+
-      trace("M276 115 344 187 356 171 333 234 393 216 410 254","#c0ff28",8,.13)+
-      at(213,197,'<g transform="scale(1 .45)">'+group("wind-shock",ring(106,"#e9ffac",11)+ring(89,"#98f61d",6))+'</g>')+
-      repeat(9,i=>at(210,186,group("wind-debris",
-        '<path fill="#100f25" stroke="#cff75c" stroke-width="1" d="M-3-34 6-50 13-34 1-20Z"/>',i*.05),i*24-96)))+
-    part("wind-general","0,418 12,310 61,268 111,245 158,206 182,193 173,174 191,162 248,161 274,173 265,200 286,230 307,281 306,418")+
-    svg(group("wind-cape",path("M158 209Q87 257 13 294M148 221Q106 277 30 307","#ff5253",3)))+
-    svg(group("wind-paper",'<path d="M-24-17 3-23 24-15 18 18 -3 14 -29 21Z" fill="#dbddba" stroke="#131620" stroke-width="2"/>'+
-      path("M-17-10 2-14 16-8M-18-3 1-7M-20 4 0 0 M4 2 13 4","#41443a",3)))
-  );
-
-  const duke=scene("duke-drool",-1.6,
-    part("duke-towel","289,203 319,178 340,168 349,169 368,141 387,125 400,121 418,119 418,245 383,262 342,293 307,283 313,236")+
-    part("duke-duck","180,298 184,285 191,288 188,275 192,266 203,262 215,262 221,270 226,275 225,281 218,285 227,292 226,303 219,310 196,313 185,309")+
-    svg(at(204,122,group("duke-sun",repeat(12,i=>at(0,0,
-      '<path d="M0-138 2-174 -2-174Z" fill="#ffdf91"/>',i*13-72))))+
-      trace("M80 108Q85 53 136 24M332 110Q323 53 280 24","#ffca58",4,-.8)+
-      gleam(150,64,"gold",-.55)+gleam(207,50,"ion",-.09)+gleam(261,65,"gold",.34)+
-      at(204,291,group("fx-gleam",light(23,"gold")+'<g transform="scale(.45)">'+star+'</g>',.65))));
-
+function pugEffects({loop}) {
   return {
-    "Sir Snorts":snorts, "Loaf Tank":loaf, "Turbo Tater":turbo, "Sock Goblin":goblin,
-    "Nap Captain":captain, "Chef Waffles":chef, "Boop!":boop,
-    "Treat Storm":treats, "The Last Wind":wind, "Duke Drool":duke
+    "Sir Snorts":loop("sir-snorts-iii"),
+    "Loaf Tank":loop("loaf-tank-iii"),
+    "Turbo Tater":loop("turbo-tater-iii"),
+    "Sock Goblin":loop("sock-goblin-iii"),
+    "Nap Captain":loop("nap-captain-iii"),
+    "Chef Waffles":loop("chef-waffles-iii"),
+    "Boop!":loop("boop-iii"),
+    "Treat Storm":loop("treat-storm-iii"),
+    "The Last Wind":loop("the-last-wind-iii"),
+    "Duke Drool":loop("duke-drool-iii")
   };
 }
-if (typeof module !== "undefined") module.exports = pugEffects;
+if (typeof module!=="undefined") module.exports=pugEffects;
 
 </script>
 <script>
@@ -6160,142 +5640,21 @@ if (typeof module!=="undefined") module.exports=chorusEffects;
 <script>
 "use strict";
 
-function rogueEffects({repeat,scene,svg,at,group,light,star,gleam,path,trace,ring,part}) {
-  const flat=(height,content)=>`<g transform="scale(1 ${height})">${content}</g>`;
-  const mirror=content=>content+`<g transform="scale(-1 1)">${content}</g>`;
-  const spark=(r,color)=>light(r,color)+flat(.55,star);
-
-  const crown=scene("null-crown",0,'<null-crown class="fx-move card-loop"></null-crown>');
-
-  // Each echo travels from the vanishing point to the painted ribbon.
-  // Opposing blue and white pulses accelerate through its crossing.
-  const loop="M0 0C-96-69-187-76-202-10S-113 108 0 0 213-103 205-6 64 44 0 0Z";
-  const echo=scene("echo-loop",-.32,svg(
-    at(213,146,
-      repeat(3,i=>group("loop-replay",path(loop,"#46ccff",8)+path(loop,"white",2.5),i*.55-.55))+
-      group("loop-current",path(loop,"#07bfff",13)+path(loop,"#efffff",5))+
-      group("loop-current loop-return",path(loop,"white",4))+
-      group("loop-surge",spark(57,"ion"),.03))+
-    at(213,275,group("loop-surge",spark(32,"ion"),-1.12))));
-
-  // Two hinged petals expose a dark iris. Blades fire to the flanks
-  // only, leaving the lane directly opposite Night Bloom untouched.
-  const blade='<path d="M-86 0-16-9 18 0-16 9Z" fill="#ff142b" stroke="#ffbc9d" stroke-width="2"/>'+
-    '<path d="M-68 0-9-4 18 0-9 4Z" fill="#fffadd"/>';
-  const bloom=scene("night-bloom",-3.35,
-    part("bloom-left","211,239 166,225 103,201 72,151 58,87 110,114 143,155")+
-    part("bloom-right","216,238 279,220 331,185 364,138 416,104 351,116 306,137 273,186")+
-    svg(at(216,185,
-      group("bloom-iris",repeat(12,i=>at(0,0,
-        '<path d="M-16-22Q-2-26 24-58L8-28Q2-20-16-22Z" fill="#ff3939ad" stroke="#ffe5be" stroke-width="2"/>',30*i)))+
-      mirror(repeat(3,i=>at(0,0,group("bloom-blade",blade,Math.abs(i-1)*.12),(i-1)*15))+
-        at(177,0,group("bloom-hit",light(49,"plasma")+star,.42))))));
-
-  // Roots branch down the globe in two stages. The new tips join into
-  // a protective shell and feed the trunk on the return stroke.
-  const roots=[
-    "M206 51Q170 76 116 92L74 115 52 109 1 150",
-    "M206 51Q220 123 166 141L145 173 87 191 48 238 66 293",
-    "M206 51Q231 109 180 151Q160 170 203 194T156 285L127 383",
-    "M206 51Q216 104 189 148L208 178Q232 209 205 245L184 271 207 373",
-    "M206 51Q215 108 190 166L215 192 263 213 286 270 330 326",
-    "M206 51Q206 110 260 131L314 146 353 185 394 222",
-    "M206 51Q253 97 308 78L365 69 425 81"
-  ];
-  const root=scene("deep-root",-2.64,svg(
-    at(208,218,flat(.32,group("root-latitude",ring(194,"#ffcc41",6,"24 5 65 7 2 11"))))+
-    gleam(206,51,"gold",-.98)+
-    roots.map((d,i)=>trace(d,"#ff9d00",8,Math.abs(i-3)*.16-.62)).join("")+
-    [[87,191],[180,151],[205,245],[263,213],[314,146]].map(([x,y],i)=>
-      at(x,y,group("root-node",light(33,"gold")+ring(10,"#fff6ac",3),Math.abs(i-2)*.15))).join("")+
-    at(208,218,group("root-shell",ring(177,"#ffcc40",6,"94 8 6 7")+ring(184,"#fff7c7",2)))+
-    trace("M207 373 184 271 205 245Q232 209 208 178L189 148Q216 104 206 51","#ffefae",6,1.21)));
-
-  // A single triangle refracts into a pair of faceted shields, each
-  // facing an adjacent lane. The bright edges close over the two allies.
-  const pane='<path d="M0-109 87 53H-87Z" stroke="#defff9" stroke-width="4" fill="#1affe439"/>'+
-    '<path d="M0-109V15L-87 53Z" fill="#96fff574"/><path d="M0 15 87 53H-87Z" fill="#3979ff66"/>'+
-    path("M0-81 67 42H-67Z","#87ffe1",3);
-  const veil=scene("glass-veil",-.97,svg(
-    at(210,250,mirror(trace("M0 0 164 28 0-221","#59ffd7",7,-.42)+
-      trace("M0 0 100 13 0-126","#82ebff",5,-.88)))+
-    at(210,183,mirror(
-      group("veil-guard",pane)+
-      repeat(3,i=>at(0,0,group("veil-ray",path("M0 0H172",["#ffe285","#8efff1","#97b7ff"][i],5),.11*i),-22+i*15))+
-      at(147,-37,group("veil-mend",spark(35,"jade"),.39))))));
-
-  // Pull a violet shard from above and close the braided threads over
-  // it. The captured charge exits down the two foreground cables.
-  const thread=scene("red-thread",-4.05,
-    part("thread-shard","183,102 205,77 227,87 212,133")+
-    svg(at(217,146,
-      repeat(3,i=>at(0,0,flat(.46,group("thread-bind",
-        ring(151,"#720229",17,"214 22 12 68")+ring(151,"#ff1c46",13,"214 22 12 68")+
-        ring(151,"#fff1da",5,"214 22 12 68")+at(151,0,light(39,"plasma")),i*.12)),i*60-33))+
-      group("thread-cinch",light(46,"void")+ring(33,"#ffaccc",4,"12 5")))+
-      trace("M334 0 314 69 217 146","#ff1339",8,-.65)+
-      trace("M217 146 325 245 136 293-5 337","#ff1739",9,.66)+
-      trace("M217 146 103 215 215 270 422 350","#ff1739",9,.76)+
-      gleam(136,293,"plasma",1.13, -17)+gleam(215,270,"plasma",1.03,21)));
-
-  // Follow the actual stepped fault with both halves of the tile. Cubes
-  // rotate out of the rift at different depths as the terrain recoils.
-  const seam="377,0 365,21 368,58 315,97 291,129 239,175 204,211 201,239 113,310 95,333 47,357 0,418";
-  const block='<path d="M-16-9 0-18 16-9V9L0 18-16 9Z" fill="#7f1900" stroke="#ffca55" stroke-width="2"/>'+
-    '<path d="M-16-9 0-18 16-9 0 0Z" fill="#ffda74"/><path d="M0 0 16-9V9L0 18Z" fill="#ff6405"/>';
-  const fault=scene("fault-line",-2.08,
-    part("fault-left",`0,0 ${seam}`)+part("fault-right",`${seam} 418,418 418,0`)+
-    svg(trace("M"+seam,"#ff8e07",17,-.36)+
-      at(211,201,group("fault-shock",ring(98,"#ffce72",5,"42 3 12 13")+ring(106,"#fff0bf",2))+
-        repeat(9,i=>at(0,0,group("fault-chip",
-          `<g transform="scale(${.46+(i*3%7)*.11})">${block}</g>`,.09*(i%4)),40*i+9))+
-        group("fault-impact",spark(55,"plasma"))))+
-    part("fault-block","74,141 125,133 142,144 147,179 111,190 83,182"));
-
-  // Lift the painted ranks in succession. Gates rush down past them and
-  // the column sends a fresh rank all the way through the stack.
-  const shift=scene("privilege-shift",-.55,
-    part("shift-low","117,167 134,132 209,89 282,132 304,167 209,108")+
-    part("shift-mid","139,110 151,83 209,49 269,83 281,110 209,67")+
-    part("shift-top","150,69 164,43 209,19 256,43 267,69 209,30")+
-    svg(at(209,0,
-      repeat(3,i=>group("shift-gate",flat(.31,
-        ring(146,"#ccff48",7,"77 5 9 7 39 4")+ring(155,"#f6ffd6",2)),i*1.6))+
-      repeat(3,i=>group("shift-rise",'<path d="M-88 54 0 0 88 54V73L0 20-88 73Z" fill="#aaff0bba" stroke="#faffda" stroke-width="3"/>',.25*i))+
-      mirror(repeat(3,i=>trace(`M${54+i*58} 418 22 0`,"#bcff16",5,.36*i-.53)))+
-      at(0,45,group("shift-flare",spark(74,"toxic"))))));
-
-  // Both mouths of the hourglass run into the same instant. All the
-  // grains hang in place as three positions lock, then time reverses.
-  const hourglass=repeat(2,i=>at(0,0,
-    '<path d="M-36-46H36Q32-21 0 0Q-32-21-36-46Z" fill="#4e0d91ba" stroke="#f4dfff" stroke-width="3"/>'+
-    '<path d="M-22-35H22L0 0Z" fill="#dc8cff"/>'+path("M-23-46H23","#fff",5),i*180));
-  const zero=scene("zero-hour",-3.05,svg(at(212,186,
-    repeat(2,i=>at(0,0,
-      repeat(3,j=>at(0,-57-55*j,flat(.38,group("zero-vortex",
-        ring(52+j*55,"#edcaff",5,"68 12 4 8 27 5")+at(52+j*55,0,light(23,"void"))))))+
-      repeat(6,j=>at(0,0,group("zero-bit",'<rect x="-6" y="-6" width="12" height="12" fill="#fadfff" stroke="#ba5dff" stroke-width="2"/>'),j*14-35)),180*i))+
-    group("zero-stop",path("M-216 0H210","#fbeeff",5))+
-    repeat(3,i=>at((i-1)*126,0,group("zero-lock",hourglass+light(21,"void"),Math.abs(i-1)*.14))))));
-
-  // The fractured cubes shed data into the drop. It swells, then gives
-  // the stolen energy back to the core in a rising wave of healing.
-  const leak=scene("memory-leak",-.35,
-    part("leak-left","0,0 81,0 103,34 84,59 104,88 66,125 13,114")+
-    part("leak-right","330,0 404,0 418,35 407,114 353,122 323,93 350,71 324,43")+
-    part("leak-drop","218,13 240,110 295,201 318,253 306,316 277,353 218,371 154,350 117,306 109,254 124,211 193,113")+
-    svg(repeat(2,i=>group("leak-flow",
-      path("M77 64Q216 36 218 257M344 64Q224 36 218 257",i?"#ffc6e8":"#ff2165",i?7:13),i*.41))+
-      at(218,257,group("leak-heart",spark(51,"jade"))+
-        repeat(5,i=>at((i-2)*30,0,group("leak-heal",
-          light(24,"jade")+path("M-9 0H9M0-9V9","#ecfff9",6),.18*((i*3)%5)),(i-2)*12))+
-        repeat(2,i=>group("leak-ripple",flat(.29,ring(84,"#9affde",6)),i*.32)))));
-
-  return {"Null Crown":crown,"Echo Loop":echo,"Night Bloom":bloom,"Deep Root":root,
-    "Glass Veil":veil,"Red Thread":thread,"Fault Line":fault,"Privilege Shift":shift,"Zero Hour":zero,
-    "Memory Leak":leak};
+function rogueEffects({loop}) {
+  return {
+    "Null Crown":loop("null-crown"),
+    "Echo Loop":loop("echo-loop-iii"),
+    "Night Bloom":loop("night-bloom-iii"),
+    "Deep Root":loop("deep-root-iii"),
+    "Glass Veil":loop("glass-veil-iii"),
+    "Red Thread":loop("red-thread-iii"),
+    "Fault Line":loop("fault-line-iii"),
+    "Privilege Shift":loop("privilege-shift-iii"),
+    "Zero Hour":loop("zero-hour-iii"),
+    "Memory Leak":loop("memory-leak-iii")
+  };
 }
-if (typeof module !== "undefined") module.exports = rogueEffects;
+if (typeof module!=="undefined") module.exports=rogueEffects;
 
 </script>
 <script>
@@ -6321,46 +5680,18 @@ if (typeof module!=="undefined") module.exports=spiderEffects;
 <script>
 "use strict";
 
-// Reflections follow the actual facets of the level-three illustrations.
-function prismEffects({scene,svg,at,group,ring,light,trace,repeat,gleam,star}) {
-  const rays=(count,color,length)=>repeat(count,i=>at(0,0,
-    `<path fill="${color}" d="M-3-60 0-${length} 3-60Z"/>`,360*i/count));
-  const halo=(x,y,body)=>at(x,y,group("fx-turn",body));
-  const bloom=(x,y,color)=>at(x,y,group("fx-burst",light(77,color)));
+function prismEffects({loop}) {
   return {
-    "Iris Prime":scene("iris",0,'<iris-sunrise class="fx-move card-loop"></iris-sunrise>'),
-    "Stream Koi":scene("koi",-.25,svg(
-      trace("M403 317C248 453-39 291 74 104Q132 11 304 67","#67eeff",9)+
-      repeat(6,i=>at(29+i*32,266+i%2*49,group("fx-wave",ring(8+i,"#bbf6ff",2),i*.13)))+
-      gleam(289,240,"ion",.2))),
-    "Sun Dragon":scene("dragon",-2,svg(
-      gleam(184,98,"ion")+gleam(261,98,"ion")+bloom(222,166,"plasma")+
-      repeat(5,i=>trace(`M221 168Q224 287 ${33+i*79} 428`,"#ff7818",16,i*.06)))),
-    "Frost Stag":scene("stag",-1.5,svg(
-      halo(216,57,rays(12,"#c7ffff",112))+gleam(216,57,"ion")+
-      repeat(2,i=>trace(`M215 163Q${123+186*i} 119 ${4+410*i} 35`,"#a6ffff",7,.13)))),
-    "Night Prowler":scene("prowl",-.74,svg(
-      halo(260,110,ring(173,"#edff39",6,"74 14 12 8"))+
-      repeat(3,i=>trace(`M${140+i*55} 240Q${117+i*58} 346 ${45+i*63} 432`,"#f9ff68",12,i*.085))+
-      gleam(298,75,"gold"))),
-    "Moon Moth":scene("luna",-1.8,svg(
-      repeat(2,i=>at(209,135,group("fx-wing",
-        `<path d="M0 0L${i?212:-212}-135  ${i?150:-150} 33Z" fill="#98ffe0" opacity=".4"/>`)))+
-      gleam(79,104,"jade")+gleam(340,104,"jade")+bloom(209,138,"void"))),
-    "Rift Mantis":scene("mantis",-.54,svg(
-      trace("M0 196Q138 364 396 415","#ff3fce",18)+
-      trace("M427 176Q313 324 38 429","#ff60cf",18,.18)+gleam(205,352,"void",.18,25)+
-      gleam(174,146,"toxic")+gleam(265,146,"toxic"))),
-    "Split Ray":scene("split-ray",-1.4,svg(
-      repeat(3,i=>trace(`M-10 ${i*44}L355 247`,["#ffbe39","#ff84df","#98efff"][i],16,i*.04))+
-      bloom(355,247,"gold")+at(355,247,group("fx-wave",rays(14,"#ffcf77",98))))),
-    "Glass Cache":scene("cache",-2.2,svg(
-      repeat(3,i=>trace(`M210 378L${40+i*42} 189 210 ${10+i*54} ${382-i*42} 189Z`,"#83ffe0",6,i*.12))+
-      bloom(211,210,"jade")+gleam(213,55,"light",.27))),
-    "Mirror Fork":scene("fork",-.86,svg(
-      halo(209,195,repeat(8,i=>at(0,0,`<path d="M0-29Q117-135 10-176" stroke="${i%2?"#ff86d7":"#6fe9ff"}" stroke-width="5"/>`,45*i)))+
-      at(209,195,group("fx-gleam",light(111,"void")+star))+
-      gleam(86,87,"plasma",.25)+gleam(334,150,"ion",.25)))
+    "Iris Prime":loop("iris-sunrise"),
+    "Stream Koi":loop("stream-koi-iii"),
+    "Sun Dragon":loop("sun-dragon-iii"),
+    "Frost Stag":loop("frost-stag-iii"),
+    "Night Prowler":loop("night-prowler-iii"),
+    "Moon Moth":loop("moon-moth-iii"),
+    "Rift Mantis":loop("rift-mantis-iii"),
+    "Split Ray":loop("split-ray-iii"),
+    "Glass Cache":loop("glass-cache-iii"),
+    "Mirror Fork":loop("mirror-fork-iii")
   };
 }
 if (typeof module!=="undefined") module.exports=prismEffects;
@@ -9419,16 +8750,22 @@ for (const video of document.querySelectorAll("video[loop][id]")) defineCardLoop
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon,loopsEnabled) {
   const R=Riftwire;
-  const loopSheets={
-    0:"patient-zero",1:"vector",2:"carrier",3:"overseer",4:"fabricator",
-    5:"harvester",6:"singularity",7:"contagion",8:"nano-repair",9:"hostile-takeover",
-    19:"overmind",20:"twin-mote",21:"relay-wasp",22:"bulwark",23:"reclaimer",
-    24:"ghostwing",25:"focus-fire",26:"mesh-shield",27:"blackout",
-    28:"null-crown",38:"prism-moth",
-    40:"silk-regent",41:"shuttle",42:"trapdoor",43:"wirefang",44:"lacemaker",
-    45:"rift-mortar",46:"bloodrunner",47:"flashweb",48:"orbital-sting",49:"diamond-molt",
-    50:"sunrise"
-  };
+  // Indexed by catalog id. The first frame of each level 3 video doubles
+  // as its still when animations are disabled or playback is unavailable.
+  const loopSheets=[
+    "patient-zero","vector","carrier","overseer","fabricator",
+    "harvester","singularity","contagion","nano-repair","hostile-takeover",
+    "sir-snorts","loaf-tank","turbo-tater","sock-goblin","nap-captain",
+    "chef-waffles","boop","treat-storm","the-last-wind","overmind",
+    "twin-mote","relay-wasp","bulwark","reclaimer","ghostwing",
+    "focus-fire","mesh-shield","blackout","null-crown","echo-loop",
+    "night-bloom","deep-root","glass-veil","red-thread","fault-line",
+    "privilege-shift","zero-hour","duke-drool","prism-moth","memory-leak",
+    "silk-regent","shuttle","trapdoor","wirefang","lacemaker",
+    "rift-mortar","bloodrunner","flashweb","orbital-sting","diamond-molt",
+    "sunrise","stream-koi","sun-dragon","frost-stag","night-prowler",
+    "moon-moth","rift-mantis","split-ray","glass-cache","mirror-fork"
+  ];
   // The first two sprites are portraits. Each card row holds its three levels.
   function art(i,tier=1,layers="",deferArt=false) {
     const id=i-2;
