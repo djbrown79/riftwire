@@ -90,7 +90,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .grid-call1{background-image:url(media/grid-call1.webp?v=a8d745b18f1666d7)}
 .grid-call2{background-image:url(media/grid-call2.webp?v=6c37ad3821dbe9f5)}
 .grid-call3{background-image:url(media/grid-call3.webp?v=827bc726797a8b04)}
-.art.grid-call4{background-image:url(media/grid-call4.webp?v=ff2d551ecc613d68);background-size:300% 100%}
+.art.grid-call4{background-image:url(media/grid-call4.webp?v=9a6eac6730bc573a);background-size:300% 100%}
 .art.grid-michael-from-microsoft{background:url(media/michael-from-microsoft-still.webp?v=2b9fcdd4056ac96e) center/cover}
 .art.grid-the-floor-supervisor{background:url(media/the-floor-supervisor-still.webp?v=776825dd8064eaeb) center/cover}
 .art.grid-refund-specialist{background:url(media/refund-specialist-still.webp?v=260b9ed10b745ea3) center/cover}
@@ -100,7 +100,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-do-not-redeem{background:url(media/do-not-redeem-still.webp?v=59c890a94e0c5c9c) center/cover}
 .art.grid-you-have-a-virus{background:url(media/you-have-a-virus-still.webp?v=da8f57885bd1b462) center/cover}
 .art.grid-kindly-do-the-needful{background:url(media/kindly-do-the-needful-still.webp?v=236b768c534f6eb4) center/cover}
-.art.grid-your-call-is-very-important-to-us{background:url(media/your-call-is-very-important-to-us-still.webp?v=56dc2ec3a391ebac) center/cover}
+.art.grid-your-call-is-very-important-to-us{background:url(media/your-call-is-very-important-to-us-still.webp?v=5be1da365ab2a0aa) center/cover}
 .grid-vex1{background-image:url(media/grid-vex1.webp?v=2debf23e2352ddd6)}
 .grid-vex2{background-image:url(media/grid-vex2.webp?v=257f3ab2aa443266)}
 .grid-vex3{background-image:url(media/grid-vex3.webp?v=d2bd6a6508b7e224)}
@@ -306,6 +306,10 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card .unit-stats{position:absolute;bottom:0;left:.25rem;right:.25rem;height:4.2rem;border-top:1px solid #273044;padding:.15rem 1rem .35rem}
 .kind{position:absolute;bottom:0;height:4.2rem;align-self:center;justify-content:center;letter-spacing:.12em;font:700 1.1rem var(--hud);color:#9aa7bf;padding-bottom:.1rem}
 .spell .kind{color:var(--color);font-size:1.35rem;width:calc(100% - .6rem);border-top:1px solid #273044;gap:.4rem}
+/* Leave room for SCAMMER between double-digit attack and health. */
+.card.scammer .kind{letter-spacing:0}
+.card.scammer .unit-stats{padding-inline:.55rem}
+.card.scammer .stat{gap:.15rem}
 .info{position:absolute;top:.8rem;right:.8rem;color:white;border-radius:50%;background:#080c1ce8;font:700 italic 1.35rem Georgia,serif;text-align:center;width:2.3rem;height:2.3rem;line-height:2.1rem;border:1px solid #ffffff90;opacity:0;cursor:help}
 .info:hover{color:var(--cyan)}
 .slot.target.occupied .piece,.profile.target .portrait{box-shadow:inset 0 0 1.4rem var(--cyan)}
@@ -1909,7 +1913,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   <video id="do-not-redeem-iii" src="media/do-not-redeem.mp4?v=abe42b12594afaa9" hidden muted loop playsinline preload="none"></video>
   <video id="you-have-a-virus-iii" src="media/you-have-a-virus.mp4?v=b3d164448c2b872f" hidden muted loop playsinline preload="none"></video>
   <video id="kindly-do-the-needful-iii" src="media/kindly-do-the-needful.mp4?v=c2806d22e685d47a" hidden muted loop playsinline preload="none"></video>
-  <video id="your-call-is-very-important-to-us-iii" src="media/your-call-is-very-important-to-us.mp4?v=ad142879a75de957" hidden muted loop playsinline preload="none"></video>
+  <video id="your-call-is-very-important-to-us-iii" src="media/your-call-is-very-important-to-us.mp4?v=3accd530d52b4421" hidden muted loop playsinline preload="none"></video>
   <video id="iris-sunrise" src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
   <audio id="score" preload="none">
     <source title="After the Rain" src="media/after-the-rain.mp3?v=19934fd64d9de387">
@@ -2313,7 +2317,7 @@ const RiftwireCards = (() => {
       "Hold this shape.", "Keep the best parts.", "Skin is a suggestion."),
     prism(spell("Mirror Fork","ally",[1,2,3],n=>`Spawn a Morph’s other form at Lv.${n} beside it.`,"fork"),
       "I could have been you.", "Both answers were right.", "The mirror steps out first."),
-    scam(consistent(unit("Michael from Microsoft",[4,7,11],[6,9,14],"hotline",[1,2,3],n=>`Deploy: Put the nearest ${n===1?"foe":n+" foes"} On Hold.`)),
+    scam(consistent(unit("Michael from Microsoft",[4,7,11],[5,9,14],"hotline",[1,2,3],n=>`Deploy: Put the nearest ${n===1?"foe":n+" foes"} On Hold.`)),
       "I’m calling about your computer.","Yes, even if it’s unplugged.","I am the entire support department."),
     scam(unit("The Floor Supervisor",[4,6,9],[6,10,15],"quota",[1,2,3],n=>`Gain +${n}/+${n} per foe you put On Hold.`),
       "Calls answered: zero.","Your wait improves our numbers.","The queue has hit its quarterly target."),
@@ -2376,6 +2380,11 @@ const RiftwireCards = (() => {
   const validDeck = deck => validDraft(deck) && deck.ids.length===DECK_SIZE;
   // Starter decks use an index. Custom matches carry their own list.
   const deckInfo = deck => Number.isInteger(deck) ? decks[deck] : deck;
+  function deckTypes(ids) {
+    const units=ids.filter(id=>catalog[id].attack).length;
+    const calls=ids.length && ids.every(id=>catalog[id].scam);
+    return {units,spells:ids.length-units,unitLabel:calls?"Scammer":"unit",spellLabel:calls?"Scam":"spell"};
+  }
   function describe(card) {
     const base = catalog[card.id];
     const i = card.level - 1;
@@ -2386,7 +2395,7 @@ const RiftwireCards = (() => {
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
   }
 
-  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,info:describe,validDeck,validDraft,
+  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckTypes,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -4875,7 +4884,7 @@ const MatchAdvisor=(()=>{
     const sleeping=us.board.filter(u=>u?.sleeping && !R.info(u).defender);
     if (sleeping.length) {
       const power=sleeping.reduce((sum,u)=>sum+u.atk,0);
-      const units=theme==="pug" ? "pugs" : theme==="rogue" ? "APTs" : theme==="spider" ? "spiders" : theme==="swarm" ? "drones" : "units";
+      const units=theme==="pug" ? "pugs" : theme==="rogue" ? "APTs" : theme==="spider" ? "spiders" : theme==="swarm" ? "drones" : theme==="scam" ? "Scammers" : "units";
       return `Your sleeping ${units} have ${power} attack waiting to wake up. Protect them until your next turn.`;
     }
     if (theme==="vex") return them.board.some(u=>u?.infection) ?
@@ -5255,7 +5264,7 @@ const MatchAdvisor=(()=>{
       "Aggressive lets the Employee attack now. Pierce sends any excess damage straight to the core." :
       "Aggressive converts this gap into immediate core damage, before Vex can block.");
     if (c?.skill==="escalate") return lead+"The Manager can defend immediately. Next turn a Transfer can pull a blocker out of another lane.";
-    if (c?.skill==="needful") return lead+"The added stats stay even when the queue clears. Keep that unit alive for another attack.";
+    if (c?.skill==="needful") return lead+"The added stats stay even when the queue clears. Keep that ally alive for another attack.";
     if (next?.step.type==="activate") return lead+"The hold unlocks a free Transfer. Clear a lane without spending another play.";
     if (R.heldCount(them)) {
       if (later?.skill==="raid") return lead+"One raid hits the whole queue. Hold first to catch more targets.";
@@ -5719,10 +5728,11 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
     else status.textContent = temporary ? "Session only. Export to keep a copy." : "Saved in this browser.";
   }
   function update(message) {
-    const units = ids.filter(id=>R.catalog[id].attack).length;
+    const {units,spells,unitLabel,spellLabel}=R.deckTypes(ids);
     $("#total").textContent = `${ids.length} / ${R.DECK_SIZE}`;
     $("#tab-count").textContent = `${ids.length}/${R.DECK_SIZE}`;
-    $("#types").textContent = `Units ${units}  ·  Spells ${ids.length-units}`;
+    const plural=label=>label[0].toUpperCase()+label.slice(1)+"s";
+    $("#types").textContent = `${plural(unitLabel)} ${units}  ·  ${plural(spellLabel)} ${spells}`;
     $(".progress div").style.width = (100*ids.length/R.DECK_SIZE)+"%";
     const lineup = $("#lineup");
     const scroll = lineup.scrollTop;
@@ -9278,6 +9288,14 @@ function createCardView(icon,loopsEnabled) {
   function stats(card,c) {
     return `<span class="unit-stats">${stat(card.atk??c.atk,false,c.atk)}${stat(card.hp??c.hp,true,c.hp)}</span>`;
   }
+  function cardFooter(card,c,other) {
+    if (!c.attack) {
+      const kind=c.scam?"SCAM":c.rogue?"EXPLOIT":"SPELL";
+      return `<span class="kind">${icon("bolt")} ${kind}</span>`;
+    }
+    const kind=c.scam?"SCAMMER":other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT";
+    return stats(card,c)+`<span class="kind">${kind}</span>`;
+  }
   function cardFace(card,{index,fullText=false,deferArt=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
     const traits = [R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"+(c.ability?" · No Activate":"")],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
@@ -9290,12 +9308,12 @@ function createCardView(icon,loopsEnabled) {
     const name=inHand && c.shortName
       ? `<span class="full-name">${c.name}</span><span class="short-name" aria-hidden="true">${c.shortName}</span>` : c.name;
     const tag = inHand ? "button" : "div";
-    return `<${tag} class="card ${c.attack?"":"spell"}" style="--color:${c.color}"
+    return `<${tag} class="card ${c.attack?(c.scam?"scammer":""):"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
       <span class="card-art">${cardArt(card,deferArt)}${trait?`<span title="${(!R.activationBlocked(card) && c.activation)||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name${c.scam && c.name.length>=19?" long-name":""}">${name}</span>
       <span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>
-      ${c.attack?stats(card,c):""}<span class="kind">${c.attack?(other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT"):icon("bolt")+(c.rogue?" EXPLOIT":" SPELL")}</span>
+      ${cardFooter(card,c,other)}
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
     </${tag}>`;
   }
@@ -11141,12 +11159,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (busy) return game.active ? "Vex-9 is deploying…" : "Resolving your play…";
     if (card) return selectionPrompt(card);
     const {board,plays,turn}=player();
-    if (board.some((u,i)=>u && R.activateTargets(game,0,i).length)) return "Tap an Activate unit to use its ability for free";
-    if (board.some((_,i)=>R.moveTargets(game,0,i).length)) return "Tap a ↔ unit to move for free"+(plays?"":" or end your turn");
+    const unit=theme==="scam"?"Scammer":"unit";
+    if (board.some((u,i)=>u && R.activateTargets(game,0,i).length)) return `Tap an Activate ${unit} to use its ability for free`;
+    if (board.some((_,i)=>R.moveTargets(game,0,i).length)) return `Tap a ↔ ${unit} to move for free`+(plays?"":" or end your turn");
     if (game.combatDone) return "Battle complete · "+(plays ? plays+(plays===1?" play left":" plays left") : "End your turn");
     if (game.turn===1 && plays) return `You open at ${R.OPENING_HP} HP. Play one card and battle in either order.`;
     if (game.turn===2 && plays===R.PLAYS) return `Vex-9 opened at ${R.OPENING_HP} HP. You have two plays and a battle.`;
-    if (turn===1 && board.some(u=>u?.sleeping)) return "Zz units defend until your next turn";
+    if (turn===1 && board.some(u=>u?.sleeping)) return `Zz ${unit}s defend until your next turn`;
     if (!plays) return "Battle now or end your turn to fight automatically";
     if (plays===1) return "Battle now or play your second card";
     if (theme==="scam") return game.players[1].board.some(R.held)
@@ -11336,7 +11355,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!phone.matches && i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
       const c=R.info(player().hand[i]);
-      message(c.skill==="fork"?"Mirror Fork needs a Morph beside an empty lane":c.target==="ally"?"Deploy a unit first":"No enemy units in play");
+      message(c.skill==="fork"?"Mirror Fork needs a Morph beside an empty lane":c.target==="ally"?
+        (theme==="scam"?"Deploy a Scammer first":"Deploy a unit first"):"No enemy units in play");
       return;
     }
     moving=activating=-1;
@@ -11872,16 +11892,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function inspect(card) {
     const c=R.info(card);
-    const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health. Privilege Shift can level up this unit independently of the card in your deck.</p>`;
-    const status=card.sleeping ? "Summoning sickness. This unit can defend but cannot initiate combat, move or activate until its owner’s next turn." :
-      R.held(card) && c.ability ? "On Hold disables Activate until this unit’s turn ends." :
+    const unit=c.scam?"Scammer":"unit";
+    const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health. Privilege Shift can level up this ${unit} independently of the card in your deck.</p>`;
+    const status=card.sleeping ? `Summoning sickness. This ${unit} can defend but cannot initiate combat, move or activate until its owner’s next turn.` :
+      R.held(card) && c.ability ? `On Hold disables Activate until this ${unit}’s turn ends.` :
       card.activated ? "Already activated this turn." :
       c.ability && player().board.includes(card) && !R.activateTargets(game,0,player().board.indexOf(card)).length ?
-        "No valid activation target." : card.moved ? "This unit already moved this turn." : "";
+        "No valid activation target." : card.moved ? `This ${unit} already moved this turn.` : "";
     const trait=c.consistent ? "Consistent guarantees this copy in one of the four hands each rank." :
-      c.mobility ? "Mobility "+c.mobility+" lets this unit move once per turn, up to "+c.mobility+" lane"+(c.mobility===1?"":"s")+" away. It can cross occupied lanes and must land in an empty one. Moving is free." : "";
+      c.mobility ? "Mobility "+c.mobility+" lets this "+unit+" move once per turn, up to "+c.mobility+" lane"+(c.mobility===1?"":"s")+" away. It can cross occupied lanes and must land in an empty one. Moving is free." : "";
     const rules=[
-      c.aggressive && "Aggressive units enter ready. They can attack immediately and move if they have Mobility.",
+      c.aggressive && `Aggressive ${unit}s enter ready. They can attack immediately and move if they have Mobility.`,
       c.defender && "A Defender only strikes back when attacked. It never attacks a core.",
       c.ability && "Activate for free once on your turn while awake. Select a highlighted target."+ (c.ability==="bloom" ? " Either flank hits both neighboring enemy lanes. This does not trigger other APTs." : "")
     ].filter(Boolean).join(" ");
@@ -12036,7 +12057,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     grid.querySelector('[aria-pressed="true"]').scrollIntoView({block:"nearest"});
   }
   function updatePicker() {
-    const deck=R.deckInfo(setup.deck), units=deck.ids.filter(id=>R.catalog[id].attack).length;
+    const deck=R.deckInfo(setup.deck);
+    const {units,spells,unitLabel,spellLabel}=R.deckTypes(deck.ids);
     const index=deckIndex(setup.deck);
     const starter=index<R.decks.length;
     grid.classList.toggle("starters",starter);
@@ -12049,7 +12071,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     for (const btn of $("#difficulty").children) btn.setAttribute("aria-pressed",Number(btn.dataset.mode)===setup.difficulty);
     $("#deck-summary").innerHTML=`<h2>Your deck</h2><strong>${escapeText(deck.name)}</strong>
       <p>${escapeText(deck.detail || "Custom deck")}</p>
-      <div>${icon("sword")} ${units} ${units===1?"unit":"units"} ${icon("bolt")} ${deck.ids.length-units} ${deck.ids.length-units===1?"spell":"spells"}</div>`;
+      <div>${icon("sword")} ${units} ${unitLabel}${units===1?"":"s"} ${icon("bolt")} ${spells} ${spellLabel}${spells===1?"":"s"}</div>`;
     watchPicker();
     updateTactics();
   }
@@ -12242,7 +12264,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
       ${infectionRules}
-      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].scam))?`<h3>Scam Likely</h3>${holdRules}
+      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].scam))?`<h3>Scam Likely</h3>
+      <p>Deploy <b>Scammers</b> as units and cast <b>Scams</b> as spells.</p>${holdRules}
       <p>Put a blocker On Hold with Michael, then send Employee of the Month through it before Battle. Facing the call centre? Remove the Supervisor before it grows, or replace a held blocker with a fresh one.</p>`:""}
       ${deck.ids.some(id=>R.catalog[id].prism)?`<h3>Prism Shift</h3>${shiftRules}
       <p>Stream Koi ⇄ Sun Dragon · Frost Stag ⇄ Night Prowler · Moon Moth ⇄ Rift Mantis</p>
