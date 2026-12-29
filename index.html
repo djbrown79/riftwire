@@ -1274,12 +1274,14 @@ nav [data-action="quit"]:hover{color:white}
 .match-options{gap:1.5em;margin-top:1.9em;padding-top:1.6em;border-top:1px solid #2b374e}
 #difficulty-title{font:700 1.05em var(--hud);color:#d2dcf1;letter-spacing:.095em;text-transform:uppercase}
 #difficulty{display:flex;gap:.45em}
-#difficulty button{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:3.1em;padding:0 1.25em;
+#difficulty button[hidden]{display:none}
+#difficulty button{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:3.1em;padding:0 .85em;
   font:700 1.04em var(--hud);color:#b5c3dc;background:#10182a;border:1px solid #364561}
-#difficulty button:before{content:"";width:1em;height:.92em;background:linear-gradient(90deg,currentColor 24%,transparent 24% 38%,currentColor 38% 62%,transparent 62% 76%,currentColor 76%);
-  clip-path:polygon(0 100%,0 63%,32% 63%,32% 32%,69% 32%,69% 0,100% 0,100% 100%)}
-#difficulty [data-mode="0"]:before{opacity:.6;clip-path:inset(63% 0 0)}
-#difficulty [data-mode="1"]:before{clip-path:polygon(0 100%,0 63%,32% 63%,32% 32%,100% 32%,100% 100%)}
+#difficulty button:before{content:"";width:1.12em;height:1em;background:repeating-linear-gradient(90deg,currentColor 0 18%,transparent 18% 27%);
+  clip-path:polygon(0 100%,0 75%,25% 75%,25% 50%,50% 50%,50% 25%,77% 25%,77% 0,100% 0,100% 100%)}
+#difficulty [data-mode="0"]:before{clip-path:inset(75% 0 0)}
+#difficulty [data-mode="1"]:before{clip-path:polygon(0 100%,0 75%,25% 75%,25% 50%,100% 50%,100% 100%)}
+#difficulty [data-mode="2"]:before{clip-path:polygon(0 100%,0 75%,25% 75%,25% 50%,50% 50%,50% 25%,100% 25%,100% 100%)}
 #difficulty button:hover{border-color:var(--cyan)}
 #difficulty [aria-pressed=true]{background:#0b303f;border-color:var(--cyan);color:var(--cyan);box-shadow:inset 0 0 1em #20e6ff14}
 #intro .primary{min-width:25%;min-height:3em;margin-left:auto;font-size:1.32em;letter-spacing:.08em;gap:1em;
@@ -1290,10 +1292,15 @@ nav [data-action="quit"]:hover{color:white}
 #intro [data-action="resume"] span{display:block;font:500 .84em Barlow,sans-serif;color:#eee6d9;overflow-wrap:anywhere}
 #intro [data-action="resume"] svg{display:none}
 #intro [data-action="resume"]:hover{text-decoration:underline}
+@media(max-width:1250px){
+  .match-options{flex-wrap:wrap}
+  #intro [data-action="resume"]:not([hidden]){order:1;width:100%;text-align:center}
+  #intro [data-action="resume"] span{display:inline;margin-left:.5em}
+}
 @media(max-width:1100px),(max-height:680px){
   .match-setup{padding:1em 0 1.3em}
   .match-options{padding-top:1em;margin-top:1em;gap:1em}
-  #difficulty button{padding:0 .85em}
+  #difficulty button{padding:0 .55em}
   .deck-tile b{font-size:.94em}
   #intro .primary{min-width:22%}
 }
@@ -1308,8 +1315,10 @@ nav [data-action="quit"]:hover{color:white}
   .deck-tile{height:clamp(86px,13.5dvh,20vw)}
   .match-setup{padding:1em 0}
   .match-options{margin-top:1em;padding-top:1em;flex-wrap:wrap}
-  #intro [data-action="resume"]:not([hidden]){order:1;width:100%;text-align:center}
-  #intro [data-action="resume"] span{display:inline;margin-left:.5em}
+}
+@media(min-width:701px) and (max-width:900px){
+  #difficulty-title{position:absolute;clip-path:inset(50%)}
+  #difficulty button:before{display:none}
 }
 @media(max-width:700px){
   .faceoff{min-height:0;max-height:none;flex:none;display:block}
@@ -1338,9 +1347,12 @@ nav [data-action="quit"]:hover{color:white}
   .match-options{gap:12px}
   #difficulty-title{position:absolute;clip-path:inset(50%)}
   #difficulty{flex:1 0 100%;gap:6px}
-  #difficulty button{flex:1;padding:0;gap:.5em;min-height:44px}
+  #difficulty button{flex:1 0 auto;padding:0;gap:.5em;min-height:44px;font-size:clamp(13px,3.65vw,16px)}
   #intro .primary{width:100%;min-height:50px;font-size:18px}
   #intro [data-action="resume"]:not([hidden]){order:0}
+}
+@media(max-width:520px){
+  #difficulty button:before{display:none}
 }
 @media(max-width:700px) and (max-height:790px){
   .match-setup{padding:.7em 0}
@@ -1373,6 +1385,30 @@ nav [data-action="quit"]:hover{color:white}
 @media(prefers-reduced-motion:reduce){
   .deck-tile .art{transition:none}
 }
+
+/* Close along the same diagonal as the rift between the two leaders. */
+#deck-return{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;border:0;box-shadow:none;background:transparent;touch-action:none}
+#deck-return::backdrop{background:transparent;backdrop-filter:none}
+#deck-return[open]{display:grid;place-items:center}
+#deck-return i{position:absolute;inset:0 calc(50% - 1px) 0 -17dvh;transform:skewX(-17deg);
+  --edge:#38f6ff;--away:calc(-100% - 18dvh);--angle:90deg;
+  background:linear-gradient(var(--angle),#070b17 30%,#101c32 85%,color-mix(in srgb,var(--edge) 28%,#070b17) 99%,var(--edge));
+  border-right:3px solid var(--edge);box-shadow:0 0 16px var(--edge)}
+#deck-return i+i{inset:0 -17dvh 0 50%;--edge:#ff406e;--away:calc(100% + 18dvh);--angle:270deg;
+  border:0;border-left:3px solid var(--edge)}
+#deck-return svg{position:relative;width:clamp(76px,15vmin,148px);height:auto;aspect-ratio:1;
+  color:white;background:#080e20;padding:clamp(14px,3vmin,30px);clip-path:polygon(24% 10%,100% 10%,76% 90%,0 90%)}
+@media(prefers-reduced-motion:no-preference){
+  #deck-return[open] i{animation:rift-close .25s cubic-bezier(.44,0,.32,1) backwards}
+  #deck-return[open] svg{animation:rift-mark .14s .13s ease-out backwards}
+  #deck-return.reveal i{animation:rift-open .34s cubic-bezier(.64,0,.2,1) forwards}
+  #deck-return.reveal svg{animation:rift-release .15s ease-in forwards}
+}
+@keyframes rift-close{from{translate:var(--away)}}
+@keyframes rift-open{to{translate:var(--away)}}
+@keyframes rift-mark{from{opacity:0;scale:.7}}
+@keyframes rift-release{to{opacity:0;scale:1.18}}
 </style>
   <style>/* Keep the board and opening hand out of sight until the toss resolves. */
 .tossing #turn,.tossing nav :is(#tutorial,[data-action="builder"],[data-action="log"],
@@ -1824,7 +1860,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match #cast .spell:not(:last-child) :is(.name,.kind){position:static;font-size:13px;height:auto;overflow-wrap:anywhere}
 
 /* One evolution at a time. Adjacent levels peek into the scrollport. */
-dialog:not(#builder,#art-viewer){width:min(96vw,480px);max-height:94dvh}
+dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:94dvh}
 .modal-top{padding:5px 12px}
 .modal-top h2{font-size:21px}
 .modal-top button{min-width:44px;min-height:44px;justify-content:center;font-size:19px}
@@ -2425,6 +2461,10 @@ dialog:not(#builder,#art-viewer){width:min(96vw,480px);max-height:94dvh}
   <dialog id="art-viewer">
     <div></div>
     <button aria-label="Close artwork" autofocus><svg><use href="#close"/></svg></button>
+  </dialog>
+  <dialog id="deck-return" aria-label="Returning to deck selection" closedby="none">
+    <i></i><i></i>
+    <svg class="solid" aria-hidden="true"><use href="#mark"/></svg>
   </dialog>
 <script>
 "use strict";
@@ -3389,7 +3429,7 @@ function createTurnPlanner({
   // partial plans and compare stopping after each one with spending another play.
   function planSpecialist(root,cards,cardsOnly,{
     evaluate,forecast,estimate,formations=false,limit=12,width=128,upgrade=specialistEvolution,upgradeWeight=1,positionWeight=.25,
-    keepBattle=false
+    keepBattle=false,previewBattle=false
   }) {
     // Apply the same infection economics to every matchup-specific forecast.
     // The older learned models cannot see control, muted abilities or harvests.
@@ -3404,10 +3444,10 @@ function createTurnPlanner({
     let frontier=[{state:root,steps:[],bonus:0}];
     while (frontier.length) {
       const choices=[];
-      for (const {state,steps,bonus} of frontier) {
+      for (const {state,steps,bonus,preview} of frontier) {
         const pending=!state.combatDone && !state.result;
-        const end=pending ? branch(state) : state;
-        if (pending) combat(end);
+        const end=preview || (pending ? branch(state) : state);
+        if (pending && !preview) combat(end);
         const score=position(end,evaluate,estimate)+(end.result ? 0 : bonus);
         const complete=pending && !cardsOnly ? [...steps,{type:"battle"}] : steps;
         if (end.result==="Defeat") return complete;
@@ -3423,8 +3463,18 @@ function createTurnPlanner({
         if (state.result) continue;
         function add(next,action,gain=0) {
           const earned=bonus+gain;
-          const priority=next.result ? position(next,evaluate) : evaluate(next)+earned;
-          choices.push({state:next,steps:[...steps,action],bonus:earned,priority});
+          let priority=next.result ? position(next,evaluate) : evaluate(next)+earned;
+          let preview;
+          if (previewBattle && !next.result && !next.combatDone) {
+            // A weak replacement can break through immediately. Check before
+            // pruning, but keep the unfought state for plays before combat.
+            preview=branch(next);
+            combat(preview);
+            if (preview.result==="Defeat") priority=10000;
+            // Don't discard a setup just because fighting *now* would lose.
+            else if (!preview.result) priority=.32*priority+.68*(evaluate(preview)+earned);
+          }
+          choices.push({state:next,steps:[...steps,action],bonus:earned,priority,preview});
         }
         eachMove(state,1,(next,move)=>{
           add(next,{type:"play",...move},upgrade(move.card)*upgradeWeight);
@@ -3451,6 +3501,19 @@ function createTurnPlanner({
       if (keepBattle && !frontier.some(node=>node.state.combatDone)) {
         const fought=choices.find(node=>node.state.combatDone);
         if (fought) frontier.push(fought);
+      }
+      // Keep one route to maximum core damage for a possible follow-up
+      // finisher, even if it costs a valuable unit or a favorable trade.
+      if (previewBattle && choices.length>width) {
+        let pressure, hp=root.players[0].hp;
+        for (const node of choices) {
+          const end=node.preview || node.state;
+          if (!end.result && end.players[1].plays && end.players[0].hp<hp) {
+            pressure=node;
+            hp=end.players[0].hp;
+          }
+        }
+        if (pressure && !frontier.includes(pressure)) frontier.push(pressure);
       }
     }
     const finalists=[...shortlist.values()].sort((a,b)=>b.score-a.score).slice(0,limit);
@@ -3891,7 +3954,7 @@ function createTurnPlanner({
         const top=scores.sort((a,b)=>a-b).slice(0,3);
         return top.length ? top.reduce((a,b)=>a+b,0)/top.length : evaluate(end);
       },
-      formations:true,width:[6,24,108][tier],limit:[2,4,8][tier],positionWeight:.55
+      formations:true,width:[6,24,56,108][tier],limit:[2,4,6,8][tier],positionWeight:.55
     });
   }
   function planAssimilation(root,ids,prism) {
@@ -4033,23 +4096,25 @@ function createTurnPlanner({
   }
 
   function planGeneral(root,ids,random) {
-    const focused=root.difficulty===2;
+    const experienced=root.difficulty>=2;
     const level=Math.min(LEVELS,Math.ceil((root.turn+1)/(2*TURNS_PER_RANK)));
-    const counters=focused ? Array.from(new Set(ids),id=>({id,level})) : [];
+    const counters=experienced ? Array.from(new Set(ids),id=>({id,level})) : [];
     // Keep reply simulations bounded for custom lists with up to 30
     // distinct designs. A ten-design starter gets ten finalists.
-    const limit=focused ? Math.floor(100/Math.max(10,counters.length)) : 4;
+    const limit=experienced ? Math.floor(100/Math.max(10,counters.length)) : 4;
     return planSpecialist(root,counters,false,{
       evaluate:state=>{
         const [p,v]=state.players;
         return coreValue(v.hp)-coreValue(p.hp)+formation(v,p)-formation(p,v);
       },
       upgrade:card=>upgradeValue(card,root.turn),
-      formations:true,keepBattle:true,width:focused ? 32 : 6,limit,
-      positionWeight:focused ? .55 : .8,
+      // Standard follows its best continuation plus the early-combat and
+      // core-damage alternatives. Experienced compares a much wider set of plans.
+      formations:true,keepBattle:true,previewBattle:true,width:experienced ? 32 : 1,limit,
+      positionWeight:experienced ? .55 : .7,
       forecast:(end,evaluate,cards)=>{
         const now=evaluate(end);
-        if (!focused) return now+random()*18;
+        if (!experienced) return now+random()*18;
         // A kill already on the board matters more than a hypothetical
         // card. If the deck list is unknown, use only visible replies.
         const worst=freeReply(end,evaluate,now);
@@ -4174,7 +4239,7 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
   function plan(g,random=Math.random,hint=false) {
     const difficulty=hint || !g.active ? 2 : g.difficulty??2;
     const finalTurn=g.turn>=TURN_LIMIT;
-    const width=[3,6,finalTurn ? 32 : 10][difficulty], noise=[12,4,0][difficulty];
+    const width=[3,6,finalTurn ? 32 : 10,finalTurn ? 32 : 24][difficulty], noise=[12,4,0,0][difficulty];
     const start=branch(g);
     let draw=start.combatDone ? [] : null;
     let frontier=[{state:start,steps:[],bonus:0}];
@@ -4215,9 +4280,9 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
     }
     if(finalTurn) return draw ?? [{type:"battle"}];
     const foe=g.active?g.deck:g.opponentDeck;
-    const ids=difficulty===2 ? [...new Set(deckInfo(foe)?.ids)] : [];
+    const ids=difficulty>=2 ? [...new Set(deckInfo(foe)?.ids)] : [];
     const best=ends.sort((a,b)=>b.score-a.score).slice(0,width);
-    for (const end of best) end.rank=difficulty===2?replyScore(end,ids):end.score+random()*noise;
+    for (const end of best) end.rank=difficulty>=2?replyScore(end,ids):end.score+random()*noise;
     return best.sort((a,b)=>b.rank-a.rank)[0]?.steps || (g.combatDone?[]:[{type:"battle"}]);
   }
   return {usesWarez,plan};
@@ -4245,9 +4310,22 @@ const Riftwire = (() => {
   const vexOpponent = g => (g.opponentDeck ?? VEX_DECK)===VEX_DECK;
   const choirVsPugs = (deck,foe) => deck===cardData.CHOIR_DECK && foe===PUG_DECK;
   const vexMatchup = g => vexOpponent(g) ? g.deck : undefined;
-  const easyPugs = g => g.difficulty===0 && vexMatchup(g)===PUG_DECK;
-  const standardPugs = g => g.difficulty===1 && vexMatchup(g)===PUG_DECK;
-  const focusedPugs = g => g.difficulty===2 && vexMatchup(g)===PUG_DECK;
+  const difficulties=["Beginner","Standard","Experienced","Advanced"];
+  // The opponent must be able to pilot this matchup. A player-side hint
+  // specialist or a custom copy of a starter doesn't qualify the opponent.
+  const defenses=new Map([
+    [PUG_DECK,"pugs"],[SWARM_DECK,"chorus"],[ROGUE_DECK,"rogue"],[SPIDER_DECK,"spiders"],
+    [PRISM_DECK,"shifts"],[cardData.CHOIR_DECK,"shifts"],[SCAM_DECK,"queue"],
+    [cardData.WAREZ_DECK,"theft"],[VEX_DECK,"mirror"]
+  ]);
+  function specialistFor(deck,opponentDeck=VEX_DECK) {
+    if (opponentDeck===VEX_DECK) return defenses.get(deck);
+    if (choirVsPugs(opponentDeck,deck)) return "choir";
+    if (opponentDeck===cardData.WAREZ_DECK) return "warez";
+    // The shared piracy search takes precedence over the Scam pilot.
+    if (opponentDeck===SCAM_DECK && deckInfo(deck)?.ids.every(id=>!catalog[id].warez)) return "scam";
+  }
+  const maxDifficulty=(deck,opponentDeck)=>specialistFor(deck,opponentDeck) ? 3 : 2;
   const isPug = u => Boolean(u && catalog[u.id].pug);
   const isMorph = u => !!u && catalog[u.id].alternate!==undefined;
   const isSwarm = u => Boolean(u && catalog[u.id].swarm);
@@ -4332,7 +4410,7 @@ const Riftwire = (() => {
       (u.shifts===undefined || between(u.shifts,1,2)) &&
       (u.suppressed===undefined || (Number.isSafeInteger(u.suppressed) && u.suppressed>0)) &&
       validLoss(u,"infectionLoss",Math.min(2,u.infection||0)) && validLoss(u,"holdLoss",2);
-    if (!g || !between(g.difficulty,0,2) || !between(g.turn,1,TURN_LIMIT) ||
+    if (!g || !between(g.difficulty,0,3) || !between(g.turn,1,TURN_LIMIT) ||
         !between(g.active,0,1) || typeof g.combatDone!=="boolean" ||
         ![null,"Victory","Defeat","Draw"].includes(g.result) || (!g.result && g.active!==0) ||
         !Array.isArray(g.players) || g.players.length!==2 || !Array.isArray(g.log) ||
@@ -4366,7 +4444,7 @@ const Riftwire = (() => {
       return cards.length===deck.ids.length &&
         cards.every(c=>validCard(c) && Object.keys(c).length===2 && --counts[c.id]>=0);
     });
-    if (!validPlayers) return false;
+    if (!validPlayers || g.difficulty>maxDifficulty(g.deck,g.opponentDeck)) return false;
     const result=coreResult(g.players);
     if (result) return g.result===result;
     return !g.result || (g.result==="Draw" && g.turn===TURN_LIMIT && g.combatDone);
@@ -4374,6 +4452,7 @@ const Riftwire = (() => {
   function deal(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=VEX_DECK) {
     deck=matchDeck(deck);
     opponentDeck=matchDeck(opponentDeck);
+    difficulty=Math.min(difficulty,maxDifficulty(deck,opponentDeck));
     const foe=deckInfo(opponentDeck).ids;
     const players=[player(deckInfo(deck).ids,intro,random),player(foe,intro,random)];
     const first=intro || random()<.5 ? 1 : 0;
@@ -5002,10 +5081,13 @@ const Riftwire = (() => {
     const original=spend(p,index);
     if (!c.attack) p.lastSpell=original.id;
     if (original.id!==card.id) note(g,side,"Packet Replay copied "+c.name+".");
-    if (side===0 && g.difficulty===2 && vexOpponent(g)) {
-      const history=g.deck===PUG_DECK ? (g.pugPlays??=[]) :
-        g.deck===ROGUE_DECK ? (g.roguePlays??=[]) :
-        g.deck===SPIDER_DECK ? (g.spiderPlays??=[]) : null;
+    // Assimilation's counter-planners remember the other seat's public
+    // plays. The human can ask for that same forecast on any difficulty.
+    if (side===0 ? g.difficulty===3 && vexOpponent(g) : g.deck===VEX_DECK) {
+      const deck=side===0 ? g.deck : g.opponentDeck;
+      const history=deck===PUG_DECK ? (g.pugPlays??=[]) :
+        deck===ROGUE_DECK ? (g.roguePlays??=[]) :
+        deck===SPIDER_DECK ? (g.spiderPlays??=[]) : null;
       history?.push({id:card.id,level:card.level,rank:rankOf(p)});
     }
     note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
@@ -5140,7 +5222,7 @@ const Riftwire = (() => {
       u.sleeping=false;
       u.moved=false;
       u.activated=false;
-      // The Focused planner also wakes simulated boards without calling endTurn.
+      // The turn planner also wakes simulated boards without calling endTurn.
       if (u.shifts) delete u.shifts;
     }
   }
@@ -5422,7 +5504,7 @@ const Riftwire = (() => {
       {hp:cpu.hp,board:cpu.board,plays:cpu.plays,hand:cpu.hand,discard:cpu.discard}
     ]};
     const [, ,variation,pressure]=weights;
-    const matchup=vexMatchup(g);
+    const matchup=g.difficulty===3 ? vexMatchup(g) : undefined;
     const [first,second]=matchup===SCAM_DECK ? planScam(root,decks[SCAM_DECK].ids,false,true) :
       matchup===ROGUE_DECK ? planRogue(root,rankOf(player),g.roguePlays||[],true) :
       matchup===SPIDER_DECK ? planSpiders(root,rankOf(player),g.spiderPlays||[],true) :
@@ -5467,15 +5549,15 @@ const Riftwire = (() => {
       return action && applyAction(g,action) ? action : computerDiscard(g);
     }
     const weights=!vexOpponent(g) ? generalTuning : Number.isInteger(g.deck) ? tuning[g.deck] : null;
-    if (g.difficulty===2 && weights) {
+    if (g.difficulty>=2 && weights) {
       const move=focusedMove(g,random,weights);
       if (!move) return computerDiscard(g);
       play(g,1,move.index,move.lane);
       return move;
     }
-    // Easy still sees every legal move. More variation lets it miss good
+    // Beginner still sees every legal move. More variation lets it miss good
     // trades without overriding lethal scores or changing the deal.
-    const variation = (weights || [12,3,.3])[g.difficulty];
+    const variation = (weights || [12,3,.3])[Math.min(2,g.difficulty)];
     let best = 0, move = null;
     cpu.hand.forEach((card,index)=>{
       // A pilot playing Rogue Agent also gets every active APT's effect.
@@ -5541,6 +5623,7 @@ const Riftwire = (() => {
     // The shared action search can play every deck and stops looking for
     // replies once both players have had their final hand.
     if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
+    const specialist=g.active===1 && g.difficulty===3 ? specialistFor(g.deck,g.opponentDeck) : undefined;
     const defend=g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
     if (!defend && usesWarez(g)) return warezPlan(g,random);
     const side=g.active, me=g.players[side], foe=g.players[1-side];
@@ -5554,26 +5637,22 @@ const Riftwire = (() => {
         ]};
     }
     const state=trial(), prefix=[], cards=[];
-    // After the one-card opener, the matchup specialists also plan battle
-    // timing and free actions.
-    const calls=state.difficulty===2 && state.opponentDeck===SCAM_DECK && g.deck!==undefined;
-    // Against Warez each tier checks for thefts, with a smaller search on
-    // easier settings. Against Scam Likely the frequency of lookahead varies.
-    const forecast=defend || state.difficulty===2 || (state.deck===SCAM_DECK && state.turn>1 &&
-      random() < (state.difficulty===1 ? .87 : .65));
-    const specialist=calls || Number.isInteger(state.deck);
-    const choir=side ? choirVsPugs(g.opponentDeck,g.deck) : choirVsPugs(g.deck,g.opponentDeck);
-    if (state.difficulty===2 && choir) return choirTurn(state);
+    if (specialist==="choir" || (!side && choirVsPugs(g.deck,g.opponentDeck))) return choirTurn(state);
+    // Preserve the lighter Assimilation pilots and their occasional queue
+    // forecasts. Experienced uses the full general search on every starter.
+    const tuned=state.difficulty<2 && Number.isInteger(state.deck);
+    const queue=tuned && state.deck===SCAM_DECK && state.turn>1 && random()<(state.difficulty===1 ? .87 : .65);
     let steps;
-    if (state.turn>1 && forecast && specialist) {
-      steps=defend ? planWarezDefense(state,decks[g.deck].ids) : calls ? planScam(state,deckInfo(g.deck).ids,true) :
-        state.deck===SCAM_DECK ? planScam(state,decks[SCAM_DECK].ids) :
-        state.deck===SPIDER_DECK ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
-        state.deck===SWARM_DECK ? planChorus(state) :
-        state.deck===ROGUE_DECK ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
-        state.deck===PUG_DECK ? planPugs(state,rankOf(foe),g.pugPlays||[]) :
-        planAssimilation(state,decks[state.deck].ids,state.deck===PRISM_DECK || state.deck===cardData.CHOIR_DECK);
-    } else if (!specialist && state.difficulty>=1) {
+    if (defend) steps=planWarezDefense(state,decks[g.deck].ids);
+    else if (state.turn>1 && (specialist || queue)) {
+      steps=specialist==="scam" ? planScam(state,deckInfo(g.deck).ids,true) :
+        specialist==="queue" || queue ? planScam(state,decks[SCAM_DECK].ids) :
+        specialist==="spiders" ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
+        specialist==="chorus" ? planChorus(state) :
+        specialist==="rogue" ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
+        specialist==="pugs" ? planPugs(state,rankOf(foe),g.pugPlays||[]) :
+        planAssimilation(state,decks[state.deck].ids,specialist==="shifts");
+    } else if (!tuned && state.difficulty>=1) {
       steps=planGeneral(state,deckInfo(side===1 ? g.deck : g.opponentDeck)?.ids,random);
     }
     if (steps) {
@@ -5592,7 +5671,6 @@ const Riftwire = (() => {
     }
     // Compare battle last, between plays and first. An early fight can
     // clear a deployment lane or leave a survivor in range of removal.
-    const evaluate=state.difficulty===2 && state.deck===PRISM_DECK ? prismValue : value;
     let best=-Infinity, plan=[];
     for (let split=cards.length;split>=0;split--) {
       const test=trial(), steps=prefix.slice();
@@ -5614,7 +5692,7 @@ const Riftwire = (() => {
       }
       if (!legal) continue;
       computerActivations(test,steps);
-      const score=test.result ? resultScore[test.result] : evaluate(test);
+      const score=test.result ? resultScore[test.result] : value(test);
       if (score>best) { best=score; plan=steps; }
     }
     return plan;
@@ -5640,7 +5718,7 @@ const Riftwire = (() => {
   return {arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
     create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
-    ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
+    ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
     takeoverDamage,canInfect,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
 })();
@@ -5749,8 +5827,8 @@ const MatchAdvisor=(()=>{
     return threats.reduce((sum,n)=>sum+n,0)/threats.length;
   }
   const finalDraw="This is the final turn. End it with both cores intact for a draw.";
-  function warezAdvice(game,actionOnly) {
-    const [p,foe]=game.players, steps=R.warezPlan(game,undefined,true);
+  function warezAdvice(game,actionOnly,steps) {
+    const [p,foe]=game.players;
     const action=steps[0] || {type:"end"};
     if (actionOnly) return {action};
     const {index,lane,from,to,choice,type}=action;
@@ -5789,22 +5867,40 @@ const MatchAdvisor=(()=>{
       "A Cracked unit lost in combat leaves its design behind.";
     return {action,title,why,strategy,winning};
   }
+  // Put the player in the Advanced pilot's seat. Lanes and hand indices
+  // are seat-relative already. Only the opponent's public history crosses over.
+  function advancedSteps(game,foe) {
+    const [me,them]=game.players;
+    return R.computerPlan({
+      active:1,turn:game.turn,combatDone:game.combatDone,difficulty:3,
+      deck:foe,opponentDeck:game.deck,
+      pugPlays:game.pugPlays,roguePlays:game.roguePlays,spiderPlays:game.spiderPlays,
+      players:[
+        {...R.boardSnapshot(them),turn:them.turn},
+        {...R.boardSnapshot(me),turn:me.turn,plays:me.plays,hand:me.hand.slice(),discard:[]}
+      ]
+    });
+  }
   // Mixed decks have no faction-specific explanation, but simulations can
   // use the same move search without asking for prose.
   function suggest(game,{actionOnly=false}={}) {
     if (game.result || game.active!==0) return null;
-    if (R.usesWarez(game)) return warezAdvice(game,actionOnly);
+    const foe=game.opponentDeck ?? R.VEX_DECK;
+    const specialist=R.specialistFor(foe,game.deck);
+    const steps=specialist ? advancedSteps(game,foe) : undefined;
+    if (steps && actionOnly) return {action:steps[0] || {type:"end"}};
+    if (specialist==="warez" || (!specialist && R.usesWarez(game)))
+      return warezAdvice(game,actionOnly,steps ?? R.warezPlan(game,undefined,true));
     const theme=R.deckTheme(R.deckInfo(game.deck));
     if (!theme && !actionOnly) return null;
     const root={...copy(game),deck:game.deck};
-    const shared=game.turn>=R.TURN_LIMIT || R.choirVsPugs(game.deck,game.opponentDeck);
-    const plan=shared ? computerAdvice(root) : choosePlan(root,theme);
+    const plan=steps ? computerAdvice(root,steps) :
+      game.turn>=R.TURN_LIMIT ? computerAdvice(root,R.computerPlan(root)) : choosePlan(root,theme);
     return actionOnly ? {action:plan.action} : explain(root,plan,theme);
   }
   // Reconstruct the same sequence used by the computer so the explanation
   // sees each intermediate board, including shifts and the timing of battle.
-  function computerAdvice(root) {
-    const steps=R.computerPlan(root);
+  function computerAdvice(root,steps) {
     const action=steps[0] || {type:"end"};
     let plan={state:root,action};
     for (const step of steps) {
@@ -6983,6 +7079,16 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
 // Build the markup once. Visible copies of a card share a video source.
 function cardLayers(deck) {
   const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join("");
+  // Pixels in a single moving layer share a path per color, so the browser
+  // doesn't need a separate transform and rectangle for every chip.
+  function pixels(count,rect) {
+    const paths=new Map();
+    for (let i=0;i<count;i++) {
+      const [x,y,w,h,color]=rect(i);
+      paths.set(color,(paths.get(color) || "")+`M${x} ${y}h${w}v${h}h-${w}Z`);
+    }
+    return Array.from(paths,([color,d])=>`<path fill="${color}" d="${d}"/>`).join("");
+  }
   const svg = layers => `<svg viewBox="0 0 418 418">${layers}</svg>`;
   const scene = (name,phase,layers) =>
     `<span class="${deck}-fx card-fx ${name}" aria-hidden="true" style="--idle:${phase}s">${layers}</span>`;
@@ -6999,7 +7105,7 @@ function cardLayers(deck) {
     group(motion,path(d,color,width)+path(d,"#fff",width*.35),delay);
   const ring = (r,color,width=3,dash="none") =>
     `<circle r="${r}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
-  return {repeat,svg,scene,loop,at,group,light,star,gleam,path,trace,ring};
+  return {repeat,pixels,svg,scene,loop,at,group,light,star,gleam,path,trace,ring};
 }
 if (typeof module !== "undefined") module.exports = cardLayers;
 
@@ -7992,10 +8098,9 @@ function drawLevelThree({key,skill,source,targets,hit,linked},stage,layers) {
     case "ghostNode": case "mirrorServer": case "bootleg": case "seeder": case "reseed": case "storage": {
       // Four pixel brackets close around the selected lane at impact.
       const corners=wheel(4,()=>'<path fill="#d699ff" d="M-87-36V-87H-36V-76H-76V-36Z"/>');
-      if (hit) draw(corners,0,hit,[["scale(1.45)",0],["scale(1)",1,.55],["scale(.78)",1]],"steps(6,end)");
-      const chips=repeat(16,i=>at((i*47)%155-76,(i*31)%129-64,
-        `<rect width="10" height="10" fill="${i%2?"#ceff66":"#f3eaff"}"/>`));
-      draw(corners+chips,hit,460,[["scale(.78)",1],["scale(1.25)",.86,.45],["scale(1.5)",0]],"steps(8,end)");
+      if (hit) draw(corners,0,hit,[["scale(1.45)",0],["scale(1)",1,.55],["scale(.78)",1]]);
+      const chips=layers.pixels(16,i=>[(i*47)%155-76,(i*31)%129-64,10,10,i%2?"#ceff66":"#f3eaff"]);
+      draw(corners+chips,hit,460,[["scale(.78)",1],["scale(1.25)",.86,.45],["scale(1.5)",0]]);
       break;
     }
     case "hotline": vortex("#75ffd5","jade"); break;
@@ -8471,13 +8576,13 @@ function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardL
       const count=["zeroDay","crack","ripper","keygen","mirrorServer","ghostNode","distributor","storage","reseed","seeder","hijacker"].indexOf(key)+3;
       const color=key==="distributor"?"#dc89ff":"#ccff74";
       const corners=repeat(4,i=>at(0,0,`<path d="M-54-23V-54H-22V-45H-45V-23Z" fill="${color}"/>`,i*90));
-      const stamp=corners+repeat(count,i=>at(-48+(i*29)%97,i%2?55:-62,
-        `<rect width="7" height="7" fill="${i%3?color:"#fff"}"/>`));
+      const stamp=corners+layers.pixels(count,i=>[-48+(i*29)%97,i%2?55:-62,7,7,i%3?color:"#fff"]);
+      const trail=layers.pixels(10,i=>[i*10,-4,7,8,i%2?color:"#fff"]);
       if (hit) charge(icon("warez",color)+stamp);
       else wave(origin,stamp);
       for (const t of targets) {
         if (hit && (source.side!==t.side || source.lane!==t.lane))
-          beam(source,t,repeat(10,i=>at(i*10,-4,`<rect width="7" height="8" fill="${i%2?color:"#fff"}"/>`)));
+          beam(source,t,trail);
         pulse(stage(t),stamp+(key==="storage"?plus:icon("warez",color,46)));
       }
       break;
@@ -9033,7 +9138,7 @@ const SpellFX=(()=>{
 
   function play(layer,aim,cast) {
     const {skill,level,hit,targets}=cast;
-    const {at,light,ring,repeat,star}=cardLayers("pug");
+    const {at,light,ring,repeat,star,pixels}=cardLayers("pug");
     const {stage,run}=effectStage(layer,aim,"spell",cast);
     const paw='<use href="#paw" x="-21" y="-21" width="42" height="42"/>';
     const rays=(count,color,length)=>repeat(count,i=>at(0,0,
@@ -9137,16 +9242,18 @@ const SpellFX=(()=>{
       switch(target.role) {
         case "nullLicense": case "migration": case "bootleg": case "takedown": case "packetReplay": {
           const color=skill==="takedown"?"#ff8ed9":"#cdff73";
-          const bits=repeat(7,i=>at(0,14*i-42,`<rect x="-43" y="0" width="${48+(i*19)%43}" height="6" fill="${color}"/>`));
           const lock="M-25-9V-32H-16V-40H16V-32H25V-9H35V38H-35V-9ZM-15-9H15V-30H-15ZM0-9V2H-9V17H0V32H8V10H0V9H9V-9Z";
           const shape=skill==="migration"?"M-38-9H3V-34H14V-22H26V-11H38V11H26V22H14V34H3V9H-38Z":
             skill==="bootleg"?"M-38-38H18V-25H-25V18H-38ZM-16-16H38V38H-16ZM-5-5H27V27H-5Z":
             skill==="packetReplay"?"M-39-6H-26V-19H-13V-32H1V-6H33V31H19V9H1V32H-13V19H-26V6H-39Z":lock;
           const stamp=`<path shape-rendering="crispEdges" d="${shape}" fill-rule="evenodd" fill="${color}"/>`;
-          draw(stamp,0,hit+210,[["translateY(-66px) scale(1.44)",0],["scale(1)",1,.42],["scale(.86)",1,.65],["scale(.15)",0]],"steps(10,end)");
+          draw(stamp,0,hit+210,[["translateY(-66px) scale(1.44)",0],["scale(1)",1,.42],["scale(.86)",1,hit/(hit+210)],["scale(.15)",0]]);
           const burst=repeat(4,i=>at(0,0,`<path d="M-4-54H4V-80H-4ZM25-49H36V-61H25Z" fill="${color}"/>`,90*i));
-          draw(burst,hit,390,[["scale(.4)",1],["scale(1)",1,.4],["scale(1.6)",0]],"steps(7,end)");
-          if (skill==="bootleg" || skill==="migration") draw(bits,hit,530,[["scaleY(.1)",1],["scaleY(2)",0]],"steps(9,end)");
+          draw(burst,hit,390,[["scale(.4)",1],["scale(1)",1,.4],["scale(1.6)",0]]);
+          if (skill==="bootleg" || skill==="migration") {
+            const bits=pixels(7,i=>[-43,14*i-42,48+(i*19)%43,6,color]);
+            draw(bits,hit,530,[["scaleY(.1)",1],["scaleY(2)",0]],"ease-out");
+          }
           break;
         }
         case "redeem": {
@@ -13529,9 +13636,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (movingEffects()) {
       const dest=cell(side,from), a=cell(1-side,lane).getBoundingClientRect(), b=dest.getBoundingClientRect();
       dest.querySelector(".piece")?.animate([
-        {transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,filter:"brightness(2) saturate(.2)"},
-        {transform:"translate(0,0)",filter:"brightness(1)"}
-      ],{duration:430,easing:"steps(8,end)"});
+        {transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,opacity:.76},
+        {transform:"translate(0,0)",opacity:1}
+      ],{duration:430,easing:"cubic-bezier(.38,0,.2,1)"});
     }
     message(R.info(stolen).name+" hijacked · Lane "+(from+1)+" · Design archived");
     beep(462,.33,110);
@@ -14040,13 +14147,33 @@ function phoneControls({onLayout,canBrowse,browse}) {
       $('nav [data-action="builder"]').disabled=false;
       $("#tutorial").disabled=false;
       renderPicker();
+      if (!deckReturn.open) $("#intro-title").focus();
+    }
+  }
+  const deckReturn=$("#deck-return");
+  deckReturn.addEventListener("cancel",event=>event.preventDefault());
+  async function returnToMenu() {
+    if (deckReturn.open) return;
+    if (!game?.result || busy || !movingEffects()) return switchScreen(null);
+    // Cover the modal and board together. Swap only when both panels meet,
+    // and keep the new controls inert until the reveal is complete.
+    const settled=()=>Promise.allSettled(deckReturn.getAnimations({subtree:true}).map(a=>a.finished));
+    deckReturn.showModal();
+    try {
+      await settled();
+      switchScreen(null);
+      deckReturn.classList.add("reveal");
+      await settled();
+    } finally {
+      deckReturn.close();
+      deckReturn.classList.remove("reveal");
       $("#intro-title").focus();
     }
   }
   function intro(preferred=game?.deck ?? setup.deck) {
     if (game && !game.result) resumeMatch=game;
     setup.deck=preferred;
-    switchScreen(null);
+    return returnToMenu();
   }
   function forgetMatch() {
     resumeMatch=null;
@@ -14054,7 +14181,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function quit() {
     forgetMatch();
-    switchScreen(null);
+    return returnToMenu();
   }
   function resume() {
     switchScreen(resumeMatch);
@@ -14062,7 +14189,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     render();
   }
 
-  const modes=["Easy","Standard","Focused"];
+  const modes=R.difficulties;
   const grid=$("#deck-grid");
   const opponentPicker=$("#opponent-deck");
   const deckAt=index=>index<R.decks.length ? index : builder.decks[index-R.decks.length];
@@ -14123,7 +14250,6 @@ function phoneControls({onLayout,canBrowse,browse}) {
       btn.hidden=(i<R.decks.length)!==starter;
       btn.setAttribute("aria-pressed",i===index);
     }
-    for (const btn of $("#difficulty").children) btn.setAttribute("aria-pressed",Number(btn.dataset.mode)===setup.difficulty);
     drawContender(false);
     $("#deck-summary p").textContent=deck.detail || "Custom deck";
     $("#deck-counts").innerHTML=`${icon("sword")} ${units} ${unitLabel}${units===1?"":"s"} ${icon("bolt")} ${spells} ${spellLabel}${spells===1?"":"s"}`;
@@ -14140,34 +14266,44 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (portrait.firstElementChild?.dataset.scene!==String(leader.id)) portrait.innerHTML=deckArt(deck);
   }
   function updateTactics() {
-    const hint=$("#opponent-tactics");
-    const rival=R.deckLeader(setup.opponentDeck);
-    const matchup=R.vexOpponent(setup) ? setup.deck : undefined;
-    hint.textContent=matchup===R.SPIDER_DECK ? [
-      `${rival.name} leaves more openings to spin your webs.`,
-      `${rival.name} weighs each play against your spiders.`,
-      `${rival.name} tracks public plays and tests two-card web combos.`
-    ][setup.difficulty] : matchup===R.ROGUE_DECK ? [
-      `${rival.name} leaves more openings to chain Exploits.`,
-      `${rival.name} looks for APTs to infect.`,
-      `${rival.name} tests likely APT and Exploit combinations before committing to a lane.`
-    ][setup.difficulty] : matchup===R.SWARM_DECK ? [
-      `${rival.name} leaves more openings to link your drones.`,
-      `${rival.name} tries to suppress your linked attackers.`,
-      `${rival.name} plans both plays to break your drone link.`
-    ][setup.difficulty] :
-      setup.opponentDeck===R.SCAM_DECK && setup.difficulty===2 ? `${rival.name} queues your units, then looks for a raid, a piercing attack or a free Transfer.` :
-      matchup===R.SCAM_DECK && setup.difficulty===2 ? `${rival.name} tests its blockers against Michael followed by a raid or a piercing attack.` :
-      (matchup===R.PRISM_DECK || matchup===R.CHOIR_DECK) && setup.difficulty===2 ? `${rival.name} looks for moves and shifts that can slip past its blockers.` :
-      R.easyPugs(setup)?`${rival.name} takes it easy. The pugs have the upper paw.`:
-      R.standardPugs(setup)?`${rival.name} infects pugs and reinforces attackers.`:
-      R.focusedPugs(setup)?`${rival.name} plans the whole turn and tests the pugs’ strongest replies.`:
-      [
-        `${rival.name} leaves more openings for your units.`,
-        `${rival.name} weighs each play against the current board.`,
-        !R.vexOpponent(setup) || Number.isInteger(setup.deck) ? `${rival.name} plans both plays and checks the outcome of combat.` :
-          `${rival.name} looks for the strongest individual plays.`
-      ][setup.difficulty];
+    const max=R.maxDifficulty(setup.deck,setup.opponentDeck);
+    setup.difficulty=Math.min(setup.difficulty,max);
+    for (const btn of $("#difficulty").children) {
+      const mode=Number(btn.dataset.mode);
+      btn.hidden=mode>max;
+      btn.setAttribute("aria-pressed",mode===setup.difficulty);
+    }
+    $("#opponent-tactics").textContent=tactics(setup);
+  }
+  function tactics(match) {
+    const {deck,opponentDeck,difficulty}=match;
+    const {name}=R.deckLeader(opponentDeck);
+    if (difficulty===3) {
+      const plan={
+        pugs:"tracks public plays and tests two-card pug combos.",
+        spiders:"checks for web combos, Shuttle moves and Lacemaker shots.",
+        rogue:"tracks public plays and tests APT and Exploit combinations.",
+        chorus:"plans both plays to break your drone link.",
+        shifts:"looks for moves and shifts that can slip past its blockers.",
+        queue:"tests blockers against Michael followed by a raid or a piercing attack.",
+        theft:"checks which units you could steal or copy before committing to a lane.",
+        mirror:"weighs your infection and takeover options before attacking.",
+        scam:"queues your units, then looks for a raid, a piercing attack or a free Transfer.",
+        choir:"checks Turbo Tater’s escape routes and tests two-card pug combos.",
+        warez:"compares Hijacks and Archive copies against your likely replies."
+      };
+      return name+" "+plan[R.specialistFor(deck,opponentDeck)];
+    }
+    if (difficulty===2) return name+" plans the whole turn and checks your possible replies.";
+    const matchup=R.vexOpponent(match) ? deck : undefined;
+    const options={
+      [R.PUG_DECK]:["takes it easy. The pugs have the upper paw.","infects pugs and reinforces attackers."],
+      [R.SPIDER_DECK]:["leaves more openings to spin your webs.","weighs each play against your spiders."],
+      [R.ROGUE_DECK]:["leaves more openings to chain Exploits.","looks for APTs to infect."],
+      [R.SWARM_DECK]:["leaves more openings to link your drones.","tries to suppress your linked attackers."]
+    };
+    const generic=["leaves more openings for your units.","weighs each play against the current board."];
+    return name+" "+(options[matchup] || generic)[difficulty];
   }
   async function start() {
     if (resumeMatch && !dialog.open) {
@@ -14377,17 +14513,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function showCore(i) {
     const p=game.players[i], deckTheme=i ? opponentTheme : theme;
-    const focusedAssimilation=i && R.vexOpponent(game) && game.difficulty===2;
     show("core",i?rival.name:homeLeader.name,`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentDeckName(game)):currentDeckName()}</p>
       ${archiveFor(i)?`<h3>Archive · oldest first</h3><div class="warez-options">${p.archive?.map(id=>`<button data-inspect="${id}-1">${cardArtMini(id)}${R.catalog[id].name}</button>`).join("") || "No designs collected yet."}</div>${warezRules}`:""}
       ${deckTheme==="vex"?infectionRules:""}
-      ${i && R.focusedPugs(game)?`<p>Focused · ${rival.name} tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>`:""}
-      ${i && game.difficulty===2 && R.choirVsPugs(game.opponentDeck,game.deck)?`<p>Focused · ${rival.name} checks for Turbo Tater’s escape routes and tests two-card pug combos before choosing a formation. Your hand stays hidden.</p>`:""}
-      ${focusedAssimilation && game.deck===R.SWARM_DECK?`<p>Focused · ${rival.name} checks how two plays affect your formation in combat. Your hand stays hidden.</p>`:""}
-      ${focusedAssimilation && game.deck===R.ROGUE_DECK?`<p>Focused · ${rival.name} tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>`:""}
-      ${focusedAssimilation && game.deck===R.SCAM_DECK?`<p>Focused · ${rival.name} checks how blockers would fare against Michael followed by Definitely the FBI or Employee of the Month. Your hand and draw order stay hidden.</p>`:""}
-      ${focusedAssimilation && game.deck===R.PRISM_DECK?`<p>Focused · ${rival.name} checks what your units can do after waking up, including a move followed by a shift or a shift followed by a move. Your hand stays hidden.</p>`:""}
-      ${focusedAssimilation && game.deck===R.SPIDER_DECK?`<p>Focused · ${rival.name} checks possible web combos, Shuttle moves and Lacemaker shots. Only played cards are visible. Your hand and unplayed discards stay hidden.</p>`:""}
+      ${i?`<p>${modes[game.difficulty]} · ${escapeText(tactics(game))} Your hand stays hidden.</p>`:""}
       ${deckTheme==="scam"?holdRules:""}
       ${(deckTheme==="prism" || deckTheme==="choir")?shiftRules:""}
       ${deckTheme==="spider"?webRules:""}
@@ -14577,7 +14706,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     target(el);
   });
   document.addEventListener("keydown",e=>{
-    if (!game||$("#hand").inert||dialog.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
+    if (!game||$("#hand").inert||dialog.open||deckReturn.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
     const key=e.key.toLowerCase();
     if (e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
       const from=Number(e.code.at(-1))-1;
