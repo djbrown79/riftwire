@@ -3904,6 +3904,61 @@ function createTurnPlanner({
     return 1;
   }
 
+  // Twin Mote is Consistent but both copies are vulnerable to The Last
+  // Wind. Don't give up a durable attacker just to evolve it.
+  const choirUpgrades={replicate:1,uplink:6,conduct:3,consensus:7,refold:8,armor:5,duel:3,focus:2,resonate:1,fork:1};
+  function choirValue(state) {
+    const [pack,choir]=state.players;
+    let score=coreValue(choir.hp)-coreValue(pack.hp);
+    const drones=swarmSize(choir);
+    for (let i=0;i<choir.board.length;i++) {
+      const u=choir.board[i], pug=pack.board[i];
+      if (pug) {
+        const c=info(pug);
+        // A surviving pug can receive both Sir Snorts and Treat Storm.
+        let threat=pug.atk*1.3+pug.hp+3;
+        if (c.defender) threat*=.32;
+        if (c.skill==="nap") threat+=c.value*1.5;
+        if (c.skill==="brunch") threat+=c.value*4;
+        if (c.skill==="rush") threat+=c.value+2;
+        if (c.skill==="drool") threat+=pug.level*2;
+        score-=threat;
+      }
+      if (!u) continue;
+      const c=info(u);
+      const attack=u.atk+(c.skill==="duel" ? c.value : 0);
+      let force=attack+u.hp*2+Math.min(attack,u.hp)*.8;
+      if (c.defender) force*=pug ? .85 : .4;
+      if (c.skill==="uplink") force+=2+(drones>=3 ? c.value : 0);
+      if (c.skill==="consensus" && drones>1) force+=u.level*2;
+      if (c.skill==="refold" && choir.board.some(isMorph)) force+=2;
+      // The Last Wind hits neighbors. Duke Drool reaches both flanks.
+      if (choir.board[i-1]) force-=1.5;
+      if (choir.board[i-2]) force-=1;
+      score+=force;
+    }
+    return score;
+  }
+  function planChoir(root) {
+    const me=root.players[1];
+    if (!me.plays && !me.board.some((u,i)=>u && (moveTargets(root,1,i).length || activateTargets(root,1,i).length)))
+      return root.combatDone ? [] : [{type:"battle"}];
+    // Stress-test at the incoming rank's ceiling, independent of the
+    // pug player's actual hand or which copies have evolved.
+    const level=Math.min(LEVELS,Math.ceil((root.turn+1)/(2*TURNS_PER_RANK)));
+    const cards=Array.from(new Set(pugIds),id=>({id,level}));
+    return planSpecialist(root,cards,false,{
+      evaluate:choirValue,estimate:estimatePugPosition,formations:true,keepBattle:true,width:48,limit:8,positionWeight:.45,
+      upgrade:card=>card.level===LEVELS ? 0 : choirUpgrades[info(card).skill]*(level<LEVELS ? 1 : .2),
+      forecast:(end,evaluate,cards)=>{
+        // Turbo Tater can leave a blocked lane for a lethal run without
+        // spending a card. Check that before scoring possible spell pairs.
+        const now=evaluate(end);
+        return freeReply(end,evaluate,now)===-Infinity ? now-500 : pugReplies(end,evaluate,cards);
+      }
+    });
+  }
+
   function planGeneral(root,ids,random) {
     const focused=root.difficulty===2;
     const level=Math.min(LEVELS,Math.ceil((root.turn+1)/(2*TURNS_PER_RANK)));
@@ -3943,7 +3998,7 @@ function createTurnPlanner({
       }
     });
   }
-  return {formation,upgradeValue,planGeneral,planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
+  return {formation,upgradeValue,planGeneral,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -4113,8 +4168,9 @@ const Riftwire = (() => {
   const PLAYS = 2;
   const {catalog,decks,deckInfo,validDeck,VEX_DECK,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK}=cardData;
   const laneIndices=Array.from({length:LANES},(_,i)=>i);
-  // Only the Assimilation starter uses the matchup specialists.
+  // Keep Assimilation's matchup selection separate from other pilots.
   const vexOpponent = g => (g.opponentDeck ?? VEX_DECK)===VEX_DECK;
+  const choirVsPugs = (deck,foe) => deck===cardData.CHOIR_DECK && foe===PUG_DECK;
   const vexMatchup = g => vexOpponent(g) ? g.deck : undefined;
   const easyPugs = g => g.difficulty===0 && vexMatchup(g)===PUG_DECK;
   const standardPugs = g => g.difficulty===1 && vexMatchup(g)===PUG_DECK;
@@ -5261,7 +5317,7 @@ const Riftwire = (() => {
     return score;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {formation,upgradeValue,planGeneral,planWarezDefense,planScam,planAssimilation,planPugs,
+  const {formation,upgradeValue,planGeneral,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,
     planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
     info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
@@ -5381,6 +5437,24 @@ const Riftwire = (() => {
       }
     });
   }
+  // Reopen the search after each commitment, just as a player asking for
+  // a fresh hint would. The narrower remaining turn can reveal a better
+  // shift, move or follow-up than survived the original search.
+  function choirTurn(state) {
+    const steps=[];
+    while (!state.result) {
+      const [step]=planChoir(state);
+      if (step) {
+        if (!applyAction(state,step)) throw new Error("Invalid Prism Choir action");
+        steps.push(step);
+      } else {
+        const discard=computerDiscard(state);
+        if (!discard) break;
+        steps.push(discard);
+      }
+    }
+    return steps;
+  }
   // Both pilots use the active player's cards and public board only. Put
   // the pilot on side 1 so the same decision code works in simulations.
   function computerPlan(g,random=Math.random) {
@@ -5409,6 +5483,8 @@ const Riftwire = (() => {
     const forecast=defend || state.difficulty===2 || (state.deck===SCAM_DECK && state.turn>1 &&
       random() < (state.difficulty===1 ? .87 : .65));
     const specialist=calls || Number.isInteger(state.deck);
+    const choir=side ? choirVsPugs(g.opponentDeck,g.deck) : choirVsPugs(g.deck,g.opponentDeck);
+    if (state.difficulty===2 && choir) return choirTurn(state);
     let steps;
     if (state.turn>1 && forecast && specialist) {
       steps=defend ? planWarezDefense(state,decks[g.deck].ids) : calls ? planScam(state,deckInfo(g.deck).ids,true) :
@@ -5482,7 +5558,7 @@ const Riftwire = (() => {
     if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health,action.choice);
     return false;
   }
-  return {arcDamage,formation,upgradeValue,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
+  return {arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
     create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
@@ -5641,13 +5717,14 @@ const MatchAdvisor=(()=>{
     if (R.usesWarez(game)) return warezAdvice(game,actionOnly);
     const theme=R.deckTheme(R.deckInfo(game.deck));
     if (!theme && !actionOnly) return null;
-    const root=copy(game);
-    const plan=game.turn>=R.TURN_LIMIT ? finalPlan(root) : choosePlan(root,theme);
+    const root={...copy(game),deck:game.deck};
+    const shared=game.turn>=R.TURN_LIMIT || R.choirVsPugs(game.deck,game.opponentDeck);
+    const plan=shared ? computerAdvice(root) : choosePlan(root,theme);
     return actionOnly ? {action:plan.action} : explain(root,plan,theme);
   }
   // Reconstruct the same sequence used by the computer so the explanation
-  // sees each intermediate board, without forecasting a nonexistent reply.
-  function finalPlan(root) {
+  // sees each intermediate board, including shifts and the timing of battle.
+  function computerAdvice(root) {
     const steps=R.computerPlan(root);
     const action=steps[0] || {type:"end"};
     let plan={state:root,action};
@@ -5861,6 +5938,22 @@ const MatchAdvisor=(()=>{
     if (theme==="scam") return scamStrategy(line,end);
     if (theme==="choir") {
       const lead=next ? "Then "+followUp(next)+". " : "";
+      if (R.choirVsPugs(root.deck,root.opponentDeck)) {
+        for (const [skill,reason] of [
+          ["brunch","to stop the next spell from buffing the pack"],
+          ["nap","to cut off healing after battle"],
+          ["rush","before it can slip into an open lane for bonus damage"],
+          ["drool","before it can weaken another unit for free"]
+        ]) {
+          const lane=v.board.findIndex((u,i)=>u && R.info(u).skill===skill && !them.board[i]);
+          if (lane>=0) return `Remove ${R.info(v.board[lane]).name} in lane ${lane+1} ${reason}.`+
+            (next ? " Then "+followUp(next)+"." : "");
+        }
+        if (card?.skill==="refold" && !p.board.some(R.isMorph) && p.hand[first.step.index].level<R.LEVELS)
+          return lead+"Iris Prime is Consistent. Level her now so you can count on a stronger blocker and free shifts next rank.";
+        if (card?.skill==="replicate" && p.hand[first.step.index].level<R.LEVELS)
+          return lead+"Twin Mote is Consistent. Its upgrade returns next rank and can fill two lanes to rebuild after The Last Wind.";
+      }
       const battle=line.find(n=>n.step.type==="battle");
       const before=battle?.previous.state.players[0];
       if (before && R.swarmSize(before)>=3) {
@@ -13828,6 +13921,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       ${archiveFor(i)?`<h3>Archive · oldest first</h3><div class="warez-options">${p.archive?.map(id=>`<button data-inspect="${id}-1">${cardArtMini(id)}${R.catalog[id].name}</button>`).join("") || "No designs collected yet."}</div>${warezRules}`:""}
       ${deckTheme==="vex"?infectionRules:""}
       ${i && R.focusedPugs(game)?`<p>Focused · ${rival.name} tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>`:""}
+      ${i && game.difficulty===2 && R.choirVsPugs(game.opponentDeck,game.deck)?`<p>Focused · ${rival.name} checks for Turbo Tater’s escape routes and tests two-card pug combos before choosing a formation. Your hand stays hidden.</p>`:""}
       ${focusedAssimilation && game.deck===R.SWARM_DECK?`<p>Focused · ${rival.name} checks how two plays affect your formation in combat. Your hand stays hidden.</p>`:""}
       ${focusedAssimilation && game.deck===R.ROGUE_DECK?`<p>Focused · ${rival.name} tracks public plays and tests APT and Exploit combinations. Your hand and unplayed discards stay hidden.</p>`:""}
       ${focusedAssimilation && game.deck===R.SCAM_DECK?`<p>Focused · ${rival.name} checks how blockers would fare against Michael followed by Definitely the FBI or Employee of the Month. Your hand and draw order stay hidden.</p>`:""}
