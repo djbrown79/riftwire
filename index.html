@@ -69,6 +69,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
   display:flex;align-items:center;justify-content:center;width:100%;font-size:min(100%,6.5cqw);
   background:linear-gradient(90deg,transparent,var(--active) 28% 72%,transparent) center/100% 2px no-repeat,
     radial-gradient(ellipse closest-side,var(--glow),transparent);
+  filter:drop-shadow(0 .07em .06em #000e) drop-shadow(0 .2em .23em #020410db);
   visibility:hidden;animation:turn-fade var(--beat) linear;
 }
 [data-turn="opponent"] .turn-call{--beat:1360ms;--enter-from:100%}
@@ -120,15 +121,16 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 }
 .slot,.piece,.card,.portrait,.back{position:relative;display:block;isolation:isolate}
 .slot{--line:color-mix(in srgb,var(--team) 42%,#223350);transition:transform .16s,filter .16s;min-width:0}
-.slot.empty{clip-path:var(--cut);background:var(--line);display:grid;place-items:center}
-.slot.empty:before,.slot.empty:after,.piece:before,.card:before,.portrait:before,.back:before{content:"";position:absolute;inset:1px;clip-path:inherit;z-index:-1}
-.slot.empty:before{background:linear-gradient(180deg,color-mix(in srgb,var(--team) 5%,#0b1224),#090f20 65%,#0b1426)}
-.slot.empty:after{inset:0;--edge:color-mix(in srgb,var(--team) 78%,#516586);background:linear-gradient(var(--edge),var(--edge)) top left/2.4rem 2px,linear-gradient(var(--edge),var(--edge)) top left/2px 2.4rem,linear-gradient(var(--edge),var(--edge)) bottom right/2.4rem 2px,linear-gradient(var(--edge),var(--edge)) bottom right/2px 2.4rem;background-repeat:no-repeat}
+/* Clip the frame, leaving the empty button free to cast its shadow. */
+.slot.empty{display:grid;place-items:center;opacity:.81;filter:drop-shadow(0 .65rem .52rem #01030ede)}
+.slot-frame{position:absolute;inset:0;z-index:-1;clip-path:var(--cut);background:var(--line)}
+.slot-frame:before,.slot-frame:after,.piece:before,.card:before,.portrait:before,.back:before{content:"";position:absolute;inset:1px;clip-path:inherit;z-index:-1}
+.slot-frame:before{background:linear-gradient(180deg,color-mix(in srgb,var(--team) 5%,#0b1224),#090f20 65%,#0b1426)}
+.slot-frame:after{inset:0;--edge:color-mix(in srgb,var(--team) 78%,#516586);background:linear-gradient(var(--edge),var(--edge)) top left/2.4rem 2px,linear-gradient(var(--edge),var(--edge)) top left/2px 2.4rem,linear-gradient(var(--edge),var(--edge)) bottom right/2.4rem 2px,linear-gradient(var(--edge),var(--edge)) bottom right/2px 2.4rem;background-repeat:no-repeat}
 .slot.empty svg{width:2.7rem;height:2.7rem;color:var(--line);stroke-width:1.45}
-.slot.empty{opacity:.81}
 .slot.target,.profile.target{cursor:crosshair;filter:drop-shadow(0 0 .9rem #25efff70);--team:var(--cyan)}
 .slot.empty.target{opacity:1;--line:var(--cyan)}
-.slot.empty.target:before{background:linear-gradient(160deg,#103950,#0b1a30)}
+.slot.empty.target .slot-frame:before{background:linear-gradient(160deg,#103950,#0b1a30)}
 .slot.empty.target svg{color:#d4ffff;filter:drop-shadow(0 0 .65rem var(--cyan))}
 /* Pulse the rim and marker independently of the artwork and hover transform. */
 .slot.target:after,.profile.target .portrait:after{
@@ -608,7 +610,7 @@ dialog p{overflow-wrap:anywhere}
 .silk .back{background:var(--cyan)}
 .silk .back:before{background:repeating-conic-gradient(#40162a 0deg 1deg,#1a0d1b 1deg 22.5deg)}
 .silk .friendly .empty svg{width:3.6rem;height:3.6rem}
-.piece .webbing{width:100%;height:auto;position:absolute;inset:0;pointer-events:none;fill:none;stroke:#b2fff9;stroke-width:1.4;opacity:.7}
+.piece .webbing{width:100%;height:56%;position:absolute;inset:0;pointer-events:none;fill:none;overflow:hidden}
 .unit-badge[data-trait="hold"]{color:#ffbf69;border:1px solid currentColor}
 .unit-badge[data-trait="web"]{color:#98fff7;border:1px solid currentColor}
 .filters [data-filter="rogue"],.quip.fragment{color:#ff9de6}
@@ -664,7 +666,7 @@ dialog p{overflow-wrap:anywhere}
 .snort .actions .primary:enabled,.snort .pet .primary{background:linear-gradient(105deg,#ffbd61,#ffe2aa);color:#211505}
 .snort .actions .primary:enabled:hover,.snort .pet .primary:hover{filter:brightness(1.12)}
 .snort .friendly .empty svg{transform:rotate(-12deg);width:3.6rem;height:3.6rem}
-.snort .slot.empty:not(.target):before{background:linear-gradient(160deg,#1b1b2a,#101325)}
+.snort .slot.empty:not(.target) .slot-frame:before{background:linear-gradient(160deg,#1b1b2a,#101325)}
 .snort .card:before,.snort .piece:before{background:#101320}
 .snort .back{background:var(--gold)}
 .snort .back:before{background:repeating-linear-gradient(135deg,#1c1a23 0 4px,#302931 4px 6px)}
@@ -885,7 +887,7 @@ body[data-turn="opponent"]::after{opacity:1}
   /* Nested polygon clips and alpha masks are particularly expensive in
      Firefox when all ten pieces move. Paint the corner accent and fade
      over the illustration without masking the whole card and its text. */
-  .piece,.piece .art,.card,.card-art,.level,.trait,.slot.empty,.slot.target:after,
+  .piece,.piece .art,.card,.card-art,.level,.trait,.slot-frame,.slot.target:after,
   .portrait,.portrait .art,.profile.target .portrait:after{clip-path:none}
   .piece .art{mask-image:none}
   .piece .art:after,.card-art:after{content:"";position:absolute;inset:0;pointer-events:none;
@@ -900,6 +902,7 @@ body[data-turn="opponent"]::after{opacity:1}
   .sleeping .art{filter:none;opacity:.76}
   .slot.target.occupied .piece{box-shadow:none}
   .slot,.card{transition-property:transform}
+  .slot.empty{filter:none;box-shadow:0 .6rem 1rem #01030ec9}
   .slot.engaged,.slot.target,.profile.target,.slot.occupied:hover,.slot.target:hover,.profile.target:hover,
   .slot.moving,.slot.empty.target svg,.cast-target,.splash-target,
   #cast .card:not(.spell),#cast .card:last-child,#cast .spell:not(:last-child),
@@ -921,7 +924,7 @@ body[data-turn="opponent"]::after{opacity:1}
 :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.target.suggested:after,:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .profile.target.suggested .portrait:after{display:none}
 :is(.chorus,.snort,.rogue,.silk,.prism,.scam) #hand .suggested,:is(.chorus,.snort,.rogue,.silk,.prism,.scam) #hand .suggested.selected{background:var(--gold)}
 :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested{opacity:1;--line:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested .slot-frame:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
 :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
 /* Pull the lit corners inward without scaling the card or its hit area. */
 @keyframes hint-lock{
@@ -1028,7 +1031,7 @@ body:not(.training) .lesson-only,.training :is(#tutorial,nav [data-action="setti
 .training #hand .guided,.training .actions .guided,.training .guided.slot,.training .guided.profile .portrait,
 .training #prompt .guided{clip-path:none;outline:.33rem solid var(--gold);outline-offset:.35rem;
   box-shadow:0 0 2rem #ffa51075;z-index:2}
-.training #hand .guided:before,.training .guided.slot.empty:before,.training .guided.profile .portrait:before{clip-path:var(--cut)}
+.training #hand .guided:before,.training .guided.profile .portrait:before{clip-path:var(--cut)}
 .training .guided.slot.empty{--line:var(--gold)}
 .training .guided.slot.empty svg{color:var(--gold)}
 .training .guided.slot.target:after,.training .guided.profile .portrait:after{display:none}
@@ -1277,7 +1280,10 @@ nav [data-action="quit"]:hover{color:white}
 .coin-face:after{content:"";background:linear-gradient(116deg,transparent 25%,#fff3 37%,transparent 38% 42%,#fff2 42% 44%,transparent 44%);
   background-size:210% 100%;background-position:58% 0}
 .toss-message{display:grid;justify-items:center;gap:.56em}
-.toss-message strong{color:var(--accent);font:900 clamp(23px,min(6.7vw,5vh),49px)/1.14 Orbitron,sans-serif;
+/* Reserve the same space for a wrapped result regardless of who wins. */
+.toss-message:before{content:attr(data-opponent-result);visibility:hidden}
+.toss-message:before,.toss-message strong{grid-area:1/1;align-self:center;
+  color:var(--accent);font:900 clamp(23px,min(6.7vw,5vh),49px)/1.14 Orbitron,sans-serif;
   text-transform:uppercase;letter-spacing:.012em}
 .toss-message span{font:500 1.08em/1.3 Barlow,sans-serif;color:#c9d4ec}
 #toss-skip{position:relative;display:flex;gap:.55em;align-items:center;justify-content:center;min-height:44px;
@@ -1524,6 +1530,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .slot{min-height:0}
 #match .slot:hover:not(.moving),#match .profile:hover{transform:none}
 #match .slot.empty svg{width:26px;height:26px}
+:is(#match,.unit-death) .piece .webbing{height:calc(100% - 42px)}
 :is(#match,.unit-death) .piece{border-width:1.5px}
 :is(#match,.unit-death) .piece .art{width:max(100%,calc(var(--tile) - 25px));left:50%;translate:-50% 0}
 :is(#match,.unit-death) .piece .name{display:none}
@@ -1823,6 +1830,11 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
 <body class="choosing">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
+      <linearGradient id="web-silk" x1="0" y1="0" x2="94" y2="23" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#91abc4"/><stop offset=".2" stop-color="#fffdf2"/>
+        <stop offset=".48" stop-color="#a1b4c6"/><stop offset=".78" stop-color="#f7ffff"/>
+        <stop offset="1" stop-color="#a8c4ce"/>
+      </linearGradient>
       <radialGradient id="fx-jade">
         <stop stop-color="white"/><stop offset=".18" stop-color="#baffec"/>
         <stop offset=".48" stop-color="#13ff91" stop-opacity=".8"/><stop offset="1" stop-color="#00edac" stop-opacity="0"/>
@@ -8280,36 +8292,166 @@ const DeathFX=(()=>{
     };
   }
 
-  // Bind the card in crisscrossing bands, then haul it out on a filament.
-  function cocoon(piece,ctx) {
-    return time=>{
-      const wrap=clamp(time/410), pull=clamp((time-430)/315)**2;
-      const width=1-.55*wrap, fade=1-clamp((pull-.25)/.7);
-      piece.style.translate="0 "+(-110*pull)+"%";
-      piece.style.scale=width+" "+(1-.24*wrap);
-      piece.style.opacity=fade;
+  // Seen from above, facing down. The two alternating sets of four legs
+  // reach forward, plant, then sweep back as the body moves over them.
+  function spinner(ctx) {
+    const armor=[
+      ["#0c0b15","M-5 4C-22 -10 -11 -26 0 -26S22 -10 5 4Q15 9 7 17L0 19 -7 17Q-15 9 -5 4Z"],
+      ["#665463","M0 -25C-10 -25 -16 -11 -6 -2L-9 -11 -6 -19 1 -22 8 -19Q5 -24 0 -25Z"],
+      ["#dddce0","M-11 -12Q-11 -21 -2 -23L-8 -18Z M-8 -11L-7 -17 -4 -19Z"],
+      ["#963645","M10 -19Q16 -9 5 0L9 -8Z"],
+      ["#cf1d32","M-6 -19Q0 -16 6 -19L1 -11 5 -5 0 -2 -5 -5 -1 -11Z"],
+      ["#ff7651","M-5 -18L1 -16 -1 -13Z M0 -9L2 -5 -2 -5Z"],
+      ["#938b99","M-10 8L-6 1 0 4 6 1 10 8 4 6 0 12 -5 6Z"],
+      ["#f5eee8","M-9 7L-6 2 -2 5 -6 4Z M2 5L6 2 8 5Z M-8 15L-3 17 -2 23Z M8 15L3 17 2 23Z"],
+      ["#ff3521","M-8 10L-2 12 -2 16 -7 14Z M8 10L2 12 2 16 7 14Z"],
+      ["#ffdd90","M-6 12H-3V14H-6Z M3 12H6V14H3Z"]
+    ].map(([color,d])=>[color,new Path2D(d)]);
+    const legs=[[18,-15,23,-30,13,-39],[22,-7,34,-15,39,-24],
+      [23,7,36,10,42,18],[16,18,25,28,19,41]];
+    return (time,x,y,angle)=>{
       ctx.save();
-      ctx.translate(50,50-110*pull);
-      ctx.globalAlpha=fade;
-      ctx.strokeStyle="#fff5ed";
-      ctx.lineWidth=1.6;
+      ctx.translate(x,y);
+      ctx.scale(.83,.62);
+      ctx.rotate(angle);
+      ctx.lineJoin="round";
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.scale(side,1);
+        legs.forEach(([kx,ky,ax,ay,tx,ty],i)=>{
+          const phase=time*tau/141+i*Math.PI+(side<0?Math.PI:0);
+          const stride=7*Math.sin(phase), lift=Math.max(0,Math.cos(phase));
+          const hip=-1+i*3;
+          kx+=3*lift;
+          ky+=stride*.38;
+          ay+=stride*.75;
+          tx-=6*lift;
+          ty+=stride;
+          ctx.beginPath();
+          ctx.moveTo(5,hip);
+          ctx.lineTo(kx,ky);
+          ctx.lineTo(ax,ay);
+          ctx.lineTo(tx,ty);
+          const inside=i<2?1:-1;
+          ctx.lineTo(ax-1.7,ay+inside*1.7);
+          ctx.lineTo(kx-1,ky+inside*3.2);
+          ctx.lineTo(4,hip+inside*4);
+          ctx.closePath();
+          ctx.lineWidth=2.4;
+          ctx.strokeStyle="#090914";
+          ctx.stroke();
+          ctx.fillStyle="#534659";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(7,hip);
+          ctx.lineTo(kx,ky);
+          ctx.lineTo(ax,ay);
+          ctx.lineTo(tx,ty);
+          ctx.lineWidth=1;
+          ctx.strokeStyle="#dedde4";
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(kx,ky,1.65,0,tau);
+          ctx.fillStyle="#e9a161";
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+      for (const [color,path] of armor) {
+        ctx.fillStyle=color;
+        ctx.fill(path);
+      }
+      ctx.restore();
+    };
+  }
+
+  // Bind the card in crossing passes of silk, then haul it out on a filament.
+  function cocoon(piece,ctx) {
+    // Accumulate the fibers once as they wind on. The same texture tightens
+    // with the card, so the fine strands stay still relative to each other.
+    const silk=document.createElement("canvas");
+    silk.width=silk.height=320;
+    const fiber=silk.getContext("2d");
+    fiber.setTransform(2.4,0,0,2.4,160,160);
+    const light=fiber.createRadialGradient(-23,-25,2,-3,-4,64);
+    for (const [at,color] of [[0,"#fffdf2"],[.43,"#dcddd7"],[.72,"#a9b2b9"],[.93,"#626b7a"],[1,"#b4c2c8"]])
+      light.addColorStop(at,color);
+    const jitter=span=>(Math.random()-.5)*span;
+    function wind(i) {
+      const angle=(i%2?1:-1)*(i<22 ? .25+jitter(.32) : .53+jitter(.6));
+      const height=i<22 ? -60+120*i/21 : 60-120*(i-22)/15;
+      const bend=jitter(42);
+      for (let j=0;j<32;j++) {
+        // Project a tilted loop over the rounded surface. Individual
+        // fibers fan out and catch the light at slightly different angles.
+        const y=height+jitter(14), radius=62+jitter(5);
+        if (Math.abs(y)>=radius) continue;
+        const x=Math.sqrt(radius*radius-y*y);
+        fiber.save();
+        fiber.rotate(angle+jitter(.23));
+        fiber.beginPath();
+        fiber.moveTo(-x,y);
+        fiber.quadraticCurveTo(jitter(18),y+(bend+jitter(18))*x/62,x,y);
+        fiber.restore();
+        fiber.strokeStyle=j%7===0 ? "#fffef4" : j%5===0 ? "#697482" : light;
+        fiber.lineWidth=.28+Math.random()*.83;
+        fiber.globalAlpha=.28+Math.random()*.47;
+        fiber.stroke();
+      }
+      // Fine lengthwise strands gather at the suspension point.
+      const side=i%2 ? 1 : -1;
+      fiber.strokeStyle="#eff2ef";
+      fiber.lineWidth=.55+jitter(.6);
+      fiber.globalAlpha=.16+Math.random()*.34;
+      fiber.beginPath();
+      fiber.moveTo(jitter(2),-66);
+      fiber.bezierCurveTo(side*(12+jitter(20)),-55,side*(70+jitter(28)),-22,side*(38+jitter(18)),35);
+      fiber.stroke();
+    }
+    const spider=spinner(ctx);
+    let passes=0;
+    return time=>{
+      const drop=clamp(time/205), down=clamp((time-205)/300), up=clamp((time-505)/325);
+      const pull=clamp((time-830)/250)**2, fade=1-clamp((pull-.28)/.7);
+      const x=50-16*Math.sin(Math.PI*down)+31*Math.sin(Math.PI*up);
+      const y=15-67*(1-drop)**2+65*down-49*(1-Math.cos(Math.PI*up));
+      // Follow the bottom edge around to the right, then face up the thread.
+      const turn=clamp((time-425)/80), climb=clamp(up*2);
+      const angle=.6*Math.cos(Math.PI*down)*drop*(1-turn)
+        -(turn+climb)*Math.PI/2-.55*Math.sin(Math.PI*clamp(2*up-1));
+      // Cinch the top first. The unwrapped end stays full size until
+      // the spider reaches it; the return pass binds the loose fibers.
+      if (down) {
+        const top=clamp(down*3), bottom=clamp((down-.5)*2);
+        piece.style.clipPath=`inset(${10*top}% ${24*bottom}% ${9*bottom}% round ${35*top}% ${35*top}% ${30*bottom}% ${30*bottom}%)`;
+      }
+      piece.style.opacity=1-clamp((down-.65)/.35);
+      ctx.save();
+      ctx.translate(0,-110*pull);
+      ctx.globalAlpha=fade*clamp(time/85);
+      ctx.strokeStyle="#e0e5e8bc";
+      ctx.lineWidth=.7;
       ctx.beginPath();
-      ctx.moveTo(0,-145);
-      ctx.lineTo(0,-41);
+      ctx.moveTo(50,-110);
+      ctx.lineTo(50,Math.min(4,y));
       ctx.stroke();
-      ctx.scale(width,1-.24*wrap);
-      ctx.beginPath();
-      ctx.ellipse(0,0,62,65,0,0,2*Math.PI);
-      ctx.clip();
-      for (let i=0;i<38*wrap;i++) {
-        const y=i*37%127-63, slope=i%2?29:-29;
-        ctx.strokeStyle=["#f4f4ff","#c5e5ff","#ffbda7"][i%3];
-        ctx.lineWidth=5;
+      ctx.save();
+      ctx.translate(50,50);
+      ctx.scale(.92-.47*down,.76);
+      while (passes<22*down+16*up) wind(passes++);
+      ctx.drawImage(silk,-67,-67,134,134);
+      ctx.restore();
+      // Trail three threads from the spinnerets to the active winding.
+      if (down && up<1) {
+        const row=5+90*(down-.5+.5*Math.cos(Math.PI*up));
         ctx.beginPath();
-        ctx.moveTo(-65,y-slope);
-        ctx.quadraticCurveTo(0,y+14,65,y+slope);
+        for (const dx of [-18,0,18]) {
+          ctx.moveTo(x+16*Math.sin(angle),y-12*Math.cos(angle));
+          ctx.lineTo(50+dx,row+dx*.23);
+        }
         ctx.stroke();
       }
+      spider(time,x,y,angle);
       ctx.restore();
     };
   }
@@ -8470,7 +8612,7 @@ const DeathFX=(()=>{
     const chomping=kind==="chomp";
     const draw=chomping ? chomp(piece,ctx,mobile) :
       kind==="cocoon" ? cocoon(piece,ctx) : dissolve(piece,ctx,wind);
-    const duration=chomping ? 960 : kind==="cocoon" ? 745 : 1340;
+    const duration=chomping ? 960 : kind==="cocoon" ? 1080 : 1340;
     const start=performance.now();
     function frame(now) {
       if (!group.isConnected) return;
@@ -8481,8 +8623,9 @@ const DeathFX=(()=>{
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    // Allow the last crumbs and sparks to settle during the next action.
-    return Math.min(duration,chomping?690:790)*durationScale;
+    // Start the next action as the cocoon lifts or the last particles settle.
+    const wait=chomping ? 690 : kind==="cocoon" ? 990 : 790;
+    return wait*durationScale;
   }
   return {kind,play,biteEdge,durationScale};
 })();
@@ -9080,14 +9223,16 @@ function coinFrames(first) {
   return [
     {transform:pose(24,-16,-90),offset:0,easing:"cubic-bezier(.27,.41,.61,.91)"},
     {transform:pose(-24,9,angle*.58),offset:.46,easing:"cubic-bezier(.29,.12,.69,.91)"},
-    {transform:pose(6,-3,angle+13),offset:.86,easing:"ease-out"},
-    {transform:pose(-2,1,angle-5),offset:.94},
+    // Land at the dial center and let only the tilt settle.
+    {transform:pose(0,-2,angle+7),offset:.86,easing:"ease-out"},
+    {transform:pose(0,1,angle-2),offset:.94},
     {transform:pose(0,0,angle)}
   ];
 }
 
 function createOpening(root,beep) {
   const coin=root.querySelector(".toss-coin");
+  const message=root.querySelector(".toss-message");
   const title=root.querySelector(".toss-message strong");
   const detail=root.querySelector(".toss-message span");
   const skip=root.querySelector("#toss-skip");
@@ -9099,6 +9244,7 @@ function createOpening(root,beep) {
   function show(first,portraits,hp,animate,quick,opponent) {
     reset();
     return new Promise(resolve=>{
+      const opponentResult=opponent+" goes first";
       let flip,timeout;
       function stopFlip() {
         if (!flip) return;
@@ -9119,7 +9265,7 @@ function createOpening(root,beep) {
         stopFlip();
         coin.style.transform=`rotateX(${first*180}deg)`;
         root.dataset.winner=first?"opponent":"human";
-        title.textContent=first?opponent+" goes first":"You go first";
+        title.textContent=first?opponentResult:"You go first";
         detail.textContent=hp+" HP · 1 opening play";
         skip.textContent="Continue";
         skip.onclick=finish;
@@ -9130,6 +9276,7 @@ function createOpening(root,beep) {
       }
       root.querySelector(".toss-side.opponent b").textContent=opponent;
       root.querySelectorAll(".coin-face").forEach((face,i)=>face.innerHTML=portraits[i]);
+      message.dataset.opponentResult=opponentResult;
       delete root.dataset.winner;
       coin.style.transform="";
       root.hidden=false;
@@ -9312,6 +9459,78 @@ function defineCardLoop(video) {
 }
 for (const video of document.querySelectorAll("video[loop][id]")) defineCardLoop(video);
 
+// Portrait coordinates are 100 wide by 73 high. Each row gives the left
+// and right attachment heights of the four main bundles for one lane.
+function silkSnare(slot) {
+  const layouts=[
+    [13,70, 29,78, 67,6, 73,25],
+    [28,62,  7,57, 59,2, 80,43],
+    [ 1,59, 14,75, 74,15, 54,6],
+    [39,77,  6,37, 78,8, 68,29],
+    [11,48, 34,66, 64,20, 56,-6],
+    [18,74,  3,48, 47,8, 66,38],
+    [31,63, 14,50, 79,1, 64,19],
+    [ 7,73, 26,71, 65,4, 46,10],
+    [15,55,  5,41, 74,34, 72,5],
+    [ 2,61, 19,76, 53,9, 75,47]
+  ];
+  // Local, repeatable jitter keeps loose fibers independent of game RNG.
+  let seed=131+slot*73;
+  const jitter=span=>((seed=seed*16807%2147483647)/2147483647-.5)*span;
+  const point=(x,y)=>Math.round(x*10)/10+" "+Math.round(y*10)/10;
+  let cords="",fibers="",wisps="",glints="";
+  const ends=layouts[slot], bundles=[];
+  for (let i=0;i<ends.length;i+=2) {
+    const a=ends[i], b=ends[i+1], slack=4+jitter(12);
+    const strand=(u,v,bow)=>"M"+point(-3,u)+"Q"+point(50,(u+v)/2+bow)+" "+point(103,v);
+    cords+=strand(a,b,slack);
+    // Fine strands splay out from the supporting cord and catch light
+    // unevenly. Keep several together, with a few slack outliers.
+    for (let j=0;j<13;j++) {
+      const spread=j<5?3:10;
+      const d=strand(a+jitter(spread),b+jitter(spread),slack+jitter(2*spread));
+      if (j<5) fibers+=d;
+      else wisps+=d;
+    }
+    const onCord=t=>[-3+106*t,a+(b-a)*t+2*t*(1-t)*slack];
+    bundles.push(onCord);
+    glints+="M"+point(...onCord((i%4 ? .79 : .2)+jitter(.23)))+"h.1";
+  }
+  // Stretch two small webs from opposite corners to the diagonal cords.
+  // Each scallop bows toward the corner, ending exactly on the next spoke.
+  function corner(left,top,onCord,reach) {
+    const x=left?0:100, y=top?10+jitter(15):63+jitter(14);
+    const tips=[[x+(left?1:-1)*reach*100,top?-1:74]];
+    for (const ratio of [1,.71,.39,.11]) {
+      const t=reach*ratio+jitter(.036);
+      tips.push(onCord(left?t:1-t));
+    }
+    let d=tips.map(tip=>"M"+point(x,y)+"L"+point(...tip)).join("");
+    for (const radius of [.25,.51,.81]) {
+      let prev;
+      for (const [u,v] of tips) {
+        const r=radius+jitter(.07), a=(u-x)*r, b=(v-y)*r;
+        d+=prev ? "Q"+point(x+(a+prev[0])*.39,y+(b+prev[1])*.39)+" " : "M";
+        d+=point(x+a,y+b);
+        prev=[a,b];
+      }
+    }
+    return d;
+  }
+  const left=slot%2===1;
+  const fan=corner(left,true,bundles[left?2:0],.47+jitter(.12))+
+    corner(!left,false,bundles[left?3:1],.36+jitter(.14));
+  return `<svg class="webbing" viewBox="0 0 100 73" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${cords}" transform="translate(0 .7)" stroke="#081121" stroke-opacity=".46" stroke-width="1.65"/>
+    <path d="${wisps}" stroke="#e2eaf4" stroke-opacity=".42" stroke-width=".31"/>
+    <path d="${fibers}" stroke="#e7f0f4" stroke-opacity=".47" stroke-width=".36"/>
+    <path d="${fan}" stroke="#030817" stroke-width="1.2" stroke-opacity=".33" transform="translate(0 .38)"/>
+    <path d="${fan}" stroke="#deedf1" stroke-width=".51" stroke-opacity=".8"/>
+    <path d="${cords}" stroke="url(#web-silk)" stroke-width=".74"/>
+    <path d="${glints}" stroke="#fffef3" stroke-linecap="round" stroke-width="1.13"/>
+  </svg>`;
+}
+
 // Hands, evolution details, the builder and both preview surfaces use
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon,loopsEnabled) {
@@ -9412,10 +9631,9 @@ function createCardView(icon,loopsEnabled) {
   }
   const fullCard=card=>cardFace(card,{fullText:true});
 
-  function piece(card,c,badge,status) {
-    const web=card.webbed ? `<svg class="webbing" viewBox="0 0 100 100" aria-hidden="true">
-      <path d="M0 0 100 68M100 0 0 68M50 0V71M0 34H100M0 34Q23 31 15 10Q38 18 50 1Q63 18 85 10Q77 31 100 34Q77 37 85 58Q63 50 50 69Q37 50 15 58Q23 37 0 34Z"/>
-      </svg>` : "";
+  const webs=[];
+  function piece(card,c,badge,status,slot=0) {
+    const web=card.webbed ? (webs[slot]??=silkSnare(slot)) : "";
     const veins="M0 13 21 22 21 39 44 48M100 24 80 40 64 40 39 62M48 0 60 23 55 42M0 74 29 56 33 37M100 75 67 58 57 68";
     const host=card.infection || card.controlled ? `<svg class="host-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${veins}"/><path d="${veins}"/></svg>
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
@@ -11208,7 +11426,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
       slot.style.removeProperty("--glow");
       slot.draggable=!!ready;
       slot.disabled=!card;
-      paint(slot,card ? piece(card,c,badge,status) : icon(!side && theme ? emblems[theme] : "cross"));
+      paint(slot,card ? piece(card,c,badge,status,side*R.LANES+lane) :
+        '<span class="slot-frame"></span>'+icon(!side && theme ? emblems[theme] : "cross"));
     });
   }
   const cardBack = symbol => `<span class="back">${icon(symbol)}</span>`;
