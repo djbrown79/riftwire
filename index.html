@@ -748,8 +748,20 @@ body[data-turn="opponent"]::after{opacity:1}
 #collection,#lineup{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#425878 #101a2c}
 #collection{display:grid;grid-template-columns:repeat(4,17rem);gap:2rem 1.6rem;
   padding:.4rem 2rem 2.5rem 2.5rem;align-content:start}
-.pick>button{display:block}
-.pick>button:hover:enabled{filter:brightness(1.15)}
+.pick{position:relative}
+.pick>[data-add]{display:block}
+.pick>[data-add]:hover:enabled{filter:brightness(1.15)}
+[data-view-art],#art-viewer button{display:grid;place-items:center;color:var(--white);
+  background:#070b18e6;border:1px solid #a4b3ca88;border-radius:6px}
+[data-view-art]{position:absolute;right:.8rem;top:.8rem;width:max(32px,3.2rem);aspect-ratio:1;font-size:max(16px,1.7rem)}
+:is([data-view-art],#art-viewer button):is(:hover,:focus-visible){color:var(--cyan);border-color:currentColor;background:#103044}
+/* Leave the close button outside the painting, even on square screens. */
+#art-viewer{width:min(100vw,100dvh,max(100vw,100dvh) - 112px);min-width:0;max-width:none;max-height:none;
+  background:none;border:0;cursor:zoom-out}
+#art-viewer::backdrop{background:#030715;backdrop-filter:none}
+#art-viewer .art{position:relative;z-index:0}
+#art-viewer button{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));
+  width:44px;height:44px;font-size:21px}
 .quantity{margin-top:.55rem;background:#14213a;border:1px solid #304462;font:700 1.75rem var(--hud)}
 .quantity b{color:#95a9c6}
 .quantity.included{background:#103044;border-color:#2585a0}
@@ -1767,7 +1779,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match #cast .spell:not(:last-child) :is(.name,.kind){position:static;font-size:13px;height:auto;overflow-wrap:anywhere}
 
 /* One evolution at a time. Adjacent levels peek into the scrollport. */
-dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
+dialog:not(#builder,#art-viewer){width:min(96vw,480px);max-height:94dvh}
 .modal-top{padding:5px 12px}
 .modal-top h2{font-size:21px}
 .modal-top button{min-width:44px;min-height:44px;justify-content:center;font-size:19px}
@@ -1796,7 +1808,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
 #content .evolve .kind{font-size:15px}
 .evolve .quip,.evolve .ability-text{width:auto;max-width:none;font-size:16px}
 .pile-grid,#builder #collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pile-grid button,.pick>button{width:100%;min-width:0}
+.pile-grid button,.pick>[data-add]{width:100%;min-width:0}
 :is(#content,#builder) .card{width:100%;height:100%;padding-bottom:35px}
 :is(#content,#builder) .card-art{height:clamp(86px,24vw,130px)}
 :is(#content,#builder) .name{white-space:normal;font-size:16px}
@@ -1813,7 +1825,8 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
 #builder .filters button{white-space:nowrap;flex:none;padding:10px 9px}
 #builder :is(#deck-picker,#preview-level,#deck-name,#new-deck){font-size:15px}
 #builder .pick{display:flex;flex-direction:column;min-width:0}
-#builder .pick>button{flex:1}
+#builder .pick>[data-add]{flex:1}
+#builder [data-view-art]{width:40px;font-size:18px}
 #builder .quantity button{height:42px;width:44px;font-size:20px}
 #builder :is(.quantity,.filters button,.deck-row,.file-actions,#deck-status){font-size:15px}
 
@@ -2033,6 +2046,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <symbol id="gear" viewBox="0 0 24 24"><path d="m10 2-.7 2.7-2 .9L4.5 5 2 9l2 2v2l-2 2 2.5 4 2.8-.6 2 .9L10 22h4l.7-2.7 2-.9 2.8.6 2.5-4-2-2v-2l2-2-2.5-4-2.8.6-2-.9L14 2z"/><circle cx="12" cy="12" r="3.3"/></symbol>
     <symbol id="pile" viewBox="0 0 24 24"><path d="M2 8 12 3l10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
     <symbol id="close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+    <symbol id="expand-art" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
   <video id="patient-zero-iii" src="media/patient-zero.mp4?v=5c25a8e89e10eed0" hidden muted loop playsinline preload="none"></video>
@@ -2352,6 +2366,10 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
         </div>
       </section>
     </div>
+  </dialog>
+  <dialog id="art-viewer">
+    <div></div>
+    <button aria-label="Close artwork" autofocus><svg><use href="#close"/></svg></button>
   </dialog>
 <script>
 "use strict";
@@ -6614,6 +6632,9 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   const picker = $("#deck-picker"), name = $("#deck-name");
   const status = $("#deck-status"), fileInput = $("#deck-file");
   const watchCollection=watchArt($("#collection"));
+  const viewer = document.querySelector("#art-viewer");
+  const artwork = viewer.querySelector("div");
+  const watchArtwork = watchArt(artwork);
   const storageKey = "decks-v1";
   const {encode,decode}=DeckFile;
   const stored = get(storageKey);
@@ -6702,6 +6723,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
       const card=R.catalog[id];
       return `<div class="pick">
         <button data-add="${id}" aria-label="Add ${card.name}" title="Add ${card.name}" aria-describedby="deck-status">${cardFace({id,level},{deferArt:true})}</button>
+        <button data-view-art="${id}" aria-label="View artwork for ${card.name}" title="View full artwork" aria-haspopup="dialog"><svg><use href="#expand-art"/></svg></button>
         ${controls(id)}
       </div>`;
     }).join("");
@@ -6763,10 +6785,23 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
     updateStatus(message);
   }
 
+  viewer.onclick = ()=>viewer.close();
+  viewer.onclose = ()=>{
+    artwork.replaceChildren();
+    watchArtwork();
+  };
   panel.addEventListener("click",event=>{
     const btn = event.target.closest("button");
     if (!btn) return;
     const data = btn.dataset;
+    if (data.viewArt!==undefined) {
+      const id = Number(data.viewArt), level = Number($("#preview-level").value);
+      viewer.setAttribute("aria-label",`${R.catalog[id].name} level ${level} artwork`);
+      artwork.innerHTML = cardArt({id,level},true);
+      viewer.showModal();
+      watchArtwork();
+      return;
+    }
     if (data.pane) choosePane(data.pane);
     if (data.filter) {
       filter = data.filter;
