@@ -941,13 +941,14 @@ body[data-turn="opponent"]::after{opacity:1}
   background:#231e1b;border:1px solid #bd8a3c;border-radius:.55rem;letter-spacing:.04em}
 #hint[aria-pressed=true],#hint:enabled:hover{background:var(--gold);color:#191522}
 #hint:disabled{color:#90a29e;background:#0b1a20;border-color:#293d43}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .suggested:focus-visible{outline-offset:.5rem}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.target.suggested:after,:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .profile.target.suggested .portrait:after{display:none}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) #hand .suggested,:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) #hand .suggested.selected{background:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.empty.suggested{opacity:1;--line:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.empty.suggested .slot-frame:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
+/* Anchor the animated corners to the suggested control for every deck. */
+[data-turn] .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
+[data-turn] .suggested:focus-visible{outline-offset:.5rem}
+[data-turn] .slot.target.suggested:after,[data-turn] .profile.target.suggested .portrait:after{display:none}
+[data-turn] #hand .suggested,[data-turn] #hand .suggested.selected{background:var(--gold)}
+[data-turn] .slot.empty.suggested{opacity:1;--line:var(--gold)}
+[data-turn] .slot.empty.suggested .slot-frame:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
+[data-turn] .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
 /* Pull the lit corners inward without scaling the card or its hit area. */
 @keyframes hint-lock{
   0%,100%{opacity:.5;transform:scale(1.055)}
@@ -992,14 +993,14 @@ body[data-turn="opponent"]::after{opacity:1}
 }
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
   #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .actions:has(#hint) :is(.primary,.battle){width:22rem}
+  [data-turn] .actions:has(#hint) :is(.primary,.battle){width:22rem}
   .advising>span{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
   .hint-copy strong{font-size:2.6rem}
 }
 @media(max-width:700px) and (max-aspect-ratio:11/10){
   #hint{width:11rem;font-size:2.2rem;gap:.45rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .actions:has(#hint) .turn-info{width:17.5rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
+  [data-turn] .actions:has(#hint) .turn-info{width:17.5rem}
+  [data-turn] .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
   .advising>span{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
   .advising .hint-copy{flex-basis:100%}
   .hint-copy strong{font-size:2.4rem}
