@@ -10871,7 +10871,9 @@ function createOpening(root,beep) {
   function reset() {
     finish?.();
   }
-  function show(first,portraits,hp,animate,quick,opponent) {
+  // `leave`, if given, runs when the toss ends by itself or by its button.
+  // The toss stays on screen until the promise it returns settles.
+  function show(first,portraits,hp,animate,quick,opponent,leave) {
     reset();
     return new Promise(resolve=>{
       const opponentResult=opponent+" goes first";
@@ -10882,7 +10884,7 @@ function createOpening(root,beep) {
         flip.cancel();
         flip=null;
       }
-      finish=()=>{
+      const close=finish=()=>{
         clearTimeout(timeout);
         stopFlip();
         skip.onclick=null;
@@ -10891,6 +10893,12 @@ function createOpening(root,beep) {
         finish=null;
         resolve();
       };
+      function done() {
+        clearTimeout(timeout);
+        skip.onclick=null;
+        // A reset while leaving has already closed the toss.
+        Promise.resolve(leave?.()).finally(()=>{if (finish===close) close();});
+      }
       function reveal() {
         stopFlip();
         coin.style.transform=`rotateX(${first*180}deg)`;
@@ -10898,11 +10906,11 @@ function createOpening(root,beep) {
         title.textContent=first?opponentResult:"You go first";
         detail.textContent=hp+" HP · 1 opening play";
         skip.textContent="Continue";
-        skip.onclick=finish;
+        skip.onclick=done;
         beep(first?175:131,.4,first?131:175);
         const hold=quick?1800:3500;
         root.style.setProperty("--hold",hold+"ms");
-        timeout=setTimeout(finish,hold);
+        timeout=setTimeout(done,hold);
       }
       root.querySelector(".toss-side.opponent b").textContent=opponent;
       root.querySelectorAll(".coin-face").forEach((face,i)=>face.innerHTML=portraits[i]);
@@ -14300,20 +14308,31 @@ function phoneControls({onLayout,canBrowse,browse}) {
   deckReturn.addEventListener("cancel",event=>event.preventDefault());
   async function returnToMenu() {
     if (deckReturn.open) return;
-    if (!game?.result || busy || !movingEffects()) return switchScreen(null);
+    if (!movingEffects()) return switchScreen(null);
     // Cover the modal and board together. Swap only when both panels meet,
     // and keep the new controls inert until the reveal is complete.
-    const settled=()=>Promise.allSettled(deckReturn.getAnimations({subtree:true}).map(a=>a.finished));
-    deckReturn.showModal();
+    await cover("Returning to deck selection");
     try {
-      await settled();
       switchScreen(null);
+    } finally {
+      await uncover();
+      $("#intro-title").focus();
+    }
+  }
+  // The two panels of the rift close over the screen, then open on the next.
+  const settled=()=>Promise.allSettled(deckReturn.getAnimations({subtree:true}).map(a=>a.finished));
+  async function cover(label) {
+    deckReturn.setAttribute("aria-label",label);
+    deckReturn.showModal();
+    await settled();
+  }
+  async function uncover() {
+    try {
       deckReturn.classList.add("reveal");
       await settled();
     } finally {
       deckReturn.close();
       deckReturn.classList.remove("reveal");
-      $("#intro-title").focus();
     }
   }
   function intro(preferred=game?.deck ?? setup.deck) {
@@ -14325,7 +14344,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
     resumeMatch=null;
     try { localStorage.removeItem(prefix+matchKey); } catch { /* Storage may be disabled. */ }
   }
-  function quit() {
+  function quit(btn) {
+    // An unfinished match cannot be resumed after quitting, so ask first.
+    if (game && !game.result && !btn?.dataset.sure) {
+      show("quit","Quit this match?",`
+        <p>Your match against ${escapeText(rival.name)} will end now and cannot be resumed.</p>
+        <button class="primary" data-action="quit" data-sure="1">Quit match</button>
+        <button class="quiet" data-action="close">Keep playing</button>`);
+      return;
+    }
     forgetMatch();
     return returnToMenu();
   }
@@ -14468,19 +14495,46 @@ function phoneControls({onLayout,canBrowse,browse}) {
         <button class="quiet" data-action="close">Cancel</button>`);
       return;
     }
+    if (deckReturn.open) return;
     forgetMatch();
-    switchScreen(R.deal(setup.deck,setup.difficulty,false,Math.random,setup.opponentDeck));
-    const token=generation;
-    busy=true;
-    $("#match").hidden=true;
-    const first=game.active;
-    const portraits=[portraitFor(0),portraitFor(1)];
-    await opening.show(first,portraits,game.players[first].hp,movingEffects(),fast,rival.name);
-    if (token!==generation) return;
+    // Leave deck selection the way a finished match returns to it.
+    const covered=movingEffects();
+    if (dialog.open) dialog.close();
+    if (covered) await cover("Starting the match");
+    let toss;
+    try {
+      switchScreen(R.deal(setup.deck,setup.difficulty,false,Math.random,setup.opponentDeck));
+      busy=true;
+      $("#match").hidden=true;
+      toss=opening.show(game.active,[portraitFor(0),portraitFor(1)],game.players[game.active].hp,movingEffects(),fast,rival.name,
+        // The same cover closes over the toss before the board appears.
+        ()=>movingEffects() && !deckReturn.open ? cover("Starting the match") : undefined);
+    } finally {
+      if (covered) await uncover();
+    }
+    const token=generation, first=game.active;
+    if (covered) $("#toss-skip").focus({preventScroll:true});
+    await toss;
+    const entering=deckReturn.open;
+    if (token!==generation) {
+      if (entering) await uncover();
+      return;
+    }
     game.log.push({turn:game.turn,side:2,msg:(first?rival.name:"You")+" won the coin toss and went first."});
     $("#match").hidden=false;
     busy=game.active===1;
-    render(); motion.deal(); beep(110,.4,165);
+    render();
+    if (entering) {
+      // Hold the hand back so the deal is seen once the board is revealed.
+      $("#hand").style.visibility="hidden";
+      try {
+        await uncover();
+      } finally {
+        $("#hand").style.visibility="";
+      }
+      if (token!==generation) return;
+    }
+    motion.deal(); beep(110,.4,165);
     if (busy) await opponentTurn(token);
     if (token!==generation) return;
     save();
