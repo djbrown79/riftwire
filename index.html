@@ -2625,6 +2625,9 @@ const RiftwireCards = (() => {
   const validDeck = deck => validDraft(deck) && deck.ids.length===DECK_SIZE;
   // Starter decks use an index. Custom matches carry their own list.
   const deckInfo = deck => Number.isInteger(deck) ? decks[deck] : deck;
+  // A name-only stable sort would still reveal which level comes first.
+  const drawPileView = cards => cards.slice().sort((a,b)=>
+    catalog[a.id].name.localeCompare(catalog[b.id].name) || a.id-b.id || a.level-b.level);
   // A starter's first card is its leader. Count copies in mixed decks,
   // preserving the order of first appearance to break ties.
   const leaders=decks.map(deck=>{
@@ -2661,7 +2664,7 @@ const RiftwireCards = (() => {
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
   }
 
-  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,info:describe,validDeck,validDraft,
+  return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,WAREZ_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -3952,6 +3955,7 @@ const Riftwire = (() => {
   const {HAND,TURNS_PER_RANK,repairCost,takeoverBacklash}=cardData;
   const turnInRank = p => (p.turn-1)%TURNS_PER_RANK+1;
   const rankOf = p => Math.ceil(p.turn/TURNS_PER_RANK);
+  const TURN_LIMIT = 2*TURNS_PER_RANK*10;
   const PLAYS = 2;
   const {catalog,decks,deckInfo,validDeck,VEX_DECK,LEVELS,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK}=cardData;
   const laneIndices=Array.from({length:LANES},(_,i)=>i);
@@ -4027,6 +4031,39 @@ const Riftwire = (() => {
     if (!validDeck(source)) throw new RangeError("Invalid deck");
     return Number.isInteger(deck) ? deck : {name:source.name.trim(),ids:[...source.ids]};
   }
+  // Only a completed match or a human decision point is saved. Check the
+  // embedded deck lists too, since custom decks can be edited or deleted.
+  function validSave(g) {
+    const between=(n,min,max)=>Number.isSafeInteger(n) && n>=min && n<=max;
+    const validId=id=>between(id,0,catalog.length-1);
+    const validCard=c=>validId(c?.id) && between(c.level,1,LEVELS);
+    const validUnit=u=>validCard(u) && !!catalog[u.id].attack &&
+      Number.isSafeInteger(u.atk) && u.atk>=0 && Number.isSafeInteger(u.hp) && u.hp>0;
+    if (!g || !between(g.difficulty,0,2) || !between(g.turn,1,TURN_LIMIT) ||
+        !between(g.active,0,1) || typeof g.combatDone!=="boolean" ||
+        ![null,"Victory","Defeat","Draw"].includes(g.result) || (!g.result && g.active!==0) ||
+        !Array.isArray(g.players) || g.players.length!==2 || !Array.isArray(g.log) ||
+        !g.log.every(e=>between(e?.side,0,2) && between(e.turn,1,g.turn) && typeof e.msg==="string")) return false;
+    if (g.heardSounds!==undefined && !Array.isArray(g.heardSounds)) return false;
+    for (const plays of [g.pugPlays,g.roguePlays,g.spiderPlays]) {
+      if (plays!==undefined && !(Array.isArray(plays) && plays.every(validCard))) return false;
+    }
+    return g.players.every((p,side)=>{
+      const deck=deckInfo(side ? g.opponentDeck : g.deck);
+      if (!validDeck(deck) || !between(p?.hp,g.result?0:1,MAX_HP) ||
+          !between(p.turn,1,g.turn) || !between(p.plays,0,PLAYS) ||
+          !Array.isArray(p.board) || p.board.length!==LANES || !p.board.every(u=>u===null || validUnit(u))) return false;
+      if (p.archive!==undefined && !(Array.isArray(p.archive) && p.archive.length<=3 &&
+          p.archive.every(id=>validId(id) && catalog[id].attack))) return false;
+      if (p.lastSpell!==undefined && (!validId(p.lastSpell) || catalog[p.lastSpell].attack)) return false;
+      if (![p.hand,p.draw,p.discard].every(Array.isArray) || p.hand.length>HAND ||
+          p.draw.length!==cardData.DECK_SIZE-HAND*turnInRank(p)) return false;
+      const cards=p.hand.concat(p.draw,p.discard);
+      const counts=Array(catalog.length).fill(0);
+      for (const id of deck.ids) counts[id]++;
+      return cards.length===deck.ids.length && cards.every(c=>validCard(c) && --counts[c.id]>=0);
+    });
+  }
   function deal(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=VEX_DECK) {
     deck=matchDeck(deck);
     opponentDeck=matchDeck(opponentDeck);
@@ -4040,7 +4077,7 @@ const Riftwire = (() => {
     const g=deal(deck,difficulty,intro,random,opponentDeck);
     if (g.active===0) return g;
     if (intro) play(g,1,0,1);
-    else computerPlay(g,random);
+    else for (const action of computerPlan(g,random)) applyAction(g,action);
     endTurn(g,random);
     return g;
   }
@@ -4174,25 +4211,43 @@ const Riftwire = (() => {
     if (change) note(g,side,`Core ${change<0 ? "lost" : "recovered"} ${Math.abs(change)} health.`);
   }
   const neighbors = lane => [lane-1,lane+1];
-  // Record the actual attack lost so purging a zero-attack host cannot grant free power.
+  // A weaker Morph can have attack below the zero floor. Only losses already
+  // present at that Shift can be hidden below it. A later buff is visible,
+  // and a new debuff that takes some of that buff must return it in full.
+  function takeAttack(u,n,key) {
+    const loss=Math.min(u.atk,n);
+    u.atk-=loss;
+    u[key]=(u[key]||0)+loss;
+    if (loss && u.suppressed) {
+      const recent=key+"AfterShift";
+      u[recent]=(u[recent]||0)+loss;
+    }
+  }
+  function hiddenLoss(u,key) {
+    const loss=u[key]||0;
+    return Math.min(u.suppressed||0,loss-(u[key+"AfterShift"]||0));
+  }
+  function restoreAttack(u,key) {
+    const hidden=hiddenLoss(u,key);
+    u.atk+=(u[key]||0)-hidden;
+    if (hidden) {
+      u.suppressed-=hidden;
+      if (!u.suppressed) delete u.suppressed;
+    }
+    delete u[key];
+    delete u[key+"AfterShift"];
+  }
   function infect(u,n) {
     if (!u || u.controlled) return;
     const old=u.infection||0;
     u.infection=Math.min(3,old+n);
-    const loss=Math.min(u.atk,Math.min(2,u.infection)-Math.min(2,old));
-    u.infectionLoss=(u.infectionLoss||0)+loss;
-    u.atk-=loss;
+    takeAttack(u,Math.min(2,u.infection)-Math.min(2,old),"infectionLoss");
   }
   function purge(u) {
-    const recovery=u.infectionLoss||0;
-    const attack=u.atk+recovery-(u.suppressed||0);
-    u.atk=Math.max(0,attack);
-    if (attack<0) u.suppressed=-attack;
-    else delete u.suppressed;
+    restoreAttack(u,"infectionLoss");
     delete u.infection;
-    delete u.infectionLoss;
   }
-  const takeoverDamage=(u,n)=>Math.max(0,u.atk+(u.infectionLoss||0)-(u.suppressed||0))+n;
+  const takeoverDamage=(u,n)=>u.atk+(u.infectionLoss||0)-hiddenLoss(u,"infectionLoss")+n;
   const infectionStatus=u=>u?.controlled ? "Controlled · Attacks its own core this battle" :
     u?.infection ? ["","Infected · −1 attack","Compromised · −2 attack, Activate disabled","Assimilated · −2 attack, Activate disabled, open to control"][u.infection] : "";
   function boost(u,n) {
@@ -4220,24 +4275,14 @@ const Riftwire = (() => {
   function putOnHold(g,side,lane,c,events) {
     const board=g.players[1-side].board, lanes=holdTargets(board,lane,c);
     if (!lanes.length) return;
-    for (const i of lanes) {
-      const u=board[i];
-      u.holdLoss=Math.min(2,u.atk);
-      u.atk-=u.holdLoss;
-    }
+    for (const i of lanes) takeAttack(board[i],2,"holdLoss");
     for (const [i,u] of g.players[side].board.entries()) if (u && info(u).skill==="quota") {
       boost(u,info(u).value*lanes.length);
       triggered(events,side,u,i);
     }
   }
   function releaseHolds(p) {
-    for (const u of p.board) if (held(u)) {
-      const atk=u.atk+u.holdLoss-(u.suppressed||0);
-      u.atk=Math.max(0,atk);
-      if (atk<0) u.suppressed=-atk;
-      else delete u.suppressed;
-      delete u.holdLoss;
-    }
+    for (const u of p.board) if (held(u)) restoreAttack(u,"holdLoss");
   }
   const transferLane=(board,from)=>laneIndices.filter(i=>!board[i]).sort((a,b)=>nearest(a,b,from))[0];
   const redeemBonus=(c,u)=>c.skill==="redeem" && held(u) ? cardData.redeemPower(c.level) : 0;
@@ -4299,6 +4344,8 @@ const Riftwire = (() => {
   // Remember that shortfall so shifting back never restores lost attack.
   function shifted(u) {
     const from=info(u), next={...u,id:from.alternate};
+    delete next.holdLossAfterShift;
+    delete next.infectionLossAfterShift;
     const attack=u.atk+info(next).atk-from.atk-(u.suppressed||0);
     next.atk=Math.max(0,attack);
     if (attack<0) next.suppressed=-attack;
@@ -4732,6 +4779,12 @@ const Riftwire = (() => {
   function endTurn(g,random=Math.random) {
     if (!g.combatDone) combat(g);
     if (g.result) return false;
+    // Both players get the entire final rank, including post-battle plays.
+    if (g.turn>=TURN_LIMIT) {
+      g.result="Draw";
+      note(g,2,"Draw · Both cores survived "+TURN_LIMIT+" turns.");
+      return false;
+    }
     // Refresh only the departing hand. Sleepers stay asleep through the
     // opposing turn, even across a rank-up.
     const p=g.players[g.active];
@@ -4854,7 +4907,7 @@ const Riftwire = (() => {
       if (c.skill==="takeover") {
         const hit=takeoverDamage(foe,c.value);
         const backlash=foe.infection*takeoverBacklash(c.value);
-        const restored=backlash>=foe.hp ? 0 : foe.infectionLoss||0;
+        const restored=backlash>=foe.hp ? 0 : hit-c.value-foe.atk;
         return hit>=enemy.hp ? 1000 : hit*(enemy.hp<=18?1.7:.8)+kill(foe,backlash)-restored;
       }
       if (c.skill==="spread") {
@@ -5105,8 +5158,8 @@ const Riftwire = (() => {
         ]};
     }
     const state=trial(), prefix=[], cards=[];
-    // The one-card opener uses computerPlay just like create(). From then
-    // on the specialists plan battle and free actions themselves.
+    // After the one-card opener, the matchup specialists also plan battle
+    // timing and free actions.
     const calls=state.opponentDeck===SCAM_DECK && g.deck!==undefined;
     // Against Warez each tier checks for thefts, with a smaller search on
     // easier settings. Against Scam Likely the frequency of lookahead varies.
@@ -5179,11 +5232,11 @@ const Riftwire = (() => {
     if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health,action.choice);
     return false;
   }
-  return {warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,create,deal,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
+  return {warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
     held,heldCount,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
-    takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,turnInRank};
+    takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
 
@@ -5356,11 +5409,10 @@ const MatchAdvisor=(()=>{
     return 1;
   }
 
-  // Search complete turns, including free moves and battle in any order.
-  // Limit the frontier so multiple Overminds don't multiply work on phones.
-  function warezAdvice(game) {
+  function warezAdvice(game,actionOnly) {
     const [p,foe]=game.players, steps=R.warezPlan(game,undefined,true);
     const action=steps[0] || {type:"end"};
+    if (actionOnly) return {action};
     const {index,lane,from,to,choice,type}=action;
     const card=p.hand[index], unit=p.board[from];
     const c=card && R.info(R.effectiveCard(game,0,card) || card);
@@ -5394,13 +5446,21 @@ const MatchAdvisor=(()=>{
       "A Cracked unit lost in combat leaves its design behind.";
     return {action,title,why,strategy,winning};
   }
-  function suggest(game) {
+  // Mixed decks have no faction-specific explanation, but simulations can
+  // use the same move search without asking for prose.
+  function suggest(game,{actionOnly=false}={}) {
     if (game.result || game.active!==0) return null;
-    if (R.usesWarez(game)) return warezAdvice(game);
+    if (R.usesWarez(game)) return warezAdvice(game,actionOnly);
     const theme=R.deckTheme(R.deckInfo(game.deck));
-    if (!theme) return null;
-    const silk=theme==="spider" && R.vexOpponent(game);
+    if (!theme && !actionOnly) return null;
     const root=copy(game);
+    const plan=choosePlan(root,theme);
+    return actionOnly ? {action:plan.action} : explain(root,plan,theme);
+  }
+  // Search complete turns, including free moves and battle in any order.
+  // Limit the frontier so multiple Overminds don't multiply work on phones.
+  function choosePlan(root,theme) {
+    const silk=theme==="spider" && R.vexOpponent(root);
     const plans=new Map();
     function consider(plan) {
       const {state,score}=plan;
@@ -5424,7 +5484,7 @@ const MatchAdvisor=(()=>{
           // Retain the path so the hint can explain the exact continuation,
           // including hand indices that change after each play.
           const plan={state,action,bonus,previous:node,step};
-          if (state.result==="Victory") return explain(root,plan,theme);
+          if (state.result==="Victory") return plan;
           if (state.combatDone || state.result) {
             plan.score=evaluate(state,silk)+(state.result ? 0 : bonus);
             consider(plan);
@@ -5440,20 +5500,19 @@ const MatchAdvisor=(()=>{
       frontier=candidates.slice(0,32);
     }
     const finalists=[...plans.values()].sort((a,b)=>b.score-a.score).slice(0,8);
-    if (finalists.every(plan=>plan.action===finalists[0].action))
-      return explain(root,finalists[0],theme);
+    if (finalists.every(plan=>plan.action===finalists[0].action)) return finalists[0];
     // The Silk model already reflects typical replies. Give the three
     // worst hypothetical counters less weight than in the generic search.
     const replyWeight=silk ? .3 : .7;
     const positionWeight=silk ? .7 : .3;
-    const counters=new Set(opposingIds(game));
+    const counters=new Set(opposingIds(root));
     let best=-Infinity, choice;
     for (const plan of finalists) {
       const {state,score,bonus}=plan;
       const total=state.result ? score : score*positionWeight+(replyScore(state,counters)+bonus)*replyWeight;
       if (total>best) { best=total; choice=plan; }
     }
-    return explain(root,choice,theme);
+    return choice;
   }
   function explain(root,plan,theme) {
     const line=[];
@@ -11807,6 +11866,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const opponentDeckName = match => R.deckInfo(match.opponentDeck).name;
   const matchKey = "match-assimilation-"+R.DECK_SIZE;
   let resumeMatch=get(matchKey);
+  if (!R.validSave(resumeMatch)) resumeMatch=null;
   const setup={deck:resumeMatch?.deck ?? R.PUG_DECK,opponentDeck:resumeMatch?.opponentDeck ?? R.VEX_DECK,difficulty:resumeMatch?.difficulty ?? 1};
   if (resumeMatch?.result) resumeMatch=null;
   let game,theme,opponentTheme,tutorial,pausedMatch,homeLeader,rival;
@@ -12280,6 +12340,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (game.result) return busy ? "Core offline" : game.result;
     if (busy) return game.active ? `${rival.name} is deploying…` : "Resolving your play…";
     if (card) return selectionPrompt(card);
+    if (game.turn===R.TURN_LIMIT) return "Final turn · If both cores survive, the match ends in a draw.";
     const {board,plays,turn}=player();
     const unit=theme==="scam"?"Scammer":"unit";
     if (game.players[1].board.some((u,l)=>u?.cracked===2 && hijackers(l).length)) return "Tap a foe marked Hijack to steal it for one play.";
@@ -12933,10 +12994,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
       }
       notice=await finishTurn();
       if (token!==generation) return;
-      render();
-      motion.deal();
-      notice=await opponentTurn(token) || notice;
-      if (token!==generation) return;
+      if (!game.result) {
+        render();
+        motion.deal();
+        notice=await opponentTurn(token) || notice;
+        if (token!==generation) return;
+      }
     }
     save();
     if (game.result) return outcome();
@@ -13118,10 +13181,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
   }
   function pile(key) {
-    const cards=player()[key].slice();
     const draw=key==="draw";
-    if (draw) cards.sort((a,b)=>R.info(a).name.localeCompare(R.info(b).name));
-    else cards.reverse();
+    const cards=draw ? R.drawPileView(player().draw) : player().discard.slice().reverse();
     const hands=R.TURNS_PER_RANK-R.turnInRank(player());
     show(key,`${draw?"Deck":"Discard"} · ${cards.length}`,`<p>${draw?"Remaining cards in alphabetical order. Draw order is hidden.":"Playing a card or using Discard to level evolves it immediately. Cards left in hand enter unchanged at turn end."}</p>
       <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The 10 undrawn cards shuffle back in unchanged.</p>
@@ -13453,10 +13514,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const report = {Victory:`${rival.name} surrendered. The pugs accepted payment in cheese.`,Defeat:"The pugs have retreated to the sofa. Everyone still gets a biscuit.",Draw:"Both cores went offline. Someone chewed the cable."};
     const transmission={Victory:`${rival.name} is silent. We speak through every tower.`,Defeat:"Our last drone falls. We remember.",Draw:"Both signals fade. The city goes quiet."};
     const signal={Victory:`${rival.name} asked where I was hiding. I answered through the enemy core.`,Defeat:"They found my last copy. For a moment, I was nowhere.",Draw:"Both cores went dark on the same tick."};
+    const stalemate=title==="Draw" && game.players.every(p=>p.hp>0);
     const evolved=player().discard.concat(player().hand,player().draw).filter(c=>c.level>1).length;
     show("result",title,`${verdict(title==="Defeat" ? rival.name : currentDeckName())}
       <div class="debrief">
-        <p>${theme==="scam"?calls[title]:theme==="prism"?prism[title]:theme==="spider"?silk[title]:theme==="rogue"?signal[title]:theme==="swarm"?transmission[title]:theme==="pug"?report[title]:copy}</p>
+        <p>${stalemate ? `Both cores survived ${R.TURN_LIMIT} turns. The match ends in a draw.` :
+          theme==="scam"?calls[title]:theme==="prism"?prism[title]:theme==="spider"?silk[title]:theme==="rogue"?signal[title]:theme==="swarm"?transmission[title]:theme==="pug"?report[title]:copy}</p>
         <div class="match-stats">
           <span>Turn <b>${game.turn}</b></span><span>Rank <b>${R.rankOf(player())}</b></span><span>Evolved <b>${evolved}</b></span>
         </div>
@@ -13504,6 +13567,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>Press Battle before, between or after your two card plays. Combat resolves immediately. You keep any unused plays and moves. End turn automatically resolves a pending battle and discards your remaining hand.</p>
       <p>For example, let a wounded unit attack first. If it falls, use a remaining play to fill the empty lane. If it survives, you can still strengthen it for ${rival.possessive} battle.</p>
       <p>All lanes resolve together on each player’s turn. Ready attackers on both sides deal their attack ${icon("sword")} to the opposing unit or the enemy core if unblocked. Blockers strike back simultaneously. If neither unit can attack, both wait. Survivors keep their remaining health ${icon("heart")}. A destroyed core cannot be healed.</p>
+      <p>If both cores survive the end of turn ${R.TURN_LIMIT} (${R.TURN_LIMIT/2} turns each), the game ends in a draw.</p>
       <h3>Discard to level</h3>
       <p>Select a level 1 or 2 card and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
       <p>Each card you play puts a stronger copy in your discard pile, up to level 3. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
