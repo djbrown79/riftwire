@@ -4262,7 +4262,7 @@ function createTurnPlanner({
     });
     return Number.isFinite(worst) ? one*.74+worst*.26 : one;
   }
-  function planScam(root,ids,piloting=false,cardsOnly=false) {
+  function planScamDefense(root,ids,cardsOnly=false) {
     function queuePower(p,enemy) {
       let score=strength(p);
       for (const [i,u] of p.board.entries()) {
@@ -4281,10 +4281,7 @@ function createTurnPlanner({
         const [p,v]=state.players;
         return coreValue(v.hp)-coreValue(p.hp)+queuePower(v,p)-queuePower(p,v);
       },
-      forecast:piloting ? replyScore : queueReplies,
-      formations:true,width:48,limit:8,positionWeight:.57,
-      upgrade:card=>piloting && card.level<LEVELS && ["virus","commission","redeem","raid"].includes(catalog[card.id].skill)
-        ? 3 : specialistEvolution(card)
+      forecast:queueReplies,formations:true,width:48,limit:8,positionWeight:.57
     });
   }
   function planWarezDefense(root,ids,style) {
@@ -4551,11 +4548,26 @@ function createTurnPlanner({
     }
     return score;
   }
-  function scam(p,foe) {
-    const n=heldCount(foe);
-    return n*(p.board.some(u=>u && info(u).skill==="escalate") ? 2 : 1)+(n>=3 ? 3 : 0);
+  function planScam(root,ids,piracy) {
+    const style={
+      // Consistent guarantees another chance to use each evolved Michael.
+      // planSpecialist prices the once-only Override separately.
+      upgrade:card=>{
+        if (card.level===LEVELS || root.turn>TURN_LIMIT-2*TURNS_PER_RANK) return 0;
+        return info(card).skill==="hotline" ? 9 : upgradeValue(card,root.turn);
+      },
+      evaluate:state=>{
+        const [p,v]=state.players;
+        const core=.5*(v.hp-p.hp)+1.7*(Math.min(v.hp,18)-Math.min(p.hp,18));
+        return core+formation(v,p)-formation(p,v);
+      },
+      positionWeight:.5
+    };
+    if (piracy) return planWarezDefense(root,ids,style);
+    // Preview the fight after Holds expire as well as the initial trade.
+    return planField(root,ids,undefined,style);
   }
-  const strategies={pack,link,exploits,web,morph,ensemble,nano,scam};
+  const strategies={pack,link,exploits,web,morph,ensemble,nano};
   const deckUpgrades={
     pack:{brunch:5,rally:4,steal:4,boop:5,biscuits:3,rush:5,nap:4,drool:3,toot:3},
     link:{replicate:6,consensus:4,reclaim:4,focus:4,relay:5,uplink:4,mesh:3,blackout:4,prismLink:3},
@@ -4563,10 +4575,10 @@ function createTurnPlanner({
     web:silkUpgrades,
     morph:{refold:6,splitRay:5,cache:4,fork:4,leech:3,pierce:3,venom:4,duel:3,rush:4,armor:3},
     ensemble:choirUpgrades,
-    nano:{infect:5,oversee:4,forge:4,repair:4,takeover:4,vector:3,spread:4},
-    scam:{hotline:5,commission:4,virus:4,raid:4,redeem:4,quota:3}
+    nano:{infect:5,oversee:4,forge:4,repair:4,takeover:4,vector:3,spread:4}
   };
   function planDeck(root,ids,pilot,piracy,vsAssimilation) {
+    if (pilot==="scam") return planScam(root,ids,piracy);
     const rank=Math.ceil(root.turn/(2*TURNS_PER_RANK));
     const weight=rank===1 ? 1 : rank===2 ? .65 : .1;
     const opportunities=strategies[pilot];
@@ -4613,7 +4625,7 @@ function createTurnPlanner({
       // Standard follows its best continuation plus the early-combat and
       // core-damage alternatives. Experienced compares a much wider set of plans.
       formations:true,keepBattle:true,previewBattle:true,width:style ? 56 : experienced ? 32 : 1,limit,
-      positionWeight:style ? .35 : experienced ? .55 : .7,
+      positionWeight:style?.positionWeight ?? (style ? .35 : experienced ? .55 : .7),
       forecast:(end,evaluate,cards)=>{
         const now=evaluate(end);
         if (!experienced) return now+random()*(root.difficulty===0 ? 44 : 18);
@@ -4638,7 +4650,7 @@ function createTurnPlanner({
       }
     });
   }
-  return {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
+  return {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScamDefense,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -6098,6 +6110,10 @@ const Riftwire = (() => {
     const now=info(card), next=info({id:card.id,level:card.level+1});
     const gain=now.attack ? next.atk-now.atk+next.hp-now.hp : next.value-now.value;
     const cost=card.level===1 ? (now.attack ? 3 : 1)+Math.min(5,Math.max(0,gain)) : .5;
+    // An ordinary Michael comes back. Saving the single-use copy until
+    // rank two can hold two enemies for a raid. Urgent trades still count.
+    if (root.difficulty===3 && root.opponentDeck===SCAM_DECK && now.skill==="hotline" && card.level===1)
+      return cost*urgency*2.5;
     return cost*urgency;
   }
   // Estimate how much worse the next fight can be with the known card.
@@ -6131,7 +6147,7 @@ const Riftwire = (() => {
   }
 
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,
+  const {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScamDefense,planAssimilation,planPugs,
     planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
     info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,shifted,overrideCost,overrideRisk,
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
@@ -6159,7 +6175,7 @@ const Riftwire = (() => {
     ]};
     const [, ,variation,pressure]=weights;
     const matchup=g.difficulty===3 ? vexMatchup(g) : undefined;
-    const [first,second]=matchup===SCAM_DECK ? planScam(root,decks[SCAM_DECK].ids,false,true) :
+    const [first,second]=matchup===SCAM_DECK ? planScamDefense(root,decks[SCAM_DECK].ids,true) :
       matchup===ROGUE_DECK ? planRogue(root,rankOf(player),g.roguePlays||[],true) :
       matchup===SPIDER_DECK ? planSpiders(root,rankOf(player),g.spiderPlays||[],true) :
       matchup===SWARM_DECK ? planChorus(root,true) :
@@ -6274,36 +6290,29 @@ const Riftwire = (() => {
   // the pilot on side 1 so the same decision code works in simulations.
   function computerPlan(g,random=Math.random) {
     if (g.result) return [];
-    if (g.players.some(p=>p.override!==undefined)) {
-      const [me,foe]=[g.players[g.active],g.players[1-g.active]];
-      const hand=me.hand.slice();
-      // Ordinary copies get priority when the reserve is identical.
-      if (me.override!==undefined) hand.push(overrideCard(me));
-      const root={active:1,turn:g.turn,combatDone:g.combatDone,difficulty:g.difficulty??2,
-        deck:g.active ? g.deck : g.opponentDeck,opponentDeck:g.active ? g.opponentDeck : g.deck,
-        replyOverride:foe.override===undefined ? null : overrideCard(foe),
-        players:[{...boardSnapshot(foe),hand:[],discard:[],plays:0},
-          {...boardSnapshot(me),hand,discard:[],plays:me.plays}]};
-      let steps;
-      if (usesWarez(root) || g.turn>=TURN_LIMIT) steps=warezPlan(root,random);
-      else {
-        const ids=deckInfo(root.deck)?.ids, pilot=pilots.get(root.opponentDeck);
-        if (root.difficulty===3 && pilot && ids) {
-          steps=choirVsPugs(root.opponentDeck,root.deck) ? planChoir(root) :
-            pilot==="scam" ? planScam(root,ids,true) : planDeck(root,ids,pilot,false,root.deck===VEX_DECK);
-        } else steps=planGeneral(root,ids,random);
-        for (const step of steps) applyAction(root,step);
-        let discard;
-        while ((discard=computerDiscard(root))) steps.push(discard);
-      }
-      return steps.map(step=>step.card?.override ?
-        {type:"override",lane:step.lane,choice:step.choice} : step);
-    }
+    if (!g.players.some(p=>p.override!==undefined)) return planTurn(g,random);
+    const me=g.players[g.active], foe=g.players[1-g.active];
+    const hand=me.hand.slice();
+    // Ordinary copies get priority when the reserve is identical. Keep the
+    // real ranks and public plays for the same specialists used after spending.
+    if (me.override!==undefined) hand.push(overrideCard(me));
+    const root={active:1,turn:g.turn,combatDone:g.combatDone,difficulty:g.difficulty??2,
+      deck:g.active ? g.deck : g.opponentDeck,opponentDeck:g.active ? g.opponentDeck : g.deck,
+      pugPlays:g.pugPlays,roguePlays:g.roguePlays,spiderPlays:g.spiderPlays,
+      replyOverride:overrideCard(foe),
+      players:[{...boardSnapshot(foe),turn:foe.turn,hand:[],discard:[],plays:0},
+        {...boardSnapshot(me),turn:me.turn,hand,discard:[],plays:me.plays}]};
+    return planTurn(root,random,true).map(step=>step.card?.override ?
+      {type:"override",lane:step.lane,choice:step.choice} : step);
+  }
+  function planTurn(g,random,withOverride=false) {
     // The shared action search can play every deck and stops looking for
     // replies once both players have had their final hand.
     if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
     const specialist=g.active===1 && g.difficulty===3 ? specialistFor(g.deck,g.opponentDeck) : undefined;
-    const defend=g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
+    // Lower tiers use the general or piracy search while a reserve is live.
+    // Advanced always resolves Assimilation vs Warez through "theft" below.
+    const defend=!withOverride && g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
     const piracy=usesWarez(g);
     if (piracy && !defend && (!specialist || specialist==="warez")) return warezPlan(g,random);
     const side=g.active, me=g.players[side], foe=g.players[1-side];
@@ -6311,7 +6320,7 @@ const Riftwire = (() => {
       return {active:1,turn:g.turn,combatDone:g.combatDone,
         difficulty:side===1?g.difficulty:2,deck:side===1?vexMatchup(g):undefined,
         opponentDeck:side===1?g.opponentDeck:null,
-        pugPlays:g.pugPlays,roguePlays:g.roguePlays,players:[
+        pugPlays:g.pugPlays,roguePlays:g.roguePlays,replyOverride:g.replyOverride,players:[
           {...boardSnapshot(foe),turn:foe.turn,hand:[],discard:[],plays:0},
           {...boardSnapshot(me),turn:me.turn,hand:me.hand.slice(),discard:me.discard.slice(),plays:me.plays}
         ]};
@@ -6320,23 +6329,22 @@ const Riftwire = (() => {
     if (specialist==="choir" || (!side && choirVsPugs(g.deck,g.opponentDeck))) return choirTurn(state);
     // Preserve the lighter Assimilation pilots and their occasional queue
     // forecasts. Experienced uses the full general search on every starter.
-    const tuned=state.difficulty<2 && Number.isInteger(state.deck);
+    const tuned=!withOverride && state.difficulty<2 && Number.isInteger(state.deck);
     const queue=tuned && state.deck===SCAM_DECK && state.turn>1 && random()<(state.difficulty===1 ? .87 : .65);
     let steps;
     if (defend || specialist==="theft") steps=planWarezDefense(state,decks[g.deck].ids);
     else if (specialist && (state.turn===1 || !vexOpponent(g) || specialist==="mirror" || specialist==="nano")) {
       const ids=deckInfo(g.deck ?? VEX_DECK).ids;
       const pilot=pilots.get(g.opponentDeck ?? VEX_DECK);
-      steps=pilot==="scam" && !piracy ? planScam(state,ids,true) :
-        planDeck(state,ids,pilot,piracy,g.deck===VEX_DECK);
+      steps=planDeck(state,ids,pilot,piracy,g.deck===VEX_DECK);
     } else if (state.turn>1 && (specialist || queue)) {
-      steps=specialist==="queue" || queue ? planScam(state,decks[SCAM_DECK].ids) :
+      steps=specialist==="queue" || queue ? planScamDefense(state,decks[SCAM_DECK].ids) :
         specialist==="spiders" ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
         specialist==="chorus" ? planChorus(state) :
         specialist==="rogue" ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
         specialist==="pugs" ? planPugs(state,rankOf(foe),g.pugPlays||[]) :
         planAssimilation(state,decks[state.deck].ids,specialist==="shifts");
-    } else if (!tuned && state.difficulty>=1) {
+    } else if (withOverride || (!tuned && state.difficulty>=1)) {
       steps=planGeneral(state,deckInfo(side===1 ? g.deck : g.opponentDeck)?.ids,random);
     }
     if (steps) {
@@ -6547,6 +6555,8 @@ const MatchAdvisor=(()=>{
     const gain=next.players[0].archive?.filter(id=>!p.archive?.includes(id)) || [];
     const damage=foe.hp-next.players[1].hp;
     const upgrade=type==="play" && card.level<R.LEVELS && ({
+      hotline:game.turn<=R.TURN_LIMIT-2*R.TURNS_PER_RANK &&
+        "Michael is Consistent. Playing the copy in your hand guarantees a stronger copy next rank, ready to put more foes On Hold.",
       ripper:"Evolve Ripper for a stronger immediate attack. Even a lethal hit can add a design to your Archive.",
       keygen:"Level Keygen now so it can hit both flanks harder when the enemy fills more lanes.",
       ghostNode:"Build up Ghost Node early. Its mobility lets you bring the Archive’s extra attack to an open lane."
@@ -6557,6 +6567,8 @@ const MatchAdvisor=(()=>{
       type==="end" ? outlook(next,R.deckTheme(R.deckInfo(game.deck))) : gain.length ? "Add "+gain.map(id=>R.catalog[id].name).join(", ")+" to the Archive." :
       damage>0 ? "This sequence takes "+damage+" HP from the opposing core." :
       upgrade ? upgrade :
+      game.deck===R.SCAM_DECK && R.catalog[next.players[0].override]?.skill==="hotline" && R.rankOf(p)===1 ?
+        "Keep Michael in reserve. At rank 2 he can put two foes On Hold with one play, setting up a bigger raid." :
       p.board.some(u=>u?.cracked) ? "Deny a theft by removing the Pirate opposite a Cracked ally." :
       game.overrides ? (next.players[0].override===undefined ? "Keep the strongest lanes covered." : "Keep your Override available for a later play.") :
       "A Cracked unit lost in combat leaves its design behind.";
@@ -7155,6 +7167,8 @@ const MatchAdvisor=(()=>{
       if (later?.skill==="commission" && R.held(them.board[next.step.lane])) return lead+"The Employee gets bonus attack against that held blocker and can Pierce through it.";
       if (later?.skill==="refund" && R.held(them.board[next.step.lane])) return lead+"The Specialist can now steal attack permanently.";
     }
+    if (c?.skill==="hotline" && c.level<R.LEVELS && end.turn<=R.TURN_LIMIT-2*R.TURNS_PER_RANK)
+      return lead+"Michael is Consistent. Evolve him now to put more foes On Hold next rank.";
     return lead+outlook(end,"scam");
   }
   function prismStrategy(line,end) {
