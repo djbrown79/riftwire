@@ -379,7 +379,12 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .usable .condition{font-size:1.35rem;padding:.55rem .65rem}
 .ability-text{font-size:1.55rem;max-width:17rem;margin:.8rem auto}
 .ability-text b{color:var(--cyan)}
-.sleeping .condition{color:var(--gold)}
+.sleep-badge{color:var(--gold);transform-origin:top right}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .slot .sleep-badge{animation:sleep-pulse 1.45s ease-in-out infinite}
+}
+@keyframes sleep-pulse{50%{transform:scale(1.28)}}
+#effects>.sleep-badge{right:auto;translate:-100% 0;z-index:4}
 .sleeping .art{filter:saturate(.65) brightness(.82)}
 .slot.target .condition{right:4.3rem}
 .slot.target.usable .condition{visibility:hidden}
@@ -1496,8 +1501,8 @@ nav [data-action="quit"]:hover{color:white}
   background:linear-gradient(90deg,transparent,var(--burst),white);z-index:2}
 .core-ember:nth-child(3n){height:4px;clip-path:polygon(0 50%,76% 0,100% 54%,76% 100%)}
 
-/* Leave the layout in place under the flying copies and after the reveal. */
-#match .row[inert] .occupied,#hand[inert],#hand-label:has(+ #hand[inert]){visibility:hidden}
+/* Keep the hand's space while the battlefield shows its empty slots. */
+#hand[inert],#hand-label:has(+ #hand[inert]){visibility:hidden}
 #effects .lost-back{--glow:var(--pink)}
 #effects .lost-back .back{width:100%;height:100%}
 
@@ -1670,7 +1675,8 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .unit-badges:has(:nth-child(3)) .unit-icon{width:12px}
 :is(#match,.unit-death) .level,#effects>.card .level{font-size:13px;gap:0;padding:3px 4px 3px 2px}
 :is(#match,.unit-death) .level svg,#effects>.card .level svg{width:12px;height:12px}
-#match .condition{top:1px;right:1px;font-size:13px;padding:3px}
+#match .condition{top:1px;right:1px}
+#match .condition,#effects>.sleep-badge{font-size:13px;padding:3px}
 #match .usable .condition{display:none}
 #match .mobile [data-trait=mobility],#match .usable [data-trait="activate"]{background:var(--cyan);color:#031126}
 #match .usable [data-trait="activate"] .unit-icon{color:inherit}
@@ -2075,94 +2081,94 @@ dialog:not(#builder,#art-viewer){width:min(96vw,480px);max-height:94dvh}
     <symbol id="expand-art" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
-  <video id="patient-zero-iii" src="media/patient-zero.mp4?v=5c25a8e89e10eed0" hidden muted loop playsinline preload="none"></video>
-  <video id="vector-iii" src="media/vector.mp4?v=399b3e3112176a98" hidden muted loop playsinline preload="none"></video>
-  <video id="carrier-iii" src="media/carrier.mp4?v=fad84e4321f5fba7" hidden muted loop playsinline preload="none"></video>
-  <video id="overseer-iii" src="media/overseer.mp4?v=e0b7f48caad83827" hidden muted loop playsinline preload="none"></video>
-  <video id="fabricator-iii" src="media/fabricator.mp4?v=b9a64d6aa909417c" hidden muted loop playsinline preload="none"></video>
-  <video id="harvester-iii" src="media/harvester.mp4?v=3906023fe3bc4414" hidden muted loop playsinline preload="none"></video>
-  <video id="singularity-iii" src="media/singularity.mp4?v=932d1980f58bc6ff" hidden muted loop playsinline preload="none"></video>
-  <video id="contagion-iii" src="media/contagion.mp4?v=6b2f34bd32b2e7ad" hidden muted loop playsinline preload="none"></video>
-  <video id="nano-repair-iii" src="media/nano-repair.mp4?v=d38a560061f4fcac" hidden muted loop playsinline preload="none"></video>
-  <video id="hostile-takeover-iii" src="media/hostile-takeover.mp4?v=72beba8c3adb9f13" hidden muted loop playsinline preload="none"></video>
-  <video id="silk-regent-iii" src="media/silk-regent.mp4?v=17099960fcee4005" hidden muted loop playsinline preload="none"></video>
-  <video id="shuttle-iii" src="media/shuttle.mp4?v=ea973f9588f1011e" hidden muted loop playsinline preload="none"></video>
-  <video id="trapdoor-iii" src="media/trapdoor.mp4?v=f859f32a3ae72c3c" hidden muted loop playsinline preload="none"></video>
-  <video id="wirefang-iii" src="media/wirefang.mp4?v=4a5e15cf9e1476dc" hidden muted loop playsinline preload="none"></video>
-  <video id="lacemaker-iii" src="media/lacemaker.mp4?v=021718543e8e8734" hidden muted loop playsinline preload="none"></video>
-  <video id="rift-mortar-iii" src="media/rift-mortar.mp4?v=6c535d7d617f2d81" hidden muted loop playsinline preload="none"></video>
-  <video id="bloodrunner-iii" src="media/bloodrunner.mp4?v=58b7fe8dbeda9e0b" hidden muted loop playsinline preload="none"></video>
-  <video id="flashweb-iii" src="media/flashweb.mp4?v=50685ff56049f7e0" hidden muted loop playsinline preload="none"></video>
-  <video id="orbital-sting-iii" src="media/orbital-sting.mp4?v=c8df78c176180284" hidden muted loop playsinline preload="none"></video>
-  <video id="diamond-molt-iii" src="media/diamond-molt.mp4?v=77261ce64ebd5f7a" hidden muted loop playsinline preload="none"></video>
-  <video id="sir-snorts-iii" src="media/sir-snorts.mp4?v=05aad6cc09193134" hidden muted loop playsinline preload="none"></video>
-  <video id="loaf-tank-iii" src="media/loaf-tank.mp4?v=3a39243af414cd08" hidden muted loop playsinline preload="none"></video>
-  <video id="turbo-tater-iii" src="media/turbo-tater.mp4?v=db6f117da017ad1f" hidden muted loop playsinline preload="none"></video>
-  <video id="sock-goblin-iii" src="media/sock-goblin.mp4?v=8f840767d771a442" hidden muted loop playsinline preload="none"></video>
-  <video id="nap-captain-iii" src="media/nap-captain.mp4?v=dbf614c0019dc7c4" hidden muted loop playsinline preload="none"></video>
-  <video id="chef-waffles-iii" src="media/chef-waffles.mp4?v=5f7c63defa8824ce" hidden muted loop playsinline preload="none"></video>
-  <video id="boop-iii" src="media/boop.mp4?v=bcad5f1d36f34bc4" hidden muted loop playsinline preload="none"></video>
-  <video id="treat-storm-iii" src="media/treat-storm.mp4?v=f453c9443bd6de52" hidden muted loop playsinline preload="none"></video>
-  <video id="the-last-wind-iii" src="media/the-last-wind.mp4?v=b09818250a3261f1" hidden muted loop playsinline preload="none"></video>
-  <video id="duke-drool-iii" src="media/duke-drool.mp4?v=a75c3dcd29290fd2" hidden muted loop playsinline preload="none"></video>
-  <video id="echo-loop-iii" src="media/echo-loop.mp4?v=1c53a1ee474be068" hidden muted loop playsinline preload="none"></video>
-  <video id="night-bloom-iii" src="media/night-bloom.mp4?v=71994f9db709cba9" hidden muted loop playsinline preload="none"></video>
-  <video id="deep-root-iii" src="media/deep-root.mp4?v=d9e97a95dc2e5639" hidden muted loop playsinline preload="none"></video>
-  <video id="glass-veil-iii" src="media/glass-veil.mp4?v=8096a81d2ba8c626" hidden muted loop playsinline preload="none"></video>
-  <video id="red-thread-iii" src="media/red-thread.mp4?v=b1c7e04a430ca4ca" hidden muted loop playsinline preload="none"></video>
-  <video id="fault-line-iii" src="media/fault-line.mp4?v=9f1ac0df87bfa375" hidden muted loop playsinline preload="none"></video>
-  <video id="privilege-shift-iii" src="media/privilege-shift.mp4?v=d7fbe9e016c7592e" hidden muted loop playsinline preload="none"></video>
-  <video id="zero-hour-iii" src="media/zero-hour.mp4?v=c303f7d1fd13721f" hidden muted loop playsinline preload="none"></video>
-  <video id="memory-leak-iii" src="media/memory-leak.mp4?v=9aade15eb4d0566e" hidden muted loop playsinline preload="none"></video>
-  <video id="stream-koi-iii" src="media/stream-koi.mp4?v=0a532c6a0db56982" hidden muted loop playsinline preload="none"></video>
-  <video id="sun-dragon-iii" src="media/sun-dragon.mp4?v=e132eb6f314a7a23" hidden muted loop playsinline preload="none"></video>
-  <video id="frost-stag-iii" src="media/frost-stag.mp4?v=7d4569e17bc3c532" hidden muted loop playsinline preload="none"></video>
-  <video id="night-prowler-iii" src="media/night-prowler.mp4?v=82a687c6fb445596" hidden muted loop playsinline preload="none"></video>
-  <video id="moon-moth-iii" src="media/moon-moth.mp4?v=e4e1770dd7318bc3" hidden muted loop playsinline preload="none"></video>
-  <video id="rift-mantis-iii" src="media/rift-mantis.mp4?v=4dc11c9dbd810581" hidden muted loop playsinline preload="none"></video>
-  <video id="split-ray-iii" src="media/split-ray.mp4?v=6613f3135d75c32b" hidden muted loop playsinline preload="none"></video>
-  <video id="glass-cache-iii" src="media/glass-cache.mp4?v=07bead479b1f8cf9" hidden muted loop playsinline preload="none"></video>
-  <video id="mirror-fork-iii" src="media/mirror-fork.mp4?v=c3cfe8d39ee5bb33" hidden muted loop playsinline preload="none"></video>
-  <video id="overmind-swarm" src="media/overmind.mp4?v=ed0a5cc29988224c" hidden muted loop playsinline preload="none"></video>
-  <video id="twin-mote" src="media/twin-mote.mp4?v=0a778b4f318fc727" hidden muted loop playsinline preload="none"></video>
-  <video id="relay-wasp" src="media/relay-wasp.mp4?v=e166691bd2cbbd48" hidden muted loop playsinline preload="none"></video>
-  <video id="bulwark-aegis" src="media/bulwark.mp4?v=4e44e09fecf8d7cf" hidden muted loop playsinline preload="none"></video>
-  <video id="reclaimer-web" src="media/reclaimer.mp4?v=406faa99e075e5ef" hidden muted loop playsinline preload="none"></video>
-  <video id="ghostwing-eclipse" src="media/ghostwing.mp4?v=254d06e98e04f126" hidden muted loop playsinline preload="none"></video>
-  <video id="focus-fire" src="media/focus-fire.mp4?v=c148d82d01b30ff1" hidden muted loop playsinline preload="none"></video>
-  <video id="mesh-shield" src="media/mesh-shield.mp4?v=ab5bf65940a14c8b" hidden muted loop playsinline preload="none"></video>
-  <video id="blackout-vortex" src="media/blackout.mp4?v=54fe8087a617080a" hidden muted loop playsinline preload="none"></video>
-  <video id="prism-moth" src="media/prism-moth.mp4?v=c27489c5d6998a60" hidden muted loop playsinline preload="none"></video>
-  <video id="null-crown" src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
-  <video id="zero-day-iii" src="media/zero-day.mp4?v=76afe7998ef3397d" hidden muted loop playsinline preload="none"></video>
-  <video id="ripper-iii" src="media/ripper.mp4?v=9d59f731f0e7170e" hidden muted loop playsinline preload="none"></video>
-  <video id="keygen-iii" src="media/keygen.mp4?v=69fa6587f1bd3c09" hidden muted loop playsinline preload="none"></video>
-  <video id="hijacker-iii" src="media/hijacker.mp4?v=091700e74df52718" hidden muted loop playsinline preload="none"></video>
-  <video id="mirror-server-iii" src="media/mirror-server.mp4?v=d168701846d3f025" hidden muted loop playsinline preload="none"></video>
-  <video id="ghost-node-iii" src="media/ghost-node.mp4?v=7d19e4771554742b" hidden muted loop playsinline preload="none"></video>
-  <video id="the-distributor-iii" src="media/the-distributor.mp4?v=631e71aa75524750" hidden muted loop playsinline preload="none"></video>
-  <video id="null-license-iii" src="media/null-license.mp4?v=b8fa2e05788d6c78" hidden muted loop playsinline preload="none"></video>
-  <video id="hostile-migration-iii" src="media/hostile-migration.mp4?v=3342f73c6551995b" hidden muted loop playsinline preload="none"></video>
-  <video id="unauthorized-copy-iii" src="media/unauthorized-copy.mp4?v=50f4ffd2ac93fba3" hidden muted loop playsinline preload="none"></video>
-  <video id="cold-storage-iii" src="media/cold-storage.mp4?v=1dade85441ecd0c5" hidden muted loop playsinline preload="none"></video>
-  <video id="seeder-iii" src="media/seeder.mp4?v=7e0e479e1e1877e9" hidden muted loop playsinline preload="none"></video>
-  <video id="takedown-iii" src="media/takedown.mp4?v=11ee8150a6f76083" hidden muted loop playsinline preload="none"></video>
-  <video id="packet-replay-iii" src="media/packet-replay.mp4?v=7969464c94d706c1" hidden muted loop playsinline preload="none"></video>
-  <video id="glasswing-iii" src="media/glasswing.mp4?v=b367c0cb22f56e54" hidden muted loop playsinline preload="none"></video>
-  <video id="shardback-iii" src="media/shardback.mp4?v=5beeceacff1651a6" hidden muted loop playsinline preload="none"></video>
-  <video id="choirmaster-iii" src="media/choirmaster.mp4?v=cd137ac0f38c53ce" hidden muted loop playsinline preload="none"></video>
-  <video id="resonant-arc-iii" src="media/resonant-arc.mp4?v=edf452e01c73cda4" hidden muted loop playsinline preload="none"></video>
-  <video id="michael-from-microsoft-iii" src="media/michael-from-microsoft.mp4?v=99fe1593eae1e1db" hidden muted loop playsinline preload="none"></video>
-  <video id="the-floor-supervisor-iii" src="media/the-floor-supervisor.mp4?v=6d39521bd2588228" hidden muted loop playsinline preload="none"></video>
-  <video id="refund-specialist-iii" src="media/refund-specialist.mp4?v=fb046f9d83db2f6f" hidden muted loop playsinline preload="none"></video>
-  <video id="employee-of-the-month-iii" src="media/employee-of-the-month.mp4?v=4861be40642ac65a" hidden muted loop playsinline preload="none"></video>
-  <video id="the-managers-manager-iii" src="media/the-managers-manager.mp4?v=fbf8c98cacbae400" hidden muted loop playsinline preload="none"></video>
-  <video id="definitely-the-fbi-iii" src="media/definitely-the-fbi.mp4?v=40eda0a2deb209e0" hidden muted loop playsinline preload="none"></video>
-  <video id="do-not-redeem-iii" src="media/do-not-redeem.mp4?v=abe42b12594afaa9" hidden muted loop playsinline preload="none"></video>
-  <video id="you-have-a-virus-iii" src="media/you-have-a-virus.mp4?v=b3d164448c2b872f" hidden muted loop playsinline preload="none"></video>
-  <video id="kindly-do-the-needful-iii" src="media/kindly-do-the-needful.mp4?v=c2806d22e685d47a" hidden muted loop playsinline preload="none"></video>
-  <video id="your-call-is-very-important-to-us-iii" src="media/your-call-is-very-important-to-us.mp4?v=3accd530d52b4421" hidden muted loop playsinline preload="none"></video>
-  <video id="iris-sunrise" src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
+  <video id="patient-zero-iii" data-src="media/patient-zero.mp4?v=5c25a8e89e10eed0" hidden muted loop playsinline preload="none"></video>
+  <video id="vector-iii" data-src="media/vector.mp4?v=399b3e3112176a98" hidden muted loop playsinline preload="none"></video>
+  <video id="carrier-iii" data-src="media/carrier.mp4?v=fad84e4321f5fba7" hidden muted loop playsinline preload="none"></video>
+  <video id="overseer-iii" data-src="media/overseer.mp4?v=e0b7f48caad83827" hidden muted loop playsinline preload="none"></video>
+  <video id="fabricator-iii" data-src="media/fabricator.mp4?v=b9a64d6aa909417c" hidden muted loop playsinline preload="none"></video>
+  <video id="harvester-iii" data-src="media/harvester.mp4?v=3906023fe3bc4414" hidden muted loop playsinline preload="none"></video>
+  <video id="singularity-iii" data-src="media/singularity.mp4?v=932d1980f58bc6ff" hidden muted loop playsinline preload="none"></video>
+  <video id="contagion-iii" data-src="media/contagion.mp4?v=6b2f34bd32b2e7ad" hidden muted loop playsinline preload="none"></video>
+  <video id="nano-repair-iii" data-src="media/nano-repair.mp4?v=d38a560061f4fcac" hidden muted loop playsinline preload="none"></video>
+  <video id="hostile-takeover-iii" data-src="media/hostile-takeover.mp4?v=72beba8c3adb9f13" hidden muted loop playsinline preload="none"></video>
+  <video id="silk-regent-iii" data-src="media/silk-regent.mp4?v=17099960fcee4005" hidden muted loop playsinline preload="none"></video>
+  <video id="shuttle-iii" data-src="media/shuttle.mp4?v=ea973f9588f1011e" hidden muted loop playsinline preload="none"></video>
+  <video id="trapdoor-iii" data-src="media/trapdoor.mp4?v=f859f32a3ae72c3c" hidden muted loop playsinline preload="none"></video>
+  <video id="wirefang-iii" data-src="media/wirefang.mp4?v=4a5e15cf9e1476dc" hidden muted loop playsinline preload="none"></video>
+  <video id="lacemaker-iii" data-src="media/lacemaker.mp4?v=021718543e8e8734" hidden muted loop playsinline preload="none"></video>
+  <video id="rift-mortar-iii" data-src="media/rift-mortar.mp4?v=6c535d7d617f2d81" hidden muted loop playsinline preload="none"></video>
+  <video id="bloodrunner-iii" data-src="media/bloodrunner.mp4?v=58b7fe8dbeda9e0b" hidden muted loop playsinline preload="none"></video>
+  <video id="flashweb-iii" data-src="media/flashweb.mp4?v=50685ff56049f7e0" hidden muted loop playsinline preload="none"></video>
+  <video id="orbital-sting-iii" data-src="media/orbital-sting.mp4?v=c8df78c176180284" hidden muted loop playsinline preload="none"></video>
+  <video id="diamond-molt-iii" data-src="media/diamond-molt.mp4?v=77261ce64ebd5f7a" hidden muted loop playsinline preload="none"></video>
+  <video id="sir-snorts-iii" data-src="media/sir-snorts.mp4?v=05aad6cc09193134" hidden muted loop playsinline preload="none"></video>
+  <video id="loaf-tank-iii" data-src="media/loaf-tank.mp4?v=3a39243af414cd08" hidden muted loop playsinline preload="none"></video>
+  <video id="turbo-tater-iii" data-src="media/turbo-tater.mp4?v=db6f117da017ad1f" hidden muted loop playsinline preload="none"></video>
+  <video id="sock-goblin-iii" data-src="media/sock-goblin.mp4?v=8f840767d771a442" hidden muted loop playsinline preload="none"></video>
+  <video id="nap-captain-iii" data-src="media/nap-captain.mp4?v=dbf614c0019dc7c4" hidden muted loop playsinline preload="none"></video>
+  <video id="chef-waffles-iii" data-src="media/chef-waffles.mp4?v=5f7c63defa8824ce" hidden muted loop playsinline preload="none"></video>
+  <video id="boop-iii" data-src="media/boop.mp4?v=bcad5f1d36f34bc4" hidden muted loop playsinline preload="none"></video>
+  <video id="treat-storm-iii" data-src="media/treat-storm.mp4?v=f453c9443bd6de52" hidden muted loop playsinline preload="none"></video>
+  <video id="the-last-wind-iii" data-src="media/the-last-wind.mp4?v=b09818250a3261f1" hidden muted loop playsinline preload="none"></video>
+  <video id="duke-drool-iii" data-src="media/duke-drool.mp4?v=a75c3dcd29290fd2" hidden muted loop playsinline preload="none"></video>
+  <video id="echo-loop-iii" data-src="media/echo-loop.mp4?v=1c53a1ee474be068" hidden muted loop playsinline preload="none"></video>
+  <video id="night-bloom-iii" data-src="media/night-bloom.mp4?v=71994f9db709cba9" hidden muted loop playsinline preload="none"></video>
+  <video id="deep-root-iii" data-src="media/deep-root.mp4?v=d9e97a95dc2e5639" hidden muted loop playsinline preload="none"></video>
+  <video id="glass-veil-iii" data-src="media/glass-veil.mp4?v=8096a81d2ba8c626" hidden muted loop playsinline preload="none"></video>
+  <video id="red-thread-iii" data-src="media/red-thread.mp4?v=b1c7e04a430ca4ca" hidden muted loop playsinline preload="none"></video>
+  <video id="fault-line-iii" data-src="media/fault-line.mp4?v=9f1ac0df87bfa375" hidden muted loop playsinline preload="none"></video>
+  <video id="privilege-shift-iii" data-src="media/privilege-shift.mp4?v=d7fbe9e016c7592e" hidden muted loop playsinline preload="none"></video>
+  <video id="zero-hour-iii" data-src="media/zero-hour.mp4?v=c303f7d1fd13721f" hidden muted loop playsinline preload="none"></video>
+  <video id="memory-leak-iii" data-src="media/memory-leak.mp4?v=9aade15eb4d0566e" hidden muted loop playsinline preload="none"></video>
+  <video id="stream-koi-iii" data-src="media/stream-koi.mp4?v=0a532c6a0db56982" hidden muted loop playsinline preload="none"></video>
+  <video id="sun-dragon-iii" data-src="media/sun-dragon.mp4?v=e132eb6f314a7a23" hidden muted loop playsinline preload="none"></video>
+  <video id="frost-stag-iii" data-src="media/frost-stag.mp4?v=7d4569e17bc3c532" hidden muted loop playsinline preload="none"></video>
+  <video id="night-prowler-iii" data-src="media/night-prowler.mp4?v=82a687c6fb445596" hidden muted loop playsinline preload="none"></video>
+  <video id="moon-moth-iii" data-src="media/moon-moth.mp4?v=e4e1770dd7318bc3" hidden muted loop playsinline preload="none"></video>
+  <video id="rift-mantis-iii" data-src="media/rift-mantis.mp4?v=4dc11c9dbd810581" hidden muted loop playsinline preload="none"></video>
+  <video id="split-ray-iii" data-src="media/split-ray.mp4?v=6613f3135d75c32b" hidden muted loop playsinline preload="none"></video>
+  <video id="glass-cache-iii" data-src="media/glass-cache.mp4?v=07bead479b1f8cf9" hidden muted loop playsinline preload="none"></video>
+  <video id="mirror-fork-iii" data-src="media/mirror-fork.mp4?v=c3cfe8d39ee5bb33" hidden muted loop playsinline preload="none"></video>
+  <video id="overmind-swarm" data-src="media/overmind.mp4?v=ed0a5cc29988224c" hidden muted loop playsinline preload="none"></video>
+  <video id="twin-mote" data-src="media/twin-mote.mp4?v=0a778b4f318fc727" hidden muted loop playsinline preload="none"></video>
+  <video id="relay-wasp" data-src="media/relay-wasp.mp4?v=e166691bd2cbbd48" hidden muted loop playsinline preload="none"></video>
+  <video id="bulwark-aegis" data-src="media/bulwark.mp4?v=4e44e09fecf8d7cf" hidden muted loop playsinline preload="none"></video>
+  <video id="reclaimer-web" data-src="media/reclaimer.mp4?v=406faa99e075e5ef" hidden muted loop playsinline preload="none"></video>
+  <video id="ghostwing-eclipse" data-src="media/ghostwing.mp4?v=254d06e98e04f126" hidden muted loop playsinline preload="none"></video>
+  <video id="focus-fire" data-src="media/focus-fire.mp4?v=c148d82d01b30ff1" hidden muted loop playsinline preload="none"></video>
+  <video id="mesh-shield" data-src="media/mesh-shield.mp4?v=ab5bf65940a14c8b" hidden muted loop playsinline preload="none"></video>
+  <video id="blackout-vortex" data-src="media/blackout.mp4?v=54fe8087a617080a" hidden muted loop playsinline preload="none"></video>
+  <video id="prism-moth" data-src="media/prism-moth.mp4?v=c27489c5d6998a60" hidden muted loop playsinline preload="none"></video>
+  <video id="null-crown" data-src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
+  <video id="zero-day-iii" data-src="media/zero-day.mp4?v=76afe7998ef3397d" hidden muted loop playsinline preload="none"></video>
+  <video id="ripper-iii" data-src="media/ripper.mp4?v=9d59f731f0e7170e" hidden muted loop playsinline preload="none"></video>
+  <video id="keygen-iii" data-src="media/keygen.mp4?v=69fa6587f1bd3c09" hidden muted loop playsinline preload="none"></video>
+  <video id="hijacker-iii" data-src="media/hijacker.mp4?v=091700e74df52718" hidden muted loop playsinline preload="none"></video>
+  <video id="mirror-server-iii" data-src="media/mirror-server.mp4?v=d168701846d3f025" hidden muted loop playsinline preload="none"></video>
+  <video id="ghost-node-iii" data-src="media/ghost-node.mp4?v=7d19e4771554742b" hidden muted loop playsinline preload="none"></video>
+  <video id="the-distributor-iii" data-src="media/the-distributor.mp4?v=631e71aa75524750" hidden muted loop playsinline preload="none"></video>
+  <video id="null-license-iii" data-src="media/null-license.mp4?v=b8fa2e05788d6c78" hidden muted loop playsinline preload="none"></video>
+  <video id="hostile-migration-iii" data-src="media/hostile-migration.mp4?v=3342f73c6551995b" hidden muted loop playsinline preload="none"></video>
+  <video id="unauthorized-copy-iii" data-src="media/unauthorized-copy.mp4?v=50f4ffd2ac93fba3" hidden muted loop playsinline preload="none"></video>
+  <video id="cold-storage-iii" data-src="media/cold-storage.mp4?v=1dade85441ecd0c5" hidden muted loop playsinline preload="none"></video>
+  <video id="seeder-iii" data-src="media/seeder.mp4?v=7e0e479e1e1877e9" hidden muted loop playsinline preload="none"></video>
+  <video id="takedown-iii" data-src="media/takedown.mp4?v=11ee8150a6f76083" hidden muted loop playsinline preload="none"></video>
+  <video id="packet-replay-iii" data-src="media/packet-replay.mp4?v=7969464c94d706c1" hidden muted loop playsinline preload="none"></video>
+  <video id="glasswing-iii" data-src="media/glasswing.mp4?v=b367c0cb22f56e54" hidden muted loop playsinline preload="none"></video>
+  <video id="shardback-iii" data-src="media/shardback.mp4?v=5beeceacff1651a6" hidden muted loop playsinline preload="none"></video>
+  <video id="choirmaster-iii" data-src="media/choirmaster.mp4?v=cd137ac0f38c53ce" hidden muted loop playsinline preload="none"></video>
+  <video id="resonant-arc-iii" data-src="media/resonant-arc.mp4?v=edf452e01c73cda4" hidden muted loop playsinline preload="none"></video>
+  <video id="michael-from-microsoft-iii" data-src="media/michael-from-microsoft.mp4?v=99fe1593eae1e1db" hidden muted loop playsinline preload="none"></video>
+  <video id="the-floor-supervisor-iii" data-src="media/the-floor-supervisor.mp4?v=6d39521bd2588228" hidden muted loop playsinline preload="none"></video>
+  <video id="refund-specialist-iii" data-src="media/refund-specialist.mp4?v=fb046f9d83db2f6f" hidden muted loop playsinline preload="none"></video>
+  <video id="employee-of-the-month-iii" data-src="media/employee-of-the-month.mp4?v=4861be40642ac65a" hidden muted loop playsinline preload="none"></video>
+  <video id="the-managers-manager-iii" data-src="media/the-managers-manager.mp4?v=fbf8c98cacbae400" hidden muted loop playsinline preload="none"></video>
+  <video id="definitely-the-fbi-iii" data-src="media/definitely-the-fbi.mp4?v=40eda0a2deb209e0" hidden muted loop playsinline preload="none"></video>
+  <video id="do-not-redeem-iii" data-src="media/do-not-redeem.mp4?v=abe42b12594afaa9" hidden muted loop playsinline preload="none"></video>
+  <video id="you-have-a-virus-iii" data-src="media/you-have-a-virus.mp4?v=b3d164448c2b872f" hidden muted loop playsinline preload="none"></video>
+  <video id="kindly-do-the-needful-iii" data-src="media/kindly-do-the-needful.mp4?v=c2806d22e685d47a" hidden muted loop playsinline preload="none"></video>
+  <video id="your-call-is-very-important-to-us-iii" data-src="media/your-call-is-very-important-to-us.mp4?v=3accd530d52b4421" hidden muted loop playsinline preload="none"></video>
+  <video id="iris-sunrise" data-src="media/iris-sunrise.mp4?v=19ba447d38c5bb57" hidden muted loop playsinline preload="none"></video>
   <audio id="score" preload="none">
     <source title="After the Rain" src="media/after-the-rain.mp3?v=19934fd64d9de387">
     <source title="Glass Gardens" src="media/glass-gardens.mp3?v=c16b9dc74ac5a08c">
@@ -6686,7 +6692,17 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   const $ = selector => panel.querySelector(selector);
   const picker = $("#deck-picker"), name = $("#deck-name");
   const status = $("#deck-status"), fileInput = $("#deck-file");
-  const watchCollection=watchArt($("#collection"));
+  const collection=$("#collection"), watchCollection=watchArt(collection);
+  // Keep the draft and browsing position, not all 88 rendered card faces.
+  let collectionOffset=0;
+  collection.addEventListener("scroll",()=>{
+    if (panel.open && collection.clientHeight) collectionOffset=collection.scrollTop;
+  });
+  panel.addEventListener("close",()=>{
+    if (panel.open) return;
+    collection.replaceChildren();
+    watchCollection();
+  });
   const viewer = document.querySelector("#art-viewer");
   const artwork = viewer.querySelector("div");
   const watchArtwork = watchArt(artwork);
@@ -6709,6 +6725,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
 
   function choosePane(pane) {
     panel.dataset.pane = pane;
+    if (panel.open && pane==="cards") collection.scrollTop=collectionOffset;
     panel.querySelectorAll("[data-pane]").forEach(btn=>btn.setAttribute("aria-pressed",btn.dataset.pane===pane));
   }
 
@@ -6772,9 +6789,9 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   }
 
   function renderCollection(keepPosition=false) {
-    const offset = keepPosition ? $("#collection").scrollTop : 0;
+    if (panel.open) collectionOffset=keepPosition ? collection.scrollTop : 0;
     const level = Number($("#preview-level").value);
-    $("#collection").innerHTML = collections[filter].map(id=>{
+    collection.innerHTML = collections[filter].map(id=>{
       const card=R.catalog[id];
       return `<div class="pick">
         <button data-add="${id}" aria-label="Add ${card.name}" title="Add ${card.name}" aria-describedby="deck-status">${cardFace({id,level},{deferArt:true})}</button>
@@ -6782,7 +6799,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
         ${controls(id)}
       </div>`;
     }).join("");
-    $("#collection").scrollTop=offset;
+    if (panel.open) collection.scrollTop=collectionOffset;
     watchCollection();
     updateCounts();
   }
@@ -6891,7 +6908,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
     if (!canSwitch()) return;
     load();
     choosePane("cards");
-    $("#collection").scrollTop=0;
+    collection.scrollTop=collectionOffset=0;
   };
   picker.onchange = ()=>{
     if (!canSwitch()) return refreshPicker();
@@ -6951,8 +6968,9 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   load();
   choosePane("cards");
   function open() {
-    if (!$("#collection").childElementCount) renderCollection();
+    if (!collection.childElementCount) renderCollection();
     panel.showModal();
+    collection.scrollTop=collectionOffset;
   }
   return {get decks(){return decks.filter(R.validDeck);},open};
 }
@@ -9948,7 +9966,7 @@ if (typeof module!=="undefined") module.exports=DeathFX;
 "use strict";
 
 // Capture outgoing cards before rendering their replacements.
-function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout}) {
+function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout,drawSlots}) {
   const layer=document.querySelector("#effects");
   const hand=document.querySelector("#hand");
   const cast=document.querySelector("#cast");
@@ -9966,6 +9984,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     if (field.inert) return;
     if (core) flights=scatterCards(layer,field,side ? null : hand,core,back,count);
     field.inert=true;
+    drawSlots(side);
     if (!side) hand.inert=true;
   }
   function breakCore(side,target) {
@@ -9987,8 +10006,8 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     return el.firstElementChild?.offsetWidth ? el.firstElementChild : el;
   };
   const pile=id=>center(pileTarget(id));
-  function animate(el,frames,duration,delay=0) {
-    return el.animate(frames,{duration,delay,easing:"cubic-bezier(.2,.72,.25,1)",fill:"backwards"});
+  function animate(el,frames,duration,delay=0,easing="cubic-bezier(.2,.72,.25,1)") {
+    return el.animate(frames,{duration,delay,easing,fill:"backwards"});
   }
   const arena=document.querySelector(".arena"), tray=document.querySelector(".tray");
   const prompt=document.querySelector("#prompt");
@@ -10062,11 +10081,29 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       }
     }
   }
-  function transient(el,frames,duration,delay=0) {
+  function transient(el,frames,duration,delay=0,easing) {
     layer.append(el);
     const done=()=>el.remove();
-    const animation=animate(el,frames,duration,delay);
+    const animation=animate(el,frames,duration,delay,easing);
     animation.onfinish=animation.oncancel=done;
+  }
+  // The turn handoff repaints the units. Lift just the visible Zz badges
+  // into the effects layer at their current pulse size before that happens.
+  function wake(side) {
+    if (!enabled()) return;
+    const badges=[...lanes(side).querySelectorAll(".sleep-badge")].map(el=>({
+      el,bounds:rect(el),transform:getComputedStyle(el).transform
+    }));
+    for (const {el,bounds,transform} of badges) {
+      if (!bounds.width) continue;
+      const copy=el.cloneNode(true);
+      copy.style.cssText=`left:${bounds.right}px;top:${bounds.top}px`;
+      transient(copy,[
+        {transform,opacity:1},
+        {transform:"translateY(-35%) scale(1.55)",opacity:.8,offset:.5},
+        {transform:"translateY(-120%) scale(2.2)",opacity:0}
+      ],640,0,"ease-out");
+    }
   }
   function marker(name,x,y,color) {
     const el=document.createElement("span");
@@ -10547,7 +10584,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     await Promise.allSettled([finalHit,...flights].map(a=>a?.finished));
     flights=[];
   }
-  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,finishing,setPrompt,
+  return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,finishing,setPrompt,wake,
     spell,unitEffect,triggers,revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
 
@@ -10750,12 +10787,12 @@ function defineCardLoop(video) {
   const visible=new Map();
   // A single large reduction from video can alias fine details in the artwork.
   // Share a half-size pass for small cards, keeping full detail for previews.
-  const half=document.createElement("canvas");
-  let scaled=false;
+  let half, scaled=false, retire, frameId;
   function draw(ctx) {
     const {width,height}=ctx.canvas;
     if (!ctx.imageSmoothingEnabled || width>=video.videoWidth/2) return ctx.drawImage(video,0,0,width,height);
     if (!scaled) {
+      half??=document.createElement("canvas");
       if (half.width!==video.videoWidth/2) {
         half.width=video.videoWidth/2;
         half.height=video.videoHeight/2;
@@ -10766,15 +10803,26 @@ function defineCardLoop(video) {
     ctx.drawImage(half,0,0,width,height);
   }
   function frame() {
+    if (!visible.size) return;
     scaled=false;
     visible.forEach(draw);
-    video.requestVideoFrameCallback(frame);
+    frameId=video.requestVideoFrameCallback(frame);
   }
-  video.requestVideoFrameCallback(frame);
   function remove(el) {
     if (!visible.delete(el)) return;
     sizes.unobserve(el);
-    if (!visible.size) video.pause();
+    el.firstElementChild?.remove();
+    if (visible.size) return;
+    video.pause();
+    video.cancelVideoFrameCallback(frameId);
+    scaled=false;
+    half=null;
+    // Brief exits are common while resolving a play or scrolling the
+    // collection. Keep the decoder warm, then release its buffered frames.
+    retire=setTimeout(()=>{
+      video.removeAttribute("src");
+      video.load();
+    },5000);
   }
   const sizes=new ResizeObserver(entries=>{
     for (const {target,contentRect} of entries) {
@@ -10795,6 +10843,11 @@ function defineCardLoop(video) {
       if (!isIntersecting || !target.isConnected) {
         remove(target);
         continue;
+      }
+      if (!visible.size) {
+        clearTimeout(retire);
+        if (!video.hasAttribute("src")) video.src=video.dataset.src;
+        frameId=video.requestVideoFrameCallback(frame);
       }
       const canvas=target.firstElementChild || target.appendChild(document.createElement("canvas"));
       visible.set(target,canvas.getContext("2d"));
@@ -11073,7 +11126,7 @@ function createCardView(icon,loopsEnabled) {
     const host=graft ? `${graft}
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
     const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
-    const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
+    const condition=badge ? `<span class="condition${badge==="Zz"?" sleep-badge":""}" title="${status}">${badge}</span>` : "";
     const lock=card.cracked ? `<span class="warez-lock" title="${card.cracked===2?"Open lock":"Cracked"}">${UnitIcons.glyph(card.cracked===2?"unlocked":"crack")}</span>` : "";
     return `<span class="piece${card.replica?" replica":""}">${cardArt(card,true)}${lock}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
@@ -11334,12 +11387,21 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
 // moods:{name:src}} with times in seconds. A bar is four beats. open() returns an AudioContext. load(src) resolves
 // to the bytes of a file. failed(piece) is called if a file cannot be used.
 function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setInterval(f,ms),cancel=clearInterval}) {
-  const decoded=new Map();
   let context, master, level=1, wanted=false, current=null, timer;
 
-  function buffer(src) {
-    if (!decoded.has(src)) decoded.set(src,Promise.resolve(load(src)).then(bytes=>context.decodeAudioData(bytes)));
-    return decoded.get(src);
+  async function buffer(src) {
+    return context.decodeAudioData(await load(src));
+  }
+  // Keep the base loop and just the most recent alternate for repeated
+  // crossings of the mood threshold. Each recording can be over 50 MiB.
+  function recording(run,src) {
+    if (src===run.piece.src) return run.loop;
+    if (run.alternate?.src!==src) run.alternate={src,ready:buffer(src)};
+    return run.alternate.ready;
+  }
+  function forgetRecordings(run) {
+    // Audio nodes already retain what they need for the fade or ending.
+    run.loop=run.sound=run.alternate=run.wants=run.victory=run.defeat=null;
   }
   function source(run,sound,when,offset=0) {
     const channel=run.channel;
@@ -11392,16 +11454,17 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
   // Cross to another recording of the piece on the next bar.
   async function change(run,name) {
     const src=run.piece.moods?.[name] ?? run.piece.src;
-    run.wants=src;
+    const selected=recording(run,src);
+    run.wants=selected;
     let sound;
     try {
-      sound=await buffer(src);
+      sound=await selected;
     } catch {
       // Stay with the recording that is playing.
-      decoded.delete(src);
+      if (run.alternate?.ready===selected) run.alternate=null;
       return;
     }
-    if (run!==current || run.ending || !run.loop || run.wants!==src || run.sound===sound) return;
+    if (run!==current || run.ending || !run.loop || run.wants!==selected || run.sound===sound) return;
     schedule(run);
     const bar=run.piece.beat*4;
     const at=run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar;
@@ -11420,7 +11483,6 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       if (run!==current) return;
       Object.assign(run,{loop,victory,defeat,sound:loop,passes:[]});
     } catch {
-      for (const src of [piece.src,piece.endings.victory,piece.endings.defeat]) decoded.delete(src);
       if (run!==current) return;
       current=null;
       return failed(piece);
@@ -11481,7 +11543,10 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       context?.suspend();
     },
     stop() {
-      if (current && context) release(current,context.currentTime,context.state==="running" ? .5 : 0);
+      if (current && context) {
+        release(current,context.currentTime,context.state==="running" ? .5 : 0);
+        forgetRecordings(current);
+      }
       current=null;
       cancel(timer);
     },
@@ -11499,6 +11564,7 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       // The ending has its own output, so that it is not faded too.
       output(run,at);
       run.ending=source(run,run[kind],at);
+      forgetRecordings(run);
       cancel(timer);
       return true;
     },
@@ -12832,6 +12898,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
+  dialog.addEventListener("close",()=>{
+    if (dialog.open) return;
+    $("#content").replaceChildren();
+    watchPile();
+  });
   const watchReader=watchArt($("#reader"));
   const watchPicker=watchArt($("#intro"),el=>movingEffects() &&
     (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.contender')));
@@ -12929,11 +13000,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // A later heal can restore the exact pre-battle markup.
     painted.delete(slot);
   }
-  function drawSlots(side,fallen,board) {
+  function drawSlots(side,fallen,board=game.players[side].board) {
     const row=$(side?"#foe":"#home");
     board.forEach((card,lane)=>{
-      // Keep defeated units on the display only, until their damage is readable.
-      card??=fallen?.find(e=>e.side===side && e.lane===lane)?.defeated;
+      // Knocked-out units stay in the match snapshot, but their lanes
+      // remain empty through the impact, result and later redraws.
+      if (row.inert) card=null;
+      else card??=fallen?.find(e=>e.side===side && e.lane===lane)?.defeated;
       let slot=row.children[lane];
       if (!slot) {
         slot=document.createElement("button");
@@ -13254,7 +13327,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (game.result==="Defeat") return {side:0};
     return null;
   }
-  const motion=battleMotion({cell,cardFace:castFace,cardArt,enabled:movingEffects,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout});
+  const motion=battleMotion({cell,cardFace:castFace,cardArt,enabled:movingEffects,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout,drawSlots});
   const opening=createOpening($("#opening"),beep);
   reduced.addEventListener("change",()=>{
     motion.reset();
@@ -13630,6 +13703,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const undrawn=p.draw.length;
     if (tutorial) tutorial.endTurn();
     else R.endTurn(game);
+    if (game.active!==side) motion.wake(game.active);
     const next=R.rankOf(p);
     if (next===rank) return;
     // Without motion, leave a readable notice once control returns.
