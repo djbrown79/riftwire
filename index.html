@@ -9,6 +9,7 @@
 @font-face{font-family:Barlow;src:url(media/fonts/barlow-latin-500-normal.woff2?v=00428572dc56b3f1);font-weight:500}
 @font-face{font-family:Orbitron;src:url(media/fonts/orbitron-latin-900-normal.woff2?v=c2b23c0548a687c7);font-weight:900}
 :root{
+  --city:url(media/city.webp?v=2e4f0d1ed0103780);
   color-scheme:dark;
   --cyan:#38f6ff;--pink:#ff406e;--muted:#a4b3ca;--white:#f4f8ff;--gold:#ffbc50;
   --cut:polygon(0 0,calc(100% - 1.3rem) 0,100% 1.3rem,100% 100%,1.3rem 100%,0 calc(100% - 1.3rem));
@@ -20,7 +21,7 @@
 html{background:#070c19}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--white);font:500 1.6rem Barlow,Arial,sans-serif;user-select:none;-webkit-user-select:none;
   background:linear-gradient(180deg,#08091ad9 0%,#07091e55 27%,#060c1a44 55%,#070b1dbc 75%,#040816f7 100%),
-    radial-gradient(ellipse at 50% 40%,#050818b8 0%,#090f24aa 36%,#03081938 76%),url(media/city.webp?v=2e4f0d1ed0103780) center/cover fixed}
+    radial-gradient(ellipse at 50% 40%,#050818b8 0%,#090f24aa 36%,#03081938 76%),var(--city) center/cover fixed}
 button,select{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;touch-action:manipulation}
 button:disabled{cursor:default}
 button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:4px}
@@ -1178,124 +1179,185 @@ body:not(.training) .lesson-only,.training :is(#tutorial,nav [data-action="setti
 nav [data-action="quit"]{color:#ffa8b9;border-left:1px solid #384059;padding-left:1.6rem}
 nav [data-action="quit"]:hover{color:white}
 :not(.choosing)>header .turn{position:static;transform:none}
-#deck-groups:not([hidden]){display:flex;gap:1.4em;margin:0 .2em .9em;border-bottom:1px solid #3a4862}
-#deck-groups button{font:700 1.02em var(--hud);color:#abb9cd;padding:.3em .25em .6em;border-bottom:2px solid transparent}
-#deck-groups button[aria-pressed=true]{color:var(--cyan);border-color:currentColor}
-#intro{width:min(92vw,1280px,155vh);padding:clamp(18px,4vh,54px) 0;
-  font-size:clamp(15px,min(1.32vw,2.04vh),21px)}
-.intro-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1em;margin-bottom:1.35em}
-#intro-title{display:flex;align-items:center;gap:.52em;margin:0;outline:0;
-  font:700 2.3em/1.15 var(--hud);letter-spacing:-.03em}
-#intro-title:before{content:"";width:.55em;height:.74em;margin-left:.18em;transform:skew(-19deg);
-  background:linear-gradient(90deg,var(--cyan) 42%,transparent 42% 62%,#20a9b7 62% 88%,transparent 88%)}
-.intro-heading button:not([hidden]){display:flex;gap:.75em;align-items:center;padding:.65em 1em;
-  color:var(--gold);background:#201b1cdb;border:1px solid #aa783b;font:700 1em var(--hud)}
-.intro-heading button:hover{background:#402d20}
-.intro-heading button span{color:#f2e7dc;overflow-wrap:anywhere;font:500 .9em Barlow,sans-serif}
-.match-setup{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(18em,1fr);gap:2em;align-items:start}
-#deck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1em;
-  max-height:72vh;padding:3px;overflow-y:auto;scrollbar-color:#44667d #0e1728}
-@media(min-width:701px) and (min-height:551px), (min-width:1025px){
-  .starters .deck-tile{aspect-ratio:1.55}
+/* A shared stage for the two selected leaders, then the deck roster and controls. */
+.choosing{--floor:#070c19;--frame:min(90%,174vh);background:var(--floor)}
+.choosing header{flex:none;padding-inline:calc((100% - var(--frame))/2);background:#070b17;border-color:#35415c}
+#intro{margin:0;padding:0;font-size:max(14px,min(1.18vw,1.9vh))}
+#intro:not([hidden]){display:flex;flex:1;flex-direction:column}
+.faceoff{position:relative;isolation:isolate;overflow:hidden;flex:1;display:flex;align-items:end;
+  min-height:clamp(260px,41dvh,35vw);background:linear-gradient(90deg,#00345277,#04092499 50%,#51092f66),var(--city) center 44%/cover}
+.contender{position:absolute;inset:0 50% 0 0;container-type:size;z-index:-2}
+.contender.rival{inset:0 0 0 50%}
+.contender .art{width:min(120%,165cqh);top:var(--focus,30%);left:50%;
+  translate:-50% calc(-1 * var(--focus,30%));mask-image:linear-gradient(90deg,transparent,#000 23% 75%,transparent)}
+/* Keep the eyes above the title when the scene is cropped to a wide screen. */
+#intro [data-scene="10"],#intro [data-scene="19"]{--focus:2%}
+#intro [data-scene="0"]{--focus:16%}
+#intro [data-scene="60"],#intro [data-scene="86"]{--focus:21%}
+#intro [data-scene="40"],#intro [data-scene="50"]{--focus:27%}
+#intro [data-scene="28"],#intro [data-scene="70"]{--focus:43%}
+.faceoff:before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(transparent 42%,#05091844 60%,#070c19ed 94%,var(--floor)),
+    linear-gradient(90deg,#05102388,transparent 23% 32%,#05132499 47%,#0e0a1dbb 52%,transparent 68% 77%,#18082188)}
+.rift{position:absolute;pointer-events:none;top:45%;left:50%;height:100%;aspect-ratio:1;translate:-50% -50%;
+  display:grid;place-items:center;container-type:size;isolation:isolate}
+.rift:before,.rift:after,.rift svg{content:"";position:absolute;z-index:-1;inset:0;width:100%;height:100%}
+.rift:before{transform:skew(-17deg);height:115%;
+  background:linear-gradient(90deg,transparent 4%,#00d9ff22 38%,#00d9ff77 48%,#62ffff 49.5%,white 50%,#ff568e 50.6%,#ff216977 52%,#ff15602e 62%,transparent 96%);
+  mask-image:linear-gradient(#0009,#000 35%,#000 63%,transparent 95%)}
+.rift:after{background:radial-gradient(ellipse 31% 23%,#070819 22%,#040820b0 54%,transparent),
+  linear-gradient(90deg,transparent,#4bfaff,white,#ff356c,transparent) center/88% 1px no-repeat}
+.rift svg{opacity:.85}
+@media(prefers-reduced-motion:no-preference){
+  .choosing:not(.quick) .rift svg{animation:rift-pulse 4s ease-in-out infinite alternate}
+  @keyframes rift-pulse{from{opacity:.6;scale:.94}to{opacity:.98;scale:1.03}}
 }
-.deck-tile{position:relative;isolation:isolate;aspect-ratio:1.55;overflow:hidden;
-  background:#111c30;clip-path:var(--cut);text-align:left}
-/* Anchor the animated detail at the same height in wide and square crops.
-   Scene IDs are the cover card IDs, including for saved decks. */
-#intro .art{--focus:50%}
-#intro [data-scene="0"]{--focus:31%} /* Patient Zero */
-#intro [data-scene="60"]{--focus:27%} /* Michael */
-#intro [data-scene="50"]{--focus:31%} /* Iris Prime */
-#intro [data-scene="40"]{--focus:30%} /* Silk Regent */
-#intro [data-scene="19"]{--focus:18%} /* Overmind */
-#intro [data-scene="86"]{--focus:27%} /* Choirmaster */
-#intro [data-scene="10"]{--focus:22%} /* Sir Snorts */
-.deck-tile .art{top:var(--focus);translate:0 calc(-1 * var(--focus));transition:transform .25s ease-out}
+.rift b{font:900 18cqh/1 Orbitron,sans-serif;letter-spacing:-.075em;transform:skew(-13deg) rotate(-6deg);
+  background:linear-gradient(#fff 48%,#c5d6f1 56%,#fcffff 94%);background-clip:text;color:transparent;
+  filter:drop-shadow(-.035em .035em #00aacf) drop-shadow(.046em -.025em #f12960) drop-shadow(0 .07em .09em #000)}
+.matchup,.match-setup{width:var(--frame);margin:0 auto}
+.matchup{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:start;padding:0 0 .85em;
+  text-shadow:0 2px 8px #000,0 0 18px #000}
+.matchup>div{min-width:0;--side:var(--cyan)}
+.matchup .opponent{--side:#ff597e;text-align:right}
+.leader{display:flex;align-items:center;gap:.65em;font:700 .9em var(--hud);text-transform:uppercase;letter-spacing:.14em;color:var(--side)}
+.leader svg{width:1.4em;height:1.4em;filter:drop-shadow(0 1px 3px #000)}
+.leader span{display:flex;align-items:center;gap:.8em;color:white}
+.leader span:before{content:"";height:.95em;width:2px;background:var(--side);transform:skew(-18deg)}
+.opponent :is(.leader,.leader span){flex-direction:row-reverse}
+.matchup strong{display:block;font:700 max(30px,min(3.55vw,6.1dvh))/1.18 var(--hud);
+  letter-spacing:-.035em;transform:skew(-9deg);text-transform:uppercase;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;padding-inline:.1em;margin-inline:-.1em}
+.matchup p{margin:.28em 0 0;font-size:1.08em;line-height:1.3;color:#d7e1f3;text-wrap:balance}
+.opponent-choice{display:inline-flex;vertical-align:top;align-items:center;gap:1em;max-width:100%;position:relative}
+.opponent-choice:after{content:"";width:.8em;height:.8em;border:solid var(--side);border-width:0 .2em .2em 0;
+  transform:translateY(-20%) rotate(45deg);margin-right:.25em;flex:none}
+.opponent-choice:hover strong{color:#ffb3c7}
+.opponent-choice:focus-within{outline:2px solid var(--side);outline-offset:4px}
+#opponent-deck{position:absolute;inset:0;width:100%;height:100%;opacity:0;font:700 1em var(--hud)}
+.match-setup{padding:1.45em 0 2em}
+.intro-heading,.match-options,#deck-counts,#intro-title,#deck-groups:not([hidden]){display:flex;align-items:center}
+.intro-heading{gap:1.4em;margin-bottom:1em}
+#intro-title{gap:.65em;outline:0;font:700 1.48em/1.1 var(--hud);margin:0;text-transform:uppercase;letter-spacing:.045em}
+#intro-title:before{content:"";width:.62em;height:.8em;margin-left:.14em;transform:skew(-19deg);
+  background:linear-gradient(90deg,var(--cyan) 40%,transparent 40% 62%,#21889e 62%)}
+.intro-heading:after{content:"";flex:1;height:1px;background:#2c3a54}
+#deck-counts{order:1;gap:.42em;color:#ccd8ed;font:700 .96em var(--hud);text-transform:capitalize}
+#deck-counts svg{color:var(--cyan)}
+#deck-counts svg+svg{margin-left:1em}
+#deck-groups{gap:1em}
+#deck-groups button{font:700 1em var(--hud);color:#abb9cd;padding:.3em .1em;border-bottom:2px solid transparent}
+#deck-groups button[aria-pressed=true]{color:var(--cyan);border-color:currentColor}
+#deck-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.75em;
+  max-height:47dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#44667d #0e1728}
+.deck-tile{position:relative;isolation:isolate;container-type:size;height:max(120px,min(14vw,22dvh));overflow:hidden;
+  background:#111c30;--notch:.75em;--edge:#46516a;
+  clip-path:polygon(0 0,calc(100% - var(--notch)) 0,100% var(--notch),100% 100%,var(--notch) 100%,0 calc(100% - var(--notch)))}
+.deck-tile .art{width:max(100%,100cqh);left:50%;top:var(--focus,30%);translate:-50% calc(-1 * var(--focus,30%));transition:transform .25s}
 .deck-tile:before,.deck-tile:after{content:"";position:absolute;inset:0;pointer-events:none}
-.deck-tile:before{background:linear-gradient(180deg,transparent 44%,#03071a33 58%,#060b19 84%)}
-.deck-tile:after{border:1px solid #526078;
-  background:linear-gradient(45deg,transparent calc(100% - .97rem),#526078 0)}
-.deck-tile b{position:absolute;left:.72em;right:.35em;bottom:.75em;font:700 1.14em/1.15 var(--hud);overflow-wrap:anywhere}
-.deck-tile:hover .art{transform:scale(1.045)}
-.deck-tile:hover:after{border-color:#afc9e8}
-.deck-tile[aria-pressed=true]{color:var(--cyan)}
-.deck-tile[aria-pressed=true]:after{border:2px solid var(--cyan);
-  background:linear-gradient(45deg,transparent calc(100% - 1.08rem),var(--cyan) 0);
-  box-shadow:inset 0 0 1.2em #38f6ff40}
-.deck-tile[aria-pressed=true] b:before{content:"✓";position:absolute;bottom:calc(100% + .5em);display:grid;place-items:center;
-  color:#021722;background:var(--cyan);font:700 .8em/1 var(--hud);width:1.45em;height:1.45em;border-radius:50%}
+.deck-tile:before{background:linear-gradient(180deg,#07132918 24%,#060c1c44 51%,#060c1cee 85%)}
+.deck-tile:after{border:1px solid var(--edge);background:linear-gradient(45deg,var(--edge) calc(var(--notch) * .71),transparent 0 calc(100% - var(--notch) * .71),var(--edge) 0)}
+.deck-tile b{position:absolute;left:.2em;right:.2em;bottom:.95em;font:700 .96em/1.1 var(--hud);letter-spacing:-.015em;
+  overflow-wrap:anywhere;text-shadow:0 1px 5px #020510;text-wrap:balance}
+.deck-tile:hover .art{transform:scale(1.08)}
+.deck-tile:hover{--edge:#afc9e8}
+.deck-tile[aria-pressed=true]{--edge:var(--cyan);color:var(--cyan)}
+.deck-tile[aria-pressed=true]:before{background:linear-gradient(transparent 48%,#051621f5 88%)}
+.deck-tile[aria-pressed=true]:after{border-width:2px;box-shadow:inset 0 0 1.4em #38f6ff4d}
+.deck-tile[aria-pressed=true] b:before{content:"✓";position:absolute;bottom:calc(100% + .5em);left:50%;translate:-50% 0;
+  display:grid;place-items:center;color:#021722;background:var(--cyan);font:700 .84em/1 var(--hud);width:1.48em;height:1.48em;border-radius:50%;text-shadow:none}
 .deck-tile:focus-visible:after{border:3px dashed white}
-.match-panel{min-width:0;background:#0b1325f5;border:1px solid #35445d;box-shadow:0 1em 3em #0004}
-.rival{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
-  height:5.2em;padding:0 1.35em;border-bottom:1px solid #90435b;background:#230f23}
-.rival .art{width:68%;left:auto;right:0;top:var(--focus);transform:translateY(calc(-1 * var(--focus)));
-  mask-image:linear-gradient(90deg,transparent,#000 48%)}
-.rival:before{content:"";position:absolute;inset:0;z-index:-1;
-  background:repeating-linear-gradient(transparent 0 3px,#15081d40 3px 4px)}
-.rival>div>span,.match-options h2,.opponent-choice span{display:block;margin:0;color:#9cacc5;font:700 .82em var(--hud);
-  letter-spacing:.13em;text-transform:uppercase}
-.rival>div>span{color:#ff7890}
-.rival strong{font:900 1.46em/1.15 Orbitron,sans-serif;text-shadow:0 1px 5px #07091a}
-.match-options{min-width:0;padding:1em 1.35em 1.2em}
-.opponent-choice{position:relative;display:block;min-width:0;margin-bottom:1em}
-.opponent-choice span{color:#ff92a8}
-#opponent-deck{appearance:none;width:100%;margin-top:.4em;min-height:max(2.5em,44px);
-  background:#21192b;border:1px solid #91435e;color:var(--white);border-radius:0;
-  padding:.45em 2.1em .45em .75em;font:700 1.06em var(--hud);text-overflow:ellipsis}
-#opponent-deck:hover{border-color:#ff7890}
-.opponent-choice:after{content:"";position:absolute;right:1em;bottom:max(1.15em,20px);
-  width:.52em;height:.52em;border:solid #ff7890;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-#difficulty{display:grid;grid-template-columns:1fr 1.3fr 1.15fr;margin:.6em 0;gap:.35em}
-#difficulty button{font:700 .94em var(--hud);color:#c8d5ee;background:#141e33;border:1px solid #3a4862;padding:.65em 0}
+.match-options{gap:1.5em;margin-top:1.9em;padding-top:1.6em;border-top:1px solid #2b374e}
+#difficulty-title{font:700 1.05em var(--hud);color:#d2dcf1;letter-spacing:.095em;text-transform:uppercase}
+#difficulty{display:flex;gap:.45em}
+#difficulty button{display:flex;align-items:center;justify-content:center;gap:.65em;min-height:3.1em;padding:0 1.25em;
+  font:700 1.04em var(--hud);color:#b5c3dc;background:#10182a;border:1px solid #364561}
+#difficulty button:before{content:"";width:1em;height:.92em;background:linear-gradient(90deg,currentColor 24%,transparent 24% 38%,currentColor 38% 62%,transparent 62% 76%,currentColor 76%);
+  clip-path:polygon(0 100%,0 63%,32% 63%,32% 32%,69% 32%,69% 0,100% 0,100% 100%)}
+#difficulty [data-mode="0"]:before{opacity:.6;clip-path:inset(63% 0 0)}
+#difficulty [data-mode="1"]:before{clip-path:polygon(0 100%,0 63%,32% 63%,32% 32%,100% 32%,100% 100%)}
 #difficulty button:hover{border-color:var(--cyan)}
-#difficulty [aria-pressed=true]{background:#10323f;border-color:var(--cyan);color:var(--cyan)}
-.match-options p{font-size:.96em;line-height:1.3;color:#bfcae0;margin:.36em 0;min-height:2.6em}
-#deck-summary{border-top:1px solid #314057;margin:.8em 0 1em;padding-top:.8em}
-#deck-summary strong{display:block;font:700 1.42em/1.1 var(--hud);margin-top:.35em;overflow-wrap:anywhere}
-#deck-summary div{display:flex;align-items:center;gap:.45em;font-size:.88em;margin-top:.7em;color:#edeeff}
-#deck-summary svg{color:#87a6c5}
-#deck-summary svg+svg{margin-left:.8em}
-#intro .primary{width:100%;min-height:2.9em;font-size:1.18em}
-#intro .primary:hover{background:#a0fff6}
+#difficulty [aria-pressed=true]{background:#0b303f;border-color:var(--cyan);color:var(--cyan);box-shadow:inset 0 0 1em #20e6ff14}
+#intro .primary{min-width:25%;min-height:3em;margin-left:auto;font-size:1.32em;letter-spacing:.08em;gap:1em;
+  background:linear-gradient(100deg,#22e8ff,#62ffef);box-shadow:inset 0 0 0 2px #83fffa}
+#intro .primary:hover{background:#a0fff6;transform:translateY(-2px)}
 #intro .primary:focus-visible{outline-offset:-5px;outline-color:#10172a}
+#intro [data-action="resume"]:not([hidden]){margin-left:auto;color:var(--gold);font:700 1.1em var(--hud);min-width:0;text-align:left}
+#intro [data-action="resume"] span{display:block;font:500 .84em Barlow,sans-serif;color:#eee6d9;overflow-wrap:anywhere}
+#intro [data-action="resume"] svg{display:none}
+#intro [data-action="resume"]:hover{text-decoration:underline}
+@media(max-width:1100px),(max-height:680px){
+  .match-setup{padding:1em 0 1.3em}
+  .match-options{padding-top:1em;margin-top:1em;gap:1em}
+  #difficulty button{padding:0 .85em}
+  .deck-tile b{font-size:.94em}
+  #intro .primary{min-width:22%}
+}
+@media(max-width:960px), (max-aspect-ratio:11/10){
+  .choosing{--frame:94%}
+  #intro{font-size:15px}
+  .faceoff{min-height:clamp(235px,34vw,430px);max-height:51vw}
+  .matchup{gap:5%}
+  .matchup strong{font-size:3.9vw}
+  .matchup p{font-size:1em}
+  #deck-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+  .deck-tile{height:clamp(86px,13.5dvh,20vw)}
+  .match-setup{padding:1em 0}
+  .match-options{margin-top:1em;padding-top:1em;flex-wrap:wrap}
+  #intro [data-action="resume"]:not([hidden]){order:1;width:100%;text-align:center}
+  #intro [data-action="resume"] span{display:inline;margin-left:.5em}
+}
+@media(max-width:700px){
+  .faceoff{min-height:0;max-height:none;flex:none;display:block}
+  .contender{height:52vw}
+  .contender .art{width:119%;mask-image:linear-gradient(90deg,transparent,#000 15% 77%,transparent)}
+  .faceoff:before{background:linear-gradient(transparent 25vw,var(--floor) 51vw)}
+  .rift{top:21vw;height:40vw}
+  .matchup{padding:36vw 0 0;gap:3%}
+  .matchup strong{font-size:4.4vw;line-height:1.6}
+  .leader{font-size:clamp(10px,2.6vw,14px);letter-spacing:.06em;gap:.4em}
+  .leader span{gap:.4em}
+  .opponent-choice{gap:.45em}
+  .opponent-choice:after{font-size:.74em}
+  #opponent-deck{height:max(100%,44px);top:50%;translate:0 -50%}
+  .matchup p{font-size:14px;margin:.2em 0 0}
+  .intro-heading{gap:.6em;flex-wrap:wrap;margin-bottom:.7em}
+  #intro-title{font-size:clamp(15px,3.95vw,21px)}
+  #deck-counts{font-size:.8em;gap:.25em;margin-left:auto}
+  #deck-counts svg+svg{margin-left:.35em}
+  #deck-groups{order:2;width:100%}
+  .intro-heading:after{display:none}
+  #deck-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:54dvh}
+  .deck-tile{height:clamp(80px,min(28vw,12.5dvh),140px);--notch:9px}
+  .deck-tile b{font-size:clamp(13px,3.5vw,17px);bottom:.65em}
+  .deck-tile[aria-pressed=true] b:before{bottom:calc(100% + .32em)}
+  .match-options{gap:12px}
+  #difficulty-title{position:absolute;clip-path:inset(50%)}
+  #difficulty{flex:1 0 100%;gap:6px}
+  #difficulty button{flex:1;padding:0;gap:.5em;min-height:44px}
+  #intro .primary{width:100%;min-height:50px;font-size:18px}
+  #intro [data-action="resume"]:not([hidden]){order:0}
+}
+@media(max-width:700px) and (max-height:790px){
+  .match-setup{padding:.7em 0}
+  .match-options{padding-top:.65em;margin-top:.65em;gap:8px}
+  .matchup{padding-top:33vw}
+  .leader{letter-spacing:0}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .faceoff{min-height:220px;max-height:260px}
+  .matchup strong{font-size:23px}
+  .matchup p{font-size:14px}
+  .matchup{padding:0}
+  .contender{height:100%}
+  .contender .art{width:min(115%,163cqh)}
+  .rift{top:42%;height:90%}
+  #deck-grid{grid-template-columns:repeat(5,minmax(0,1fr));max-height:none}
+  .deck-tile{height:90px}
+}
 @media(min-aspect-ratio:11/10) and (max-aspect-ratio:17/10){
   nav [data-action="log"] span,nav [data-action="help"] span{display:none}
 }
-@media(max-width:1000px),(max-aspect-ratio:11/10){
-  #intro{width:94vw;font-size:clamp(14px,1.95vw,19px);max-width:820px}
-  .match-setup{grid-template-columns:1fr;gap:1.3em}
-  #deck-grid{max-height:53vh;gap:.75em}
-  .match-panel{display:flex;align-items:stretch}
-  .rival{width:23%;flex:none;height:auto;align-items:end;padding:1em;border:0}
-  .rival .art{width:100%;top:0;transform:none;mask-image:linear-gradient(black 55%,transparent)}
-  .rival strong{font-size:1.5em}
-  .match-options{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 1.2em;padding:1em}
-  #deck-summary{border:0;padding:0;margin:0;grid-area:1/2/5/3}
-  #intro .primary{grid-column:1/-1;margin-top:.8em}
-}
 @media(max-width:700px){
-  .intro-heading{margin-bottom:.8em;gap:.7em}
-  #intro-title{font-size:1.75em}
-  .intro-heading button:not([hidden]){font-size:.94em;width:100%;justify-content:space-between}
-  #deck-grid{grid-template-columns:1fr 1fr;gap:.55em;max-height:45vh}
-  .deck-tile{aspect-ratio:auto;min-height:clamp(64px,9vh,96px)}
-  .deck-tile .art{width:55%;mask-image:linear-gradient(90deg,black 55%,transparent)}
-  .deck-tile:before{background:none}
-  .deck-tile b{position:static;margin:0 4% 0 48%;display:block;font-size:1.04em}
-  .deck-tile[aria-pressed=true] b:before{bottom:.35em;left:.35em}
-  .match-panel{display:block}
-  .rival{height:3.7em;width:100%;padding:.5em 1em;align-items:center}
-  .rival>div>span{display:inline;margin-right:1em}
-  .rival .art{width:47%;top:var(--focus);transform:translateY(calc(-1 * var(--focus)));mask-image:linear-gradient(90deg,transparent,black 52%)}
-  .match-options{display:block;padding:.8em 1em 1em}
-  .opponent-choice{margin-bottom:.65em}
-  #deck-summary{margin-top:.7em;padding-top:.7em;border-top:1px solid #314057}
-  #deck-summary strong{font-size:1.2em;margin:0}
-  #deck-summary div,#deck-summary h2{display:none}
-  .match-options p{min-height:0;margin:.3em 0 0}
-  #difficulty button{min-height:42px;font-size:1em}
-  #intro .primary{margin-top:.65em}
-  .match-setup{gap:.8em}
   body:not(.choosing) .brand span{font-size:2.1rem}
   body:not(.choosing) nav{gap:1.18rem}
   nav [data-action="quit"]{padding:.65rem 0 .65rem 1rem}
@@ -1553,34 +1615,6 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #controls #music[aria-pressed=true]:after{content:"Music on"}
 #controls [data-action=quit]{border-color:#8b4054}
 #controls #tutorial span,#controls [data-action=log] span,#controls [data-action=help] span{display:inline}
-#intro{font-size:16px;padding:12px 0 16px;max-width:calc(100% - 20px)}
-#intro .deck-tile b{font-size:clamp(14px,4vw,18px)}
-@media(max-width:700px),(orientation:landscape){
-  #intro .match-panel{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:.5em .8em;padding:.75em}
-  #intro .match-options{display:contents}
-  #intro .match-options>:not(.opponent-choice){grid-column:1/-1;margin:0;min-height:0}
-  #intro #deck-summary{grid-area:1/1/2/-1;border:0;border-bottom:1px solid #314057;padding:0 0 .55em}
-  #intro #deck-summary strong{margin:0}
-  #intro .opponent-choice{margin:0}
-  #intro .rival{align-self:stretch;align-items:end;justify-content:center;height:auto;width:100%;
-    padding:0 0 .25em;background:#290e21;border-bottom:2px solid #cf4969}
-  #intro .rival strong{display:block;text-align:center;font-size:.95em;text-shadow:0 1px 3px #000}
-  #intro .rival:has(.grid-choirmaster) strong{font:700 .86em var(--hud)}
-  #intro .rival>div>span{display:none}
-  #intro .rival .art{width:100%;top:var(--focus);transform:translateY(calc(-1 * var(--focus)));mask-image:linear-gradient(black 40%,transparent 95%)}
-  #intro .match-options .primary{min-height:48px}
-}
-@media(max-width:700px) and (orientation:portrait){
-  #intro #deck-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:none}
-  #intro .starters .deck-tile{aspect-ratio:auto;height:clamp(68px,calc(33dvh - 164px),146px)}
-  #intro .deck-tile{height:clamp(82px,calc(30dvh - 140px),138px);min-height:0}
-  #intro .deck-tile .art{width:100%;mask-image:none}
-  #intro .deck-tile:before{background:linear-gradient(transparent 28%,#060b19 89%)}
-  #intro .deck-tile b{position:absolute;inset:auto 5px 7px;margin:0;font-size:clamp(13px,3.65vw,17px)}
-  #intro .deck-tile[aria-pressed=true] b:before{left:0;bottom:calc(100% + 3px)}
-}
-#intro #difficulty button{min-height:44px}
-#intro .primary{min-height:48px}
 
 #match:not([hidden]){
   margin:0 auto;padding:var(--gutter) var(--gutter) max(var(--gutter),env(safe-area-inset-bottom));
@@ -1872,19 +1906,6 @@ dialog:not(#builder,#art-viewer){width:min(96vw,480px);max-height:94dvh}
   #match #cast .card{width:23vw}
   #match #cast .card:only-child{width:min(34vw,208px)}
   #match #cast .spell:not(:last-child){width:10vw}
-  #intro{padding-block:6px}
-  #intro .match-setup{grid-template-columns:1.15fr 1fr;gap:10px}
-  #intro .match-panel{row-gap:6px}
-  #intro .intro-heading{margin:0 0 8px}
-  #intro #intro-title{font-size:22px}
-  #intro #deck-summary{padding:0;border:0}
-  #intro #deck-summary strong{font-size:17px}
-  #intro #deck-summary :is(h2,div,p){display:none}
-  #intro #deck-grid{grid-template-columns:1fr 1fr;gap:6px;max-height:calc(100dvh - 98px)}
-  #intro .deck-tile{aspect-ratio:auto;min-height:66px;grid-column:auto}
-  #intro .deck-tile .art{width:55%;mask-image:linear-gradient(90deg,black 55%,transparent)}
-  #intro .deck-tile b{position:static;margin:0 3% 0 48%;display:block;font-size:15px}
-  #intro .deck-tile[aria-pressed=true] b:before{bottom:.35em;left:.35em}
   #builder{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh}
   #builder .modal-top{padding:2px 8px;flex-wrap:nowrap}
   #builder #builder-title{font-size:16px}
@@ -2213,33 +2234,56 @@ dialog:not(#builder,#art-viewer){width:min(96vw,480px);max-height:94dvh}
     </nav>
   </header>
   <main id="intro" aria-labelledby="intro-title">
-    <div class="intro-heading">
-      <h1 id="intro-title" tabindex="-1">Choose your deck</h1>
-      <button data-action="resume" hidden></button>
+    <div class="faceoff">
+      <div class="contender player"></div>
+      <div class="contender rival"></div>
+      <div class="rift" aria-hidden="true">
+        <svg viewBox="-200 -200 400 400">
+          <defs>
+            <g id="rift-shards">
+              <path d="M-8-72-26-173-11-116ZM-23-95-48-159-26-112ZM-32-58-105-151-58-99ZM-64-43-156-89-87-58ZM-49 39-93 65-88 59ZM-36 66-60 121-40 86ZM-19 92-29 169-24 110Z"/>
+              <path opacity=".55" d="M-14-126-14-151-10-141ZM-53-76-71-110-68-99ZM-52-55-61-63-56-61ZM-96-33-145-47-108-34ZM-91 34-165 58-119 44ZM-44 37-76 81-73 73ZM-17 60-30 131-21 100Z"/>
+              <path fill="none" stroke="currentColor" stroke-width="1" d="M-11-198-3-125M-31-160-27-145M-46-94-68-138M-75-68-89-82M-133-72-141-76M-117 15-141 19M-75 36-82 40M-20 53-25 65M-54 101-55 104M-39 122-51 161M-12 183-7 121"/>
+            </g>
+          </defs>
+          <g transform="skewX(-17)" fill="currentColor" stroke="none">
+            <use href="#rift-shards" color="#59faff"/>
+            <use href="#rift-shards" color="#ff3768" transform="rotate(180)"/>
+          </g>
+        </svg>
+        <b>VS</b>
+      </div>
+      <div class="matchup">
+        <div id="deck-summary" aria-live="polite">
+          <div class="leader"></div>
+          <strong></strong>
+          <p></p>
+        </div>
+        <div class="opponent">
+          <div class="leader"></div>
+          <label class="opponent-choice">
+            <strong aria-hidden="true"></strong>
+            <select id="opponent-deck" aria-label="Opponent’s deck"></select>
+          </label>
+          <p id="opponent-tactics" aria-live="polite"></p>
+        </div>
+      </div>
     </div>
     <div class="match-setup">
-      <div class="deck-library">
+      <div class="intro-heading">
+        <h1 id="intro-title" tabindex="-1">Choose your deck</h1>
         <div id="deck-groups" role="group" aria-label="Deck collection" hidden>
           <button data-group="starter">Starter decks</button>
           <button data-group="custom">My decks</button>
         </div>
-        <div id="deck-grid" role="group" aria-label="Your decks"></div>
+        <div id="deck-counts"></div>
       </div>
-      <section class="match-panel" aria-label="Match setup">
-        <div class="rival">
-          <div><span>Opponent</span><strong></strong></div>
-        </div>
-        <div class="match-options">
-          <label class="opponent-choice">
-            <span>Opponent’s deck</span>
-            <select id="opponent-deck"></select>
-          </label>
-          <h2 id="difficulty-title">Difficulty</h2>
-          <div id="difficulty" role="group" aria-labelledby="difficulty-title"></div>
-          <p id="opponent-tactics" aria-live="polite"></p>
-          <div id="deck-summary" aria-live="polite"></div>
-          <button class="primary" data-action="start">Start game <svg class="solid"><use href="#next"/></svg></button>
-        </div>
+      <div id="deck-grid" role="group" aria-label="Your decks"></div>
+      <section class="match-options" aria-label="Match setup">
+        <h2 id="difficulty-title">Difficulty</h2>
+        <div id="difficulty" role="group" aria-labelledby="difficulty-title"></div>
+        <button data-action="resume" hidden></button>
+        <button class="primary" data-action="start">Start game <svg class="solid"><use href="#next"/></svg></button>
       </section>
     </div>
   </main>
@@ -12545,7 +12589,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
   const watchPicker=watchArt($("#intro"),el=>movingEffects() &&
-    (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.rival')));
+    (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.contender')));
   const hideUnitPreview=bindUnitPreview($(".board"),$("#unit-preview"),slot=>{
     if (busy || dialog.open || $("#builder").open) return;
     const {side,lane}=slot.dataset;
@@ -13649,7 +13693,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   $("#difficulty").innerHTML=modes.map((name,i)=>`<button data-mode="${i}">${name}</button>`).join("");
   opponentPicker.addEventListener("change",()=>{
     setup.opponentDeck=deckAt(Number(opponentPicker.value));
-    drawRival();
+    drawContender(true);
     watchPicker();
     updateTactics();
   });
@@ -13674,7 +13718,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     opponentPicker.append(starters);
     if (custom.length) opponentPicker.append(saved);
     opponentPicker.value=deckIndex(setup.opponentDeck);
-    drawRival();
+    drawContender(true);
     grid.innerHTML=order.map(i=>{
       const deck=choices[i];
       return `<button class="deck-tile" data-deck="${i}">
@@ -13703,17 +13747,20 @@ function phoneControls({onLayout,canBrowse,browse}) {
       btn.setAttribute("aria-pressed",i===index);
     }
     for (const btn of $("#difficulty").children) btn.setAttribute("aria-pressed",Number(btn.dataset.mode)===setup.difficulty);
-    $("#deck-summary").innerHTML=`<h2>Your deck</h2><strong>${escapeText(deck.name)}</strong>
-      <p>${escapeText(deck.detail || "Custom deck")}</p>
-      <div>${icon("sword")} ${units} ${unitLabel}${units===1?"":"s"} ${icon("bolt")} ${spells} ${spellLabel}${spells===1?"":"s"}</div>`;
+    drawContender(false);
+    $("#deck-summary p").textContent=deck.detail || "Custom deck";
+    $("#deck-counts").innerHTML=`${icon("sword")} ${units} ${unitLabel}${units===1?"":"s"} ${icon("bolt")} ${spells} ${spellLabel}${spells===1?"":"s"}`;
     watchPicker();
     updateTactics();
   }
-  function drawRival() {
-    const panel=$(".rival");
-    panel.querySelector("strong").textContent=R.deckLeader(setup.opponentDeck).name;
-    panel.querySelector(".art")?.remove();
-    panel.insertAdjacentHTML("afterbegin",deckArt(R.deckInfo(setup.opponentDeck)));
+  function drawContender(away) {
+    const deck=R.deckInfo(away ? setup.opponentDeck : setup.deck);
+    const leader=R.deckLeader(deck);
+    const panel=$(away ? ".opponent" : "#deck-summary");
+    panel.querySelector("strong").textContent=deck.name;
+    panel.querySelector(".leader").innerHTML=`${icon(emblems[leader.theme])} ${away?"Opponent":"You"} <span>${escapeText(leader.name)}</span>`;
+    const portrait=$(away ? ".contender.rival" : ".contender.player");
+    if (portrait.firstElementChild?.dataset.scene!==String(leader.id)) portrait.innerHTML=deckArt(deck);
   }
   function updateTactics() {
     const hint=$("#opponent-tactics");
