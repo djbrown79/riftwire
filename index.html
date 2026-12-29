@@ -439,7 +439,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .zapped{animation:flash .35s}
 #effects .combat-fx{position:absolute;z-index:1}
 #effects .unit-death{position:absolute;z-index:1;text-align:center}
-.unit-death canvas{position:absolute;left:-80%;top:-75%;width:260%;height:200%}
+.unit-death canvas{position:absolute}
 #effects :is(.spell-fx,.unit-fx){position:absolute;inset:0;z-index:2}
 :is(.spell-fx,.unit-fx) svg{position:absolute;overflow:visible;stroke:none}
 :is(.spell-fx,.unit-fx) svg>g{opacity:0;transform-origin:0 0}
@@ -7308,16 +7308,33 @@ function combatViewport(f,target,layer,density,mobile) {
   // Cards and numbers stay at native resolution. A CSS-pixel bitmap is
   // enough for the short-lived trails on a high-density phone.
   const ratio=Math.min(density,mobile?1:2);
-  // A core swing emits nothing until the card reaches its wind-up
-  // position. Don't clear and upload the entire journey on a phone.
-  const travel=mobile && f.core ? f.advance : 0;
+  // Only the card travels to the wind-up position. The canvas covers
+  // the charge, swing and impact, even on a wide desktop board.
+  const travel=f.core ? f.advance : 0;
   const x=travel ? f.x+travel*f.aim.ux : f.x;
   const y=travel ? f.y+travel*f.aim.uy : f.y;
   const pad=Math.ceil(Math.max(f.w,f.h)*1.15);
-  const left=Math.max(0,Math.floor(Math.min(x,target.x))-pad);
-  const top=Math.max(0,Math.floor(Math.min(y,target.y))-pad);
-  const right=Math.min(layer.clientWidth,Math.ceil(Math.max(x,target.x))+pad);
-  const bottom=Math.min(layer.clientHeight,Math.ceil(Math.max(y,target.y))+pad);
+  let left=Math.min(x,target.x)-pad, top=Math.min(y,target.y)-pad;
+  let right=Math.max(x,target.x)+pad, bottom=Math.max(y,target.y)+pad;
+  if (f.core) {
+    // Perspective can carry a raised corner outside the charge area.
+    // Bound both ribbons once, sampling by distance along the swing.
+    const margin=.1*pad;
+    for (let i=0;i<=12;i++) {
+      const t=f.release+(f.contact-f.release)*Math.cbrt(i/12);
+      for (const edge of [-.55,.55]) {
+        const tip=corePoint(f,t,.41*f.h,edge*f.w);
+        left=Math.min(left,tip.x-margin);
+        top=Math.min(top,tip.y-margin);
+        right=Math.max(right,tip.x+margin);
+        bottom=Math.max(bottom,tip.y+margin);
+      }
+    }
+  }
+  left=Math.max(0,Math.floor(left));
+  top=Math.max(0,Math.floor(top));
+  right=Math.min(layer.clientWidth,Math.ceil(right));
+  bottom=Math.min(layer.clientHeight,Math.ceil(bottom));
   return {left,top,width:Math.max(1,right-left),height:Math.max(1,bottom-top),ratio};
 }
 
@@ -7507,35 +7524,8 @@ function swingFrames(f,mobile) {
   ];
 }
 
-async function animateCombat(players,impacts,active,cell,layer,sound,mobile,signal,onHit) {
-  const canvas=document.createElement("canvas");
-  canvas.className="combat-fx";
-  const ctx=canvas.getContext("2d");
-  const ranged=new Set(["snipe","relay","uplink","crossfire","burst","dampen","boost","heal","flux","combo","prism","leech"]);
-  const heavy=new Set(["carrier","oversee","possess","reclaim"]);
+function strikePainter(ctx,mobile) {
   const melee=f=>["blade","claw","smash","guard"].includes(f.style);
-  function fighter(hit) {
-    const {side,lane}=hit;
-    const c=Riftwire.info(players[side].board[lane]);
-    const style=!hit.attacking ? "guard" : c.rogue ? "data" : heavy.has(c.skill) ? "smash" :
-      ranged.has(c.skill) || c.swarm ? "shot" : c.pug || c.skill==="pierce" ? "claw" : "blade";
-    const f={...hit,...combatBounds(cell(side,lane)),style,dir:side?1:-1,
-      color:side?"#ff406e":"#38f6ff",accent:c.color,name:c.name};
-    const dest=cell(hit.ownCore ? side : 1-side,hit.core ? Riftwire.LANES : lane);
-    f.target=combatBounds(hit.core ? dest.querySelector(".portrait") : dest);
-    return prepareStrike(f);
-  }
-
-  function prepareCanvas(f) {
-    const view=combatViewport(f,f.target,layer,devicePixelRatio,mobile);
-    const {left,top,width,height,ratio}=view;
-    canvas.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
-    canvas.width=Math.ceil(width*ratio);
-    canvas.height=Math.ceil(height*ratio);
-    ctx.scale(canvas.width/width,canvas.height/height);
-    ctx.translate(-left,-top);
-    return view;
-  }
   const clamp=n=>Math.min(1,Math.max(0,n));
   const tau=Math.PI*2;
   function stroke(color,width) {
@@ -7722,9 +7712,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     }
   }
 
-  function draw(f,view,t) {
-    const {left,top,width,height}=view;
-    ctx.clearRect(left,top,width,height);
+  return function draw(f,t) {
     ctx.globalCompositeOperation=mobile?"source-over":"lighter";
     charge(f,t);
     if (f.core) {
@@ -7738,6 +7726,55 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     else if (f.damage) bolt(f,target,progress);
     if (!f.damage || !f.attacking) shield(f,clamp((t-f.contact+200)/320));
     if (f.damage) impact(f,target,t-f.contact);
+  };
+}
+
+// Exercise the charge, trail and impact once on a detached bitmap. The
+// browser can prepare its gradient and blending paths before the first
+// battle without running an animation, touching the board or playing audio.
+function warmCombat(mobile) {
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=128;
+  const ctx=canvas.getContext("2d");
+  if (!ctx) return;
+  const draw=strikePainter(ctx,mobile);
+  const f=prepareStrike({x:98,y:80,w:40,h:50,side:0,core:true,attacking:true,
+    damage:4,windup:280,power:.33,pull:.16,color:"#38f6ff",accent:"#ff406e",target:{x:36,y:44}});
+  draw(f,f.arrival+f.windup/2);
+  draw(f,f.contact-20);
+  draw(f,f.contact+36);
+}
+
+async function animateCombat(players,impacts,active,cell,layer,sound,mobile,signal,onHit) {
+  const canvas=document.createElement("canvas");
+  canvas.className="combat-fx";
+  const ctx=canvas.getContext("2d");
+  const ranged=new Set(["snipe","relay","uplink","crossfire","burst","dampen","boost","heal","flux","combo","prism","leech"]);
+  const heavy=new Set(["carrier","oversee","possess","reclaim"]);
+  const draw=strikePainter(ctx,mobile);
+  function fighter(hit) {
+    const {side,lane}=hit;
+    const c=Riftwire.info(players[side].board[lane]);
+    const style=!hit.attacking ? "guard" : c.rogue ? "data" : heavy.has(c.skill) ? "smash" :
+      ranged.has(c.skill) || c.swarm ? "shot" : c.pug || c.skill==="pierce" ? "claw" : "blade";
+    const f={...hit,...combatBounds(cell(side,lane)),style,dir:side?1:-1,
+      color:side?"#ff406e":"#38f6ff",accent:c.color,name:c.name};
+    const dest=cell(hit.ownCore ? side : 1-side,hit.core ? Riftwire.LANES : lane);
+    f.target=combatBounds(hit.core ? dest.querySelector(".portrait") : dest);
+    return prepareStrike(f);
+  }
+
+  function prepareCanvas(f) {
+    const view=combatViewport(f,f.target,layer,devicePixelRatio,mobile);
+    const {left,top,width,height,ratio}=view;
+    canvas.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+    // A counterstrike usually needs the exact same bitmap. Assigning
+    // either dimension again resets the canvas, even if unchanged.
+    const w=Math.ceil(width*ratio), h=Math.ceil(height*ratio);
+    if (canvas.width!==w) canvas.width=w;
+    if (canvas.height!==h) canvas.height=h;
+    ctx.setTransform(w/width,0,0,h/height,-left*w/width,-top*h/height);
+    return view;
   }
 
   // The card covers most of the portrait at full extension. Transfer the
@@ -7801,7 +7838,10 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     }
     function frame() {
       const t=swing.currentTime ?? 0;
-      if (ctx && (!mobile || t>=fxStart)) draw(f,view,t);
+      if (ctx && t>=fxStart) {
+        ctx.clearRect(view.left,view.top,view.width,view.height);
+        draw(f,t);
+      }
       if (!launched && t>=f.release) {
         launched=true;
         sound.launch(f);
@@ -7809,7 +7849,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
       if (!hit && t>=f.contact) {
         land();
       }
-      if (mobile && t>f.contact+IMPACT_MS) return;
+      if (t>f.contact+IMPACT_MS) return;
       frameId=requestAnimationFrame(frame);
     }
     frameId=requestAnimationFrame(frame);
@@ -7821,6 +7861,9 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
       if (error.name!=="AbortError") throw error;
     } finally {
       cancelAnimationFrame(frameId);
+      // A fast recovery or an interrupted frame may leave the last
+      // sparks visible during the next attack's approach.
+      if (ctx) ctx.clearRect(view.left,view.top,view.width,view.height);
       signal.removeEventListener("abort",cancel);
       f.el.classList.remove("engaged");
       cancel();
@@ -8114,6 +8157,25 @@ if (typeof module!=="undefined") module.exports=drawLevelThree;
 <script>
 "use strict";
 
+// Read the board once per frame across all simultaneous effects. In
+// particular, don't force layout by moving one link before measuring the next.
+const trackEffects=(()=>{
+  const active=new Set();
+  function frame() {
+    const bounds=new Map(), moved=[];
+    for (const fx of active) {
+      if (!fx.group.isConnected) active.delete(fx);
+      else if (fx.measure(bounds)) moved.push(fx);
+    }
+    for (const fx of moved) fx.position();
+    if (active.size) requestAnimationFrame(frame);
+  }
+  return fx=>{
+    if (!active.size) requestAnimationFrame(frame);
+    active.add(fx);
+  };
+})();
+
 // Spells and unit powers share a live, lane-relative SVG coordinate system.
 function effectStage(layer,aim,kind,effect) {
   const ns="http://www.w3.org/2000/svg";
@@ -8152,15 +8214,23 @@ function effectStage(layer,aim,kind,effect) {
     };
   }
   // Hints, scrolling and the impact render can move or replace a target.
-  function position() {
-    if (!group.isConnected) return;
+  function measure(bounds) {
+    let moved=false;
     for (const [{side,lane},point] of points) {
       if (!point.el?.isConnected) point.el=aim(side,lane);
-      const r=point.el.getBoundingClientRect();
-      point.x=r.left+r.width/2;
-      point.y=r.top+r.height/2;
-      point.size=r.width*1.08;
+      const el=point.el;
+      if (!bounds.has(el)) bounds.set(el,el.getBoundingClientRect());
+      const r=bounds.get(el);
+      const x=r.left+r.width/2, y=r.top+r.height/2, size=r.width*1.08;
+      if (point.x===x && point.y===y && point.size===size) continue;
+      moved=true;
+      point.x=x;
+      point.y=y;
+      point.size=size;
     }
+    return moved;
+  }
+  function position() {
     for (const anchor of anchors) {
       const {x,y,size}=points.get(anchor.target);
       let style;
@@ -8183,11 +8253,14 @@ function effectStage(layer,aim,kind,effect) {
         }
       }
     }
-    requestAnimationFrame(position);
   }
   function run() {
-    layer.append(group);
+    // Place the first frame before mounting, including impacts that start
+    // inside an animation frame and will be painted before the next one.
+    measure(new Map());
     position();
+    layer.append(group);
+    trackEffects({group,measure,position});
     Promise.allSettled(animations.map(a=>a.finished)).then(()=>group.remove());
   }
   // Keep the finishing touches behind the original art and stat readouts.
@@ -9817,13 +9890,20 @@ const DeathFX=(()=>{
     }
     if (kind==="refraction") return refraction(group,piece,wind);
     if (mobile && kind==="dissolve") return mobileDissolve(group,piece,r,wind);
-    // Keep the bitmap local to this lane, with space for escaping debris.
+    // Size the bitmap to the particle paths, in hundredths of a card.
+    // The spider travels vertically, crumbs stay low and ash blows one way.
+    const [left,top,width,height]=kind==="cocoon" ? [-30,-75,170,200] :
+      kind==="chomp" ? [-55,-32,210,157] :
+      kind==="disconnect" ? [-60,-75,220,200] :
+      [wind<0?-80:-24,-75,204,200];
     const canvas=document.createElement("canvas");
     const ratio=Math.min(devicePixelRatio,mobile?1:2);
-    canvas.width=Math.ceil(r.width*2.6*ratio);
-    canvas.height=Math.ceil(r.height*2*ratio);
+    canvas.style.cssText=`left:${left}%;top:${top}%;width:${width}%;height:${height}%`;
+    canvas.width=Math.ceil(r.width*width*ratio/100);
+    canvas.height=Math.ceil(r.height*height*ratio/100);
     const ctx=canvas.getContext("2d");
-    ctx.setTransform(canvas.width/260,0,0,canvas.height/200,canvas.width*80/260,canvas.height*75/200);
+    ctx.scale(canvas.width/width,canvas.height/height);
+    ctx.translate(-left,-top);
     group.append(piece,canvas);
     let draw,duration,wait;
     if (kind==="disconnect") {
@@ -9848,8 +9928,11 @@ const DeathFX=(()=>{
       if (!group.isConnected) return;
       const elapsed=(now-start)/durationScale;
       if (elapsed>=duration) return group.remove();
-      ctx.clearRect(-80,-75,260,200);
-      draw(elapsed);
+      // The error popups animate in the DOM before any cash appears.
+      if (kind!=="disconnect" || elapsed>=boilStart) {
+        ctx.clearRect(left,top,width,height);
+        draw(elapsed);
+      }
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -12445,6 +12528,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   let idleArt=get("idle-art") ?? !mobile;
   const movingEffects=()=>!fast && !reduced.matches;
   const loopsEnabled=()=>idleArt && movingEffects();
+  if (movingEffects()) warmCombat(mobile);
   document.body.classList.toggle("quick",fast);
   let context, timer, generation = 0;
   const player = () => game.players[0];
@@ -12772,18 +12856,32 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function hijackers(lane) {
     return player().board.flatMap((u,from)=>u && R.hijackTargets(game,0,from).includes(lane)?[from]:[]);
   }
-  function profile(p,i) {
+  function drawProfile(p,i) {
+    const profiles=$("#profiles");
+    let button=profiles.children[1-i];
+    if (!button) {
+      button=document.createElement("button");
+      button.dataset.side=i;
+      button.dataset.lane=R.LANES;
+      button.innerHTML='<span class="portrait"></span><span class="profile-name"></span><span class="meter"><b></b></span><span class="rank"></span>';
+      profiles.append(button);
+    }
+    button.className=`profile ${i?"enemy":""} ${p.hp?"":"offline"}`;
+    button.title=`Inspect ${i?rival.possessive:"your"} core`;
+    const face=button.querySelector(".portrait");
+    face.classList.remove("cast-target","splash-target");
+    face.style.removeProperty("--glow");
     const count=R.swarmSize(p);
     const deckTheme=i ? opponentTheme : theme;
     const network=deckTheme==="swarm" || deckTheme==="choir" || count;
     const threats=p.board.filter(R.isApt).length;
     const portrait=portraitFor(i,true);
-    return `<button class="profile ${i?"enemy":""} ${p.hp?"":"offline"}" data-side="${i}" data-lane="${R.LANES}" title="Inspect ${i?rival.possessive:"your"} core">
-      <span class="portrait">${portrait}${archiveFor(i)?archiveStrip(p):deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
-      <span class="profile-name"><span>${i?rival.name:"YOU"}</span>${stat(p.hp,true)}</span>
-      <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
-      <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
-    </button>`;
+    const status=archiveFor(i) ? archiveStrip(p) : deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` :
+      network ? `<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>` : "";
+    paint(face,portrait+status);
+    paint(button.querySelector(".profile-name"),`<span>${i?rival.name:"YOU"}</span>${stat(p.hp,true)}`);
+    button.querySelector(".meter b").style.width=p.hp/R.MAX_HP*100+"%";
+    paint(button.querySelector(".rank"),`${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span>`);
   }
   // Keep unchanged hand cards and units mounted across actions.
   // Compare the source markup because live artwork can contain extra layers.
@@ -12792,6 +12890,23 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (painted.get(el)===html) return;
     el.innerHTML=html;
     painted.set(el,html);
+  }
+  // A play removes one card without changing the other copies. Preserve
+  // their video canvases and just renumber the buttons after the gap.
+  let dealtHand, shownCards=[];
+  function drawHand(hand,cards) {
+    // A reshuffle can immediately deal the same objects in a different order.
+    if (cards!==dealtHand) {
+      hand.innerHTML=cards.map((card,index)=>cardFace(card,{index,deferArt:true})).join("");
+      dealtHand=cards;
+    } else {
+      if (shownCards.length===cards.length) return;
+      for (let i=shownCards.length-1;i>=0;i--) {
+        if (!cards.includes(shownCards[i])) hand.children[i].remove();
+      }
+      cards.forEach((_,i)=>hand.children[i].dataset.card=i);
+    }
+    shownCards=cards.slice();
   }
   const shiftReady=`Shift again this turn for ${R.doubleShiftText}.`;
   function slotLabel(side,lane,card,c) {
@@ -12804,6 +12919,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const slot=cell(side,lane);
     if (lane===R.LANES) {
       slot.querySelector(".stat").outerHTML=stat(unit.hp,true);
+      painted.delete(slot.querySelector(".profile-name"));
       slot.querySelector(".meter b").style.width=unit.hp/R.MAX_HP*100+"%";
       return;
     }
@@ -13003,7 +13119,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function drawBoard(fallen,display=game.players) {
     hideUnitPreview();
-    $("#profiles").innerHTML = profile(display[1],1)+profile(display[0],0);
+    drawProfile(display[1],1);
+    drawProfile(display[0],0);
     drawSlots(1,fallen,display[1].board);
     drawSlots(0,fallen,display[0].board);
     if (selection()) updateTargets();
@@ -13098,7 +13215,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
         ${finished?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>
         ${finished?(tutorial?"Results":"New match"):busy?"Resolving":"End turn"} ${icon("next")}</button>`;
     const hand=$("#hand");
-    paint(hand,p.hand.map((card,index)=>cardFace(card,{index,deferArt:true})).join(""));
+    drawHand(hand,p.hand);
     hand.classList.toggle("spent",!p.plays || busy);
     for (const el of hand.children) {
       el.style.visibility="";
