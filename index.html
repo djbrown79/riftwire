@@ -167,19 +167,19 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-seeder{background:url(media/seeder-still.webp?v=0c536c8a04cee044) center/cover}
 .art.grid-takedown{background:url(media/takedown-still.webp?v=113c6410ea7dde11) center/cover}
 .art.grid-packet-replay{background:url(media/packet-replay-still.webp?v=6394ab33d612d080) center/cover}
-.grid-call1{background-image:url(media/grid-call1.webp?v=a8d745b18f1666d7)}
-.grid-call2{background-image:url(media/grid-call2.webp?v=6c37ad3821dbe9f5)}
-.grid-call3{background-image:url(media/grid-call3.webp?v=827bc726797a8b04)}
+.grid-call1{background-image:url(media/grid-call1.webp?v=3e8915a42c40aeef)}
+.grid-call2{background-image:url(media/grid-call2.webp?v=1385876bd002f21e)}
+.grid-call3{background-image:url(media/grid-call3.webp?v=7a7bd82494855499)}
 .art.grid-call4{background-image:url(media/grid-call4.webp?v=9a6eac6730bc573a);background-size:300% 100%}
-.art.grid-michael-from-microsoft{background:url(media/michael-from-microsoft-still.webp?v=2b9fcdd4056ac96e) center/cover}
-.art.grid-the-floor-supervisor{background:url(media/the-floor-supervisor-still.webp?v=776825dd8064eaeb) center/cover}
-.art.grid-refund-specialist{background:url(media/refund-specialist-still.webp?v=260b9ed10b745ea3) center/cover}
-.art.grid-employee-of-the-month{background:url(media/employee-of-the-month-still.webp?v=36140ecf7e518bc3) center/cover}
-.art.grid-the-managers-manager{background:url(media/the-managers-manager-still.webp?v=80e00d643aadd3ce) center/cover}
-.art.grid-definitely-the-fbi{background:url(media/definitely-the-fbi-still.webp?v=a631bda4e3f505a7) center/cover}
-.art.grid-do-not-redeem{background:url(media/do-not-redeem-still.webp?v=59c890a94e0c5c9c) center/cover}
-.art.grid-you-have-a-virus{background:url(media/you-have-a-virus-still.webp?v=da8f57885bd1b462) center/cover}
-.art.grid-kindly-do-the-needful{background:url(media/kindly-do-the-needful-still.webp?v=236b768c534f6eb4) center/cover}
+.art.grid-michael-from-microsoft{background:url(media/michael-from-microsoft-still.webp?v=6cd9f8f5b224f661) center/cover}
+.art.grid-the-floor-supervisor{background:url(media/the-floor-supervisor-still.webp?v=3b75ca3d97b2c50a) center/cover}
+.art.grid-refund-specialist{background:url(media/refund-specialist-still.webp?v=b8b0a6dbbc55c972) center/cover}
+.art.grid-employee-of-the-month{background:url(media/employee-of-the-month-still.webp?v=d1aa202659ca9cf6) center/cover}
+.art.grid-the-managers-manager{background:url(media/the-managers-manager-still.webp?v=736baff7589d0c04) center/cover}
+.art.grid-definitely-the-fbi{background:url(media/definitely-the-fbi-still.webp?v=0ee2d92de1559613) center/cover}
+.art.grid-do-not-redeem{background:url(media/do-not-redeem-still.webp?v=a77a900a407e925d) center/cover}
+.art.grid-you-have-a-virus{background:url(media/you-have-a-virus-still.webp?v=67716f3a21f9237b) center/cover}
+.art.grid-kindly-do-the-needful{background:url(media/kindly-do-the-needful-still.webp?v=ca779cf3f95d83cc) center/cover}
 .art.grid-your-call-is-very-important-to-us{background:url(media/your-call-is-very-important-to-us-still.webp?v=5be1da365ab2a0aa) center/cover}
 .grid-vex1{background-image:url(media/grid-vex1.webp?v=2debf23e2352ddd6)}
 .grid-vex2{background-image:url(media/grid-vex2.webp?v=257f3ab2aa443266)}
@@ -362,6 +362,8 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card .art{top:-.65rem}
 /* Keep Turbo Tater’s goggles and Nap Captain’s bubble in frame. */
 .card .art:is(.grid-turbo-tater,.grid-nap-captain){top:0}
+/* Frame the green key and the desk button low in the first two paintings. */
+.card [data-skill="needful"] .grid-call3{top:-2.9rem}
 .trait,.condition{position:absolute;background:#070e1df2;color:var(--cyan);font:700 1.4rem/1 var(--hud);letter-spacing:.025em;padding:.42rem .8rem}
 .trait{line-height:1.12;bottom:0;left:0;letter-spacing:0;padding-inline:.55rem;clip-path:polygon(0 0,calc(100% - .6rem) 0,100% .6rem,100% 100%,0 100%)}
 .trait .unit-icon{width:1.05em;height:1.05em;margin-right:.2em}
@@ -2098,7 +2100,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   <video id="seeder-iii" src="media/seeder.mp4?v=7e0e479e1e1877e9" hidden muted loop playsinline preload="none"></video>
   <video id="takedown-iii" src="media/takedown.mp4?v=11ee8150a6f76083" hidden muted loop playsinline preload="none"></video>
   <video id="packet-replay-iii" src="media/packet-replay.mp4?v=7969464c94d706c1" hidden muted loop playsinline preload="none"></video>
-  <video id="michael-from-microsoft-iii" src="media/michael-from-microsoft.mp4?v=0279b17525836e42" hidden muted loop playsinline preload="none"></video>
+  <video id="michael-from-microsoft-iii" src="media/michael-from-microsoft.mp4?v=99fe1593eae1e1db" hidden muted loop playsinline preload="none"></video>
   <video id="the-floor-supervisor-iii" src="media/the-floor-supervisor.mp4?v=6d39521bd2588228" hidden muted loop playsinline preload="none"></video>
   <video id="refund-specialist-iii" src="media/refund-specialist.mp4?v=fb046f9d83db2f6f" hidden muted loop playsinline preload="none"></video>
   <video id="employee-of-the-month-iii" src="media/employee-of-the-month.mp4?v=4861be40642ac65a" hidden muted loop playsinline preload="none"></video>
@@ -10400,7 +10402,7 @@ function createCardView(icon,loopsEnabled) {
     const longName=(c.scam && c.name.length>=19) || (c.warez && c.name.length>=17);
     return `<${tag} class="card ${c.attack?(c.scam?"scammer":""):"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
-      <span class="card-art">${cardArt(card,deferArt)}${trait?`<span title="${(!R.activationBlocked(card) && c.activation)||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
+      <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${(!R.activationBlocked(card) && c.activation)||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name${longName?" long-name":""}">${name}</span>
       <span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>
       ${cardFooter(card,c,other)}
