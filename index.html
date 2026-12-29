@@ -1274,7 +1274,6 @@ nav [data-action="quit"]:hover{color:white}
 .match-options{gap:1.5em;margin-top:1.9em;padding-top:1.6em;border-top:1px solid #2b374e}
 #difficulty-title{font:700 1.05em var(--hud);color:#d2dcf1;letter-spacing:.095em;text-transform:uppercase}
 #difficulty{display:flex;gap:.45em}
-#difficulty button[hidden]{display:none}
 #difficulty button{display:flex;align-items:center;justify-content:center;gap:.5em;min-height:3.1em;padding:0 .85em;
   font:700 1.04em var(--hud);color:#b5c3dc;background:#10182a;border:1px solid #364561}
 #difficulty button:before{content:"";width:1.12em;height:1em;background:repeating-linear-gradient(90deg,currentColor 0 18%,transparent 18% 27%);
@@ -1282,7 +1281,9 @@ nav [data-action="quit"]:hover{color:white}
 #difficulty [data-mode="0"]:before{clip-path:inset(75% 0 0)}
 #difficulty [data-mode="1"]:before{clip-path:polygon(0 100%,0 75%,25% 75%,25% 50%,100% 50%,100% 100%)}
 #difficulty [data-mode="2"]:before{clip-path:polygon(0 100%,0 75%,25% 75%,25% 50%,50% 50%,50% 25%,100% 25%,100% 100%)}
-#difficulty button:hover{border-color:var(--cyan)}
+#difficulty button:enabled:hover{border-color:var(--cyan)}
+#difficulty button:disabled{cursor:not-allowed;color:#7887a3;border-color:#28344b;
+  background:repeating-linear-gradient(135deg,#0b1020 0 5px,#11182a 5px 7px)}
 #difficulty [aria-pressed=true]{background:#0b303f;border-color:var(--cyan);color:var(--cyan);box-shadow:inset 0 0 1em #20e6ff14}
 #intro .primary{min-width:25%;min-height:3em;margin-left:auto;font-size:1.32em;letter-spacing:.08em;gap:1em;
   background:linear-gradient(100deg,#22e8ff,#62ffef);box-shadow:inset 0 0 0 2px #83fffa}
@@ -3207,7 +3208,7 @@ if (typeof module!=="undefined") module.exports=PositionModel;
 // All branches use the live rules with private board copies and no battle log.
 function createTurnPlanner({
   boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,hijackTargets,playChoices,
-  catalog,info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,nanoValue,
+  catalog,info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,nanoValue,shifted,
   pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS,TURN_LIMIT
 }) {
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
@@ -3922,13 +3923,14 @@ function createTurnPlanner({
         ? 3 : specialistEvolution(card)
     });
   }
-  function planWarezDefense(root,ids) {
+  function planWarezDefense(root,ids,style) {
     const tier=root.difficulty??2;
     return planSpecialist(root,new Set(ids),false,{
       evaluate:state=>{
         const [p,v]=state.players;
         const marked=v.board.reduce((n,u,l)=>n+(u?.cracked ? (p.board[l]?.hp ? (u.hp+u.atk)*.35 : 1) : 0),0);
-        return coreValue(v.hp)-coreValue(p.hp)+strength(v)-strength(p)-marked-(p.archive?.length||0)*2;
+        const board=style ? style.evaluate(state) : coreValue(v.hp)-coreValue(p.hp)+strength(v)-strength(p);
+        return board-marked-(p.archive?.length||0)*2;
       },
       forecast:(end,evaluate,cards)=>{
         const reply=opponentTurn(end), [p,v]=reply.players;
@@ -3954,6 +3956,7 @@ function createTurnPlanner({
         const top=scores.sort((a,b)=>a-b).slice(0,3);
         return top.length ? top.reduce((a,b)=>a+b,0)/top.length : evaluate(end);
       },
+      upgrade:style?.upgrade,previewBattle:!!style,keepBattle:!!style,
       formations:true,width:[6,24,56,108][tier],limit:[2,4,6,8][tier],positionWeight:.55
     });
   }
@@ -4095,7 +4098,141 @@ function createTurnPlanner({
     });
   }
 
+  // Each pilot scores the opportunities its surviving units create next
+  // turn. Actual damage, triggers and combo order come from the live rules.
+  function pack(p,foe) {
+    let score=0, bodies=0, chefs=0;
+    for (const [i,u] of p.board.entries()) if (u) {
+      const c=info(u);
+      bodies+=u.hp>=3 ? 1 : .4;
+      if (c.skill==="brunch") chefs+=c.value;
+      if (c.skill==="nap" && p.hp>54) score-=c.value;
+      if (c.skill==="rush" && !u.webbed && !foe.board[i]) score+=c.value;
+      if (c.skill==="drool" && foe.board.some(v=>v?.atk)) score+=u.level;
+    }
+    // A second body makes both Treat Storm and the next rally more valuable.
+    return bodies*(1+chefs*.65);
+  }
+  function link(p,foe) {
+    const n=swarmSize(p);
+    let score=n>=3 ? 4 : n===2 ? 1 : 0;
+    for (const [i,u] of p.board.entries()) if (u) {
+      const c=info(u);
+      if (c.skill==="reclaim") score+=c.value*p.board.filter((a,j)=>a && a!==u && foe.board[j]?.atk>=a.hp).length;
+      if (c.skill==="consensus" && n>1) score+=u.level;
+      if (c.skill==="uplink" && n>=3 && !foe.board[i]) score+=c.value;
+      // Keep a gap where Prism Moth can boost two drones at once.
+      if (!p.board[i+1] && isSwarm(p.board[i+2])) score+=1;
+    }
+    return score;
+  }
+  function exploits(p,foe) {
+    let triggers=0;
+    for (const [i,u] of p.board.entries()) if (u) {
+      const c=info(u), v=foe.board[i];
+      if (c.skill==="crown") triggers+=c.value*(foe.hp<=12 || p.hp<=12 ? 2 : 1);
+      if (c.skill==="root" || c.skill==="echo") triggers+=c.value;
+      if (c.skill==="thread") triggers+=Math.min(c.value,v?.atk||0);
+      if (c.skill==="bloom" || c.skill==="veil") {
+        const targets=c.skill==="bloom" ? foe.board : p.board;
+        for (const j of [i-1,i+1]) if (targets[j]) triggers+=c.value;
+      }
+    }
+    return triggers*.85;
+  }
+  function web(p,foe) {
+    let score=0;
+    for (const [i,v] of foe.board.entries()) if (v) {
+      // A web is permanent. Even an empty lane can become a double
+      // Wirefang hit or a second Rift Mortar target next turn.
+      if (v.webbed) score+=1.2+(p.board[i] ? 1 : 0);
+      if (v.hp<=2 && p.board.some(u=>u && info(u).skill==="lace" && u.level>=v.hp)) score+=2;
+    }
+    return score;
+  }
+  function morph(p,foe) {
+    let score=0, best=0;
+    const iris=p.board.some(u=>u && info(u).ability==="shift" && !held(u) && !(u.infection>=2));
+    for (const [i,u] of p.board.entries()) if (isMorph(u)) {
+      const v=foe.board[i], c=info(u);
+      if (c.skill==="rush" && !v) score+=c.value;
+      if (c.skill==="pierce" && v) score+=Math.max(0,u.atk-v.hp)*.5;
+      if (p.board[i-1]===null || p.board[i+1]===null) score+=.7;
+      if (!iris) continue;
+      // Shift progress expires at handoff. Compare the strongest free
+      // form change Iris can offer next turn without assuming a spell.
+      const other=shifted({...u,shifts:0}), alt=info(other);
+      const bonus=v ? alt.skill==="duel" : alt.skill==="rush";
+      const attack=other.atk+(bonus ? alt.value : 0);
+      best=Math.max(best,attack-(c.defender ? 0 : u.atk));
+    }
+    return score+best*.8;
+  }
+  function ensemble(p,foe) {
+    let score=morph(p,foe);
+    const n=swarmSize(p);
+    if (n>=3) score+=3;
+    for (const [i,u] of p.board.entries()) if (isMorph(u)) {
+      if (isSwarm(u)) score+=n===3 ? 2 : 1;
+      if (!foe.board[i]) score+=1; // Resonant Arc can reach the core.
+      if (!p.board[i+1] && isMorph(p.board[i+2])) score+=2; // Choirmaster
+    }
+    return score;
+  }
+  function nano(p,foe) {
+    let score=0;
+    for (const [i,u] of foe.board.entries()) if (u?.infection) {
+      score+=Math.min(4,(u.atk+u.infection)*.5);
+      if (u.infection===3 && p.board[i]) score+=2;
+    }
+    return score;
+  }
+  function scam(p,foe) {
+    const n=heldCount(foe);
+    return n*(p.board.some(u=>u && info(u).skill==="escalate") ? 2 : 1)+(n>=3 ? 3 : 0);
+  }
+  const strategies={pack,link,exploits,web,morph,ensemble,nano,scam};
+  const deckUpgrades={
+    pack:{brunch:5,rally:4,steal:4,boop:5,biscuits:3,rush:5,nap:4,drool:3,toot:3},
+    link:{replicate:6,consensus:4,reclaim:4,focus:4,relay:5,uplink:4,mesh:3,blackout:4,prismLink:3},
+    exploits:{crown:5,root:5,echo:5,upgrade:4,enemy:4,drain:3,lock:3,bloom:4,thread:3},
+    web:silkUpgrades,
+    morph:{refold:6,splitRay:5,cache:4,fork:4,leech:3,pierce:3,venom:4,duel:3,rush:4,armor:3},
+    ensemble:choirUpgrades,
+    nano:{infect:5,oversee:4,forge:4,repair:4,takeover:4,vector:3,spread:4},
+    scam:{hotline:5,commission:4,virus:4,raid:4,redeem:4,quota:3}
+  };
+  function planDeck(root,ids,pilot,piracy,vsAssimilation) {
+    const rank=Math.ceil(root.turn/(2*TURNS_PER_RANK));
+    const weight=rank===1 ? 1 : rank===2 ? .65 : .1;
+    const opportunities=strategies[pilot];
+    // Rogue, Silk and Prism have reach from hand even behind a full
+    // board. Drones and pugs gain more from keeping durable buff targets.
+    const reach=pilot==="exploits" || pilot==="web" || pilot==="morph";
+    const style={
+      upgrade:card=>card.level===LEVELS ? 0 : weight*(deckUpgrades[pilot][info(card).skill] ?? 1),
+      evaluate:state=>{
+        const [p,v]=state.players;
+        // Units that survive the reply can attack again and receive the
+        // next buff. Avoid trading one away for early chip damage.
+        const durable=v.board.reduce((n,u)=>n+(u ? Math.min(u.atk,u.hp)+.65*u.hp : 0),0);
+        const pressure=reach ? (v.hp-p.hp)*.35 : 0;
+        return coreValue(v.hp)-coreValue(p.hp)+pressure+formation(v,p)-formation(p,v)*(reach ? 1.12 : 1.3)+
+          durable*(reach ? .4 : 1)+opportunities(v,p)*.75;
+      }
+    };
+    if (piracy) return planWarezDefense(root,ids,style);
+    if (pilot==="web" && vsAssimilation) {
+      // The learned reply model was trained with Silk on side zero.
+      const reverse=g=>({turn:g.turn,players:[g.players[1],g.players[0]]});
+      style.estimate=(state,next,tactical,risk)=>.35*tactical+.65*(risk-11*model.spiderReply(reverse(state),reverse(next),catalog));
+    }
+    return planField(root,ids,undefined,style);
+  }
   function planGeneral(root,ids,random) {
+    return planField(root,ids,random);
+  }
+  function planField(root,ids,random,style) {
     const experienced=root.difficulty>=2;
     const level=Math.min(LEVELS,Math.ceil((root.turn+1)/(2*TURNS_PER_RANK)));
     const counters=experienced ? Array.from(new Set(ids),id=>({id,level})) : [];
@@ -4103,15 +4240,16 @@ function createTurnPlanner({
     // distinct designs. A ten-design starter gets ten finalists.
     const limit=experienced ? Math.floor(100/Math.max(10,counters.length)) : 4;
     return planSpecialist(root,counters,false,{
-      evaluate:state=>{
+      evaluate:style?.evaluate ?? (state=>{
         const [p,v]=state.players;
         return coreValue(v.hp)-coreValue(p.hp)+formation(v,p)-formation(p,v);
-      },
-      upgrade:card=>upgradeValue(card,root.turn),
+      }),
+      estimate:style?.estimate,
+      upgrade:style?.upgrade ?? (card=>upgradeValue(card,root.turn)),
       // Standard follows its best continuation plus the early-combat and
       // core-damage alternatives. Experienced compares a much wider set of plans.
-      formations:true,keepBattle:true,previewBattle:true,width:experienced ? 32 : 1,limit,
-      positionWeight:experienced ? .55 : .7,
+      formations:true,keepBattle:true,previewBattle:true,width:style ? 56 : experienced ? 32 : 1,limit,
+      positionWeight:style ? .35 : experienced ? .55 : .7,
       forecast:(end,evaluate,cards)=>{
         const now=evaluate(end);
         if (!experienced) return now+random()*18;
@@ -4136,7 +4274,7 @@ function createTurnPlanner({
       }
     });
   }
-  return {formation,upgradeValue,planGeneral,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
+  return {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -4318,12 +4456,15 @@ const Riftwire = (() => {
     [PRISM_DECK,"shifts"],[cardData.CHOIR_DECK,"shifts"],[SCAM_DECK,"queue"],
     [cardData.WAREZ_DECK,"theft"],[VEX_DECK,"mirror"]
   ]);
+  const pilots=new Map([
+    [VEX_DECK,"nano"],[PUG_DECK,"pack"],[SWARM_DECK,"link"],[ROGUE_DECK,"exploits"],
+    [SPIDER_DECK,"web"],[PRISM_DECK,"morph"],[cardData.CHOIR_DECK,"ensemble"],
+    [SCAM_DECK,"scam"],[cardData.WAREZ_DECK,"warez"]
+  ]);
   function specialistFor(deck,opponentDeck=VEX_DECK) {
-    if (opponentDeck===VEX_DECK) return defenses.get(deck);
+    if (opponentDeck===VEX_DECK && defenses.has(deck)) return defenses.get(deck);
     if (choirVsPugs(opponentDeck,deck)) return "choir";
-    if (opponentDeck===cardData.WAREZ_DECK) return "warez";
-    // The shared piracy search takes precedence over the Scam pilot.
-    if (opponentDeck===SCAM_DECK && deckInfo(deck)?.ids.every(id=>!catalog[id].warez)) return "scam";
+    return pilots.get(opponentDeck);
   }
   const maxDifficulty=(deck,opponentDeck)=>specialistFor(deck,opponentDeck) ? 3 : 2;
   const isPug = u => Boolean(u && catalog[u.id].pug);
@@ -5478,9 +5619,9 @@ const Riftwire = (() => {
     return score;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {formation,upgradeValue,planGeneral,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,
+  const {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,
     planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
-    info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,
+    info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,shifted,
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
     hijackTargets,playChoices,catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
     rogueIds:decks[ROGUE_DECK].ids,spiderIds:decks[SPIDER_DECK].ids,HAND,TURNS_PER_RANK,LEVELS
@@ -5625,7 +5766,8 @@ const Riftwire = (() => {
     if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
     const specialist=g.active===1 && g.difficulty===3 ? specialistFor(g.deck,g.opponentDeck) : undefined;
     const defend=g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
-    if (!defend && usesWarez(g)) return warezPlan(g,random);
+    const piracy=usesWarez(g);
+    if (piracy && !defend && (!specialist || specialist==="warez")) return warezPlan(g,random);
     const side=g.active, me=g.players[side], foe=g.players[1-side];
     function trial() {
       return {active:1,turn:g.turn,combatDone:g.combatDone,
@@ -5643,10 +5785,14 @@ const Riftwire = (() => {
     const tuned=state.difficulty<2 && Number.isInteger(state.deck);
     const queue=tuned && state.deck===SCAM_DECK && state.turn>1 && random()<(state.difficulty===1 ? .87 : .65);
     let steps;
-    if (defend) steps=planWarezDefense(state,decks[g.deck].ids);
-    else if (state.turn>1 && (specialist || queue)) {
-      steps=specialist==="scam" ? planScam(state,deckInfo(g.deck).ids,true) :
-        specialist==="queue" || queue ? planScam(state,decks[SCAM_DECK].ids) :
+    if (defend || specialist==="theft") steps=planWarezDefense(state,decks[g.deck].ids);
+    else if (specialist && (state.turn===1 || !vexOpponent(g) || specialist==="mirror" || specialist==="nano")) {
+      const ids=deckInfo(g.deck ?? VEX_DECK).ids;
+      const pilot=pilots.get(g.opponentDeck ?? VEX_DECK);
+      steps=pilot==="scam" && !piracy ? planScam(state,ids,true) :
+        planDeck(state,ids,pilot,piracy,g.deck===VEX_DECK);
+    } else if (state.turn>1 && (specialist || queue)) {
+      steps=specialist==="queue" || queue ? planScam(state,decks[SCAM_DECK].ids) :
         specialist==="spiders" ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
         specialist==="chorus" ? planChorus(state) :
         specialist==="rogue" ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
@@ -14270,7 +14416,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     setup.difficulty=Math.min(setup.difficulty,max);
     for (const btn of $("#difficulty").children) {
       const mode=Number(btn.dataset.mode);
-      btn.hidden=mode>max;
+      btn.disabled=mode>max;
+      if (btn.disabled) btn.title="No specialist AI is available for this opponent in this matchup.";
+      else btn.removeAttribute("title");
       btn.setAttribute("aria-pressed",mode===setup.difficulty);
     }
     $("#opponent-tactics").textContent=tactics(setup);
@@ -14288,6 +14436,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
         queue:"tests blockers against Michael followed by a raid or a piercing attack.",
         theft:"checks which units you could steal or copy before committing to a lane.",
         mirror:"weighs your infection and takeover options before attacking.",
+        nano:"infects high-attack units to turn them against your core.",
+        pack:"builds a pack around Chef Waffles and looks for a Turbo Tater finish.",
+        link:"keeps three drones linked and sets up Reclaimer to profit from trades.",
+        exploits:"positions APTs to trigger together when an Exploit lands.",
+        web:"traps units in webs to set up Wirefang and Rift Mortar.",
+        morph:"looks for Double Shifts and open lanes for Night Prowler.",
+        ensemble:"links drones and lines up Morphs for Choirmaster and Resonant Arc.",
         scam:"queues your units, then looks for a raid, a piercing attack or a free Transfer.",
         choir:"checks Turbo Tater’s escape routes and tests two-card pug combos.",
         warez:"compares Hijacks and Archive copies against your likely replies."
