@@ -1288,6 +1288,9 @@ nav [data-action="quit"]:hover{color:white}
   border:0;border-left:3px solid var(--edge)}
 #deck-return svg{position:relative;width:clamp(76px,15vmin,148px);height:auto;aspect-ratio:1;
   color:white;background:#080e20;padding:clamp(14px,3vmin,30px);clip-path:polygon(24% 10%,100% 10%,76% 90%,0 90%)}
+#deck-return.builder-rift i+i{--edge:#ffc27c}
+#deck-return.builder-rift .solid,#deck-return:not(.builder-rift) .deck-mark{display:none}
+#deck-return .deck-mark{color:#ffc27c}
 @media(prefers-reduced-motion:no-preference){
   #deck-return[open] i{animation:rift-close .25s cubic-bezier(.44,0,.32,1) backwards}
   #deck-return[open] svg{animation:rift-mark .14s .13s ease-out backwards}
@@ -2567,6 +2570,7 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
   </dialog>
   <dialog id="deck-return" aria-label="Returning to deck selection" closedby="none">
     <i></i><i></i>
+    <svg class="deck-mark" aria-hidden="true"><use href="#pile"/></svg>
     <svg class="solid" aria-hidden="true"><use href="#mark"/></svg>
   </dialog>
 <script>
@@ -7088,7 +7092,7 @@ const DeckFile=(()=>{
 })();
 if (typeof module!=="undefined") module.exports=DeckFile;
 
-function createDeckBuilder({get, put, levelPanels, cardArt, play}) {
+function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
   const R = Riftwire;
   const panel = document.querySelector("#builder");
   const $ = selector => panel.querySelector(selector);
@@ -7361,7 +7365,11 @@ function createDeckBuilder({get, put, levelPanels, cardArt, play}) {
   $("#find-card").oninput = ()=>renderCollection();
   $("#faction").onchange = $("#card-type").onchange = ()=>renderCollection();
   name.oninput = ()=>updateStatus();
-  $("#close-builder").onclick = ()=>panel.close();
+  $("#close-builder").onclick = close;
+  panel.addEventListener("cancel",event=>{
+    event.preventDefault();
+    close();
+  });
   $("#new-deck").onclick = ()=>{
     if (!canSwitch()) return;
     load();
@@ -7386,10 +7394,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, play}) {
     temporary = !put(storageKey,decks.map(encode));
     load(editing);
   };
-  $("#play-deck").onclick = ()=>{
-    panel.close();
-    play(decks[editing]);
-  };
+  $("#play-deck").onclick = ()=>play(decks[editing]);
   $("#delete-deck").onclick = ()=>{
     if (editing<0 || !confirm(`Delete “${decks[editing].name}” and discard any edits? Your current match will continue.`)) return;
     decks.splice(editing,1);
@@ -13398,7 +13403,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const watchPicker=watchArt($("#intro"),el=>movingEffects() &&
     (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.contender')));
   const hideUnitPreview=bindUnitPreview($(".board"),$("#unit-preview"),slot=>{
-    if (busy || dialog.open || $("#builder").open) return;
+    if (busy || dialog.open || builderPanel.open) return;
     const {side,lane}=slot.dataset;
     return fullCard(game.players[side].board[lane]);
   });
@@ -14465,11 +14470,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The 10 undrawn cards shuffle back in unchanged.</p>
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c,{deferArt:true})}</button>`).join("")}</div>`);
   }
-  const builder = createDeckBuilder({get,put,levelPanels,cardArt,play:deck=>intro(deck)});
+  const builderPanel=$("#builder");
+  const builder = createDeckBuilder({get,put,levelPanels,cardArt,play:deck=>intro(deck),
+    close:()=>builderTransition("Closing deck builder",()=>builderPanel.close())});
   function openBuilder() {
     if (busy) return;
-    if (dialog.open) dialog.close();
-    builder.open();
+    return builderTransition("Opening deck builder",()=>{
+      if (dialog.open) dialog.close();
+      builder.open();
+    });
   }
   function settings() {
     show("settings","Settings",`
@@ -14541,8 +14550,29 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const deckReturn=$("#deck-return");
   deckReturn.addEventListener("cancel",event=>event.preventDefault());
+  // The builder and the rift are both modal. Swap them under closed
+  // panels in the same frame so the reveal is on top and focus returns
+  // to the correct control on either side of the transition.
+  async function builderTransition(label,swap) {
+    if (deckReturn.open) return;
+    if (!movingEffects()) return swap();
+    deckReturn.classList.add("builder-rift");
+    try {
+      await cover(label);
+      deckReturn.close();
+      swap();
+      deckReturn.showModal();
+      await uncover();
+    } finally {
+      deckReturn.classList.remove("builder-rift");
+    }
+  }
   async function returnToMenu() {
     if (deckReturn.open) return;
+    if (builderPanel.open) return builderTransition("Returning to deck selection",()=>{
+      builderPanel.close();
+      switchScreen(null);
+    });
     if (!movingEffects()) return switchScreen(null);
     // Cover the modal and board together. Swap only when both panels meet,
     // and keep the new controls inert until the reveal is complete.
@@ -14609,7 +14639,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     watchPicker();
     updateTactics();
   });
-  $("#builder").addEventListener("close",()=>{ if (!game) renderPicker(); });
+  builderPanel.addEventListener("close",()=>{ if (!game) renderPicker(); });
   function renderPicker() {
     const custom=builder.decks;
     const choices=[...R.decks,...custom];
@@ -15080,7 +15110,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
   });
   document.addEventListener("click",e=>{
-    if ($("#builder").open) return;
+    if (builderPanel.open || deckReturn.open) return;
     const btn=e.target.closest("button");
     if (!btn) {
       if (e.target===dialog) {
@@ -15150,7 +15180,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     target(el);
   });
   document.addEventListener("keydown",e=>{
-    if (!game||$("#hand").inert||dialog.open||deckReturn.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
+    if (!game||$("#hand").inert||dialog.open||deckReturn.open||builderPanel.open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
     const key=e.key.toLowerCase();
     if (e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
       const from=Number(e.code.at(-1))-1;
