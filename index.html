@@ -984,15 +984,25 @@ body[data-turn="opponent"]::after{opacity:1}
 }
 .advising button[data-action="level"]:not(.suggested){color:var(--muted);border-color:#587177;background:none}
 </style>
-  <style>.host-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#ff364b;stroke:currentColor;stroke-width:2;fill:none}
-.host-lines path+path{stroke:#fff1be;stroke-dasharray:4 22;stroke-width:1}
-.host-count{position:absolute;top:27%;left:0;padding:2% 6%;background:#850529;color:white;display:flex;align-items:center;gap:.15em;font:bold 1.4rem var(--hud);border:1px solid #ff8487;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%)}
+  <style>.host-count{position:absolute;top:27%;left:0;padding:2% 6%;background:#850529;color:white;display:flex;align-items:center;gap:.15em;font:bold 1.4rem var(--hud);border:1px solid #ff8487;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%)}
 .host-count .unit-icon{height:1em;width:1em}
 .host-count.full{background:#e5293f}
 .host-count.controlled{background:#580b7b}
+.piece .black-graft{
+  position:absolute;inset:0;width:100%;height:57%;stroke:none;fill:none;
+  mask-image:linear-gradient(black 82%,transparent);
+  overflow:hidden;pointer-events:none;stroke-linecap:round;stroke-linejoin:round;
+}
+.graft-lights{opacity:.7}
 @media (prefers-reduced-motion:no-preference){
-  body:not(.quick) .host-lines path+path{animation:host-flow 2.4s linear infinite}
-  @keyframes host-flow{to{stroke-dashoffset:-52}}
+  body:not(.quick) .graft-lights{animation:graft-glow 2.8s ease-in-out var(--graft-delay) infinite}
+  @keyframes graft-glow{0%,100%{opacity:.48}45%{opacity:.9}64%{opacity:.63}72%{opacity:.82}}
+  body:not(.quick) .graft-pulse{animation:graft-flow 2.8s linear var(--graft-delay) infinite}
+  @keyframes graft-flow{
+    from{stroke-dashoffset:0;opacity:.5}
+    42%,74%{opacity:1}
+    to{stroke-dashoffset:-76;opacity:.5}
+  }
 }
 </style>
   <style>/* The guide uses the normal prompt space so the board stays interactive. */
@@ -1530,7 +1540,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .slot{min-height:0}
 #match .slot:hover:not(.moving),#match .profile:hover{transform:none}
 #match .slot.empty svg{width:26px;height:26px}
-:is(#match,.unit-death) .piece .webbing{height:calc(100% - 42px)}
+:is(#match,.unit-death) .piece :is(.webbing,.black-graft){height:calc(100% - 42px)}
 :is(#match,.unit-death) .piece{border-width:1.5px}
 :is(#match,.unit-death) .piece .art{width:max(100%,calc(var(--tile) - 25px));left:50%;translate:-50% 0}
 :is(#match,.unit-death) .piece .name{display:none}
@@ -1835,6 +1845,30 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
         <stop offset=".48" stop-color="#a1b4c6"/><stop offset=".78" stop-color="#f7ffff"/>
         <stop offset="1" stop-color="#a8c4ce"/>
       </linearGradient>
+      <radialGradient id="graft-heat">
+        <stop stop-color="#ff957b"/><stop offset=".18" stop-color="#ff2939"/>
+        <stop offset=".58" stop-color="#dc0025" stop-opacity=".47"/><stop offset="1" stop-color="#a90026" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="graft-rim">
+        <stop offset=".44" stop-color="#51010b" stop-opacity="0"/>
+        <stop offset=".88" stop-color="#b5001c" stop-opacity=".19"/><stop offset="1" stop-color="#45010e" stop-opacity=".63"/>
+      </radialGradient>
+      <linearGradient id="graft-metal" x2=".6" y2="1">
+        <stop stop-color="#0e0712"/><stop offset=".19" stop-color="#928190"/><stop offset=".26" stop-color="#301e2d"/>
+        <stop offset=".55" stop-color="#140813"/><stop offset=".86" stop-color="#43111c"/><stop offset="1" stop-color="#d2293c"/>
+      </linearGradient>
+      <g id="graft-plate">
+        <path d="M-2 -4L1 -3 2 -1 2 1 1 3 -2 4 -1 0Z" fill="url(#graft-metal)" stroke="#060610" stroke-width=".63"/>
+        <path d="M-1 -3L.75 -2.5M-1 3L.75 2.5" stroke="#fe7c6b" stroke-width=".42"/>
+        <rect x="-1" y="-.74" width="2.4" height="1.48" fill="#ff1734"/>
+      </g>
+      <g id="graft-tip">
+        <path d="M-4 -2L-2 -4 2 -3 7 0 2 3 -2 4 -4 2Z" fill="url(#graft-metal)" stroke="#14000b" stroke-width=".85"/>
+        <path d="M-2 0H4" stroke="#ff3146" stroke-width="1.35"/>
+      </g>
+      <g id="graft-light">
+        <circle r="7.32" fill="url(#graft-heat)"/><circle r="1.22" fill="#ffdfbc"/>
+      </g>
       <radialGradient id="fx-jade">
         <stop stop-color="white"/><stop offset=".18" stop-color="#baffec"/>
         <stop offset=".48" stop-color="#13ff91" stop-opacity=".8"/><stop offset="1" stop-color="#00edac" stop-opacity="0"/>
@@ -9531,6 +9565,84 @@ function silkSnare(slot) {
   </svg>`;
 }
 
+// One layout per battlefield slot. Each row is a cubic Bézier in the
+// 100 x 74 portrait. Every stack adds the next pair without moving earlier tips.
+const graftLayouts=[
+  [
+    [105,5,66,4,95,36,63,40], [-4,71,9,36,28,69,42,39],
+    [103,59,81,77,75,41,57,54], [-6,19,18,10,20,35,38,29],
+    [54,-5,90,14,49,8,58,27], [26,80,55,69,52,60,46,53]
+  ],[
+    [36,-4,19,22,54,12,39,35], [82,78,66,70,88,42,59,43],
+    [-5,50,23,66,23,34,37,48], [104,25,81,44,86,11,65,24],
+    [70,-5,52,14,76,23,57,31], [17,78,15,57,44,70,49,55]
+  ],[
+    [-5,23,19,46,22,9,40,24], [104,39,78,19,85,59,61,43],
+    [35,78,12,51,50,64,38,41], [88,-4,88,15,55,7,63,29],
+    [103,70,71,46,65,73,50,51], [46,-4,61,8,40,9,49,17]
+  ],[
+    [103,65,74,68,61,62,66,32], [-5,57,28,80,16,39,43,44],
+    [104,13,83,8,90,39,76,39], [17,-4,51,5,20,19,35,30],
+    [51,78,33,65,61,62,53,51], [82,-5,51,1,74,23,53,21]
+  ],[
+    [101,12,75,31,68,4,56,27], [6,78,50,74,19,37,44,35],
+    [101,47,74,65,84,29,65,38], [41,-4,54,15,30,8,33,22],
+    [85,78,77,54,49,78,55,49], [-5,28,11,6,23,20,21,32]
+  ],[
+    [103,27,75,16,85,52,59,39], [-5,55,23,28,26,68,45,46],
+    [53,-5,31,3,66,23,34,24], [65,79,96,52,61,69,57,52],
+    [100,9,83,22,75,-1,64,20], [7,77,19,58,31,78,40,60]
+  ],[
+    [-5,64,37,76,12,28,37,32], [86,-5,61,6,98,31,66,35],
+    [103,69,91,40,57,69,55,43], [30,-5,21,14,48,7,43,23],
+    [39,78,71,65,31,62,43,48], [105,43,92,56,78,35,71,46]
+  ],[
+    [52,-5,81,15,42,5,62,28], [48,78,25,57,61,59,39,38],
+    [-4,20,16,12,30,39,41,21], [104,55,82,30,70,66,61,44],
+    [95,-5,75,2,93,26,76,31], [-4,56,8,73,26,43,31,54]
+  ],[
+    [-4,17,14,6,26,56,42,32], [104,52,69,73,90,35,58,46],
+    [65,-4,45,12,86,8,68,31], [13,78,14,43,43,70,45,48],
+    [101,16,81,12,96,44,79,39], [70,78,73,56,54,71,57,59]
+  ],[
+    [106,36,84,64,74,17,58,33], [103,5,67,-3,80,24,52,18],
+    [4,77,39,81,22,39,44,46], [-4,24,27,15,15,37,33,31],
+    [78,77,48,73,84,54,57,48], [30,-4,47,3,26,17,39,21]
+  ]
+];
+
+function blackGraft(stacks,slot) {
+  const round=n=>Math.round(n*100)/100;
+  let cables="", pulses="", lights="";
+  for (const [i,curve] of graftLayouts[slot].slice(0,stacks*2).entries()) {
+    const [x,y,a,b,c,d,u,v]=curve;
+    const width=[1,1,.87,.8,.77,.7][i];
+    const path=`M${x} ${y}C${a} ${b} ${c} ${d} ${u} ${v}`;
+    cables+=`<path d="${path}" stroke="#090612" stroke-width="${round(7*width)}"/>
+      <path d="${path}" stroke="#973040" stroke-width="${round(5*width)}"/>
+      <path d="${path}" stroke="#120a10" stroke-width="${round(4.4*width)}"/>
+      <path d="${path}" stroke="#ff253b" stroke-width="${round(1.7*width)}"/>`;
+    // Align each overlapping plate with the tangent, narrowing toward the tip.
+    const angle=(dx,dy)=>round(Math.atan2(dy,dx)*180/Math.PI);
+    for (let j=0;j<16;j++) {
+      const t=j/16, s=1-t;
+      const px=x*s**3+3*a*s*s*t+3*c*s*t*t+u*t**3;
+      const py=y*s**3+3*b*s*s*t+3*d*s*t*t+v*t**3;
+      const turn=angle((a-x)*s*s+2*(c-a)*s*t+(u-c)*t*t,(b-y)*s*s+2*(d-b)*s*t+(v-d)*t*t);
+      cables+=`<use href="#graft-plate" transform="translate(${round(px)} ${round(py)}) rotate(${turn}) scale(${round(width*(1.23-t*.86))})"/>`;
+    }
+    cables+=`<use href="#graft-tip" transform="translate(${u} ${v}) rotate(${angle(u-c,v-d)})"/>`;
+    lights+=`<use href="#graft-light" x="${u}" y="${v}"/>`;
+    pulses+=path;
+  }
+  return `<svg class="black-graft" viewBox="0 0 100 74" preserveAspectRatio="none" aria-hidden="true" style="--graft-delay:${-slot*293}ms">
+    <rect width="100" height="74" fill="url(#graft-rim)" opacity="${round(.49+stacks*.15)}"/>
+    ${cables}
+    <g class="graft-lights">${lights}</g>
+    <path class="graft-pulse" d="${pulses}" stroke="#ffebc0" stroke-width=".82" stroke-dasharray="1 18"/>
+  </svg>`;
+}
+
 // Hands, evolution details, the builder and both preview surfaces use
 // the same artwork and face. Only hand cards are interactive buttons.
 function createCardView(icon,loopsEnabled) {
@@ -9631,11 +9743,12 @@ function createCardView(icon,loopsEnabled) {
   }
   const fullCard=card=>cardFace(card,{fullText:true});
 
-  const webs=[];
+  const webs=[], grafts=[];
   function piece(card,c,badge,status,slot=0) {
     const web=card.webbed ? (webs[slot]??=silkSnare(slot)) : "";
-    const veins="M0 13 21 22 21 39 44 48M100 24 80 40 64 40 39 62M48 0 60 23 55 42M0 74 29 56 33 37M100 75 67 58 57 68";
-    const host=card.infection || card.controlled ? `<svg class="host-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${veins}"/><path d="${veins}"/></svg>
+    const stacks=card.controlled ? 3 : card.infection;
+    const graft=stacks && (grafts[slot*3+stacks-1]??=blackGraft(stacks,slot));
+    const host=graft ? `${graft}
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
     const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
     const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
