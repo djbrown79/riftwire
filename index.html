@@ -1066,7 +1066,55 @@ body:not(.training) .lesson-only,.training :is(#tutorial,nav [data-action="setti
   #content .lesson-link{font-size:2.4rem}
 }
 </style>
-  <style>/* Match selection */
+  <style>/* Show the city before the offline build finishes parsing its media. */
+#splash~header,#splash~#intro{display:none}
+#splash{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 46%,#010918ad,transparent 68%),
+    linear-gradient(#05091d33 60%,#020617bb),var(--city) center/cover #050a19;
+  font-size:min(12vw,15dvh);isolation:isolate;outline:none}
+@media(orientation:portrait){
+  #splash{font-size:14vw}
+  /* Keep the near buildings in frame without stretching the skyline. */
+  #splash:before,#splash:after{content:"";position:absolute;inset:0;z-index:-2;
+    background:var(--city) 18% center/cover;mask-image:linear-gradient(90deg,#000a,transparent 27%)}
+  #splash:after{background-position:84% center;mask-image:linear-gradient(-90deg,#000a,transparent 27%)}
+}
+.splash-rain{position:absolute;inset:-240px -4% 0;z-index:-1;opacity:.17;transform:skewX(-3deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='240'%3E%3Cpath stroke='%239ceaff' d='M14 108v20M67 17v40M109 206v20M160 64v20M217 138v30M260 25v10'/%3E%3C/svg%3E")}
+.splash-lockup{display:grid;justify-items:center;position:relative;margin-bottom:.36em}
+.splash-wires{position:absolute;top:0;width:14em;height:2.55em;opacity:.84;
+  mask-image:linear-gradient(90deg,transparent,#000 25% 39%,transparent 45% 55%,#000 61% 75%,transparent);
+  filter:drop-shadow(0 0 5px #36b4ff99)}
+.splash-mark{width:2.85em;height:2.55em;overflow:visible;
+  filter:drop-shadow(0 0 .07em #00f7ff8c) drop-shadow(0 0 .34em #009aff88)}
+.splash-title{display:flex;position:relative;font:900 1em/1.15 Orbitron,sans-serif;letter-spacing:.018em;
+  transform:skew(-10deg);margin-top:.21em;filter:drop-shadow(0 .035em #102842) drop-shadow(.015em .015em #ff3076) drop-shadow(0 .07em .1em #010512)}
+.splash-title span,.splash-title b{background:linear-gradient(#fff 22%,#ebfaff 48%,#afc4e5 52%,#fff 84%);
+  color:transparent;background-clip:text}
+.splash-title b{font-weight:900;background-image:linear-gradient(#b8ffff 14%,#38f6ff 48%,#00b5df 52%,#49f8ff 85%)}
+.splash-title:after{content:"";position:absolute;inset:auto -8% -.17em;height:2px;
+  background:linear-gradient(90deg,transparent,#13eeff 32%,white,#ff3970 68%,transparent)}
+.splash-skip{position:absolute;right:max(22px,3vw);bottom:max(20px,4dvh);display:flex;align-items:center;gap:.5em;
+  font:700 clamp(12px,1.12vw,17px) var(--hud);text-transform:uppercase;letter-spacing:.16em;text-shadow:0 1px 5px #030716}
+.splash-skip svg{color:var(--cyan)}
+#splash:focus-visible .splash-skip{border-bottom:2px solid var(--cyan);padding-bottom:4px}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .splash-rain{animation:splash-rain .56s linear infinite}
+  body:not(.quick) .splash-mark{animation:mark-in .55s cubic-bezier(.16,.8,.23,1) backwards}
+  body:not(.quick) .splash-wires{animation:connect .65s .22s ease-out backwards}
+  body:not(.quick) .splash-title{animation:title-in .5s .32s ease-out backwards}
+  body:not(.quick) .splash-title:after{animation:connect .65s .68s ease-out backwards}
+  body:not(.quick) .splash-title:before{content:"RIFTWIRE";position:absolute;inset:0;color:transparent;
+    background:linear-gradient(110deg,transparent 43%,white 50%,transparent 57%) 100% 0/300% 100%;
+    background-clip:text;animation:splash-shine .78s 1s both}
+}
+@keyframes splash-shine{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes splash-rain{to{transform:skewX(-3deg) translateY(240px)}}
+@keyframes mark-in{from{opacity:0;scale:1.42}65%{opacity:1;scale:.98}}
+@keyframes connect{from{clip-path:inset(0 50%)}to{clip-path:inset(0)}}
+@keyframes title-in{from{opacity:0;translate:0 .22em;scale:1.1}}
+
+/* Match selection */
 .choosing :is(#turn,nav [data-action="log"],nav [data-action="quit"]),
 .training nav [data-action="quit"]{display:none}
 nav [data-action="quit"]{color:#ffa8b9;border-left:1px solid #384059;padding-left:1.6rem}
@@ -2182,7 +2230,7 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
       <path d="M12 10c-3 0-4 2-6.8 5.2C1.8 19.3 5 24 9.5 22l2.5-.8 2.5.8c4.5 2 7.7-2.7 4.3-6.8C16 12 15 10 12 10Z"/>
     </symbol>
     <symbol id="mark" viewBox="0 0 48 42">
-      <path fill="currentColor" d="M9 3h37L29 23h-6l12 16H23L11 21l5-6h10l4-5H3zm-1 22 6 9-4 5H0z"/>
+      <path fill="var(--mark-fill,currentColor)" d="M9 3h37L29 23h-6l12 16H23L11 21l5-6h10l4-5H3zm-1 22 6 9-4 5H0z"/>
     </symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22 1.9 11.8C-3 5 6-2 12 5.3 18-2 27 5 22.1 11.8Z"/></symbol>
     <symbol id="sword" viewBox="0 0 24 24"><path fill="currentColor" d="m22 1-1.4 7.1-10.2 9.3 1.9 2-1.7 1.8-3.3-3.3L3 22.2l-2-2 4.3-4.3-3.1-3.2 1.7-1.8 2 2z"/></symbol>
@@ -2199,6 +2247,42 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
     <symbol id="expand-art" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
+  <button id="splash" aria-label="Riftwire. Skip to deck selection">
+    <span class="splash-rain" aria-hidden="true"></span>
+    <span class="splash-lockup" aria-hidden="true">
+      <svg class="splash-wires" viewBox="-600 -110 1200 220">
+        <defs>
+          <g id="leads" stroke="currentColor" stroke-width="1.5">
+            <path d="M-600 0H-345L-305 -40H-198L-158 0H-56M-600 10H-298L-272 -16H-202L-156 30H-76"/>
+            <path opacity=".55" d="M-526 -44H-400L-372 -16H-342L-286 -72H-173L-134 -33H-90M-436 48H-314L-288 22H-212L-157 77H-114"/>
+            <path d="M-382 20H-295L-270 -5H-226M-262 -51H-191L-150 -10H-111M-278 33H-228L-201 60H-179"/>
+            <g fill="currentColor" stroke="none">
+              <circle cx="-226" cy="-5" r="4"/><circle cx="-111" cy="-10" r="3"/><circle cx="-179" cy="60" r="3"/>
+              <circle cx="-314" cy="48" r="3"/><circle cx="-286" cy="-72" r="3"/><circle cx="-400" cy="-44" r="3"/>
+            </g>
+          </g>
+        </defs>
+        <use href="#leads" color="#30edff"/>
+        <use href="#leads" color="#ff417d" transform="rotate(180)"/>
+      </svg>
+      <svg class="splash-mark solid" viewBox="0 0 48 42">
+        <defs>
+          <linearGradient id="neon" x2=".28" y2="1">
+            <stop stop-color="white"/><stop offset=".38" stop-color="#6bffff"/>
+            <stop offset=".65" stop-color="#00d9ff"/><stop offset="1" stop-color="#087bc6"/>
+          </linearGradient>
+        </defs>
+        <use href="#mark" width="48" height="42" color="#ff2863" x=".85" y="1.45"/>
+        <use href="#mark" width="48" height="42" color="#061930" y="1.15"/>
+        <use href="#mark" width="48" height="42" style="--mark-fill:url(#neon)"/>
+        <path fill="#e6ffff" opacity=".42" d="M9 3H46L30 10H3ZM11 21L16 15H26L23 23ZM8 25L14 34L0 39Z"/>
+        <path fill="#027bb5" opacity=".5" d="M30 10L46 3L29 23H23ZM11 21L23 23L35 39Z"/>
+        <path stroke="#eeffff" stroke-width=".36" d="M3 10L9 3H46L29 23H23L35 39M11 21L16 15H26L30 10M0 39L8 25L14 34"/>
+      </svg>
+      <span class="splash-title"><span>RIFT</span><b>WIRE</b></span>
+    </span>
+    <span class="splash-skip">Skip <svg class="solid"><use href="#next"/></svg></span>
+  </button>
   <video id="patient-zero-iii" data-src="media/patient-zero.mp4?v=5c25a8e89e10eed0" hidden muted loop playsinline preload="none"></video>
   <video id="vector-iii" data-src="media/vector.mp4?v=399b3e3112176a98" hidden muted loop playsinline preload="none"></video>
   <video id="carrier-iii" data-src="media/carrier.mp4?v=fad84e4321f5fba7" hidden muted loop playsinline preload="none"></video>
@@ -14567,17 +14651,21 @@ function phoneControls({onLayout,canBrowse,browse}) {
       deckReturn.classList.remove("builder-rift");
     }
   }
-  async function returnToMenu() {
+  async function returnToMenu(splash) {
     if (deckReturn.open) return;
     if (builderPanel.open) return builderTransition("Returning to deck selection",()=>{
       builderPanel.close();
       switchScreen(null);
     });
-    if (!movingEffects()) return switchScreen(null);
+    if (!movingEffects()) {
+      splash?.remove();
+      return switchScreen(null);
+    }
     // Cover the modal and board together. Swap only when both panels meet,
     // and keep the new controls inert until the reveal is complete.
-    await cover("Returning to deck selection");
+    await cover(splash ? "Opening deck selection" : "Returning to deck selection");
     try {
+      splash?.remove();
       switchScreen(null);
     } finally {
       await uncover();
@@ -15200,7 +15288,20 @@ function phoneControls({onLayout,canBrowse,browse}) {
       else if(player().hand[i]) select(i);
     }
   });
-  intro();
+  function launch() {
+    const splash=$("#splash");
+    splash.focus({preventScroll:true});
+    const timer=setTimeout(()=>returnToMenu(splash),movingEffects() ? 2400 : 850);
+    splash.onclick=()=>{
+      clearTimeout(timer);
+      splash.remove();
+      switchScreen(null);
+    };
+    splash.onkeydown=event=>{
+      if (event.key==="Escape") splash.click();
+    };
+  }
+  launch();
 })();
 
 </script>
