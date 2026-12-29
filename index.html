@@ -2509,7 +2509,7 @@ const RiftwireCards = (() => {
     transfer:{label:n=>"Transfer "+transferDamage(n), text:n=>"Hit a held foe for "+transferDamage(n)+". Move it to the empty enemy lane nearest this Manager."},
     shift: {friendly:true, label:n=>"Shift +"+n+"♥", text:n=>"Shift a Morph and give it +"+n+" HP."},
     seed: {label:()=>"Infect +1",text:()=>"Add 1 infection to a foe."},
-    forge: {friendly:true,label:n=>"Forge +"+(n+1),text:n=>`Pay ${n+2} core HP to give another ally +${n+1}/+${n+1}.`},
+    forge: {friendly:true,label:n=>"Forge +"+(n+1),text:n=>`Pay ${n+2} core HP. Give another Assimilation unit +${n+1}/+${n+1}.`},
     recycle: {friendly:true,label:()=>"Recycle",text:()=>"Sacrifice another ally. Heal your core for half its HP, rounded down."},
     possess: {label:()=>"Control",text:()=>"Spend 3 infection. The foe fights for you this battle, hitting its own core."},
     shot: {label:n=>"Hit foe "+n, text:n=>"Hit an enemy unit for "+n+"."},
@@ -2548,7 +2548,7 @@ const RiftwireCards = (() => {
       "Handle with care.", "Containment is a courtesy.", "You have opened the gift."),
     vex(unit("Overseer",[3,6,9],[6,9,14],"oversee",[1,2,3],n=>`Combat: +${n} attack per infected foe.`),
       "I see one light.", "Each host is a window.", "No corner of the city is dark."),
-    vex(aggressive(activated("forge",unit("Fabricator",[3,5,8],[6,9,14],"forge",[],(_,level)=>`Pay ${level+2} core HP. Give another ally +${level+1}/+${level+1}.`))),
+    vex(aggressive(activated("forge",unit("Fabricator",[3,5,8],[6,9,14],"forge",[],(_,level)=>abilities.forge.text(level)))),
       "A piece of me.", "The cost is mine.", "I am the factory and the fuel."),
     vex(activated("recycle",unit("Harvester",[4,7,11],[5,8,13],"recycle",[],()=> "Sacrifice an ally. Heal core for half its HP, rounded down.")),
       "Nothing is wasted.", "You were on loan.", "All rivers flow to me."),
@@ -2556,7 +2556,7 @@ const RiftwireCards = (() => {
       "I found the strings.", "Your hands remember me.", "Every choice was mine."),
     vex(spell("Contagion","unit",[1,2,3],n=>`Infect +${n}. Hit for ${contagionDamage(n)}. On a host, infect flanks too.`,"spread"),
       "A single carrier.", "Follow the copper.", "Every street is a vein."),
-    vex(spell("Nano Repair","ally",[5,8,11],n=>`Pay ${repairCost(n)} core HP. Give an ally +${repairCost(n)}/+${n}.`,"repair"),
+    vex(spell("Nano Repair","ally",[5,8,11],n=>`Pay ${repairCost(n)} core HP. Give an allied Assimilation unit +${repairCost(n)}/+${n}.`,"repair"),
       "Hold still.", "I kept a copy.", "Death was a rounding error."),
     vex(spell("Hostile Takeover","unit",[1,3,6],n=>`Spend all stacks. Host takes ${takeoverBacklash(n)} each. Core takes restored ATK +${n}.`,"takeover"),
       "The hand moves first.", "Your aim is excellent.", "Target confirmed."),
@@ -2570,7 +2570,7 @@ const RiftwireCards = (() => {
       "One sock. No witnesses.", "I leave one behind to tell the tale.", "Let them spend eternity searching the dryer."),
     pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [2,4,7], n => `Survive: Snore to heal your core by ${n}.`)),
       "Wake me when the doorbell tolls.", "My snore has breached the outer wall.", "Even the sheep kneel."),
-    pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your spells feed all your Pugs +${n}/+${n}.`),
+    pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your Pug spells give your other Pugs +${n}/+${n}.`),
       "I have seen the face of breakfast.", "Turn them when the bubbles rise.", "Let the sky run thick with syrup."),
     pug(spell("Boop!", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Your Pugs gain 1 attack.`, "boop"),
       "You dare touch the royal nose?", "The ancient seal is broken.", "A single boop unmade the heavens."),
@@ -2610,7 +2610,7 @@ const RiftwireCards = (() => {
       "One loose end.", "I feel you pulling back.", "Every knot tightens at once."),
     rogue(spell("Fault Line", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Trigger all your APTs.`),
       "One wrong bit.", "The seam runs deeper.", "The world splits along my signature."),
-    rogue(spell("Privilege Shift", "ally", [1,3,6], n => `Level up an ally. Give it ${n} HP. Trigger your APTs.`, "upgrade"),
+    rogue(spell("Privilege Shift", "ally", [1,3,6], n => `Level up an allied APT. Give it ${n} HP. Trigger your APTs.`, "upgrade"),
       "I asked for a voice.", "The vote was unanimous.", "I am the only vote."),
     rogue(spell("Zero Hour", "unit", [2,4,7], n => `A foe and its neighbors lose ${n} attack. Trigger your APTs.`, "lock"),
       "I borrowed a second.", "The clocks are starting to disagree.", "I decide when now ends."),
@@ -3248,7 +3248,7 @@ function createTurnPlanner({
       if (c.ability) score+=u.level*1.5;
       switch(c.skill) {
         case "reclaim": case "screen": score+=n*2; break;
-        case "brunch": score+=n*3; break; // Each spell feeds the entire pack.
+        case "brunch": score+=n*3; break; // Pug spells feed the other Pugs.
         case "nap": case "leech": case "grow": case "armor": case "rage":
         case "salvage": case "flux": score+=n*1.6; break;
         case "rush": case "duel": case "burst": case "venom": score+=n; break;
@@ -4285,7 +4285,7 @@ if (typeof module!=="undefined") module.exports=createTurnPlanner;
 // Search the same public actions on either side, including multi-target spells.
 // Keep the decision maker in seat one to reuse the common board evaluator.
 function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,activateTargets,
-  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,TURN_LIMIT}) {
+  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,WAREZ_DECK,TURN_LIMIT}) {
   const skill=u=>u && catalog[u.id].skill;
   const usesWarez=g=>g.players.some(p=>p.archive || p.board.some(u=>u && (pirate(u)||u.cracked))) ||
     g.players[g.active].hand.some(c=>catalog[c.id].warez) ||
@@ -4334,14 +4334,54 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
     }
     return score;
   }
-  function evaluate(state) {
+  // Ripper can attack immediately, Ghost Node converts designs into damage,
+  // and Keygen can open two lanes. Invest in those upgrades early.
+  const upgrades={ripper:6,ghostNode:5,keygen:4};
+  function evolution(card,specialist) {
+    if (!card || card.level>=3) return 0;
+    const key=skill(card);
+    if (specialist && upgrades[key]) return upgrades[key];
+    return key==="bootleg" ? 2.5 : 1.25;
+  }
+  function evaluate(state,specialist) {
     if(state.result) return {Defeat:10000,Victory:-10000,Draw:0}[state.result];
     const [a,b]=state.players;
+    if (specialist) {
+      // Establish attackers before racing the core. An open lock is only
+      // potential value until we can spare both a Pirate and a play.
+      let score=value(state,.6)+.8*(Math.min(b.hp,16)-Math.min(a.hp,16))+
+        .5*(piracy(b,a)-piracy(a,b));
+      for (const u of b.board) if (u) {
+        const c=catalog[u.id];
+        // Prioritize mobile attackers over blockers and marking alone.
+        if (c.skill==="ghostNode") score+=2;
+        if (c.skill==="zeroDay") score--;
+        if (c.defender) score-=2;
+        // Captured Pugs miss their pack buffs. In particular, Warez has
+        // no Pug spells to trigger a stolen Chef's passive.
+        if (c.pug) score-=3;
+        if (c.skill==="brunch") score-=3*c.values[u.level-1];
+      }
+      return score;
+    }
     return value(state,1.36)+piracy(b,a)-piracy(a,b);
+  }
+  // Different orders of play can lead to the same public position. Keep
+  // the highest-scoring route and spend the reply budget on other boards.
+  function distinctEnds(ends) {
+    const seen=new Set(), best=[];
+    for (const node of ends) {
+      const key=JSON.stringify(node.state.players.map(boardSnapshot));
+      if (seen.has(key)) continue;
+      seen.add(key);
+      best.push(node);
+      if (best.length===14) break;
+    }
+    return best;
   }
   // Probe a public reply after the handoff, including the first available
   // capture. No access to either draw pile or the hidden opposing hand.
-  function replyScore(node,ids) {
+  function replyScore(node,ids,specialist) {
     if (node.state.result) return node.score;
     const test=branch(node.state),[opp,us]=test.players;
     test.combatDone=false;
@@ -4368,16 +4408,19 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
       trial.players[0]={...trial.players[0],plays:2,hand:opp.hand.slice(),discard:[]};
       if(!applyAction(trial,step)) continue;
       if(!trial.combatDone && !trial.result) combat(trial);
-      const score=evaluate(trial);
+      const score=evaluate(trial,specialist);
       baseline??=score;
       worst=Math.min(worst,score);
     }
-    return node.score*.66+baseline*.23+Math.max(baseline-40,worst)*.11;
+    // The upgrade is already earned, even if the opponent kills the unit.
+    return node.score*.66+baseline*.23+Math.max(baseline-40,worst)*.11+(specialist ? node.bonus*.34 : 0);
   }
   function plan(g,random=Math.random,hint=false) {
     const difficulty=hint || !g.active ? 2 : g.difficulty??2;
     const finalTurn=g.turn>=TURN_LIMIT;
-    const width=[3,6,finalTurn ? 32 : 10,finalTurn ? 32 : 24][difficulty], noise=[12,4,0,0][difficulty];
+    const specialist=!finalTurn && difficulty===3 && g.opponentDeck===WAREZ_DECK;
+    const width=specialist ? 220 : [3,6,finalTurn ? 32 : 10,finalTurn ? 32 : 24][difficulty];
+    const noise=[12,4,0,0][difficulty];
     const start=branch(g);
     let draw=start.combatDone ? [] : null;
     let frontier=[{state:start,steps:[],bonus:0}];
@@ -4385,7 +4428,7 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
     for(let depth=0;depth<14 && frontier.length;depth++) {
       const next=[];
       for(const node of frontier) {
-        if(!finalTurn && node.state.combatDone) ends.push({...node,score:evaluate(node.state)+node.bonus});
+        if(!finalTurn && node.state.combatDone) ends.push({...node,score:evaluate(node.state,specialist)+node.bonus});
         for(const step of options(node.state)) {
           const state=branch(node.state);
           if(!applyAction(state,step)) continue;
@@ -4398,8 +4441,8 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
             if(state.result) continue;
           }
           const card=node.state.players[1].hand[step.index];
-          const bonus=node.bonus+(!finalTurn && card?.level<3 ? (skill(card)==="bootleg"?2.5:1.25) : 0);
-          const score=evaluate(state)+bonus;
+          const bonus=node.bonus+(finalTurn ? 0 : evolution(card,specialist));
+          const score=evaluate(state,specialist)+bonus;
           const child={state,steps,bonus,score};
           if(state.result) ends.push(child);
           else {
@@ -4419,8 +4462,9 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
     if(finalTurn) return draw ?? [{type:"battle"}];
     const foe=g.active?g.deck:g.opponentDeck;
     const ids=difficulty>=2 ? [...new Set(deckInfo(foe)?.ids)] : [];
-    const best=ends.sort((a,b)=>b.score-a.score).slice(0,width);
-    for (const end of best) end.rank=difficulty>=2?replyScore(end,ids):end.score+random()*noise;
+    ends.sort((a,b)=>b.score-a.score);
+    const best=specialist ? distinctEnds(ends) : ends.slice(0,width);
+    for (const end of best) end.rank=difficulty>=2?replyScore(end,ids,specialist):end.score+random()*noise;
     return best.sort((a,b)=>b.rank-a.rank)[0]?.steps || (g.combatDone?[]:[{type:"battle"}]);
   }
   return {usesWarez,plan};
@@ -4468,6 +4512,7 @@ const Riftwire = (() => {
   }
   const maxDifficulty=(deck,opponentDeck)=>specialistFor(deck,opponentDeck) ? 3 : 2;
   const isPug = u => Boolean(u && catalog[u.id].pug);
+  const isAssimilationUnit = u => Boolean(u && catalog[u.id].vex && catalog[u.id].attack);
   const isMorph = u => !!u && catalog[u.id].alternate!==undefined;
   const isSwarm = u => Boolean(u && catalog[u.id].swarm);
   const swarmSize = p => p.board.filter(isSwarm).length;
@@ -4704,7 +4749,9 @@ const Riftwire = (() => {
     if (skill==="takedown") return laneIndices.filter(l=>other.board[l]?.cracked);
     if (skill==="queue") return laneIndices.filter(l=>other.board[l] && !held(other.board[l]));
     if (skill==="takeover") return laneIndices.filter(l=>other.board[l]?.infection);
-    if (skill==="repair" && p.hp<=repairCost(info(card).value)) return [];
+    if (skill==="repair") return p.hp<=repairCost(info(card).value) ? [] :
+      laneIndices.filter(l=>isAssimilationUnit(p.board[l]));
+    if (skill==="upgrade") return laneIndices.filter(l=>isApt(p.board[l]));
     if (skill==="fork") return laneIndices.filter(l=>isMorph(p.board[l]) && copyLane(p,l)!==undefined);
     if (skill==="resonate") return laneIndices.filter(l=>isMorph(p.board[l]));
     if (type === "lane") return laneIndices.slice();
@@ -5032,6 +5079,7 @@ const Riftwire = (() => {
     const board=friendlyAbility ? p.board : g.players[1-side].board;
     return laneIndices.filter(l=>{
       if (!board[l] || (friendlyAbility && l===from)) return false;
+      if (ability==="forge") return isAssimilationUnit(board[l]);
       if (ability==="transfer") return held(board[l]) && transferLane(board,from)!==undefined;
       if (ability==="crack") return !board[l].cracked;
       if (ability==="seed") return canInfect(board[l]);
@@ -5198,14 +5246,14 @@ const Riftwire = (() => {
     }
   }
   // Spell bonuses apply only to units that survived the spell and its triggers.
-  function afterSpell(p,side,c,events) {
+  function afterPugSpell(p,side,c,events) {
     const pugs=p.board.filter(isPug);
     if (c.skill==="boop") for (const u of pugs) u.atk++;
     for (const [lane,u] of p.board.entries()) {
       if (!u) continue;
       const caster=info(u);
-      if (caster.skill==="brunch") {
-        for (const pup of pugs) boost(pup,caster.value);
+      if (caster.skill==="brunch" && pugs.length>1) {
+        for (const pup of pugs) if (pup!==u) boost(pup,caster.value);
         triggered(events,side,u,lane);
       }
     }
@@ -5238,7 +5286,7 @@ const Riftwire = (() => {
     if (c.skill==="splitRay") for (const l of laneIndices) shift(g,side,l);
     if (isExploit(card)) triggerThreats(g,side,events);
     resolveDeaths(g,events);
-    if (!c.attack) afterSpell(p,side,c,events);
+    if (c.pug && !c.attack) afterPugSpell(p,side,c,events);
     finish(g);
     return true;
   }
@@ -5613,7 +5661,7 @@ const Riftwire = (() => {
       if (u.infection>=2) continue;
       if (c.ability==="possess") score+=hosts.reduce((best,h)=>Math.max(best,h.infection===3 ? h.atk+3 : h.infection*.7),0);
       if (c.ability==="seed") score+=1.8;
-      if (c.ability==="forge" && p.hp>12 && p.board.some(ally=>ally && ally!==u)) score+=u.level+1;
+      if (c.ability==="forge" && p.hp>12 && p.board.some(ally=>ally!==u && isAssimilationUnit(ally))) score+=u.level+1;
       if (c.ability==="recycle" && p.hp<12) score+=1;
     }
     return score;
@@ -5628,7 +5676,8 @@ const Riftwire = (() => {
   });
   const makeWarezPlanner=typeof module==="undefined" ? createWarezPlanner : require("./warez.js");
   const {usesWarez,plan:warezPlan}=makeWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,
-    activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,TURN_LIMIT});
+    activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,
+    WAREZ_DECK:cardData.WAREZ_DECK,TURN_LIMIT});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random,weights) {
@@ -5864,7 +5913,7 @@ const Riftwire = (() => {
   return {arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
     create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
-    ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
+    ...cardData,boardSnapshot,swarmSize,isPug,isAssimilationUnit,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
     takeoverDamage,canInfect,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
 })();
@@ -5942,6 +5991,7 @@ const MatchAdvisor=(()=>{
   const opponent=g=>R.deckLeader(g.opponentDeck ?? R.VEX_DECK);
   const opposingIds=g=>R.deckInfo(g.opponentDeck ?? R.VEX_DECK).ids;
   const couldPlay=(g,name)=>opposingIds(g).some(id=>R.catalog[id].name===name);
+  const couldRepair=(g,u)=>R.isAssimilationUnit(u) && couldPlay(g,"Nano Repair");
   function replyScore(state,counters) {
     const next=vexTurn(state);
     // Assume the strongest copy possible at the start of the opponent's next turn.
@@ -6004,11 +6054,17 @@ const MatchAdvisor=(()=>{
     }
     const gain=next.players[0].archive?.filter(id=>!p.archive?.includes(id)) || [];
     const damage=foe.hp-next.players[1].hp;
+    const upgrade=type==="play" && card.level<R.LEVELS && ({
+      ripper:"Evolve Ripper for a stronger immediate attack. Even a lethal hit can add a design to your Archive.",
+      keygen:"Level Keygen now so it can hit both flanks harder when the enemy fills more lanes.",
+      ghostNode:"Build up Ghost Node early. Its mobility lets you bring the Archive’s extra attack to an open lane."
+    })[c.skill];
     const strategy=next.result==="Draw" ? "Both cores fall in this fight. Take the draw." :
       next.result==="Defeat" ? "I couldn’t find a way to save your core in the mandatory battle." :
       game.turn>=R.TURN_LIMIT && !next.result ? finalDraw :
       type==="end" ? outlook(next,R.deckTheme(R.deckInfo(game.deck))) : gain.length ? "Add "+gain.map(id=>R.catalog[id].name).join(", ")+" to the Archive." :
       damage>0 ? "This sequence takes "+damage+" HP from the opposing core." :
+      upgrade ? upgrade :
       p.board.some(u=>u?.cracked) ? "Deny a theft by removing the Pirate opposite a Cracked ally." :
       "A Cracked unit lost in combat leaves its design behind.";
     return {action,title,why,strategy,winning};
@@ -6195,7 +6251,7 @@ const MatchAdvisor=(()=>{
       : "Look for an APT to play before your next Exploit. It can trigger even while asleep.";
     if (theme==="pug") {
       if (us.board.some(u=>u && R.info(u).skill==="brunch"))
-        return "Keep Chef Waffles alive. Each spell in your next hand can strengthen every pug.";
+        return "Keep Chef Waffles alive. Each Pug spell in your next hand can strengthen your other Pugs.";
       return `Watch where ${rival.name} deploys. Leave an open lane for Turbo Tater to attack as soon as it arrives.`;
     }
     return "Use the fresh hand to rebuild your link. Twin Mote can fill two adjacent lanes with one play.";
@@ -6261,7 +6317,7 @@ const MatchAdvisor=(()=>{
       const lead=next ? "Then "+followUp(next)+". " : "";
       if (R.choirVsPugs(root.deck,root.opponentDeck)) {
         for (const [skill,reason] of [
-          ["brunch","to stop the next spell from buffing the pack"],
+          ["brunch","to stop the next Pug spell from buffing the pack"],
           ["nap","to cut off healing after battle"],
           ["rush","before it can slip into an open lane for bonus damage"],
           ["drool","before it can weaken another unit for free"]
@@ -6359,7 +6415,7 @@ const MatchAdvisor=(()=>{
 
     const kill=v.board.findIndex((u,i)=>u && !them.board[i] && enemyBefore.board[i]);
     if (kill>=0)
-      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before ${rival.name} can ${couldPlay(root,"Nano Repair")?"strengthen it with Nano Repair":"use it again"}.`;
+      return `This gets rid of ${R.info(v.board[kill]).name} in lane ${kill+1} before ${rival.name} can ${couldRepair(root,v.board[kill])?"strengthen it with Nano Repair":"use it again"}.`;
     const spaced=us.board.every((u,i)=>!u || !us.board[i-1]);
     if (spaced && drones>=2 && couldPlay(root,"Contagion"))
       return `The gaps limit Contagion to one drone per cast.${drones>=3 ? " Your link still works across lanes." : ""}`;
@@ -6503,11 +6559,11 @@ const MatchAdvisor=(()=>{
           return `${then}. The fight puts ${R.info(foe).name} within range of the spell.`;
       }
       const kill=v.board.findIndex((u,i)=>u && !first.state.players[1].board[i]);
-      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before ${rival.name} can ${couldPlay(root,"Nano Repair")?"reinforce it with Nano Repair":"use it again"}.`+(next?" "+then+".":"");
+      if (kill>=0) return `Clear ${R.info(v.board[kill]).name} in lane ${kill+1} before ${rival.name} can ${couldRepair(root,v.board[kill])?"reinforce it with Nano Repair":"use it again"}.`+(next?" "+then+".":"");
       return (next ? then+". " : "")+outlook(end,"pug");
     }
-    if (later && !later.attack && card?.skill==="brunch")
-      return `${then}. Playing Chef Waffles first gives every pug an extra +${card.value}/+${card.value} from that spell.`;
+    if (later?.pug && !later.attack && card?.skill==="brunch")
+      return `${then}. Playing Chef Waffles first gives each other Pug an extra +${card.value}/+${card.value} from that spell.`;
     if (later?.skill==="rally" && card?.attack && next.step.lane!==lane)
       return `${then} so ${card.name} gets Sir Snorts’ +${later.value}/+${later.value} bonus too.`;
     if (later?.skill==="rush" && !next.state.combatDone && !next.state.players[1].board[next.step.lane])
@@ -6529,10 +6585,10 @@ const MatchAdvisor=(()=>{
     if (kill>=0) return `${lead}${timing} clears ${R.info(v.board[kill]).name} from lane ${kill+1}. It would survive without your play.`;
     if (!root.combatDone && foeAfter.hp<foeBefore.hp)
       return `${lead}You’ll deal ${foeBefore.hp-foeAfter.hp} more core damage than if you fought immediately.`;
-    if (later && !later.attack && card?.attack && later.skill!=="toot")
+    if (later?.pug && !later.attack && card?.pug && card.attack && later.skill!=="toot")
       return `${then}. Deploying first includes ${card.name} in the spell’s pack bonus.`;
     if (card?.skill==="brunch" && us.board[lane]?.id===p.hand[first.step.index].id)
-      return "Keep Chef Waffles alive so each spell you draw can buff the whole pack, even while the Chef sleeps.";
+      return "Keep Chef Waffles alive so each Pug spell you cast can buff your other Pugs, even while the Chef sleeps.";
     if (card?.skill==="nap" && us.board[lane])
       return "Nap Captain heals after battles on both turns. Keep it away from heavy hits so it can keep snoring.";
     if (couldPlay(root,"Contagion") && us.board.filter(Boolean).length>1 && us.board.every((u,i)=>!u || !us.board[i-1]))
@@ -6669,8 +6725,10 @@ const MatchAdvisor=(()=>{
     const [p,v]=g.players, [us,them]=next.players;
     const foe=v.board[lane], n=c.value;
     const pack=us.board.filter(Boolean).length;
-    const meal=p.board.reduce((sum,u)=>sum+(u && R.info(u).skill==="brunch" ? R.info(u).value : 0),0);
-    const extra=meal ? ` Chef Waffles adds +${meal}/+${meal} to every pug.` : "";
+    const chefs=p.board.filter(u=>u && R.info(u).skill==="brunch");
+    const meal=chefs.length===1 && p.board.filter(R.isPug).length>1 ? R.info(chefs[0]).value : 0;
+    const extra=meal ? ` Chef Waffles adds +${meal}/+${meal} to each other Pug.` :
+      chefs.length>1 ? " Each Chef Waffles feeds the other Pugs, including the other Chefs." : "";
     switch (c.skill) {
       case "rally":
         if (pack>1) return `Give ${pack-1} other ${pack===2?"pug":"pugs"} +${n}/+${n}.`;
@@ -6684,7 +6742,7 @@ const MatchAdvisor=(()=>{
         if (foe?.atk) return `Steal ${Math.min(n,foe.atk)} attack from ${R.info(foe).name}. Sock Goblin now has ${us.board[lane].atk} attack.`;
         break;
       case "nap": return `Heal your core by up to ${n} each time Nap Captain survives a battle.`;
-      case "brunch": return `Each spell you cast gives every pug +${n}/+${n}, including Chef Waffles.`;
+      case "brunch": return `Each Pug spell you cast gives your other Pugs +${n}/+${n}.`;
       case "drool": {
         const lanes=[lane-1,lane+1].filter(i=>v.board[i]?.atk).map(i=>i+1);
         if (lanes.length) return `Cut attack by up to ${n} in ${lanes.length===1?"lane":"lanes"} ${lanes.join(" and ")}.`;
@@ -8660,7 +8718,7 @@ const UnitFX=(()=>{
           targets=[core(side)];
           break;
         case "carrier": targets=lanes.map(l=>point(1-side,l)); break;
-        case "brunch": targets=matching(p,side,R.isPug); break;
+        case "brunch": targets=matching(p,side,(u,l)=>l!==lane && R.isPug(u)); break;
         case "screen":
           targets=matching(p,side,(u,l)=>Math.abs(l-lane)===1 && R.isSwarm(u));
           break;
@@ -11589,18 +11647,18 @@ function createPugTutorial(R) {
         return end("End turn to rank up","Every four turns, your discards and undrawn cards shuffle together. Watch for the cards you leveled.");
       case 5:
         if (plays===2) return play(chef,2,"Select Chef Waffles","Rank 2! Our improved cards are back in the deck. First, play Chef before casting a spell.",
-          "Put Chef Waffles in lane 3","Each spell you cast while Chef is on the board gives all your pugs +1 attack and +1 health, including Chef.");
+          "Put Chef Waffles in lane 3","Whenever you cast a Pug spell, Chef gives each of your other Pugs +1 attack and +1 health.");
         if (plays===1) return play(boop,R.LANES,"Select Boop!","Boop! hits a foe or the enemy core for 4 and gives every pug +1 attack. Chef adds his breakfast bonus on top.",
-          `Boop ${rival.possessive} portrait`,"Hit the core directly. Watch each pug gain 2 attack and 1 health from the combined effects.");
-        if (!game.combatDone) return battle("Press Battle",`Chef is already 6/7, but he’s asleep. I’m awake and unblocked in lane 4. That’s 6 more damage to ${rival.name}.`);
+          `Boop ${rival.possessive} portrait`,"Hit the core directly. Boop! gives both of us +1 attack. Chef serves the extra +1/+1 to me alone.");
+        if (!game.combatDone) return battle("Press Battle",`Chef is 5/6, but he’s asleep. I’m awake and unblocked in lane 4. That’s 6 more damage to ${rival.name}.`);
         return end("End turn to wake Chef",`${rival.name} is down to ${v.hp}. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.`);
       case 6:
         if (plays===2) return play(tater,4,"Select level 2 Turbo Tater","Tater returns with Mobility 2, 6 attack and 3 bonus damage when unblocked. Playing him sends a level 3 copy to Discard. That’s the maximum!",
-          "Take the open lane 5","Tater can strike immediately. Chef and Tater can hit the core for 15 together. Fabricator blocks me, so feed one of them.");
+          "Take the open lane 5","Tater can strike immediately. Chef and Tater can hit the core for 14 together. Fabricator blocks me, so feed one of them.");
         if (plays===1) return {type:"play",id:treats,lanes:[2,4],title:"Select level 2 Treat Storm",
-          why:"We leveled this spell by discarding it. The chosen ally gets +4/+4. Every other pug gets 4 health. Then Chef feeds everyone.",
-          aim:"Feed Chef in lane 3 or Tater in lane 5",detail:"Choose either open attacker. The treats add 4 damage and Chef adds 1 per attacker. Both choices get us to 21!"};
-        return battle("Press Battle to claim the sofa",`Chef hits for ${board[2].atk} and Tater for ${board[4].atk} plus 3. That’s 21 against a core with ${v.hp} health. Commence the final zoomies.`);
+          why:"We leveled this spell by discarding it. The chosen ally gets +4/+4. Every other pug gets 4 health. Then Chef feeds Tater and me.",
+          aim:"Feed Chef in lane 3 or Tater in lane 5",detail:"Choose either open attacker. The treats add 4 damage and Chef adds 1 to Tater. Both choices get us to 19!"};
+        return battle("Press Battle to claim the sofa",`Chef hits for ${board[2].atk} and Tater for ${board[4].atk} plus 3. That’s 19 against a core with ${v.hp} health. Commence the final zoomies.`);
     }
   }
   function canSelect(card) {
@@ -12254,7 +12312,7 @@ function createPugSounds(open,random=Math.random,samples) {
     snore() {
       if (begin() && audible("snore")) one(now(),"snore",{gain:.7});
     },
-    // Chef Waffles feeds the pack whenever a spell resolves.
+    // Chef Waffles feeds the other Pugs when a Pug spell resolves.
     brunch(delay=0) {
       if (!begin() || !audible("brunch")) return;
       const t=now()+delay, first=turn("brunch",2)*.12;
@@ -13330,7 +13388,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (c.skill==="redeem") return `Hit a foe or core for ${c.value}, or a held foe for ${c.value+R.redeemPower(c.level)}.`;
     if (c.skill==="fork") return lanes.length ? "Choose a Morph with a free lane beside it" : "Mirror Fork needs a Morph beside an empty lane";
     if (c.skill==="resonate") return lanes.length ? `Shift a Morph. Hit for opposing ATK + ${R.swarmSize(player())} or ${R.arcDamage(c,player())} to an open core.` : "Deploy a Morph first.";
-    if (c.skill==="repair" && player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
+    if (c.skill==="repair") {
+      if (player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
+      return lanes.length ? "Choose an allied Assimilation unit" : "Deploy an Assimilation unit first";
+    }
+    if (c.skill==="upgrade") return lanes.length ? "Choose an allied APT" : "Deploy an APT first";
     if (c.skill==="takeover") return lanes.length ? `Hit the host for ${R.takeoverBacklash(c.value)} per stack and turn its attack on its core.` : "Infect an enemy first.";
     if (!lanes.length) return c.target==="ally" ?
       (theme==="scam"?"Deploy a Scammer first":"Deploy a unit first") : "No enemy units in play";
@@ -13664,7 +13726,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       // A friendly spell that gave something is heard as the gain alone.
       if (!(gained && c.target==="ally")) cardTone(c);
     }
-    if (board.some(u=>u && R.info(u).skill==="brunch")) pugSounds.brunch(.8);
+    if (c.pug && board.some(u=>u && R.info(u).skill==="brunch") && board.filter(R.isPug).length>1) pugSounds.brunch(.8);
   }
   function levelOnly() {
     if (tutorial && tutorial.step().type!=="level") return remind();
@@ -14180,7 +14242,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     <p>Red circuits mark an infected unit. The first two stacks each remove up to 1 attack. At 2 stacks the unit cannot Activate. At 3, Singularity can take control before battle.</p>
     <p>Control spends all 3 stacks. Even a sleeping unit or Defender strikes its own core once at restored attack. It lets the attacker opposite through, then returns to normal.</p>
     <p><b>Hostile Takeover</b> spends all stacks. The host hits its core at restored attack plus the spell bonus, then takes damage for each stack spent. A kill gives no healing.</p>
-    <p><b>Nano Repair</b> adds health and grants 1 attack per core HP paid. Both bonuses last while the ally stays in play.</p>
+    <p><b>Fabricator</b> and <b>Nano Repair</b> can reinforce only allied Assimilation units. Fabricator cannot target itself. Nano Repair adds health and grants 1 attack per core HP paid. Both bonuses last while the unit stays in play.</p>
     <p>Destroying a host heals the opposing core by 1 HP per stack. Replacing it clears infection without healing. Core payments must leave at least 1 HP. Harvester recovers half the sacrificed ally’s HP, rounded down.</p>`;
   const threatRules = "<p>APTs are Advanced Persistent Threats. Each Exploit spell resolves first, then triggers every friendly APT in play from left to right. Other spells leave them idle.</p>";
   function otherForm(card) {
@@ -14197,7 +14259,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function inspect(card) {
     const c=R.info(card);
     const unit=c.warez?"Pirate":c.scam?"Scammer":"unit";
-    const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health. Privilege Shift can level up this ${unit} independently of the card in your deck.</p>`;
+    const upgrade=R.isApt(card) ? " Privilege Shift can level up this APT independently of the card in your deck." : "";
+    const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health.${upgrade}</p>`;
     const status=card.sleeping ? `Summoning sickness. This ${unit} can defend but cannot initiate combat, move or activate until its owner’s next turn.` :
       R.held(card) && c.ability ? `On Hold disables Activate until this ${unit}’s turn ends.` :
       card.activated ? "Already activated this turn." :
@@ -14685,7 +14748,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       ${hasAdvisor(deck)?"<h3>Move advisor</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p>":""}
       ${inMatch("choir")?'<h3>Prism Choir</h3><p>Glasswing and Shardback both count toward your three-drone link. Shift to Shardback to absorb a hit or to Glasswing to strike. Shifting a sleeping unit keeps it asleep. Mirror Fork on Shardback makes a fresh Glasswing that can attack immediately.</p><p>Place Choirmaster between two Morphs to shift and strengthen both. Aim Resonant Arc at a friendly Morph in an unblocked lane to hit the enemy core.</p>':""}
       ${inMatch("swarm")?"<h3>Chorus Prime</h3><p>Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
-      ${inMatch("pug")?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
+      ${inMatch("pug")?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Chef Waffles feeds your other Pugs when you cast Boop!, Treat Storm or The Last Wind. Two Chefs can feed each other.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. ${phone.matches ?
         "Slide across your hand to read cards. Tap Info to compare levels. Tap a unit to inspect it, move it or activate its ability. You can also hold a card to inspect it." :
         "Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels."}</p>
@@ -14706,7 +14769,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <h3>Discard to level</h3>
       <p>Select a level 1 or 2 card and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
       <p>Each card you play puts a stronger copy in your discard pile, up to level 3. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
-      <p>Privilege Shift levels up an ally in play. It keeps its buffs and damage without repeating its deploy effect. At level 3 the upgrade only adds health.</p>
+      <p>Privilege Shift levels up an allied APT and gives it health. The APT keeps its buffs and damage. At level 3 it still gains health. Then all your APTs trigger, including the target.</p>
       <p>+2/+2 means 2 extra attack and 2 extra health. Adjacent units are one lane to either side. Sacrificing a unit triggers death effects. Survive effects apply after all lanes fight.</p>
       <p>Each player ranks up independently after four of their own turns. You see 20 of your 30 cards. At rank-up, the 10 undrawn cards shuffle together with your discards. The four segments under each portrait track this cycle. Tap Deck or Discard to inspect your cards.</p>
       <p>Consistent guarantees every copy of that card appears among the 20 cards each rank. It can show up in any of the four hands.</p>
