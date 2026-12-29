@@ -8583,29 +8583,85 @@ const DeathFX=(()=>{
     return 790*durationScale;
   }
 
-  // A cascade of rejected calls crashes the display. Collapse the whole
-  // window stack together, leaving just the blinking terminal cursor.
-  function disconnect(group,piece) {
-    const screen=group.ownerDocument.createElement("div");
-    screen.style.cssText="position:absolute;inset:0;background:#0734b6;overflow:hidden";
-    screen.append(piece);
-    group.append(screen);
+  // The error windows live on the victim so a single boiling edge consumes
+  // the whole stack. The cash rises in the separate, unclipped effects canvas.
+  const boilStart=460, boilEnd=895, cashLife=620;
+  function disconnect(piece,ctx,mobile,aspect) {
     for (let i=0;i<4;i++) {
-      const popup=group.ownerDocument.createElement("div");
-      popup.style.cssText=`position:absolute;left:${4+i*6}%;top:${5+i*13}%;width:78%;height:35%;background:#111627;border:2px solid #ffb15c`;
-      popup.innerHTML='<svg viewBox="0 0 96 50" style="display:block;width:100%;height:100%"><path d="M0 5H96" stroke="#ffb15c" stroke-width="10"/><path d="M10 18L32 40M32 18L10 40" stroke="#ff526e" stroke-width="6"/><path d="M42 22H85M42 32H70" stroke="#fff6e3" stroke-width="4"/></svg>';
-      screen.append(popup);
-      popup.animate([{opacity:0,transform:"scale(.4)"},{opacity:1,transform:"scale(1.1)",offset:.69},{opacity:1,transform:"scale(1)"}],timing(102,i*82));
+      const popup=piece.ownerDocument.createElement("div");
+      popup.style.cssText=`position:absolute;z-index:2;left:${4+i*6}%;top:${5+i*13}%;width:78%;height:35%;background:#111627;box-shadow:0 2px 5px #030612cc`;
+      popup.innerHTML=`<svg viewBox="0 0 96 50" preserveAspectRatio="none" style="display:block;width:100%;height:100%">
+        <rect x="1" y="1" width="94" height="48" fill="#111627" stroke="#ffb15c" stroke-width="2"/>
+        <path d="M0 6H96" stroke="#ffb15c" stroke-width="12"/>
+        <path d="M86 3L92 9M92 3L86 9M5 6H25" stroke="#301521" stroke-width="2"/>
+        <path d="M11 21L30 40M30 21L11 40" stroke="#ff526e" stroke-width="5"/>
+        <path d="M42 25H84M42 35H68" stroke="#fff6e3" stroke-width="4"/></svg>`;
+      piece.append(popup);
+      popup.animate([{transform:"scale(0)"},{transform:"scale(1.1)",offset:.69},{transform:"scale(1)"}],timing(102,i*82));
     }
-    screen.animate([{transform:"scale(1)"},{transform:"scale(1)",offset:.57},
-      {transform:"scale(1,.035)",offset:.84},{transform:"scale(.03,.02)"}],timing(715));
-    piece.animate([{opacity:1},{opacity:0}],timing(115,278));
-    const cursor=group.ownerDocument.createElement("div");
-    cursor.style.cssText="position:absolute;inset:48% 41%;background:#79ffdb;box-shadow:0 0 8px #3affa4";
-    group.append(cursor);
-    cursor.animate([{opacity:0},{opacity:1},{opacity:0},{opacity:1},{opacity:0}],timing(395,595));
-    setTimeout(()=>group.remove(),990*durationScale);
-    return 745*durationScale;
+
+    const dollar=new Path2D("M4 -5C2 -8 -4 -7 -4 -3C-4 1 4 -1 4 3C4 7 -2 8 -4 5M0 -9V9");
+    const phase=Math.random()*tau;
+    const surface=(x,t)=>Math.max(0,Math.min(100,116*t-8+4*Math.sin(.13*x+phase+9*t)+
+      2.7*Math.sin(.38*x-16*t)+1.2*Math.sin(.91*x+25*t)));
+    const edge=Array(101);
+    const count=mobile?10:15;
+    const particles=Array.from({length:count*5},(_,i)=>{
+      const cash=i<count, n=cash?count:4*count;
+      // Stagger neighbouring signs across the width and launch each one
+      // from the height the clipping edge will reach at its birth.
+      const t=.08+.84*((i%n)+Math.random()*.6)/n;
+      const x=cash ? 12+((i*29+phase*10)%76) : Math.random()*100;
+      const y=surface(x,t);
+      return {cash,x,y,at:boilStart+t*(boilEnd-boilStart),phase:Math.random()*tau,
+        life:cash?cashLife*(.77+.23*Math.random()):110+Math.random()*140,
+        rise:cash?45+y*.46+Math.random()*14:9+Math.random()*19,
+        drift:(x-50)*.54+16*(Math.random()-.5),
+        size:cash?(mobile?1.34:1)*(.84+Math.random()*.49):1+Math.random()*3,
+        color:i%3?"#7affb0":"#ffda68"};
+    });
+    ctx.lineJoin=ctx.lineCap="round";
+    return time=>{
+      if (time<boilStart) return;
+      const progress=(time-boilStart)/(boilEnd-boilStart);
+      if (time<boilEnd) {
+        ctx.beginPath();
+        for (let x=0;x<=100;x++) {
+          const y=edge[x]=surface(x,progress);
+          if (x===0 || y===0 || y===100) ctx.moveTo(x,y);
+          else ctx.lineTo(x,y);
+        }
+        cut(piece,edge);
+        ctx.strokeStyle="#ff923bc9";ctx.lineWidth=4;ctx.stroke();
+        ctx.strokeStyle="#fff7a4";ctx.lineWidth=1.35;ctx.stroke();
+      } else piece.style.visibility="hidden";
+      for (const p of particles) {
+        const age=time-p.at;
+        if (age>=p.life || age<(p.cash?0:-70)) continue;
+        const t=Math.max(0,age/p.life);
+        const wave=Math.sin(t*tau+p.phase);
+        const x=p.x+p.drift*t+wave*6*Math.sin(t*Math.PI);
+        const y=p.y-p.rise*t*(1.25-.25*t);
+        if (!p.cash) {
+          // Swell along the moving rim before lifting off and popping.
+          const cy=age<0 ? surface(x,progress) : y;
+          const radius=p.size*clamp(1+age/70)*clamp((1-t)*4);
+          ctx.beginPath();
+          ctx.ellipse(x,cy,radius,radius*aspect,0,0,tau);
+          ctx.fillStyle="#ffb63677";ctx.fill();
+          ctx.strokeStyle=p.color;ctx.lineWidth=.85;ctx.stroke();
+          continue;
+        }
+        const scale=p.size*clamp(t*7)*clamp((1-t)*4);
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.scale(scale,scale*aspect);
+        ctx.rotate(wave*.32);
+        ctx.strokeStyle="#071526";ctx.lineWidth=4.8;ctx.stroke(dollar);
+        ctx.strokeStyle=p.color;ctx.lineWidth=2.5;ctx.stroke(dollar);
+        ctx.restore();
+      }
+    };
   }
   function play(layer,piece,r,kind,color,mobile) {
     const group=layer.ownerDocument.createElement("div");
@@ -8617,7 +8673,6 @@ const DeathFX=(()=>{
     piece.style.transform="";
     const wind=r.left+r.width/2>layer.ownerDocument.defaultView.innerWidth/2 ? -1 : 1;
     layer.append(group);
-    if (kind==="disconnect") return disconnect(group,piece);
     if (kind==="assimilate") {
       // A red lattice scans the card into packets, then the packets collapse inward.
       group.append(piece);
@@ -8643,10 +8698,24 @@ const DeathFX=(()=>{
     const ctx=canvas.getContext("2d");
     ctx.setTransform(canvas.width/260,0,0,canvas.height/200,canvas.width*80/260,canvas.height*75/200);
     group.append(piece,canvas);
-    const chomping=kind==="chomp";
-    const draw=chomping ? chomp(piece,ctx,mobile) :
-      kind==="cocoon" ? cocoon(piece,ctx) : dissolve(piece,ctx,wind);
-    const duration=chomping ? 960 : kind==="cocoon" ? 1080 : 1340;
+    let draw,duration,wait;
+    if (kind==="disconnect") {
+      draw=disconnect(piece,ctx,mobile,r.width/r.height);
+      duration=boilEnd+cashLife;
+      wait=boilEnd;
+    } else if (kind==="chomp") {
+      draw=chomp(piece,ctx,mobile);
+      duration=960;
+      wait=690;
+    } else if (kind==="cocoon") {
+      draw=cocoon(piece,ctx);
+      duration=1080;
+      wait=990;
+    } else {
+      draw=dissolve(piece,ctx,wind);
+      duration=1340;
+      wait=790;
+    }
     const start=performance.now();
     function frame(now) {
       if (!group.isConnected) return;
@@ -8657,8 +8726,7 @@ const DeathFX=(()=>{
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    // Start the next action as the cocoon lifts or the last particles settle.
-    const wait=chomping ? 690 : kind==="cocoon" ? 990 : 790;
+    // Let the last particles finish while the next action starts.
     return wait*durationScale;
   }
   return {kind,play,biteEdge,durationScale};
