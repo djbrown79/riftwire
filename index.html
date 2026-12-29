@@ -1486,7 +1486,8 @@ dialog:is([data-view=result],[data-view=graduation]) #content{
   body:not(.quick) .insignia:before{animation:final-orbit 1.6s ease-out}
   body:not(.quick) .insignia i{animation:final-wings .55s .23s ease-out backwards}
   body:not(.quick) .verdict strong{animation:final-title .5s .24s cubic-bezier(.1,.75,.15,1) backwards}
-  body:not(.quick) .verdict>span,body:not(.quick) .debrief{animation:final-details .32s .43s ease-out backwards}
+  /* Slide within the debrief padding so the reveal never expands the scroll area. */
+  body:not(.quick) .verdict>span,body:not(.quick) .debrief>*{animation:final-details .32s .43s ease-out backwards}
 }
 @keyframes final-dark{from{background:transparent}}
 @keyframes final-open{from{opacity:0;transform:scale(.86)}}
@@ -1494,7 +1495,7 @@ dialog:is([data-view=result],[data-view=graduation]) #content{
 @keyframes final-orbit{from{transform:rotate(-155deg)}}
 @keyframes final-wings{from{opacity:0;clip-path:inset(0 0 0 100%)}}
 @keyframes final-title{from{opacity:0;scale:1.65;letter-spacing:.14em}65%{opacity:1;scale:.96}}
-@keyframes final-details{from{opacity:0;transform:translateY(10px)}}
+@keyframes final-details{from{opacity:0;transform:translateY(min(10px,.6em))}}
 </style>
   <style id="phone-style" media="(max-width:700px), (pointer:coarse) and (max-width:1024px) and (max-height:550px), (pointer:coarse) and (orientation:portrait) and (max-width:850px)">/* Phone layout. The link's media query also drives the touch controls. */
 :root,:root:has(body.training){
