@@ -7158,7 +7158,7 @@ if (typeof module!=="undefined") module.exports={knockoutFlight};
 // The hidden hand contributes only its size and the opponent's card back.
 function scatterCards(layer,row,hand,core,back,count) {
   const viewport=layer.getBoundingClientRect();
-  const {width,height}=viewport;
+  const {width}=viewport;
   const cards=[];
   function capture(el,index,inHand) {
     const {x,y,w,h}=combatBounds(el);
@@ -7171,9 +7171,7 @@ function scatterCards(layer,row,hand,core,back,count) {
       node.style.setProperty("--team",hand ? "var(--cyan)" : "var(--pink)");
       node.append(copy);
     }
-    const distance=Math.hypot(x-core.x,y-core.y);
-    const delay=60+Math.min(280,320*distance/Math.hypot(width,height))+(inHand?120:0);
-    cards.push({node,index,x,y,w,h,delay});
+    cards.push({node,index,x,y,w,h});
   }
   for (const slot of row.querySelectorAll(".occupied")) {
     capture(slot.querySelector(".piece"),Number(slot.dataset.lane),false);
@@ -7186,16 +7184,16 @@ function scatterCards(layer,row,hand,core,back,count) {
       const node=document.createElement("div");
       node.className="lost-back";
       node.innerHTML=back;
-      cards.push({node,index:i,x:core.x,y:core.y,w,h,fromCore:true,delay:40+i*55});
+      cards.push({node,index:i,x:core.x,y:core.y,w,h,fromCore:true});
     }
   }
   return cards.map(card=>{
-    const {node,x,y,w,h,delay}=card;
+    const {node,x,y,w,h}=card;
     node.inert=true;
     node.style.cssText+=`;position:absolute;left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px`;
     layer.append(node);
     const {frames,duration}=knockoutFlight(card,viewport);
-    const flight=node.animate(frames,{duration,delay,fill:"both"});
+    const flight=node.animate(frames,{duration,fill:"both"});
     flight.onfinish=flight.oncancel=()=>node.remove();
     return flight;
   });
@@ -9855,7 +9853,7 @@ if (typeof module!=="undefined") module.exports=DeathFX;
 "use strict";
 
 // Capture outgoing cards before rendering their replacements.
-function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,beep,crush,effectSound}) {
+function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout}) {
   const layer=document.querySelector("#effects");
   const hand=document.querySelector("#hand");
   const cast=document.querySelector("#cast");
@@ -9864,8 +9862,21 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
   const destination=cast.querySelector(".cast-dest");
   let combat,finalHit;
   let flights=[];
+  const lanes=side=>document.getElementById(side ? "foe" : "home");
+  function knockOut(core) {
+    const defeat=getKnockout();
+    if (!defeat) return;
+    const {side,back,count}=defeat;
+    const field=lanes(side);
+    if (field.inert) return;
+    if (core) flights=scatterCards(layer,field,side ? null : hand,core,back,count);
+    field.inert=true;
+    if (!side) hand.inert=true;
+  }
   function breakCore(side,target) {
     target.el.closest(".profile").classList.add("offline");
+    // Both effects start on the impact frame, before the attacker recovers.
+    knockOut(target);
     finalHit=shatterCore(layer,target,side,mobile);
     crush();
   }
@@ -10058,6 +10069,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       // catches spells, deployments, activations and post-combat effects.
       if (prev.hp>0 && !p.hp) breakCore(i,combatBounds(aim(i,Riftwire.LANES)));
       collect(i,Riftwire.LANES,p.hp-prev.hp);
+      if (lanes(i).inert) return;
       const transfer=health.find(e=>e.side===i && e.transferTo!==undefined);
       prev.board.forEach((u,l)=>{
         if (sacrifice && (i===sacrifice.side ? l===sacrifice.lane : l===sacrifice.stolenFrom)) {
@@ -10263,6 +10275,8 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     let duration=0;
     const leaving=[];
     for (const slot of document.querySelectorAll(".slot.occupied")) {
+      // Combat casualties already swept up by the blast cannot die twice.
+      if (slot.parentElement.inert) continue;
       const side=Number(slot.dataset.side), lane=Number(slot.dataset.lane);
       const replaced=side===replaceSide && lane===replaceLane;
       // Replacements slide out immediately, before any casualties recoil.
@@ -10432,16 +10446,9 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  async function finishing(loser,back,count) {
-    if (loser!==null) {
-      const row=document.getElementById(loser ? "foe" : "home");
-      if (enabled()) {
-        const core=combatBounds(aim(loser,Riftwire.LANES));
-        flights=scatterCards(layer,row,loser ? null : hand,core,back,count);
-      }
-      row.inert=true;
-      if (!loser) hand.inert=true;
-    }
+  async function finishing() {
+    // Quick turns and interrupted strikes can skip the impact callback.
+    knockOut();
     await Promise.allSettled([finalHit,...flights].map(a=>a?.finished));
     flights=[];
   }
@@ -13058,7 +13065,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const cell = (side,lane)=>document.querySelector(`[data-side="${side}"][data-lane="${lane}"]`);
   const castFace=card=>cardFace(card,{fullText:true,deferArt:!loopsEnabled()});
-  const motion=battleMotion({cell,cardFace:castFace,cardArt,enabled:movingEffects,mobile,syncArt,showStats,beep,crush,effectSound});
+  function getKnockout() {
+    if (game.result==="Victory") return {side:1,back:cardBack(emblems[rival.theme]),count:game.players[1].hand.length};
+    if (game.result==="Defeat") return {side:0};
+    return null;
+  }
+  const motion=battleMotion({cell,cardFace:castFace,cardArt,enabled:movingEffects,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout});
   const opening=createOpening($("#opening"),beep);
   reduced.addEventListener("change",()=>{
     motion.reset();
@@ -14003,8 +14015,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   async function outcome() {
     const token=generation;
-    const loser=game.result==="Victory" ? 1 : game.result==="Defeat" ? 0 : null;
-    await motion.finishing(loser,cardBack(emblems[rival.theme]),game.players[1].hand.length);
+    await motion.finishing();
     if (token!==generation) return;
     busy=false;
     render();
