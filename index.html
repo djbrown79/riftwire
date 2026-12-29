@@ -4047,32 +4047,55 @@ const Riftwire = (() => {
     const between=(n,min,max)=>Number.isSafeInteger(n) && n>=min && n<=max;
     const validId=id=>between(id,0,catalog.length-1);
     const validCard=c=>validId(c?.id) && between(c.level,1,LEVELS);
+    const flag=value=>value===undefined || typeof value==="boolean";
+    const validLoss=(u,key,max)=>(u[key]===undefined || between(u[key],0,max)) &&
+      (u[key+"AfterShift"]===undefined || between(u[key+"AfterShift"],1,u[key]));
     const validUnit=u=>validCard(u) && !!catalog[u.id].attack &&
-      Number.isSafeInteger(u.atk) && u.atk>=0 && Number.isSafeInteger(u.hp) && u.hp>0;
+      Number.isSafeInteger(u.atk) && u.atk>=0 && Number.isSafeInteger(u.hp) && u.hp>0 &&
+      [u.sleeping,u.moved,u.activated,u.controlled,u.webbed,u.replica].every(flag) &&
+      (u.infection===undefined || (!u.controlled && between(u.infection,1,3))) &&
+      (u.cracked===undefined || between(u.cracked,1,2)) &&
+      (u.shifts===undefined || between(u.shifts,1,2)) &&
+      (u.suppressed===undefined || (Number.isSafeInteger(u.suppressed) && u.suppressed>0)) &&
+      validLoss(u,"infectionLoss",Math.min(2,u.infection||0)) && validLoss(u,"holdLoss",2);
     if (!g || !between(g.difficulty,0,2) || !between(g.turn,1,TURN_LIMIT) ||
         !between(g.active,0,1) || typeof g.combatDone!=="boolean" ||
         ![null,"Victory","Defeat","Draw"].includes(g.result) || (!g.result && g.active!==0) ||
         !Array.isArray(g.players) || g.players.length!==2 || !Array.isArray(g.log) ||
         !g.log.every(e=>between(e?.side,0,2) && between(e.turn,1,g.turn) && typeof e.msg==="string")) return false;
-    if (g.heardSounds!==undefined && !Array.isArray(g.heardSounds)) return false;
+    if (g.heardSounds!==undefined && !(Array.isArray(g.heardSounds) && g.heardSounds.every(s=>typeof s==="string"))) return false;
     for (const plays of [g.pugPlays,g.roguePlays,g.spiderPlays]) {
       if (plays!==undefined && !(Array.isArray(plays) && plays.every(validCard))) return false;
     }
-    return g.players.every((p,side)=>{
+    const validPlayers=g.players.every((p,side)=>{
       const deck=deckInfo(side ? g.opponentDeck : g.deck);
+      const active=side===g.active;
+      const turn=active ? Math.ceil(g.turn/2) : Math.floor(g.turn/2)+1;
+      const budget=active ? (g.turn===1 ? 1 : PLAYS) : 0;
       if (!validDeck(deck) || !between(p?.hp,g.result?0:1,MAX_HP) ||
-          !between(p.turn,1,g.turn) || !between(p.plays,0,PLAYS) ||
+          p.turn!==turn || !between(p.plays,0,budget) || !flag(p.hijacked) ||
           !Array.isArray(p.board) || p.board.length!==LANES || !p.board.every(u=>u===null || validUnit(u))) return false;
       if (p.archive!==undefined && !(Array.isArray(p.archive) && p.archive.length<=3 &&
-          p.archive.every(id=>validId(id) && catalog[id].attack))) return false;
+          new Set(p.archive).size===p.archive.length && p.archive.every(id=>validId(id) && catalog[id].attack))) return false;
       if (p.lastSpell!==undefined && (!validId(p.lastSpell) || catalog[p.lastSpell].attack)) return false;
-      if (![p.hand,p.draw,p.discard].every(Array.isArray) || p.hand.length>HAND ||
+      // A normal Hijack spends a play without a hand card. Hostile Migration
+      // sets the same flag but consumes the spell. Inactive hands are fresh.
+      const spent=budget-p.plays, theft=active && p.hijacked;
+      if (![p.hand,p.draw,p.discard].every(Array.isArray) || (theft && !spent) ||
+          !between(p.hand.length,HAND-spent,HAND-spent+(theft?1:0)) ||
           p.draw.length!==cardData.DECK_SIZE-HAND*turnInRank(p)) return false;
       const cards=p.hand.concat(p.draw,p.discard);
       const counts=Array(catalog.length).fill(0);
       for (const id of deck.ids) counts[id]++;
-      return cards.length===deck.ids.length && cards.every(c=>validCard(c) && --counts[c.id]>=0);
+      // Pile cards carry only their design and level. Deploy copies the
+      // card, so it must never inherit statuses from a saved board unit.
+      return cards.length===deck.ids.length &&
+        cards.every(c=>validCard(c) && Object.keys(c).length===2 && --counts[c.id]>=0);
     });
+    if (!validPlayers) return false;
+    const result=coreResult(g.players);
+    if (result) return g.result===result;
+    return !g.result || (g.result==="Draw" && g.turn===TURN_LIMIT && g.combatDone);
   }
   function deal(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=VEX_DECK) {
     deck=matchDeck(deck);
@@ -4208,9 +4231,13 @@ const Riftwire = (() => {
     note(g,side,`${info(u).name} moved from lane ${from+1} to ${to+1}.`);
     return true;
   }
+  function coreResult([a,b]) {
+    if (a.hp && b.hp) return null;
+    return a.hp===b.hp ? "Draw" : a.hp ? "Victory" : "Defeat";
+  }
   function finish(g) {
-    const [a,b] = g.players;
-    if (!a.hp || !b.hp) g.result = a.hp === b.hp ? "Draw" : a.hp ? "Victory" : "Defeat";
+    const result=coreResult(g.players);
+    if (result) g.result=result;
   }
   function core(g,side,delta,events) {
     const p = g.players[side];
@@ -4247,11 +4274,13 @@ const Riftwire = (() => {
     delete u[key];
     delete u[key+"AfterShift"];
   }
+  const canInfect=u=>!!u && !u.controlled && (u.infection||0)<3;
   function infect(u,n) {
-    if (!u || u.controlled) return;
+    if (!canInfect(u)) return false;
     const old=u.infection||0;
     u.infection=Math.min(3,old+n);
     takeAttack(u,Math.min(2,u.infection)-Math.min(2,old),"infectionLoss");
+    return true;
   }
   function purge(u) {
     restoreAttack(u,"infectionLoss");
@@ -4320,8 +4349,11 @@ const Riftwire = (() => {
   }
   // Only live actions request these public, level-specific card previews.
   // Capture the source at trigger time, even if it leaves play this action.
-  function triggered(events,side,u,lane) {
-    events.effects?.push({side,lane,card:{id:u.id,level:u.level}});
+  function triggered(events,side,u,lane,lanes) {
+    if (!events.effects) return;
+    const effect={side,lane,card:{id:u.id,level:u.level}};
+    if (lanes) effect.lanes=lanes;
+    events.effects.push(effect);
   }
   function hit(g,side,lane,damage,events,impact) {
     const p = g.players[side], u = p.board[lane];
@@ -4338,17 +4370,23 @@ const Riftwire = (() => {
     if (u.hp <= 0) {
       p.board[lane] = null;
       note(g,side,c.pug ? `${c.name} went home for a belly rub.` : `${c.name} destroyed in lane ${lane+1}.`);
-      events.deaths.push({side,card:c,lane,infection:u.infection||0,design:u.cracked ? u.id : undefined});
-      if (c.skill==="carrier") triggered(events,side,u,lane);
+      events.deaths.push({side,unit:u,lane,infection:u.infection||0,design:u.cracked ? u.id : undefined});
       if (u.infection) events.effects?.push({side,lane,card:{id:u.id,level:u.level},harvest:true});
     }
   }
   // Finish all simultaneous hits before awarding survival bonuses or healing.
   function resolveDeaths(g,events,healing=[0,0]) {
-    for (const {side,card,lane,infection} of events.deaths) {
+    for (const {side,unit,lane,infection} of events.deaths) {
+      const card=info(unit);
       healing[1-side]+=infection;
       if (card.skill==="carrier") {
-        for (const l of [lane,...neighbors(lane)]) infect(g.players[1-side].board[l],card.value);
+        // Only surviving hosts can be infected. A deploy may have just
+        // replaced a host, or an earlier death may have filled its stacks.
+        const lanes=events.effects && [];
+        for (const l of [lane,...neighbors(lane)]) {
+          if (infect(g.players[1-side].board[l],card.value)) lanes?.push(l);
+        }
+        if (lanes?.length) triggered(events,side,unit,lane,lanes);
       }
       for (const [lane,u] of g.players[side].board.entries()) {
         if (!u) continue;
@@ -4488,7 +4526,7 @@ const Riftwire = (() => {
       if (!board[l] || (friendlyAbility && l===from)) return false;
       if (ability==="transfer") return held(board[l]) && transferLane(board,from)!==undefined;
       if (ability==="crack") return !board[l].cracked;
-      if (ability==="seed") return !board[l].controlled && !(board[l].infection>=3);
+      if (ability==="seed") return canInfect(board[l]);
       if (ability==="possess") return board[l].infection===3;
       if (ability==="command") return isSwarm(board[l]);
       if (ability==="shift") return isMorph(board[l]);
@@ -4687,10 +4725,10 @@ const Riftwire = (() => {
     finish(g);
     return true;
   }
-  function damage(unit,defender) {
-    const a = info(unit), d = info(defender);
+  function attackPower(unit,defender) {
+    const a = info(unit);
     const bonus=a.spider && defender.webbed ? WEB_BONUS : 0;
-    return Math.max(0,unit.atk+bonus+(a.skill==="commission" && held(defender) ? a.value : 0)+(a.skill==="duel" ? a.value : 0)-(d.skill==="armor" ? d.value : 0));
+    return unit.atk+bonus+(a.skill==="commission" && held(defender) ? a.value : 0)+(a.skill==="duel" ? a.value : 0);
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
   function combat(g,impacts,effects,health) {
@@ -4710,13 +4748,12 @@ const Riftwire = (() => {
       // Snapshot both attacks before removing either unit or applying triggers.
       // A commandeered unit bypasses its own line. Its temporary ally also has an open lane.
       const redirected=units.some(u=>u?.controlled);
-      const strikes=units.map((u,i)=>{
+      const power=units.map((u,i)=>{
         if (!u) return 0;
         const c=info(u);
         const bonus=c.skill==="oversee" ? hosts[1-i]*c.value :
           c.skill==="ghostNode" ? (g.players[i].archive?.length||0)*c.value : 0;
-        const attacker=bonus ? {...u,atk:u.atk+bonus} : u;
-        return !redirected && units[1-i] ? damage(attacker,units[1-i]) : attacker.atk;
+        return bonus+(!redirected && units[1-i] ? attackPower(u,units[1-i]) : u.atk);
       });
       // Both blows in a controlled lane hit the same core. Cap them in
       // replay order, with the commandeered unit striking second.
@@ -4733,37 +4770,47 @@ const Riftwire = (() => {
           continue;
         }
         if (!target && !attacking) continue;
-        if (c.skill==="oversee" && hosts[1-i]) triggered(events,i,u,l);
+        const defender=target && info(target);
+        const absorbed=defender?.skill==="armor" ? Math.min(power[i],defender.value) : 0;
+        const strike=power[i]-absorbed;
+        const uplink=attacking && c.skill==="uplink" && linked[i];
+        if ((c.skill==="oversee" && hosts[1-i]) || (c.skill==="ghostNode" && g.players[i].archive?.length))
+          triggered(events,i,u,l);
         const coreBefore=g.players[1-i].hp;
-        const impact=impacts && {lane:l,side:i,attacking,damage:target ? strikes[i] : 0};
+        const impact=impacts && {lane:l,side:i,attacking,damage:target ? strike : 0};
         if (impact && redirected) impact.redirected=true;
-        if (effects && target && c.skill==="commission" && held(target) && (!attacking || strikes[i]<=target.hp)) triggered(events,i,u,l);
-        if (effects && target && (c.skill==="duel" || (c.skill==="armor" &&
-            (target.atk || info(target).skill==="duel")))) triggered(events,i,u,l);
-        if (attacking && c.skill==="uplink" && linked[i]) core(g,1-i,-c.value);
-        if (!target) core(g,1-i,-strikes[i]-(c.skill==="rush"?c.value:0));
+        if (absorbed) {
+          if (impact) impact.absorbed=absorbed;
+          triggered(events,1-i,target,l);
+        }
+        if (uplink) core(g,1-i,-c.value);
+        if (!target) core(g,1-i,-strike-(c.skill==="rush"?c.value:0));
         else {
-          if (attacking && (c.skill==="pierce" || c.skill==="commission") && strikes[i]>target.hp) core(g,1-i,target.hp-strikes[i]);
+          if (attacking && (c.skill==="pierce" || c.skill==="commission") && strike>target.hp) core(g,1-i,target.hp-strike);
           if (attacking && c.skill==="venom") core(g,1-i,-c.value);
-          if (c.skill==="vector" && strikes[i]) {
+          if (c.skill==="vector" && strike && canInfect(target)) {
             const attack=target.atk;
             infect(target,c.value);
             if (impact && target.atk!==attack) impact.attackChange=target.atk-attack;
             triggered(events,i,u,l);
           }
-          if (c.skill==="ripper" && strikes[i]>0) crack(target);
-          hit(g,1-i,l,strikes[i],events,impact);
+          if (c.skill==="ripper" && strike && !target.cracked) {
+            crack(target);
+            triggered(events,i,u,l);
+          }
+          hit(g,1-i,l,strike,events,impact);
         }
-        if (effects && attacking) {
-          const bonus=target ? coreBefore>g.players[1-i].hp : c.skill==="rush";
-          if (bonus || (c.skill==="leech" && strikes[i])) triggered(events,i,u,l);
-        }
+        // Ordinary open-lane damage doesn't trigger Pierce or blocked powers.
+        const coreBonus=attacking && coreBefore>g.players[1-i].hp && (!!target || uplink || c.skill==="rush");
+        if (coreBonus || (target && (c.skill==="duel" || (c.skill==="commission" && held(target)))) ||
+            (attacking && c.skill==="leech" && strike)) triggered(events,i,u,l);
         // Optional presentation data. Keep it out of saves and AI trials.
         if (impact) {
           impact.coreDamage=coreBefore-g.players[1-i].hp;
+          if (coreBonus) impact.coreBonus=true;
           impacts.push(impact);
         }
-        if (attacking && c.skill==="leech" && strikes[i]) healing[i]+=c.value;
+        if (attacking && c.skill==="leech" && strike) healing[i]+=c.value;
       }
     }
     // The attack replay already accounts for strikes. Only record subsequent
@@ -5249,9 +5296,10 @@ const Riftwire = (() => {
   // the other side's units or finishes a core.
   function kills(g,act) {
     const trial=JSON.parse(JSON.stringify(g)), foe=trial.players[1-trial.active];
-    const units=()=>foe.board.filter(Boolean).length, before=units();
+    const before=foe.board.filter(Boolean);
     act(trial);
-    return units()<before || Boolean(trial.result);
+    // Both Transfer and Hijack keep the original body alive in a new lane.
+    return !foe.hp || before.some(unit=>!trial.players.some(p=>p.board.includes(unit)));
   }
   function applyAction(g,action,effects,health) {
     if (action.type==="hijack") return hijack(g,g.active,action.from,action.lane,effects,health);
@@ -5266,7 +5314,7 @@ const Riftwire = (() => {
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
-    takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
+    takeoverDamage,canInfect,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
 
@@ -6266,7 +6314,7 @@ const MatchAdvisor=(()=>{
         const effect=them.board[lane] ? `Hit ${R.info(foe).name} for ${R.contagionDamage(c.value)}.` : `Destroy ${R.info(foe).name}.`;
         return advice(title,effect+(lanes.length ? " Raise infection in "+(lanes.length===1?"lane ":"lanes ")+lanes.join(", ")+"." : ""));
       }
-      if (c.skill==="infect") return advice(title,foe ?
+      if (c.skill==="infect") return advice(title,R.canInfect(foe) ?
         `${R.info(foe).name} reaches ${them.board[lane].infection}/3 infection.` :
         `Deploy ${c.atk}/${c.hp}. Once awake, it can infect a foe in any lane.`);
       return advice(title,c.attack ? `Deploy ${c.atk}/${c.hp}. `+(c.activation||c.text) : c.text);
@@ -6914,7 +6962,8 @@ function combatSequence(impacts,active,players) {
     // A blocker can absorb the entire blow. Use the original board to
     // distinguish that exchange from a direct attack through an empty lane.
     if (!hit.redirected && players[1-side].board[lane]) swings.push({...hit,core:false});
-    if (coreDamage) swings.push({side,lane,attacking,damage:coreDamage,core:true,...(hit.ownCore?{ownCore:true}:{})});
+    if (coreDamage) swings.push({side,lane,attacking,damage:coreDamage,core:true,
+      ...(hit.coreBonus?{coreBonus:true}:{}),...(hit.ownCore?{ownCore:true}:{})});
   }
   // Store the tilt by unit so even a lethal counterattack (including its
   // Pierce follow-through) starts and finishes at the fallen angle.
@@ -7792,7 +7841,9 @@ const UnitFX=(()=>{
         if (!R.held(foe.board[lane]) || !foe.board[lane].atk) return;
         targets=[point(1-side,lane)];
         break;
-      case "infect": if (foe.board[lane]) return cue(card,side,lane,"infect",[point(1-side,lane)],380); return;
+      case "infect":
+        if (R.canInfect(foe.board[lane])) return cue(card,side,lane,"infect",[point(1-side,lane)],380);
+        return;
       case "refold": targets=matching(p,side,(v,l)=>adjacent(l) && R.isMorph(v)); break;
       case "regent": case "lace":
         targets=matching(foe,1-side,(v,l)=>!v.webbed && (adjacent(l) || (c.skill==="regent" && l===lane)));
@@ -7835,26 +7886,23 @@ const UnitFX=(()=>{
 
   // Strike reactions belong to the exact contact frame, including retaliation.
   // The replay snapshot still contains all units from the start of combat.
-  function contact(before,{side,lane,attacking,core:direct,ownCore,damage}) {
+  function contact(before,{side,lane,core:direct,ownCore,damage,absorbed,coreBonus}) {
     const card=before[side].board[lane], c=R.info(card);
     const reactions=[];
     if (ownCore) return reactions;
-    if (c.skill==="ripper" && !direct && damage) reactions.push(cue(card,side,lane,"ripper",[point(1-side,lane)],0));
     if (c.skill==="ghostNode" && before[side].archive?.length) reactions.push(cue(card,side,lane,"ghostNode",[],0));
     if (c.skill==="oversee" && before[1-side].board.some(u=>u?.infection)) reactions.push(cue(card,side,lane,"oversee",[],0));
     if (direct) {
-      if (!attacking) return reactions;
+      if (!coreBonus) return reactions;
       const key=c.spider && c.skill==="rush" ? "shuttle" : c.spider && c.skill==="pierce" ? "cleave" :
         c.skill==="rush" && c.pug ? "turbo" : c.skill;
-      if (["commission","pierce","venom","turbo","rush","cleave","shuttle"].includes(key) ||
-          (key==="uplink" && R.swarmSize(before[side])>=3)) {
-        reactions.push(cue(card,side,lane,key,[core(1-side)],0));
-      }
+      reactions.push(cue(card,side,lane,key,[core(1-side)],0));
     } else {
       const target=before[1-side].board[lane], victim=R.info(target);
       if (c.skill==="commission" && R.held(target)) reactions.push(cue(card,side,lane,"commission",[point(1-side,lane)],0));
-      if (c.skill==="vector" && damage) reactions.push(cue(card,side,lane,"vector",[point(1-side,lane)],0));
-      if (victim.skill==="armor" && (card.atk || c.skill==="duel"))
+      if (damage && ((c.skill==="vector" && R.canInfect(target)) || (c.skill==="ripper" && !target.cracked)))
+        reactions.push(cue(card,side,lane,c.skill,[point(1-side,lane)],0));
+      if (absorbed)
         reactions.push(cue(target,1-side,lane,victim.pug?"crust":"armor",[],0));
       if (c.skill==="duel") reactions.push(cue(card,side,lane,"duel",[point(1-side,lane)],0));
     }
@@ -7864,7 +7912,7 @@ const UnitFX=(()=>{
   // Coalesce repeated survival bonuses and scavenging into a single volley.
   function triggers(events,{before,health},players,inBattle=false) {
     const seen=new Set(), result=[];
-    for (const {card,side,lane,harvest} of events) {
+    for (const {card,side,lane,harvest,lanes} of events) {
       const key=R.info(card).skill, p=players[side];
       const id=side+":"+lane;
       if (harvest) {
@@ -7883,9 +7931,7 @@ const UnitFX=(()=>{
           if (!health.some(h=>h.side===side && h.lane===R.LANES && h.delta>0)) continue;
           targets=[core(side)];
           break;
-        case "carrier":
-          targets=matching(players[1-side],1-side,(_,l)=>Math.abs(l-lane)<=1);
-          break;
+        case "carrier": targets=lanes.map(l=>point(1-side,l)); break;
         case "brunch": targets=matching(p,side,R.isPug); break;
         case "screen":
           targets=matching(p,side,(u,l)=>Math.abs(l-lane)===1 && R.isSwarm(u));
@@ -8477,7 +8523,7 @@ const SpellFX=(()=>{
     } else if (vex) {
       if (skill==="spread") {
         if (players[owner].board[lane]?.infection) for (const l of [lane-1,lane+1]) {
-          if (players[owner].board[l]) targets.push({side:owner,lane:l,role:"flank"});
+          if (R.canInfect(players[owner].board[l])) targets.push({side:owner,lane:l,role:"flank"});
         }
       } else targets.push({side:owner,lane:R.LANES,role:"core"});
     } else if (skill==="blackout") {
@@ -12250,7 +12296,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     <p><b>Hijack</b> once per turn for one play. Tap a foe marked Hijack, then sacrifice an awake Pirate opposite it. A held Pirate or one with two infections cannot initiate a theft. Hostile Migration can spend even a sleeping or disabled Pirate.</p>
     <p>The stolen unit keeps its current stats and abilities. It sleeps and skips Deploy. The <b>Archive</b> stores the last three distinct designs you take, oldest first. Repeats move to the end. Tap a core to inspect its designs.</p>
     <p><b>Replicate</b> makes a fresh unit with its normal Deploy at the indicated level. A copied Mirror Server cannot create another replica. The original deck stays intact.</p>`;
-  const archiveFor=i=>R.deckInfo(i?game.opponentDeck:game.deck)?.ids.some(id=>R.catalog[id].warez);
+  const hasArchive=deck=>deck.ids.some(id=>R.catalog[id].warez);
+  const archiveFor=i=>hasArchive(R.deckInfo(i?game.opponentDeck:game.deck));
   function archiveStrip(p) {
     return `<span class="archive-strip" title="Archive · oldest first"><b>Archive</b>${Array.from({length:3},(_,n)=>{
       const id=p.archive?.[n];
@@ -12430,7 +12477,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (action.type==="activate") return activating===action.from;
     return selected===action.index;
   }
-  const hasAdvisor=()=>!tutorial && (!!theme || archiveFor(0));
+  const hasAdvisor=(deck=R.deckInfo(game?.deck ?? setup.deck))=>!tutorial && (!!R.deckTheme(deck) || hasArchive(deck));
   function toggleHint() {
     if (!game || !hasAdvisor() || busy || game.result || game.active!==0) return;
     if (hint) {
@@ -12551,6 +12598,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#home").classList.toggle("linked",R.swarmSize(display[0])>=3);
     $('nav [data-action="builder"]').disabled=busy;
     $("#tutorial").disabled=busy;
+    // A dialog opened during a turn can stay open through the handoff.
+    if (dialog.open) {
+      const button=dialog.querySelector('[data-action="intro"],[data-action="tutorial"]');
+      if (button) button.disabled=busy;
+    }
     // Effects can lock the controls on either side's turn.
     const finished=game.result && !busy;
     document.body.dataset.turn=finished ? "over" : game.active ? "opponent" : "you";
@@ -13580,14 +13632,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const deck=R.deckInfo(game?.deck ?? setup.deck), theme=R.deckTheme(deck);
     const rival=R.deckLeader((game || setup).opponentDeck);
     show("help","How to play",`
-      ${!tutorial && !busy ? `<button class="lesson-link" data-action="tutorial"><span class="thumb">${snortsPortrait()}</span>
+      ${!tutorial ? `<button class="lesson-link" data-action="tutorial" ${busy?"disabled":""}><span class="thumb">${snortsPortrait()}</span>
         <span><b>Play the Snort Squad tutorial</b>Practice all ten cards in six turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
       <h3>Destroy ${rival.possessive} core</h3>
       <p>A coin flip decides who opens. The first player starts at ${R.OPENING_HP} health with one card play and a battle. The other starts at ${R.MAX_HP}. Both can heal to ${R.MAX_HP}. From turn 2 onward, alternate turns with two plays and one battle each. The other player cannot interrupt.</p>
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
       ${infectionRules}
-      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].warez))?`<h3>Warez</h3>${warezRules}`:""}
+      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(hasArchive)?`<h3>Warez</h3>${warezRules}`:""}
       ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].scam))?`<h3>Scam Likely</h3>
       <p>Deploy <b>Scammers</b> as units and cast <b>Scams</b> as spells.</p>${holdRules}
       <p>Put a blocker On Hold with Michael, then send Employee of the Month through it before Battle. Facing the call centre? Remove the Supervisor before it grows, or replace a held blocker with a fresh one.</p>`:""}
@@ -13596,7 +13648,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>Move a ready Koi into an open lane, then activate Iris Prime to turn it into a Dragon. Or cast Split Ray to change every friendly Morph at once. Fight before shifting if you prefer their current forms.</p>`:""}
       ${deck.ids.some(id=>R.catalog[id].spider)?`<h3>Silk Circuit</h3>${webRules}<p>Drop Silk Regent opposite a cluster of foes, then play Rift Mortar in any lane to hit them all.</p>`:""}
       ${deck.ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
-      ${hasAdvisor()?"<h3>Move advisor</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p>":""}
+      ${hasAdvisor(deck)?"<h3>Move advisor</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p>":""}
       ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
       ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. ${phone.matches ?
