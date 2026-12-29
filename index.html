@@ -955,6 +955,80 @@ body[data-turn="opponent"]::after{opacity:1}
   .archive-strip{justify-content:center}
   .archive-strip i{width:28%}
 }
+
+/* Overrides live next to the cores, separate from the five-card hand. */
+.core-panel{min-width:0;display:grid;justify-items:center;gap:.65rem;align-content:center;--accent:var(--cyan)}
+.core-panel.rival-core{--accent:#ff7596}
+.override:not([hidden]){
+  display:grid;position:relative;align-items:center;justify-items:center;min-width:0;
+  color:#e2e7f4;font:700 1.45rem/1 var(--hud);text-align:center;isolation:isolate;
+}
+.medallion{display:block;position:relative;isolation:isolate;width:100%;aspect-ratio:1;pointer-events:none}
+.medallion .override-frame,.medallion .spent-check{
+  position:absolute;inset:0;width:100%;height:100%;stroke:none;stroke-width:1;
+}
+.override-frame{filter:drop-shadow(0 0 .42rem var(--halo))}
+.override-art{position:absolute;inset:13.5%;isolation:isolate;overflow:hidden;border-radius:50%}
+.override-art:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 .7rem #000c;border-radius:50%}
+.override small,.override small b,.override-verb{display:flex;align-items:center;justify-content:center}
+.override small{color:#bbc8dd;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;gap:.42em}
+.override small b{color:white;font-size:1.15em;letter-spacing:0}
+.override small svg{color:var(--accent);width:1.1em;height:1.1em}
+.override-verb{width:94%;padding:.32rem .1rem;font-size:1.8rem;color:var(--accent);
+  border-block:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 18%,transparent),transparent)}
+.override-name{width:100%;font-weight:700}
+.override-name.long-name{font-size:.86em}
+.override.ready .override-verb{background:var(--accent);color:#061629;border-color:transparent;
+  clip-path:polygon(0 0,calc(100% - .72rem) 0,100% .72rem,100% 100%,.72rem 100%,0 calc(100% - .72rem))}
+.override.used{--accent:#abb6c8;color:var(--accent)}
+.override.used .medallion{filter:grayscale(1)}
+.override.used .override-art{filter:brightness(.44)}
+.medallion .spent-check{inset:27%;width:46%;height:46%;stroke:#f4f8ff;stroke-width:4;filter:drop-shadow(0 .2rem .3rem #000)}
+.override:enabled:not(.used):is(:hover,:focus-visible) .medallion,.override.selected .medallion{filter:brightness(1.15) drop-shadow(0 0 .45rem var(--accent))}
+.override.selected .override-verb{background:white}
+.override:focus-visible,.override.selected{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* On a wide battlefield the Core and the Override share a panel. Keep the
+   portrait's actual bounds clear of the medallion for attacks and targeting. */
+@media (aspect-ratio > 11/10) and (width > 700px) and ((not (pointer:coarse)) or (width > 1024px) or (height > 550px)){
+  /* Balance the gaps around the lanes even when the Core panel is wider than the controls. */
+  .arena:has(.override:not([hidden])){
+    width:min(100%,149rem);grid-template-columns:repeat(3,max-content);justify-content:space-evenly;
+  }
+  .core-panel:has(.override:not([hidden])){
+    width:28rem;height:19.8rem;grid-template-columns:16.8rem 11rem;gap:0;align-items:center;
+    background:linear-gradient(112deg,#11192c,#090e1d 65%);clip-path:var(--cut);
+    box-shadow:inset 0 1px #526277,inset 0 -1px #526277;
+  }
+  .core-panel:has(.override:not([hidden])) .profile{
+    width:100%;padding:0 .3rem .86rem 1rem;background:transparent;box-shadow:none;
+  }
+  .core-panel:has(.override:not([hidden])) .portrait{
+    flex:none;width:calc(100% + 1.3rem);margin:0 -.3rem auto -1rem;height:11.7rem;clip-path:none;border:0;
+  }
+  .core-panel:has(.override:not([hidden])) .profile .portrait>.art{
+    width:22.5rem;top:-3.9rem;left:-4.1rem;clip-path:none;
+    mask-image:linear-gradient(90deg,black 85%,transparent 93%);
+  }
+  .core-panel:has(.override:not([hidden])) .profile.enemy .portrait>.art{left:-4.7rem}
+  .snort .core-panel:has(.override:not([hidden])) .profile:not(.enemy) .portrait>.art{top:-1.8rem}
+  .override:not([hidden]){width:11rem;height:19.8rem;align-content:center;gap:.48rem;grid-template-columns:100%}
+  .core-panel:has(.override:not([hidden])) .profile:focus-visible,.core-panel .override.suggested{outline-offset:-.4rem}
+}
+@media (11/10 < aspect-ratio <= 4/3){
+  .arena:has(.override:not([hidden])) .board{width:76rem}
+}
+
+/* Stack the two controls in each column above a portrait battlefield. */
+@media(max-aspect-ratio:11/10){
+  .core-panel{flex:1}
+  .override:not([hidden]){width:100%;grid-template-columns:9rem 1fr 1fr;gap:.5rem;
+    padding:.35rem .65rem;background:#0b1325;font-size:2rem}
+  .override small{font-size:1.45rem}
+  .medallion{grid-row:1/3}
+  .override-verb{grid-row:1/3;grid-column:3;font-size:2.1rem;padding:.8rem .2rem}
+}
 </style>
   <style>.host-count{position:absolute;top:27%;left:0;padding:2% 6%;background:#850529;color:white;display:flex;align-items:center;gap:.15em;font:bold 1.4rem var(--hud);border:1px solid #ff8487;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%)}
 .host-count .unit-icon{height:1em;width:1em}
@@ -1157,9 +1231,11 @@ nav [data-action="quit"]:hover{color:white}
   background:linear-gradient(#fff 48%,#c5d6f1 56%,#fcffff 94%);background-clip:text;color:transparent;
   filter:drop-shadow(-.035em .035em #00aacf) drop-shadow(.046em -.025em #f12960) drop-shadow(0 .07em .09em #000)}
 .matchup,.match-setup{width:var(--frame);margin:0 auto}
-.matchup{display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:start;padding:0 0 .85em;
+.matchup{display:grid;grid-template-columns:1fr 1fr;column-gap:9%;align-items:start;padding:0 0 .85em;
   text-shadow:0 2px 8px #000,0 0 18px #000}
-.matchup>div{min-width:0;--side:var(--cyan)}
+.matchup>div{min-width:0;--side:var(--cyan);display:grid;grid-template-rows:subgrid;grid-row:span 4;justify-items:start}
+.matchup .opponent{justify-items:end}
+.matchup .opponent-choice,.matchup strong{min-width:0;max-width:100%}
 .matchup .opponent{--side:#ff597e;text-align:right}
 .leader{display:flex;align-items:center;gap:.65em;font:700 .9em var(--hud);text-transform:uppercase;letter-spacing:.14em;color:var(--side)}
 .leader svg{width:1.4em;height:1.4em;filter:drop-shadow(0 1px 3px #000)}
@@ -1245,7 +1321,7 @@ nav [data-action="quit"]:hover{color:white}
   .choosing{--frame:94%}
   #intro{font-size:15px}
   .faceoff{min-height:clamp(235px,34vw,430px);max-height:51vw}
-  .matchup{gap:5%}
+  .matchup{column-gap:5%}
   .matchup strong{font-size:3.9vw}
   .matchup p{font-size:1em}
   #deck-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
@@ -1263,7 +1339,7 @@ nav [data-action="quit"]:hover{color:white}
   .contender .art{width:119%;mask-image:linear-gradient(90deg,transparent,#000 15% 77%,transparent)}
   .faceoff:before{background:linear-gradient(transparent 25vw,var(--floor) 51vw)}
   .rift{top:21vw;height:40vw}
-  .matchup{padding:36vw 0 0;gap:3%}
+  .matchup{padding:36vw 0 0;column-gap:3%}
   .matchup strong{font-size:4.4vw;line-height:1.6}
   .leader{font-size:clamp(10px,2.6vw,14px);letter-spacing:.06em;gap:.4em}
   .leader span{gap:.4em}
@@ -1349,6 +1425,18 @@ nav [data-action="quit"]:hover{color:white}
 @keyframes rift-open{to{translate:var(--away)}}
 @keyframes rift-mark{from{opacity:0;scale:.7}}
 @keyframes rift-release{to{opacity:0;scale:1.18}}
+
+/* Both seats use the same public reserve rule. */
+.override-choice{margin-top:.58em;display:inline-flex;align-items:center;gap:.7em;max-width:100%;
+  color:var(--side);font:700 .94em var(--hud);letter-spacing:.05em;text-transform:uppercase}
+.override-choice select{max-width:18em;min-width:0;font:500 1.1em Barlow,Arial,sans-serif;color:white;
+  border:1px solid #526581;border-left:3px solid var(--side);border-radius:4px;background:#0c172be8;padding:.37em .6em}
+.override-choice select:hover{border-color:var(--side)}
+@media(max-width:700px){
+  .override-choice{display:flex;flex-direction:column;align-items:start;gap:4px;font-size:12px;width:100%;min-width:0}
+  .opponent .override-choice{align-items:end}
+  .override-choice select{padding:6px 3px;max-width:100%;width:100%;font-size:15px;min-height:36px}
+}
 </style>
   <style>/* Keep the board and opening hand out of sight until the toss resolves. */
 .tossing #turn,.tossing nav :is(#tutorial,[data-action="builder"],[data-action="log"],
@@ -1615,7 +1703,6 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
   width:auto;height:var(--face);column-gap:7px;align-items:center;padding-right:5px;
   background:linear-gradient(90deg,#050a18f5,#070f20cc);box-shadow:none;
 }
-#match .profile.enemy{order:1}
 #match .portrait{height:100%;grid-row:1/-1;border-width:2px}
 #match .portrait .art{top:0;clip-path:none}
 #match .profile-name{margin:0;gap:3px;font-size:clamp(12px,3.6vw,17px);letter-spacing:0}
@@ -1907,6 +1994,24 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
 #match .archive-strip{justify-content:center}
 #match .archive-strip i{width:28%}
 #match .slot.takeable:not(.target) .condition{font-size:10px;padding:3px;top:28%;right:2px}
+
+#match .core-panel{min-width:0;gap:4px;justify-items:stretch}
+#match .rival-core{order:1}
+#match .core-panel .profile{height:var(--face);width:100%;grid-template-columns:var(--face) minmax(0,1fr);padding-right:3px}
+#match .enemy .profile-name>span:first-child{font-size:.9em;overflow:hidden;text-overflow:ellipsis}
+#match .override:not([hidden]){
+  width:100%;min-width:0;grid-template-columns:var(--medallion) minmax(0,1fr);
+  grid-template-rows:auto auto auto;gap:1px 4px;padding:2px 4px;
+  background:#0b1325;font-size:12px;
+}
+#match .medallion{grid-row:1/4}
+#match .override small{font-size:10px}
+#match .override-verb{grid-column:2;grid-row:2;width:100%;font-size:13px;padding:1px}
+#match .override-name{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#match:has(.override:not([hidden])){--medallion:clamp(44px,6.6dvh,56px);--tile:clamp(68px,min(calc(23dvh - 85px),32vw),150px)}
+@media(orientation:landscape){
+  #match:has(.override:not([hidden])){--tile:calc((100dvh - var(--bar) - var(--face) - var(--tap) - var(--rail) - var(--medallion) - 2 * var(--gutter) - 22px)/2)}
+}
 </style>
   <style>/* Triptych. Hide covered loops so their existing visibility observers
    release the canvas and pause playback until the dialog closes. */
@@ -2005,6 +2110,13 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
 .breakdown span{color:#d0d3e3;white-space:pre;font-size:.96em}
 .progress{height:5px;margin-top:.4em;background:#353846;mask:repeating-linear-gradient(to right,black 0 calc(100% / 30 - 2px),transparent 0 calc(100% / 30))}
 .progress div{height:100%;background:var(--accent)}
+.reserve-picker{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.4em .75em;
+  padding:.65em 1em;background:#111c2c;border-bottom:1px solid var(--edge)}
+.reserve-picker label{font:700 .85em var(--hud);text-transform:uppercase;letter-spacing:.06em;color:#75f4ff}
+#override-detail{grid-column:1/-1;display:flex;align-items:center;gap:.7em;color:var(--sub);font-size:max(.86em,13px)}
+#override-detail b{color:#75f4ff}
+#override-detail .thumb{width:2.7em;height:2.7em;flex:none;border-radius:3px;overflow:hidden}
+.deck-row.reserved [data-inspect]{box-shadow:inset 2px 0 #75f4ff;color:#75f4ff}
 #lineup{padding:.3em .8em}
 .deck-row{border-bottom:1px solid var(--edge);min-height:2.7em}
 .deck-row:has([aria-pressed=true]){background:var(--wash);box-shadow:-2px 0 var(--accent);color:var(--accent)}
@@ -2471,6 +2583,7 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
           <div class="leader"></div>
           <strong></strong>
           <p></p>
+          <label class="override-choice">Override <select id="home-override" aria-label="Your Override"></select></label>
         </div>
         <div class="opponent">
           <div class="leader"></div>
@@ -2479,6 +2592,7 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
             <select id="opponent-deck" aria-label="Opponent’s deck"></select>
           </label>
           <p id="opponent-tactics" aria-live="polite"></p>
+          <label class="override-choice">Override <select id="away-override" aria-label="Opponent’s Override"></select></label>
         </div>
       </div>
     </div>
@@ -2630,6 +2744,11 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
           <input id="deck-name" placeholder="Name your deck" autocomplete="off">
           <div class="breakdown"><strong id="total"></strong><span id="types"></span></div>
           <div class="progress"><div></div></div>
+        </div>
+        <div class="reserve-picker">
+          <label for="deck-override">Override</label>
+          <select id="deck-override" aria-describedby="override-detail"></select>
+          <div id="override-detail" aria-live="polite"></div>
         </div>
         <div id="lineup"></div>
         <div class="deck-controls">
@@ -2908,6 +3027,30 @@ const RiftwireCards = (() => {
       "Catch the light.", "Tune the beam.", "Let the heavens ring.")
   ];
   // Each form is also a real card. Changing shape never changes base HP.
+  // The action word is presentation only. Every card follows the same
+  // Override rule, including new designs without a custom word.
+  const overrideWords={
+    infect:"Infect",vector:"Transmit",carrier:"Incubate",oversee:"Surveil",forge:"Fabricate",
+    recycle:"Harvest",possess:"Possess",spread:"Spread",repair:"Repair",takeover:"Seize",
+    rally:"Rally",armor:"Fortify",rush:"Dash",steal:"Snatch",nap:"Snooze",brunch:"Feast",
+    boop:"Bonk!",biscuits:"Treat",toot:"Toot!",drool:"Slobber",
+    consensus:"Link",replicate:"Divide",relay:"Relay",screen:"Shield",reclaim:"Reclaim",
+    uplink:"Uplink",focus:"Focus",mesh:"Weave",blackout:"Jam",prismLink:"Refract",
+    crown:"Reign",echo:"Echo",bloom:"Bloom",root:"Persist",veil:"Cloak",thread:"Trace",
+    enemy:"Fracture",upgrade:"Elevate",lock:"Lock",drain:"Drain",
+    regent:"Ensnare",trapdoor:"Ambush",fang:"Bite",lace:"Spin",mortar:"Barrage",
+    pierce:"Pierce",flashweb:"Bind",sting:"Sting",molt:"Molt",
+    refold:"Refold",leech:"Siphon",venom:"Poison",duel:"Duel",splitRay:"Split",cache:"Cache",fork:"Fork",
+    hotline:"Dial",quota:"Supervise",refund:"Refund",commission:"Collect",escalate:"Escalate",
+    raid:"Raid",redeem:"Redeem",virus:"Alert",needful:"Insist",queue:"Hold",
+    zeroDay:"Crack",ripper:"Rip",keygen:"Unlock",hijacker:"Board",mirrorServer:"Mirror",
+    ghostNode:"Haunt",distributor:"Seed",nullLicense:"Revoke",migration:"Migrate",bootleg:"Copy",
+    storage:"Freeze",seeder:"Upload",takedown:"Purge",packetReplay:"Replay",
+    conduct:"Conduct",resonate:"Resonate"
+  };
+  for (const c of catalog) c.overrideWord??=overrideWords[c.skill] || "Override";
+  catalog[12].overrideWord="Zoom!";
+  catalog[11].overrideWord="Loaf";
   for (const [a,b] of [[51,52],[53,54],[55,56],[84,85]]) {
     catalog[a].alternate=b;
     catalog[b].alternate=a;
@@ -2943,6 +3086,7 @@ const RiftwireCards = (() => {
   function validDraft(deck) {
     if (typeof deck?.name !== "string" || !deck.name.trim() || deck.name.length > NAME_LIMIT ||
         !Array.isArray(deck.ids) || !deck.ids.length || deck.ids.length > DECK_SIZE) return false;
+    if (deck.override!=null && !deck.ids.includes(deck.override)) return false;
     const counts = Array(catalog.length).fill(0);
     let guaranteed=0;
     for (const id of deck.ids) {
@@ -3399,7 +3543,7 @@ if (typeof module!=="undefined") module.exports=PositionModel;
 function createTurnPlanner({
   boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,hijackTargets,playChoices,
   catalog,info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,nanoValue,shifted,
-  pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS,TURN_LIMIT
+  pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS,TURN_LIMIT,overrideCost,overrideRisk
 }) {
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
   function branch(g) {
@@ -3630,6 +3774,18 @@ function createTurnPlanner({
       const pressure=Math.max(0,14-v.hp)*.11;
       return base(state)+nanoValue(v,p)-nanoValue(p,v)-pressure*(14-v.hp);
     };
+    // A costly first step can unlock a strong second play. Standard's
+    // narrow search should compare at least one line with and without it.
+    const reserve=root.players[1].hand.find(c=>c.override);
+    function keepAlternative(candidates,chosen) {
+      if (!reserve || !chosen.length || candidates.length===chosen.length) return;
+      const holds=node=>(node.state || node.end).players[1].hand.includes(reserve);
+      const kept=holds(chosen[0]);
+      if (chosen.every(n=>holds(n)===kept)) {
+        const other=candidates.find(n=>holds(n)!==kept);
+        if (other) chosen.push(other);
+      }
+    }
     const shortlist=new Map();
     let draw;
     let frontier=[{state:root,steps:[],bonus:0}];
@@ -3668,7 +3824,8 @@ function createTurnPlanner({
           choices.push({state:next,steps:[...steps,action],bonus:earned,priority,preview});
         }
         eachMove(state,1,(next,move)=>{
-          add(next,{type:"play",...move},upgrade(move.card)*upgradeWeight);
+          const gain=move.card.override ? -overrideCost(move.card,root) : upgrade(move.card)*upgradeWeight;
+          add(next,{type:"play",...move},gain);
         });
         // computerPlay can only commit card plays. The browser and
         // simulations use the full action search for the rest of the match.
@@ -3687,6 +3844,20 @@ function createTurnPlanner({
       }
       choices.sort((a,b)=>b.priority-a.priority);
       frontier=choices.slice(0,width);
+      keepAlternative(choices,frontier);
+      // Near lethal, keep a safe last play even if a high-scoring
+      // deployment would normally prune the only heal or blocker.
+      if (root.replyOverride && root.players[1].hp<=18 && choices.length>frontier.length) {
+        const exposed=node=>{
+          const end=node.preview || node.state;
+          return !end.players[1].plays && !end.result &&
+            overrideRisk(end,root.replyOverride,evaluate)>=500;
+        };
+        if (frontier.every(exposed)) {
+          const safe=choices.find(node=>!exposed(node));
+          if (safe) frontier.push(safe);
+        }
+      }
       // A narrow search can fill up with deployments even when fighting
       // now would free a lane or keep the next deployment alive.
       if (keepBattle && !frontier.some(node=>node.state.combatDone)) {
@@ -3707,13 +3878,16 @@ function createTurnPlanner({
         if (pressure && !frontier.includes(pressure)) frontier.push(pressure);
       }
     }
-    const finalists=[...shortlist.values()].sort((a,b)=>b.score-a.score).slice(0,limit);
+    const ranked=[...shortlist.values()].sort((a,b)=>b.score-a.score);
+    const finalists=ranked.slice(0,limit);
+    keepAlternative(ranked,finalists);
     // Keep a certain draw over a losing position. If every line loses,
     // resolve the mandatory fight even when there is no useful play.
     let plan=draw || (cardsOnly || root.combatDone ? [] : [{type:"battle"}]);
     let high=draw ? 0 : -Infinity;
     for (const {end,complete,score,bonus} of finalists) {
-      const total=score*positionWeight+(forecast(end,evaluate,cards)+bonus)*(1-positionWeight);
+      const risk=root.replyOverride ? overrideRisk(end,root.replyOverride,evaluate) : 0;
+      const total=score*positionWeight+(forecast(end,evaluate,cards)+bonus)*(1-positionWeight)-risk;
       if (total>high) { high=total; plan=complete; }
     }
     return plan;
@@ -4442,7 +4616,7 @@ function createTurnPlanner({
       positionWeight:style ? .35 : experienced ? .55 : .7,
       forecast:(end,evaluate,cards)=>{
         const now=evaluate(end);
-        if (!experienced) return now+random()*18;
+        if (!experienced) return now+random()*(root.difficulty===0 ? 44 : 18);
         // A kill already on the board matters more than a hypothetical
         // card. If the deck list is unknown, use only visible replies.
         const worst=freeReply(end,evaluate,now);
@@ -4475,7 +4649,7 @@ if (typeof module!=="undefined") module.exports=createTurnPlanner;
 // Search the same public actions on either side, including multi-target spells.
 // Keep the decision maker in seat one to reuse the common board evaluator.
 function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,activateTargets,
-  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,WAREZ_DECK,TURN_LIMIT}) {
+  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,WAREZ_DECK,TURN_LIMIT,overrideCost,overrideRisk}) {
   const skill=u=>u && catalog[u.id].skill;
   const usesWarez=g=>g.players.some(p=>p.archive || p.board.some(u=>u && (pirate(u)||u.cracked))) ||
     g.players[g.active].hand.some(c=>catalog[c.id].warez) ||
@@ -4631,7 +4805,8 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
             if(state.result) continue;
           }
           const card=node.state.players[1].hand[step.index];
-          const bonus=node.bonus+(finalTurn ? 0 : evolution(card,specialist));
+          const gain=card?.override ? -overrideCost(card,start) : finalTurn ? 0 : evolution(card,specialist);
+          const bonus=node.bonus+gain;
           const score=evaluate(state,specialist)+bonus;
           const child={state,steps,bonus,score};
           if(state.result) ends.push(child);
@@ -4654,7 +4829,10 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
     const ids=difficulty>=2 ? [...new Set(deckInfo(foe)?.ids)] : [];
     ends.sort((a,b)=>b.score-a.score);
     const best=specialist ? distinctEnds(ends) : ends.slice(0,width);
-    for (const end of best) end.rank=difficulty>=2?replyScore(end,ids,specialist):end.score+random()*noise;
+    for (const end of best) {
+      end.rank=difficulty>=2?replyScore(end,ids,specialist):end.score+random()*noise;
+      if (g.replyOverride) end.rank-=overrideRisk(end.state,g.replyOverride,state=>evaluate(state,specialist));
+    }
     return best.sort((a,b)=>b.rank-a.rank)[0]?.steps || (g.combatDone?[]:[{type:"battle"}]);
   }
   return {usesWarez,plan};
@@ -4767,7 +4945,10 @@ const Riftwire = (() => {
   function matchDeck(deck) {
     const source=deckInfo(deck);
     if (!validDeck(source)) throw new RangeError("Invalid deck");
-    return Number.isInteger(deck) ? deck : {name:source.name.trim(),ids:[...source.ids]};
+    if (Number.isInteger(deck)) return deck;
+    const copy={name:source.name.trim(),ids:[...source.ids]};
+    if (source.override!==undefined) copy.override=source.override;
+    return copy;
   }
   // Only a completed match or a human decision point is saved. Check the
   // embedded deck lists too, since custom decks can be edited or deleted.
@@ -4795,6 +4976,7 @@ const Riftwire = (() => {
     for (const plays of [g.pugPlays,g.roguePlays,g.spiderPlays]) {
       if (plays!==undefined && !(Array.isArray(plays) && plays.every(validCard))) return false;
     }
+    if (g.overrides!==undefined && (!Array.isArray(g.overrides) || g.overrides.length!==2)) return false;
     const validPlayers=g.players.every((p,side)=>{
       const deck=deckInfo(side ? g.opponentDeck : g.deck);
       const active=side===g.active;
@@ -4808,16 +4990,24 @@ const Riftwire = (() => {
       if (p.lastSpell!==undefined && (!validId(p.lastSpell) || catalog[p.lastSpell].attack)) return false;
       // A normal Hijack spends a play without a hand card. Hostile Migration
       // sets the same flag but consumes the spell. Inactive hands are fresh.
+      const id=g.overrides?.[side], reserved=id!=null;
+      if (reserved && (!validId(id) || !deck.ids.includes(id))) return false;
+      const used=p.overrideTurn!==undefined;
+      if (used && (!reserved || !between(p.overrideTurn,1,turn-(active?0:1)))) return false;
+      if (p.override!==(reserved && !used ? id : undefined)) return false;
       const spent=budget-p.plays, theft=active && p.hijacked;
+      const outside=Number(used && p.overrideTurn===turn);
+      const pool=cardData.DECK_SIZE-Number(reserved);
       if (![p.hand,p.draw,p.discard].every(Array.isArray) || (theft && !spent) ||
-          !between(p.hand.length,HAND-spent,HAND-spent+(theft?1:0)) ||
-          p.draw.length!==cardData.DECK_SIZE-HAND*turnInRank(p)) return false;
+          outside>spent || !between(p.hand.length,HAND-spent+outside,Math.min(HAND,HAND-spent+outside+(theft?1:0))) ||
+          p.draw.length!==pool-HAND*turnInRank(p)) return false;
       const cards=p.hand.concat(p.draw,p.discard);
       const counts=Array(catalog.length).fill(0);
       for (const id of deck.ids) counts[id]++;
       // Pile cards carry only their design and level. Deploy copies the
       // card, so it must never inherit statuses from a saved board unit.
-      return cards.length===deck.ids.length &&
+      if (reserved) counts[id]--;
+      return cards.length===pool &&
         cards.every(c=>validCard(c) && Object.keys(c).length===2 && --counts[c.id]>=0);
     });
     if (!validPlayers || g.difficulty>maxDifficulty(g.deck,g.opponentDeck)) return false;
@@ -4825,14 +5015,26 @@ const Riftwire = (() => {
     if (result) return g.result===result;
     return !g.result || (g.result==="Draw" && g.turn===TURN_LIMIT && g.combatDone);
   }
-  function deal(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=VEX_DECK) {
+  function deal(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=VEX_DECK, overrides) {
     deck=matchDeck(deck);
     opponentDeck=matchDeck(opponentDeck);
     difficulty=Math.min(difficulty,maxDifficulty(deck,opponentDeck));
-    const foe=deckInfo(opponentDeck).ids;
-    const players=[player(deckInfo(deck).ids,intro,random),player(foe,intro,random)];
+    const lists=[deckInfo(deck),deckInfo(opponentDeck)];
+    const choices=overrides ?? lists.map(d=>d.override ?? null);
+    if (!Array.isArray(choices) || choices.length!==2) throw new RangeError("Invalid Overrides");
+    const players=lists.map(({ids},i)=>{
+      const id=choices[i];
+      if (id==null) return player(ids,intro,random);
+      const pool=ids.slice(), index=pool.lastIndexOf(id);
+      if (index<0) throw new RangeError("Override must belong to the deck");
+      pool[index]=pool.at(-1);
+      pool.pop();
+      return {...player(pool,intro,random),override:id};
+    });
     const first=intro || random()<.5 ? 1 : 0;
-    return {...opening(players,first),deck,opponentDeck,difficulty,log:[]};
+    const game={...opening(players,first),deck,opponentDeck,difficulty,log:[]};
+    if (choices.some(id=>id!=null)) game.overrides=choices.slice();
+    return game;
   }
   // Simulations and the scripted lesson start at the first human decision.
   function create(deck=0, difficulty=1, intro=false, random=Math.random, opponentDeck=VEX_DECK) {
@@ -5245,12 +5447,17 @@ const Riftwire = (() => {
   function spend(p,index) {
     const [card]=p.hand.splice(index,1);
     p.plays--;
+    if (card.override) {
+      // The reserve is never in a draw pile, including after it is played.
+      delete p.override;
+      return {id:card.id,level:card.level};
+    }
     p.discard.push({id:card.id,level:Math.min(LEVELS,card.level+1)});
     return card;
   }
   function canDiscard(g,side,index) {
     const p=g.players[side];
-    return !g.result && g.active===side && p.plays>0 && Number.isInteger(index) && p.hand[index]?.level<LEVELS;
+    return !g.result && g.active===side && p.plays>0 && Number.isInteger(index) && p.hand[index]?.level<LEVELS && !p.hand[index].override;
   }
   function discardToLevel(g,side,index) {
     if (!canDiscard(g,side,index)) return false;
@@ -5457,6 +5664,7 @@ const Riftwire = (() => {
       if (choice===undefined && choices.length===1) choice=choices[0];
       if (!choices.includes(choice)) return false;
     }
+    const reserved=p.hand[index].override;
     const original=spend(p,index);
     if (!c.attack) p.lastSpell=original.id;
     if (original.id!==card.id) note(g,side,"Packet Replay copied "+c.name+".");
@@ -5469,9 +5677,10 @@ const Riftwire = (() => {
         deck===SPIDER_DECK ? (g.spiderPlays??=[]) : null;
       history?.push({id:card.id,level:card.level,rank:rankOf(p)});
     }
-    note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
+    const label=reserved ? "Override · "+catalog[original.id].overrideWord+" · " : "";
+    note(g,side,`${label}${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
     const events={deaths:[],effects,health};
-    if (c.attack) deployUnit(g,side,lane,card,c,events);
+    if (c.attack) deployUnit(g,side,lane,original,c,events);
     else castSpell(g,side,lane,c,events,choice);
     if (c.skill==="splitRay") for (const l of laneIndices) shift(g,side,l);
     if (isExploit(card)) triggerThreats(g,side,events);
@@ -5856,10 +6065,75 @@ const Riftwire = (() => {
     }
     return score;
   }
+  // A reserve stays outside the five-card hand until a legal play spends it.
+  function overrideCard(p) {
+    if (p.override===undefined) return null;
+    return {id:p.override,level:Math.min(LEVELS,rankOf(p)),override:true};
+  }
+  function overrideOptions(g,side) {
+    const p=g.players[side], card=overrideCard(p);
+    if (!card) return {lanes:[],choices:[]};
+    const view={...g,players:g.players.slice()};
+    view.players[side]={...p,hand:[card]};
+    return {lanes:targets(view,side,0),choices:playChoices(view,side,0)};
+  }
+  function playOverride(g,action,effects,health) {
+    const p=g.players[g.active];
+    if (!Number.isInteger(p.override) || !catalog[p.override]) return false;
+    const index=p.hand.push(overrideCard(p))-1;
+    if (play(g,g.active,index,action.lane,effects,health,action.choice)) {
+      p.overrideTurn=p.turn;
+      return true;
+    }
+    p.hand.pop(); // Illegal target or choice. Keep the reserve.
+    return false;
+  }
+  // Cost of giving up a guaranteed future play. Most rank-one hands
+  // have good alternatives. Waiting through rank two is much riskier.
+  function overrideCost(card,root) {
+    const [enemy,me]=root.players;
+    if (root.turn>=TURN_LIMIT-1) return 0;
+    const urgency=Math.min(1,me.hp/18,enemy.hp/12);
+    if (card.level===LEVELS) return 0;
+    const now=info(card), next=info({id:card.id,level:card.level+1});
+    const gain=now.attack ? next.atk-now.atk+next.hp-now.hp : next.value-now.value;
+    const cost=card.level===1 ? (now.attack ? 3 : 1)+Math.min(5,Math.max(0,gain)) : .5;
+    return cost*urgency;
+  }
+  // Estimate how much worse the next fight can be with the known card.
+  // Only use the public board and that one card. No speculative second draw.
+  function overrideRisk(end,card,evaluate) {
+    if (!card || end.result || end.turn>=TURN_LIMIT) return 0;
+    const next={active:0,turn:end.turn+1,players:end.players.map(boardSnapshot)};
+    const [foe,me]=next.players;
+    releaseHolds(me);
+    for (const u of me.board) if (u?.cracked) u.cracked=2;
+    wake(foe);
+    foe.hand=[card];
+    const lanes=targets(next,0,0);
+    if (!lanes.length) return 0;
+    const copy=()=>({active:0,turn:next.turn,players:next.players.map(boardSnapshot)});
+    const plain=copy();
+    combat(plain);
+    if (plain.result==="Victory") return 500;
+    const baseline=evaluate(plain);
+    let risk=0;
+    for (const choice of playChoices(next,0,0)) for (const lane of lanes) {
+      const trial=copy();
+      Object.assign(trial.players[0],{hand:[card],discard:[],plays:PLAYS});
+      if (!play(trial,0,0,lane,undefined,undefined,choice)) continue;
+      if (!trial.result) combat(trial);
+      if (trial.result==="Victory") return 500;
+      if (!trial.result) risk=Math.max(risk,baseline-evaluate(trial));
+    }
+    // The enemy also spends a play and loses the reserve.
+    return Math.max(0,risk-6)*.32;
+  }
+
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
   const {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScam,planAssimilation,planPugs,
     planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
-    info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,shifted,
+    info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,shifted,overrideCost,overrideRisk,
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
     hijackTargets,playChoices,catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
     rogueIds:decks[ROGUE_DECK].ids,spiderIds:decks[SPIDER_DECK].ids,HAND,TURNS_PER_RANK,LEVELS
@@ -5867,7 +6141,7 @@ const Riftwire = (() => {
   const makeWarezPlanner=typeof module==="undefined" ? createWarezPlanner : require("./warez.js");
   const {usesWarez,plan:warezPlan}=makeWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,
     activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,
-    WAREZ_DECK:cardData.WAREZ_DECK,TURN_LIMIT});
+    WAREZ_DECK:cardData.WAREZ_DECK,TURN_LIMIT,overrideCost,overrideRisk});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random,weights) {
@@ -6000,6 +6274,31 @@ const Riftwire = (() => {
   // the pilot on side 1 so the same decision code works in simulations.
   function computerPlan(g,random=Math.random) {
     if (g.result) return [];
+    if (g.players.some(p=>p.override!==undefined)) {
+      const [me,foe]=[g.players[g.active],g.players[1-g.active]];
+      const hand=me.hand.slice();
+      // Ordinary copies get priority when the reserve is identical.
+      if (me.override!==undefined) hand.push(overrideCard(me));
+      const root={active:1,turn:g.turn,combatDone:g.combatDone,difficulty:g.difficulty??2,
+        deck:g.active ? g.deck : g.opponentDeck,opponentDeck:g.active ? g.opponentDeck : g.deck,
+        replyOverride:foe.override===undefined ? null : overrideCard(foe),
+        players:[{...boardSnapshot(foe),hand:[],discard:[],plays:0},
+          {...boardSnapshot(me),hand,discard:[],plays:me.plays}]};
+      let steps;
+      if (usesWarez(root) || g.turn>=TURN_LIMIT) steps=warezPlan(root,random);
+      else {
+        const ids=deckInfo(root.deck)?.ids, pilot=pilots.get(root.opponentDeck);
+        if (root.difficulty===3 && pilot && ids) {
+          steps=choirVsPugs(root.opponentDeck,root.deck) ? planChoir(root) :
+            pilot==="scam" ? planScam(root,ids,true) : planDeck(root,ids,pilot,false,root.deck===VEX_DECK);
+        } else steps=planGeneral(root,ids,random);
+        for (const step of steps) applyAction(root,step);
+        let discard;
+        while ((discard=computerDiscard(root))) steps.push(discard);
+      }
+      return steps.map(step=>step.card?.override ?
+        {type:"override",lane:step.lane,choice:step.choice} : step);
+    }
     // The shared action search can play every deck and stops looking for
     // replies once both players have had their final hand.
     if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
@@ -6092,6 +6391,7 @@ const Riftwire = (() => {
     return !foe.hp || before.some(unit=>!trial.players.some(p=>p.board.includes(unit)));
   }
   function applyAction(g,action,effects,health) {
+    if (action.type==="override") return playOverride(g,action,effects,health);
     if (action.type==="hijack") return hijack(g,g.active,action.from,action.lane,effects,health);
     if (action.type==="activate") return activate(g,g.active,action.from,action.lane,effects,health);
     if (action.type==="discard") return discardToLevel(g,g.active,action.index);
@@ -6100,7 +6400,7 @@ const Riftwire = (() => {
     if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health,action.choice);
     return false;
   }
-  return {arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
+  return {overrideCard,overrideOptions,arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
     create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isAssimilationUnit,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
@@ -6213,15 +6513,16 @@ const MatchAdvisor=(()=>{
     return threats.reduce((sum,n)=>sum+n,0)/threats.length;
   }
   const finalDraw="This is the final turn. End it with both cores intact for a draw.";
-  function warezAdvice(game,actionOnly,steps) {
+  function actionAdvice(game,actionOnly,steps) {
     const [p,foe]=game.players;
     const action=steps[0] || {type:"end"};
     if (actionOnly) return {action};
     const {index,lane,from,to,choice,type}=action;
-    const card=p.hand[index], unit=p.board[from];
+    const card=type==="override" ? R.overrideCard(p) : p.hand[index], unit=p.board[from];
     const c=card && R.info(R.effectiveCard(game,0,card) || card);
     const target=lane===R.LANES?"their core":"lane "+(lane+1);
     const next=copy(game);
+    if (p.override!==undefined) Object.assign(next.players[0],{override:p.override,turn:p.turn});
     for(const step of steps) R.applyAction(next,step);
     const winning=next.result==="Victory";
     let title,why;
@@ -6232,8 +6533,9 @@ const MatchAdvisor=(()=>{
         break;
       case "move": title="Move "+R.info(unit).name+" to lane "+(to+1); why="Reposition without spending a play."; break;
       case "activate": title="Activate "+R.info(unit).name+" · "+target; why=R.info(unit).activation; break;
+      case "override":
       case "play":
-        title=R.info(card).name+" → "+target;
+        title=(type==="override"?R.info(card).overrideWord+" · ":"")+R.info(card).name+" → "+target;
         why=c.skill==="bootleg" ? "Choose "+R.catalog[choice].name+" from the Archive." :
           c.skill==="migration" ? "Sacrifice the Pirate in lane "+(choice+1)+" for "+R.info(foe.board[lane]).name+"." :
           (card.id!==R.effectiveCard(game,0,card).id ? "Copy "+c.name+". " : "")+c.text;
@@ -6256,6 +6558,7 @@ const MatchAdvisor=(()=>{
       damage>0 ? "This sequence takes "+damage+" HP from the opposing core." :
       upgrade ? upgrade :
       p.board.some(u=>u?.cracked) ? "Deny a theft by removing the Pirate opposite a Cracked ally." :
+      game.overrides ? (next.players[0].override===undefined ? "Keep the strongest lanes covered." : "Keep your Override available for a later play.") :
       "A Cracked unit lost in combat leaves its design behind.";
     return {action,title,why,strategy,winning};
   }
@@ -6273,16 +6576,19 @@ const MatchAdvisor=(()=>{
       ]
     });
   }
-  // Mixed decks have no faction-specific explanation, but simulations can
-  // use the same move search without asking for prose.
+  // An Override can be used in a mixed deck with no faction-specific advice.
   function suggest(game,{actionOnly=false}={}) {
     if (game.result || game.active!==0) return null;
+    if (game.players.some(p=>p.override!==undefined) || (game.overrides && !R.deckTheme(R.deckInfo(game.deck)))) {
+      const difficulty=Number.isInteger(game.deck)?3:2;
+      return actionAdvice(game,actionOnly,R.computerPlan({...game,difficulty}));
+    }
     const foe=game.opponentDeck ?? R.VEX_DECK;
     const specialist=R.specialistFor(foe,game.deck);
     const steps=specialist ? advancedSteps(game,foe) : undefined;
     if (steps && actionOnly) return {action:steps[0] || {type:"end"}};
     if (specialist==="warez" || (!specialist && R.usesWarez(game)))
-      return warezAdvice(game,actionOnly,steps ?? R.warezPlan(game,undefined,true));
+      return actionAdvice(game,actionOnly,steps ?? R.warezPlan(game,undefined,true));
     const theme=R.deckTheme(R.deckInfo(game.deck));
     if (!theme && !actionOnly) return null;
     const root={...copy(game),deck:game.deck};
@@ -7166,11 +7472,24 @@ if (typeof module!=="undefined") module.exports=MatchAdvisor;
 // Stable deck-file IDs. Retired cards occupy 0–33, the first five
 // factions 34–83, Assimilation 84–93, Scam Likely 94–103, Warez 104–117 and Prism Choir 118–121.
 const DeckFile=(()=>{
-  const encode=({name,ids})=>({name,ids:ids.map(id=>id<10?id+84:id<60?id+24:id+34)});
+  const external=id=>id<10?id+84:id<60?id+24:id+34;
+  const internal=id=>id>=94?id-34:id>=84?id-84:id-24;
+  function encode({name,ids,override}) {
+    const deck={name,ids:ids.map(external)};
+    if (override!==undefined) deck.override=override===null?null:external(override);
+    return deck;
+  }
   function decode(deck) {
     if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>121)) return null;
-    const ids=deck.ids.filter(id=>id>=34).map(id=>id>=94?id-34:id>=84?id-84:id-24);
-    return ids.length || !deck.ids.length ? {name:deck.name,ids} : null;
+    const ids=deck.ids.filter(id=>id>=34).map(internal);
+    if (!ids.length && deck.ids.length) return null;
+    const result={name:deck.name,ids};
+    if (deck.override===null) result.override=null;
+    else if (deck.override!==undefined) {
+      if (deck.override<34 || !deck.ids.includes(deck.override)) return null;
+      result.override=internal(deck.override);
+    }
+    return result;
   }
   return {encode,decode};
 })();
@@ -7199,11 +7518,16 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
   const {encode,decode}=DeckFile;
   const stored = get(storageKey);
   const decks = Array.isArray(stored) ? stored.map(decode).filter(R.validDraft) : [];
-  let ids = [], editing = -1, original = "", temporary = false;
+  let override=null, ids = [], editing = -1, original = "", temporary = false;
   name.maxLength = R.NAME_LIMIT;
 
   // Drafts never share their card list with a starter, saved deck or live match.
-  const draft = () => ({name:name.value.trim(), ids:[...ids]});
+  const draft = () => ({name:name.value.trim(), ids:[...ids],override});
+  const reserve=$("#deck-override");
+  reserve.onchange=()=>{
+    override=reserve.value==="" ? null : Number(reserve.value);
+    update();
+  };
   const signature = () => JSON.stringify(draft());
   const dirty = () => signature() !== original;
   const canSwitch = () => !dirty() || confirm("Discard unsaved changes to this deck?");
@@ -7242,9 +7566,11 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
     const deck = decks[index];
     name.value = deck?.name ?? "";
     ids = deck ? [...deck.ids] : [];
+    override=deck?.override ?? null;
     original = signature();
     if (copy) {
       ids = [...copy.ids];
+      override=copy.override ?? null;
       name.value = copy.name;
     }
     refreshPicker();
@@ -7387,10 +7713,18 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
     const plural=label=>label[0].toUpperCase()+label.slice(1)+"s";
     $("#types").textContent = `${plural(unitLabel)} ${units}  ·  ${plural(spellLabel)} ${spells}`;
     $(".progress div").style.width = (100*ids.length/R.DECK_SIZE)+"%";
+    if (!ids.includes(override)) override=null;
+    reserve.replaceChildren(new Option("None",""),...[...new Set(ids)].map(id=>new Option(R.catalog[id].name,id)));
+    reserve.disabled=!ids.length;
+    reserve.value=override ?? "";
+    const card=R.catalog[override];
+    $("#override-detail").innerHTML=card ?
+      `<span class="thumb">${cardArt({id:override,level:1})}</span><span><b>${card.overrideWord}</b> · 1 play, once per match<br>Levels with your rank. Stays out of the shuffle.</span>` :
+      "Reserve one copy to play once at your current rank. Both players can see it.";
     const lineup = $("#lineup");
     const scroll = lineup.scrollTop;
     lineup.innerHTML = [...new Set(ids)].map(id=>`
-      <div class="deck-row">
+      <div class="deck-row${override===id?" reserved":""}">
         <button data-inspect="${id}" aria-pressed="${id===selected}">
           <span class="thumb">${still(id)}</span>${R.catalog[id].name}
         </button>${controls(id)}
@@ -7464,7 +7798,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
     if (!canSwitch()) return refreshPicker();
     const [type,index] = picker.value.split("-");
     if (type==="saved") load(Number(index));
-    else if (type==="starter") load(-1,{name:R.decks[index].name+" copy",ids:R.decks[index].ids});
+    else if (type==="starter") load(-1,{name:R.decks[index].name+" copy",ids:R.decks[index].ids,override:R.decks[index].ids[0]});
     else load();
     choosePane("list");
   };
@@ -11091,7 +11425,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     const cast=SpellFX.plan(card,side,lane,players);
     return cast ? SpellFX.play(layer,aim,cast) : 0;
   }
-  function revealSpell(card,info,side,lane,label,players) {
+  function revealSpell(card,info,side,lane,label,players,action="CASTS") {
     const color=side && info.skill!=="detonate" ? "#66ffbf" : "var(--pink)";
     const target=mark(side,lane,color);
     const plan=SpellFX.plan(card,1,lane,players);
@@ -11103,7 +11437,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
         if (cell(side,l)?.classList.contains("occupied")) mark(side,l,color,true);
       }
     }
-    const face=present([card],"CASTS",lane===Riftwire.LANES?"TARGET":"LANE "+(lane+1),label,color);
+    const face=present([card],action,lane===Riftwire.LANES?"TARGET":"LANE "+(lane+1),label,color);
     face.dataset.target=lane===Riftwire.LANES ? label : "Lane "+(lane+1)+" · "+label;
     return ()=>{
       if (plan && enabled()) return SpellFX.play(layer,aim,plan);
@@ -11780,6 +12114,178 @@ function bindUnitPreview(board,preview,faceForSlot) {
   document.addEventListener("pointerdown",hide);
   return hide;
 }
+
+</script>
+<script>
+"use strict";
+
+// The card occupies the central 73% of the frame. The SVG sits above it
+// so the paw, microphone and other details can overlap the edge.
+const overrideFrame=(()=>{
+  const palettes={
+    vex:["#ffb9ac","#ff3349","#510e22"],
+    pug:["#fff3a0","#ffae28","#803613"],
+    swarm:["#c1fff2","#3affe0","#08604f"],
+    rogue:["#ffd4fa","#ff46c2","#4d146e"],
+    spider:["#ffe0bb","#ff783f","#760f38"],
+    prism:["#fff6da","#ff9179","#9441c3"],
+    scam:["#ffedaf","#ff912d","#854216"],
+    warez:["#e5ffa4","#9ef82d","#412671"],
+    choir:["#e7faff","#85ceff","#844bef"]
+  };
+  const path=(d,fill="none",stroke="none",width=1)=>
+    `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+  const circle=(x,y,r,fill,stroke="none",width=1)=>
+    `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+  const group=(transform,body)=>`<g transform="${transform}">${body}</g>`;
+  const both=body=>body+group("translate(200 0) scale(-1 1)",body);
+  const rotate=(angle,body)=>group(`rotate(${angle} 100 100)`,body);
+  const repeat=(n,body)=>Array.from({length:n},(_,i)=>rotate(360*i/n,body)).join("");
+
+  function frame(theme,side) {
+    // Distinct paint servers for both players, even in a mirror match.
+    const [light,accent,shadow]=palettes[theme] || ["#e1faff","#57ebff","#164a77"];
+    const id="override-"+side;
+    const shine=`url(#${id}-shine)`,edge=`url(#${id}-edge)`,black="#060912";
+    const base=circle(100,100,85,"none",shine,3)+circle(100,100,81,"none",accent,2)+circle(100,100,76,"none",black,5);
+    const shapes={
+      vex() {
+        return base+
+          repeat(3,path('M54 35L52 20 73 12 99 9 117 13 140 9 125 23 104 21 85 26 73 23Z',edge,accent,1.5)+
+            path('M63 27L86 16 110 16','none',light,3)+
+            circle(88,17,5,accent,black,2)+
+            circle(88,17,2.3,'white'))+
+          both(path('M35 52L14 43 25 70 16 88 4 100 21 102 11 125 30 116 26 96 33 73Z',edge,accent,2)+
+            path('M26 61L29 71 17 97 24 95 16 117 M29 78L18 76 9 68 M20 102L7 114 M33 143L17 145 9 158 M51 162L49 181 36 188','none',accent,3)+
+            circle(9,68,3.7,light)+
+            circle(10,158,4,accent)+
+            circle(36,188,3,light)+
+            circle(21,95,4,light))+
+          path('M81 178L100 163 119 178 100 198Z',black,accent,2)+
+          path('M88 178L100 170 112 178 100 190Z',shine)+
+          circle(100,178,4,'white');
+      },
+      pug() {
+        return base+
+          circle(100,100,80,'none',shine,6)+
+          both(
+            path('M51 47 Q33 45 16 70L9 44 Q6 20 28 19 L65 27Z','#422137',shine,4)+
+            path('M17 45Q11 24 35 27L54 32 28 39 22 55Z','#cc6960')+
+            path('M31 120 L4 111 12 126 37 137 M38 140L12 133 21 147 47 155 M53 158L27 153 43 168 70 175',shine,'#603610',1.6)+
+            [52,75,99,122,145].map(t=>rotate(t,circle(100,20,3.7,'#653008')+
+                circle(100,19,2.6,'#fff1ac'))).join(''))+
+          path('M79 17L79 5 91 12 100 2 109 12 121 5 121 17Z',shine,'#643211',2)+
+          circle(100,176,22,'#472516',edge,3)+
+          circle(100,176,18,shine)+
+          group('translate(100 176) scale(.9)',path('M-11 6Q-3 -8 3 -3L11 6Q13 14 4 11Q0 9 -4 11Q-13 14 -11 6','#632c16')+
+            [-12,-4,4,12].map(x=>circle(x,Math.abs(x)>8?-4:-10,3.65,'#632c16')).join(''));
+      },
+      swarm() {
+        const hex=(s,f,v,w)=>group('translate(100 17) scale('+s+')',path('M0 -15 13 -7 13 7 0 15 -13 7 -13 -7Z',f,v,w));
+        return base+
+          repeat(6,path('M109 17L124 14 162 36 168 53 154 43 130 30Z',edge,accent,2)+
+            path('M111 19L127 19 159 38','none',light,3)+
+            hex(1,black,accent,3)+
+            hex(.63,shine,light,1.5)+
+            hex(.29,shadow,accent,2)+
+            rotate(30,circle(100,18,4,light,black,1.5)));
+      },
+      rogue() {
+        return base+
+          repeat(2,path('M22 79 H6 V68 H22L39 41H54 M37 151L24 131H6V121H27',edge,accent,2)+
+            path('M4 87H20M11 95H29M2 107H16M28 57H8 M40 45H20','none',light,4)+
+            path('M14 113H31M4 75H15M2 91H10','none','#50eaff',3))+
+          path('M70 25L61 3 85 15 100 1 115 15 139 3 130 25L100 20Z',edge,light,2.4)+
+          path('M91 16L100 7 109 16 100 23Z',light)+
+          path('M61 174L80 168H120L139 174 121 192H79Z',black,accent,2)+
+          path('M82 175L89 181 82 187 M95 187H114','none',light,3.6)+
+          rotate(35,path('M88 18H112M92 12H106','none',accent,3));
+      },
+      spider() {
+        return repeat(12,path('M100 2Q114 26 149 15 Q118 30 100 28 Z','#40122c',accent,2.2)+
+            path('M100 15Q119 29 142 26M100 2V29','none',light,1.65)+
+            circle(100,4,2.8,light))+
+          circle(100,100,77,'none',accent,4)+
+          both(path('M26 68L10 81 5 110 16 94 23 94 M37 140L16 132 18 158 31 169 25 144 44 154',edge,light,1.6)+
+            path('M91 179L79 168 66 165 75 172 81 183 91 184 M90 183L76 184 68 193 80 189 92 189',shine))+
+          path('M100 158Q78 179 100 197Q122 179 100 158',edge,light,2)+
+          path('M96 171H104L96 183H104Z',light);
+      },
+      prism() {
+        const shard=path('M100 1L124 23 100 30 76 23Z',shine,light,1.4)+
+          path('M100 1L100 30 86 20Z','#fff5da')+
+          path('M100 1L112 18 100 30Z','#ef618d')+
+          path('M100 30L112 18 124 23Z','#6952ba');
+        return base+
+          repeat(4,shard+
+            path('M124 23L140 11 165 35 188 60 177 76 163 51 146 35Z','#dd578b',light,1.7)+
+            path('M140 11L146 35 124 23Z','#ffefa1')+
+            path('M165 35L163 51 140 11Z','#ffc688')+
+            path('M163 51L188 60 177 76Z','#69e8ff')+
+            path('M165 35L188 60 163 51Z','#b798ff'));
+      },
+      scam() {
+        return base+
+          circle(100,100,81,'none',shine,7)+
+          path('M13 103V92A87 87 0 0 1 187 92V103','none','#281117',14)+
+          path('M13 103V92A87 87 0 0 1 187 92V103','none',shine,8)+
+          both(path('M23 64Q12 64 8 78L3 81V118L10 121Q11 135 23 135L32 131 27 100 32 69Z',edge,black,3)+
+            path('M12 81V119M21 75V124','none',light,3))+
+          path('M187 123 Q183 176 125 178','none',black,13)+
+          path('M187 123Q183 176 125 178','none',light,6)+
+          path('M97 167H123Q143 178 123 189H97Q77 178 97 167Z',black,accent,3)+
+          [98,106,114,122].map(x=>path('M'+x+' 174v8','none',light,3)).join('')+
+          path('M75 12H125L130 17 124 28H76L70 17Z',shadow,accent,2)+
+          circle(85,20,4,'#ff5148')+
+          circle(100,20,4,'#ffe287')+
+          circle(115,20,4,'#7affac');
+      },
+      warez() {
+        return base+
+          repeat(4,path('M69 29V19H81V9H119V19H134V28H145V38H157V50H167V66H177V79H164V68H155V55H142V43H130V33H115V23H85V29Z',accent,black,2)+
+            path('M75 26V19H87V13H115M144 31H155V41H164V50H174','none',light,4)+
+            path('M126 5H137V16H126Z M164 25H173V34H164Z M148 14H156V22H148Z','#bd79ff'))+
+          path('M77 167H84V160H116V167H123V185H115V195H85V185H77Z',light,black,3)+
+          path('M85 171H96V181H85Z M104 171H115V181H104Z M93 189V195H97V189Z M103 189V195H107V189Z',black);
+      },
+      choir() {
+        return base+
+          both(path('M44 54Q8 22 1 33L11 75 26 97 36 73Z','#7794e6',light,2)+
+            path('M1 33L26 97 19 51Z',light)+
+            path('M19 51L44 54 26 86Z','#bfa2ff')+
+            path('M27 106L2 85 7 124 24 145 18 120 39 143 M39 145L14 141 33 165 61 173Z',shine,accent,2)+
+            path('M26 106L6 96 20 121 M39 145L20 144 39 158Z',light))+
+          repeat(2,path('M48 36Q100 -3 152 36 M60 19Q100 -3 140 19','none',accent,3)+
+            path('M100 1L116 17 100 34 84 17Z',edge,light,2)+
+            path('M100 1V34L91 17Z',light)+
+            circle(71,21,4,light)+
+            circle(129,21,4,light));
+      }
+    };
+    return `<svg class="override-frame" viewBox="0 0 200 200" aria-hidden="true" style="--halo:${accent}66">
+      <defs>
+        <linearGradient id="${id}-shine" x2=".65" y2="1">
+          <stop stop-color="${accent}"/><stop offset=".28" stop-color="${light}"/>
+          <stop offset=".65" stop-color="${accent}"/><stop offset="1" stop-color="${light}"/>
+        </linearGradient>
+        <linearGradient id="${id}-edge" x2=".2" y2="1">
+          <stop stop-color="${light}"/><stop offset=".45" stop-color="${accent}"/><stop offset="1" stop-color="${shadow}"/>
+        </linearGradient>
+      </defs>
+      ${circle(100,100,79,"none",black,13)}${circle(100,100,73,"none",light,2)}
+      ${shapes[theme]?.() ?? base}
+    </svg>`;
+  }
+
+  const cache=new Map();
+  return (theme,side)=>{
+    const key=theme+":"+side;
+    if (!cache.has(key)) cache.set(key,frame(theme,side));
+    return cache.get(key);
+  };
+})();
+
+if (typeof module!=="undefined") module.exports=overrideFrame;
 
 </script>
 <script>
@@ -13168,6 +13674,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const snortsPortrait=()=>cardArt({id:R.deckLeader(R.PUG_DECK).id,level:1});
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
   let hint=null;
+  // The reserve gets a distinct selection slot outside the five-card hand.
+  const OVERRIDE=R.HAND;
+  const selectable=i=>i===OVERRIDE ? R.overrideCard(player()) : player().hand[i];
+  const playLanes=i=>i===OVERRIDE ? R.overrideOptions(game,0).lanes : R.targets(game,0,i);
+  const overrideRules="Set aside one of your 30 cards. Both players can see it. It levels with your rank up to level 3. Play it once for one play, before or after Battle. It never enters your discard pile.";
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let fast = get("fast") ?? reduced.matches;
   const mobile=matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
@@ -13181,13 +13692,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const save = () => !tutorial && put(matchKey,game);
   function valid() {
     const lanes=activating>=0 ? R.activateTargets(game,0,activating) :
-      moving>=0 ? R.moveTargets(game,0,moving) : R.targets(game,0,selected);
+      moving>=0 ? R.moveTargets(game,0,moving) : playLanes(selected);
     if (!tutorial || !lanes.length) return lanes;
     const hint=tutorial.step();
     const allowed=hint.lanes ?? [hint.lane];
     return lanes.filter(lane=>allowed.includes(lane));
   }
-  const selection = () => !game ? null : activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : player().hand[selected];
+  const selection = () => !game ? null : activating>=0 ? player().board[activating] : moving>=0 ? player().board[moving] : selectable(selected);
   const phone=phoneControls({
     canBrowse:()=>game && !busy && !tutorial && !game.result && player().plays,
     browse:i=>{if (i!==selected) select(i,true);},
@@ -13507,16 +14018,66 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function hijackers(lane) {
     return player().board.flatMap((u,from)=>u && R.hijackTargets(game,0,from).includes(lane)?[from]:[]);
   }
+  function drawOverride(button,side) {
+    const id=game.overrides?.[side], p=game.players[side];
+    button.hidden=id==null;
+    if (button.hidden) {
+      paint(button,"");
+      return;
+    }
+    const spent=p.override===undefined, c=R.catalog[id];
+    const level=Math.min(R.LEVELS,spent ? Math.ceil(p.overrideTurn/R.TURNS_PER_RANK) : R.rankOf(p));
+    const ready=!spent && !side && !busy && !game.result && R.overrideOptions(game,0).lanes.length>0;
+    const status=spent ? "Spent" : "L"+level;
+    const label=(side?"Opponent’s":"Your")+" Override · "+c.name+" · "+status;
+    button.setAttribute("aria-label",label+(ready?" · "+c.overrideWord+" for one play":" · Inspect"));
+    button.title=label+(ready?" · Select (O) · Right-click to inspect":" · Inspect");
+    button.classList.toggle("used",spent);
+    button.classList.toggle("ready",ready);
+    button.disabled=busy;
+    button.draggable=ready;
+    // Shared cards follow the deck being played. An unthemed custom
+    // deck borrows the reserved card's own frame.
+    const frame=(side ? opponentTheme : theme) || R.deckTheme({ids:[id]});
+    const name=c.shortName || c.name;
+    paint(button,`<span class="medallion">
+        <span class="override-art">${cardArt({id,level},true)}</span>
+        ${overrideFrame(frame,side)}
+        ${spent?'<svg class="spent-check" aria-hidden="true" viewBox="0 0 40 40"><path d="M8 21l8 8 16-18"/></svg>':""}
+      </span>
+      <small>Override <b>${icon("upgrade")}${level}</b></small>
+      <span class="override-verb">${spent?"Spent":c.overrideWord}</span>
+      <strong class="override-name${name.length>12?" long-name":""}">${name}</strong>`);
+  }
+  function chooseOverride(side=0,drag=false,read=false) {
+    const id=game?.overrides?.[side];
+    if (id==null || busy) return;
+    const p=game.players[side], card=R.overrideCard(p);
+    if (!card) return inspect({id,level:Math.min(R.LEVELS,Math.ceil(p.overrideTurn/R.TURNS_PER_RANK)),override:true,spent:true});
+    if (read || side || game.result || !p.plays) return inspect(card);
+    select(OVERRIDE,drag);
+  }
   function drawProfile(p,i) {
     const profiles=$("#profiles");
-    let button=profiles.children[1-i];
-    if (!button) {
-      button=document.createElement("button");
+    let panel=profiles.children[1-i];
+    if (!panel) {
+      panel=document.createElement("div");
+      panel.className="core-panel"+(i?" rival-core":"");
+      const button=document.createElement("button");
       button.dataset.side=i;
       button.dataset.lane=R.LANES;
       button.innerHTML='<span class="portrait"></span><span class="profile-name"></span><span class="meter"><b></b></span><span class="rank"></span>';
-      profiles.append(button);
+      panel.append(button);
+      const reserve=document.createElement("button");
+      reserve.className="override";
+      reserve.dataset.action="override";
+      reserve.dataset.owner=i;
+      if (!i) reserve.setAttribute("aria-keyshortcuts","O");
+      panel.append(reserve);
+      profiles.append(panel);
     }
+    const button=panel.firstElementChild;
+    drawOverride(panel.lastElementChild,i);
     button.className=`profile ${i?"enemy":""} ${p.hp?"":"offline"}`;
     button.title=`Inspect ${i?rival.possessive:"your"} core`;
     const face=button.querySelector(".portrait");
@@ -13678,7 +14239,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function turnPrompt(card) {
     if (game.result) return busy ? "Core offline" : game.result;
     if (busy) return game.active ? `${rival.name} is deploying…` : "Resolving your play…";
-    if (card) return selectionPrompt(card);
+    if (card) return (card.override ? R.info(card).overrideWord+" · 1 play · " : "")+selectionPrompt(card);
     if (game.turn===R.TURN_LIMIT) return "Final turn · If both cores survive, the match ends in a draw.";
     const {board,plays,turn}=player();
     const unit=theme==="scam"?"Scammer":"unit";
@@ -13716,9 +14277,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function matchesHint(action) {
     if (action.type==="move") return moving===action.from;
     if (action.type==="activate") return activating===action.from;
-    return selected===action.index;
+    return selected===(action.type==="override"?OVERRIDE:action.index);
   }
-  const hasAdvisor=(deck=R.deckInfo(game?.deck ?? setup.deck))=>!tutorial && (!!R.deckTheme(deck) || hasArchive(deck));
+  const hasAdvisor=(deck=R.deckInfo(game?.deck ?? setup.deck))=>!tutorial && (!!game?.overrides || !!R.deckTheme(deck) || hasArchive(deck));
   function toggleHint() {
     if (!game || !hasAdvisor() || busy || game.result || game.active!==0) return;
     if (hint) {
@@ -13742,6 +14303,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // activate its own ability instead. Pick the sacrifice in the dialog.
     if (type==="hijack") mark(cell(1,lane));
     else if (from!==undefined) mark(cell(0,from));
+    if (type==="override") {
+      mark($('.override[data-owner="0"]'));
+      mark(cell(targetSide(0,R.info(R.effectiveCard(game,0,R.overrideCard(player())))),lane));
+    }
     if (type==="play") mark(cell(targetSide(0,R.info(R.effectiveCard(game,0,player().hand[index]))),lane));
     if (type==="move") mark(cell(0,to));
     if (type==="activate") mark(cell(R.info(player().board[from]).friendlyAbility ? 0 : 1,lane));
@@ -13767,7 +14332,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <strong>${hint.winning?"Win this turn · ":""}${escapeText(hint.title)}</strong>${escapeText(hint.why)}
       <span class="hint-strategy"><b>Plan</b> ${escapeText(hint.strategy)}</span></span>` :
       text || turnPrompt(card);
-    const info=phone.matches ? card : moving>=0 || activating>=0;
+    const info=phone.matches ? card : moving>=0 || activating>=0 || selected===OVERRIDE;
     const controls=levelOnly + (info ? '<button data-action="inspect">Info</button>' : "") + (card ? ' <button data-action="cancel">Cancel</button>' : "");
     const aim=phone.matches && card && !hint ? `<span class="aim-copy">${prompt}</span>` : prompt;
     motion.setPrompt(aim+controls,!!hint);
@@ -13787,7 +14352,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const all=loopsEnabled();
     watchReader();
     for (const el of document.querySelectorAll("#match [data-scene]:not(#reader *)")) {
-      setArt(el,!el.closest("[inert]") && (all || (movingEffects() && !!el.closest(".selected,.moving,.arrive"))));
+      setArt(el,!el.closest("[inert],.override.used") && (all || (movingEffects() && !!el.closest(".selected,.moving,.arrive"))));
     }
   }
   // Selecting a card only changes targeting. Keep the existing pieces,
@@ -13884,6 +14449,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     message();
   }
   function markSelection() {
+    const reserve=$('.override[data-owner="0"]');
+    if (reserve) {
+      reserve.classList.toggle("selected",selected===OVERRIDE);
+      reserve.setAttribute("aria-pressed",selected===OVERRIDE);
+    }
     document.querySelectorAll("#hand .card").forEach((card,n)=>{
       card.classList.toggle("selected",selected===n);
       card.setAttribute("aria-pressed",selected===n);
@@ -13892,10 +14462,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function select(i,drag=false) {
     if (busy) return;
     if (tutorial && i>=0 && !tutorial.canSelect(player().hand[i])) return remind();
-    if (i>=0 && (!player().plays || game.result)) return inspect(player().hand[i]);
-    if (!phone.matches && i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
+    if (i>=0 && (!player().plays || game.result)) return inspect(selectable(i));
+    if (!phone.matches && i>=0 && !playLanes(i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
-      return message(selectionPrompt(player().hand[i],[]));
+      if (i===OVERRIDE) return inspect({...selectable(i),unavailable:selectionPrompt(selectable(i),[])});
+      return message(selectionPrompt(selectable(i),[]));
     }
     moving=activating=-1;
     selected = !drag && selected===i ? -1 : i;
@@ -14096,7 +14667,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     markHintChoice(lane);
   }
   function choosePirate(lane,remote=false) {
-    const unit=game.players[1].board[lane], list=remote ? R.playChoices(game,0,selected) : hijackers(lane);
+    const unit=game.players[1].board[lane], list=remote ? (selected===OVERRIDE ? R.overrideOptions(game,0).choices : R.playChoices(game,0,selected)) : hijackers(lane);
     const ids=player().archive||[];
     const lost=ids.length===3 && !ids.includes(unit.id) ? " Replaces "+R.catalog[ids[0]].name+" in the Archive." : "";
     const hp=unit.hp+(remote?R.info(R.effectiveCard(game,0,selection())).value:0);
@@ -14139,7 +14710,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   async function use(lane,choice) {
     const index=selected, original=selection(), card=R.effectiveCard(game,0,original), c=R.info(card);
-    const old=snapshot(g=>R.play(g,0,index,lane,[],[],choice));
+    const action={type:index===OVERRIDE?"override":"play",index,lane,choice};
+    const old=snapshot(g=>R.applyAction(g,action,[],[]));
     const cast=motion.spell(card,0,lane,game.players);
     let settle;
     if (cast) {
@@ -14149,15 +14721,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
       selected=-1;
       render(true);
       message(c.name+" · "+c.text);
-      settle=motion.take(index,null,true);
+      if (index!==OVERRIDE) settle=motion.take(index,null,true);
       await wait(cast);
       if (token!==generation) return;
       busy=false;
     }
     const effects=[];
-    if (!R.play(game,0,index,lane,effects,old.health,choice)) return render();
+    if (!R.applyAction(game,action,effects,old.health)) return render();
     const sources=enemySources(effects);
-    if (!cast) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
+    if (!cast && index!==OVERRIDE) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
     selected=-1;
     const delay=c.attack && arrival(0,lane,card,old);
     if (delay) {
@@ -14175,7 +14747,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (quip && !game.result) message(icon(c.warez?"warez":scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
     if (c.skill==="migration") takeoverEffect(0,choice,lane,old);
     finishPlay(sources,deaths);
-    motion.levelUp(original);
+    if (index!==OVERRIDE) motion.levelUp(original);
   }
   async function preview(action,token,cue) {
     if (action.type==="move" && !fast) {
@@ -14195,12 +14767,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
       return;
     }
     const ability=action.type==="activate";
-    if (action.type!=="play" && !ability) return;
+    const reserve=action.type==="override";
+    if (action.type!=="play" && !reserve && !ability) return;
     const source=ability ? game.players[1].board[action.from] : R.effectiveCard(game,1,action.card);
     const c=R.info(source);
     if (!ability && c.attack) {
       if (!fast) {
-        motion.present([source],"DEPLOYS","LANE "+(action.lane+1),c.name);
+        motion.present([source],reserve?c.overrideWord.toUpperCase():"DEPLOYS","LANE "+(action.lane+1),c.name);
         message(`${rival.name} deploys `+c.name+(action.lesson?"":" · "+c.text),action.lesson);
         await wait(1050);
       }
@@ -14210,10 +14783,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const lane=action.lane;
     const name=lane===R.LANES ? "Your core" : game.players[side].board[lane]?R.info(game.players[side].board[lane]).name:"Empty lane";
     const target=lane===R.LANES ? name : name+" · Lane "+(lane+1);
-    message(ability ? c.name+" activates → "+target : `${rival.name} casts `+c.name+" → "+target,action.lesson);
+    const verb=reserve ? "Override · "+R.info(action.card).overrideWord+" · " : rival.name+" casts ";
+    message(ability ? c.name+" activates → "+target : verb+c.name+" → "+target,action.lesson);
     if (fast) return;
     const fire=ability ? motion.revealAbility(source,action.from,side,lane,name)
-                       : motion.revealSpell(source,c,side,lane,name,game.players);
+                       : motion.revealSpell(source,c,side,lane,name,game.players,reserve ? R.info(action.card).overrideWord.toUpperCase() : undefined);
     await wait(1250);
     if (token!==generation || fast) return;
     const impact=fire(cue);
@@ -14234,11 +14808,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
       if (action.type==="battle") {
         await battle(token);
       } else {
+        if (action.type==="override") action.card=R.overrideCard(game.players[1]);
         const old=snapshot(g=>R.applyAction(g,action,[],[])), effects=[];
         await preview(action,token,old.cue);
         if (token!==generation) return;
         R.applyAction(game,action,effects,old.health);
-        const resolved=action.type==="play" && R.effectiveCard(game,1,action.card);
+        const resolved=(action.type==="play" || action.type==="override") && R.effectiveCard(game,1,action.card);
         const played=resolved ? R.info(resolved) : null;
         const delay=played?.attack && arrival(1,action.lane,action.card,old);
         if (delay) {
@@ -14261,7 +14836,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
           deploy(1,action.lane,resolved,old);
           if (played.skill==="migration") takeoverEffect(1,action.choice,action.lane,old);
           const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
-          message(`${rival.name} played `+played.name+" · Lv."+action.card.level+" → "+target,action.lesson);
+          const verb=action.type==="override" ? "Override · "+R.info(action.card).overrideWord+" · " : rival.name+" played ";
+          message(verb+played.name+" · Lv."+action.card.level+" → "+target,action.lesson);
         }
         if (!fast && action.type!=="discard") readUntil=performance.now()+1700;
         await Promise.all([deaths,wait(played?.attack ? 900 : 660)]);
@@ -14527,7 +15103,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       card.activated ? "Already activated this turn." :
       c.ability && player().board.includes(card) && !R.activateTargets(game,0,player().board.indexOf(card)).length ?
         "No valid activation target." : card.moved ? `This ${unit} already moved this turn.` : "";
-    const trait=c.consistent ? "Consistent guarantees this copy in one of the four hands each rank." :
+    const trait=c.consistent && !card.override ? "Consistent guarantees this copy in one of the four hands each rank." :
       c.mobility ? "Mobility "+c.mobility+" lets this "+unit+" move once per turn, up to "+c.mobility+" lane"+(c.mobility===1?"":"s")+" away. It can cross occupied lanes and must land in an empty one. Moving is free." : "";
     const rules=[
       c.aggressive && `Aggressive ${unit}s enter ready. They can attack immediately and move if they have Mobility.`,
@@ -14537,9 +15113,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const from=dialog.open ? dialog.dataset.view : "";
     const notes=[status,trait,rules].filter(Boolean).map(text=>`<p>${text}</p>`).join("");
     const back=["draw","discard"].includes(from) ? `<button class="quiet" data-action="${from}">Back to pile</button>` : "";
-    show("inspect",c.name,`<div class="evolve">${evolution(card)}</div>
+    const extra=card.override ? `<p><b>Override · ${c.overrideWord}${card.spent?" · Spent":""}</b> · ${card.unavailable || overrideRules}</p>` : "";
+    show("inspect",c.name,`${extra}<div class="evolve">${evolution(card)}</div>
       ${c.warez||card.cracked?warezRules:""}${card.replica?"<p>Replica · A fresh unit from the Archive.</p>":""}
-      ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>${back}`);
+      ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}${card.override?"":`<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>`}${back}`);
     if (phone.matches) {
       const row=$(".evolve");
       const current=row.querySelector(".current");
@@ -14551,7 +15128,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const cards=draw ? R.drawPileView(player().draw) : player().discard.slice().reverse();
     const hands=R.TURNS_PER_RANK-R.turnInRank(player());
     show(key,`${draw?"Deck":"Discard"} · ${cards.length}`,`<p>${draw?"Remaining cards in alphabetical order. Draw order is hidden.":"Playing a card or using Discard to level evolves it immediately. Cards left in hand enter unchanged at turn end."}</p>
-      <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The 10 undrawn cards shuffle back in unchanged.</p>
+      <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The ${game.overrides?.[0]!=null?9:10} undrawn cards shuffle back in unchanged.</p>
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c,{deferArt:true})}</button>`).join("")}</div>`);
   }
   const builderPanel=$("#builder");
@@ -14782,9 +15359,31 @@ function phoneControls({onLayout,canBrowse,browse}) {
     watchPicker();
     updateTactics();
   }
+  // Each seat can choose a different card in a mirror. Setup changes
+  // last for this session without rewriting saved deck preferences.
+  const reservePicks=[new WeakMap(),new WeakMap()];
+  function drawReservePicker(away,deck) {
+    const select=$(away?"#away-override":"#home-override");
+    const picks=reservePicks[Number(away)], saved=picks.get(deck);
+    const preferred=R.decks.includes(deck) ? deck.ids[0] : deck.override ?? null;
+    const choice=saved && saved.preferred===preferred && (saved.id===null || deck.ids.includes(saved.id))
+      ? saved.id : preferred;
+    select.replaceChildren(new Option("None",""),...[...new Set(deck.ids)].map(id=>{
+      const c=R.catalog[id];
+      return new Option(c.name+" · "+c.overrideWord,id);
+    }));
+    select.value=choice ?? "";
+    select.title=overrideRules;
+    select.onchange=()=>{
+      picks.set(deck,{id:select.value===""?null:Number(select.value),preferred});
+      updateTactics();
+    };
+  }
+  const setupOverrides=()=>["#home-override","#away-override"].map(key=>$(key).value===""?null:Number($(key).value));
   function drawContender(away) {
     const deck=R.deckInfo(away ? setup.opponentDeck : setup.deck);
     const leader=R.deckLeader(deck);
+    drawReservePicker(away,deck);
     const panel=$(away ? ".opponent" : "#deck-summary");
     panel.querySelector("strong").textContent=deck.name;
     panel.querySelector(".leader").innerHTML=`${icon(emblems[leader.theme])} ${away?"Opponent":"You"} <span>${escapeText(leader.name)}</span>`;
@@ -14806,6 +15405,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function tactics(match) {
     const {deck,opponentDeck,difficulty}=match;
     const {name}=R.deckLeader(opponentDeck);
+    if (match===setup && setupOverrides().some(id=>id!=null))
+      return "Public Override · One use, one play. Levels with rank.";
     if (difficulty===3) {
       const plan={
         pugs:"tracks public plays and tests two-card pug combos.",
@@ -14856,7 +15457,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (covered) await cover("Starting the match");
     let toss;
     try {
-      switchScreen(R.deal(setup.deck,setup.difficulty,false,Math.random,setup.opponentDeck));
+      switchScreen(R.deal(setup.deck,setup.difficulty,false,Math.random,setup.opponentDeck,setupOverrides()));
       busy=true;
       $("#match").hidden=true;
       toss=opening.show(game.active,[portraitFor(0),portraitFor(1)],game.players[game.active].hp,movingEffects(),fast,rival.name,
@@ -15023,6 +15624,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
         <span><b>Play the Snort Squad tutorial</b>Practice all ten cards in six turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
       <h3>Destroy ${rival.possessive} core</h3>
       <p>A coin flip decides who opens. The first player starts at ${R.OPENING_HP} health with one card play and a battle. The other starts at ${R.MAX_HP}. Both can heal to ${R.MAX_HP}. From turn 2 onward, alternate turns with two plays and one battle each. The other player cannot interrupt.</p>
+      <h3>Override · once per match</h3>
+      <p>${overrideRules} Choose your card in Deck builder or on the match screen. Tap the button below your core or press O, then choose a lit target. Tap the opposing Override to inspect it. Select None on both sides to play without Overrides.</p>
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
       ${infectionRules}
@@ -15058,15 +15661,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>If both cores survive the end of turn ${R.TURN_LIMIT} (${R.TURN_LIMIT/2} turns each), the game ends in a draw.</p>
       <h3>Discard to level</h3>
       <p>Select a level 1 or 2 card and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
-      <p>Each card you play puts a stronger copy in your discard pile, up to level 3. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
+      <p>Each card you play from hand puts a stronger copy in your discard pile, up to level 3. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
       <p>Privilege Shift levels up an allied APT and gives it health. The APT keeps its buffs and damage. At level 3 it still gains health. Then all your APTs trigger, including the target.</p>
       <p>+2/+2 means 2 extra attack and 2 extra health. Adjacent units are one lane to either side. Sacrificing a unit triggers death effects. Survive effects apply after all lanes fight.</p>
-      <p>Each player ranks up independently after four of their own turns. You see 20 of your 30 cards. At rank-up, the 10 undrawn cards shuffle together with your discards. The four segments under each portrait track this cycle. Tap Deck or Discard to inspect your cards.</p>
-      <p>Consistent guarantees every copy of that card appears among the 20 cards each rank. It can show up in any of the four hands.</p>
+      <p>Each player ranks up independently after four of their own turns. You draw 20 cards per rank. At rank-up, the undrawn cards shuffle together with your discards. The four segments under each portrait track this cycle. Tap Deck or Discard to inspect your cards.</p>
+      <p>Consistent guarantees every shuffled copy of that card appears among the 20 cards each rank. It can show up in any of the four hands.</p>
       <h3>Build your own deck</h3>
       <p>Open Deck builder to choose ${R.DECK_SIZE} cards, up to three copies each. Save your deck, then choose Play to set up a new match. Export a file to take your deck to another browser.</p>
       <h3>Keyboard</h3>
-      <p>1–5 select a card or Shift + 1–5 selects a unit to move or activate. Then 1–5 choose a lane. Press D to discard a selected card to level it. Use 0 to target the enemy core, I to inspect the selection, Escape to cancel, B to battle and E to end your turn.</p>
+      <p>1–5 select a card or Shift + 1–5 selects a unit to move or activate. Then 1–5 choose a lane. Press O to select your Override. Press D to discard a selected card to level it. Use 0 to target the enemy core, I to inspect the selection, Escape to cancel, B to battle and E to end your turn.</p>
       <button class="primary" data-action="close">Got it</button>`);
   }
   function log() {
@@ -15076,6 +15679,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function showCore(i) {
     const p=game.players[i], deckTheme=i ? opponentTheme : theme;
     show("core",i?rival.name:homeLeader.name,`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentDeckName(game)):currentDeckName()}</p>
+      ${game.overrides?.[i]!=null?`<h3>Override · ${p.override===undefined?"Spent":"Ready"}</h3>
+        <button class="quiet" data-action="readOverride" data-owner="${i}">${R.catalog[game.overrides[i]].name} · ${R.catalog[game.overrides[i]].overrideWord}</button>
+        <p>${overrideRules}</p>`:""}
       ${archiveFor(i)?`<h3>Archive · oldest first</h3><div class="warez-options">${p.archive?.map(id=>`<button data-inspect="${id}-1">${cardArtMini(id)}${R.catalog[id].name}</button>`).join("") || "No designs collected yet."}</div>${warezRules}`:""}
       ${deckTheme==="vex"?infectionRules:""}
       ${i?`<p>${modes[game.difficulty]} · ${escapeText(tactics(game))} Your hand stays hidden.</p>`:""}
@@ -15159,6 +15765,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
   }
   const actions={
+    override:btn=>chooseOverride(Number(btn.dataset.owner)),
+    readOverride:btn=>chooseOverride(Number(btn.dataset.owner),false,true),
     tutorial:beginTutorial,restart:beginTutorial,leave:exitTutorial,graduation,
     practice:()=>{exitTutorial();intro(R.PUG_DECK);},
     help,log,level:levelOnly,settings,quit,resume,intro:()=>intro(),start,builder:openBuilder,pet,hint:toggleHint,
@@ -15235,6 +15843,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (data.side) target(btn);
   });
   document.addEventListener("contextmenu",e=>{
+    const reserve=e.target.closest(".override");
+    if (reserve) {
+      e.preventDefault();
+      return chooseOverride(Number(reserve.dataset.owner),false,true);
+    }
     const el=e.target.closest("[data-card],.occupied");
     if(!el) return;
     e.preventDefault();
@@ -15250,9 +15863,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
       e.dataTransfer.effectAllowed="move";
       return;
     }
-    const card=e.target.closest("[data-card]");
+    const card=e.target.closest('[data-card],.override.ready');
     if (!card || busy) return e.preventDefault();
-    const i=Number(card.dataset.card);
+    const i=card.classList.contains("override") ? OVERRIDE : Number(card.dataset.card);
     select(i,true);
     if(selected!==i) return e.preventDefault();
     e.dataTransfer.setData("text/plain",String(i));
@@ -15278,6 +15891,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
     if(key==="escape") actions.cancel();
     if(key==="h") toggleHint();
+    if(key==="o") chooseOverride();
     if(key==="d") levelOnly();
     if(key==="b") advance(false);
     if(key==="e") advance(true);
