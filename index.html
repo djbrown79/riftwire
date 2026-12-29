@@ -4400,6 +4400,7 @@ const Riftwire = (() => {
   }
   // An extra choice is either an archived catalog ID or a sacrifice lane.
   function playChoices(g,side,index) {
+    if (!Number.isInteger(index)) return [];
     const card=effectiveCard(g,side,g.players[side].hand[index]);
     if (!card) return [];
     const {skill}=catalog[card.id];
@@ -4432,7 +4433,9 @@ const Riftwire = (() => {
   function replicate(g,side,id,level,lane,events) {
     const sources=distributors(g.players[side]), card={id,level,replica:true};
     note(g,side,"Replicated "+catalog[id].name+" in lane "+(lane+1)+".");
-    deployUnit(g,side,lane,card,info(card),events);
+    // The copy's Deploy can kill units independently of the card that
+    // created it. Keep that attribution local to the nested deployment.
+    deployUnit(g,side,lane,card,info(card),events.health ? {...events,replica:card} : events);
     distribute(g,side,sources,events);
   }
   function sacrifice(g,side,from,events,stolenFrom) {
@@ -4466,7 +4469,7 @@ const Riftwire = (() => {
   // Indices 0–4 refer to lanes. The extra target at index 5 is the opposing core.
   function targets(g,side,index) {
     const p = g.players[side], other = g.players[1-side];
-    if (g.result || g.active!==side || !p.plays || !p.hand[index]) return [];
+    if (g.result || g.active!==side || !p.plays || !Number.isInteger(index) || !p.hand[index]) return [];
     const card=effectiveCard(g,side,p.hand[index]);
     if (!card) return [];
     const {target:type,skill}=catalog[card.id];
@@ -4624,7 +4627,7 @@ const Riftwire = (() => {
     if (lanes) effect.lanes=lanes;
     events.effects.push(effect);
   }
-  function hit(g,side,lane,damage,events,impact) {
+  function hit(g,side,lane,damage,events) {
     const p = g.players[side], u = p.board[lane];
     if (!u || !damage) return;
     const c = info(u);
@@ -4632,7 +4635,10 @@ const Riftwire = (() => {
       const loss={side,lane,delta:-Math.min(u.hp,damage)};
       // A spell can also change attack before the lethal hit. Keep its final
       // visible stats for the animation without retaining it on the board.
-      if (damage>=u.hp) loss.defeated={...u,hp:0};
+      if (damage>=u.hp) {
+        loss.defeated={...u,hp:0};
+        if (events.replica) loss.source=events.replica;
+      }
       events.health.push(loss);
     }
     u.hp -= damage;
@@ -5080,7 +5086,7 @@ const Riftwire = (() => {
             crack(target);
             triggered(events,i,u,l);
           }
-          hit(g,1-i,l,strike,events,impact);
+          hit(g,1-i,l,strike,events);
         }
         // Ordinary open-lane damage doesn't trigger Pierce or blocked powers.
         const coreBonus=attacking && coreBefore>g.players[1-i].hp && (!!target || uplink || c.skill==="rush");
@@ -6455,7 +6461,7 @@ const MatchAdvisor=(()=>{
     if (type==="end" && g.turn>=R.TURN_LIMIT) return advice("End your turn","Battle is over. I couldn’t find a winning play.");
     if (type==="end") return advice("End your turn",p.plays
       ? "Keep this formation. The remaining plays would not improve it."
-      : "Battle is over and both plays are spent. Draw a new hand.");
+      : "Battle is over and you have no plays left. End your turn to draw a new hand.");
     const next=copy(g);
     R.applyAction(next,action);
     const [us,them]=next.players;
@@ -6898,8 +6904,10 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   $("#save-deck").onclick = ()=>{
     const deck = draft();
     if (!R.validDeck(deck) || duplicate(deck.name)) return;
-    if (editing<0) editing=decks.length;
-    decks[editing] = deck;
+    // Setup may have this deck selected on either side. Keep its identity
+    // through a rename. A running match has its own snapshot of the list.
+    if (editing<0) editing=decks.push(deck)-1;
+    else Object.assign(decks[editing],deck);
     temporary = !put(storageKey,decks.map(encode));
     load(editing);
   };
@@ -7338,30 +7346,33 @@ function combatSequence(impacts,active,players) {
     if (coreDamage) swings.push({side,lane,attacking,damage:coreDamage,core:true,
       ...(hit.coreBonus?{coreBonus:true}:{}),...(hit.ownCore?{ownCore:true}:{})});
   }
-  // Store the tilt by unit so even a lethal counterattack (including its
-  // Pierce follow-through) starts and finishes at the fallen angle.
-  const tilts=[[],[]];
   const coreHP=players.map(p=>p.hp);
   const strikes=swings.map(swing=>{
     const {side,lane,core,damage}=swing;
     const victim=!core && players[1-side].board[lane];
-    const restAngle=tilts[side][lane] || 0;
     const fallAngle=victim && damage>=victim.hp ? defeatedAngle(1-side,lane) : 0;
     // Several lanes can hit the same core. Only the finishing blow is lethal.
     const recipient=swing.ownCore ? side : 1-side;
     const lethal=core ? coreHP[recipient]>0 && damage>=coreHP[recipient] : !!fallAngle;
     if (core) coreHP[recipient]-=damage;
-    if (fallAngle) tilts[1-side][lane]=fallAngle;
     const power=swing.damage/(swing.damage+8);
     const guard=!swing.attacking;
     const windup=Math.round(WINDUP_SCALE*((guard?110:155)+power*(guard?150:245)));
     const pull=(guard ? .065 : .10)+power*(guard ? .17 : .30);
-    return {...swing,power,windup,pull,restAngle,fallAngle,lethal};
+    return {...swing,power,windup,pull,fallAngle,lethal};
   });
   // Resolve all simultaneous exchanges before the final blow. Keep both
   // finishers in a draw, and keep earlier damage ahead of each finisher.
   const finishing=hit=>hit.core && hit.lethal;
-  return strikes.sort((a,b)=>Number(finishing(a))-Number(finishing(b)));
+  strikes.sort((a,b)=>Number(finishing(a))-Number(finishing(b)));
+  // A counterstrike can now precede the original attacker's Pierce finisher.
+  // Track fallen poses in the order the player actually sees the blows.
+  const tilts=[[],[]];
+  for (const hit of strikes) {
+    hit.restAngle=tilts[hit.side][hit.lane] || 0;
+    if (hit.fallAngle) tilts[1-hit.side][hit.lane]=hit.fallAngle;
+  }
+  return strikes;
 }
 
 // Advance only the display snapshot. Even a defeated unit keeps its original
@@ -9153,8 +9164,9 @@ const DeathFX=(()=>{
     return {duration:duration*durationScale,delay:delay*durationScale,fill:"both"};
   }
 
-  function kind(side,lane,{before,actor,source}) {
-    const killer=before ? before[1-side].board[lane] : actor===1-side && source;
+  function kind(side,lane,{before,actor,source,fallen}) {
+    const killer=before ? before[1-side].board[lane] : actor===1-side &&
+      (fallen?.find(e=>e.side===side && e.lane===lane)?.source ?? source);
     if (killer && R.info(killer).warez) return "archive";
     if (killer && R.info(killer).scam) return "disconnect";
     if (killer && R.info(killer).vex) return "assimilate";
@@ -11061,15 +11073,11 @@ function bindUnitPreview(board,preview,faceForSlot) {
 // level 2 copies, come from legal decks and use the live rules.
 function createPugTutorial(R) {
   const fixed=()=>.999999;
-  // The lesson needs specific targets for its scripted demonstrations.
-  const practice={name:"Training program",ids:[
-    4,3,4,6,8, 52,21,6,3,5, 46,6,21,32,23, 47,55,3,4,32,
-    52,5,5,11,11,11,23,23,55,52
-  ]};
-  const game=R.create(R.PUG_DECK,0,true,fixed,practice);
+  const game=R.deal(R.PUG_DECK,0,true,fixed,R.VEX_DECK);
   const [p,v]=game.players;
   const rival=R.deckLeader(game.opponentDeck);
   const [sir,loaf,tater,sock,boop,nap,chef,treats,wind,duke]=R.decks[R.PUG_DECK].ids;
+  const [zero,vector,carrier,overseer,contagion,fabricator,harvester,singularity,repair,takeover]=R.decks[R.VEX_DECK].ids;
   const chapters=["Hold the line","The forbidden cheese","Nap duty","Royal orders","Battle brunch","The final zoomies"];
   function arrange(player,ids) {
     const pile=player.hand.concat(player.draw);
@@ -11090,11 +11098,22 @@ function createPugTutorial(R) {
     nap,loaf,boop,duke,tater,
     duke,nap,sir,treats,chef
   ]);
-  arrange(v,practice.ids.slice(5,20));
+  arrange(v,[
+    fabricator,zero,overseer,repair,takeover,
+    singularity,vector,zero,harvester,carrier,
+    contagion,singularity,zero,repair,overseer,
+    contagion,fabricator,carrier,harvester,takeover
+  ]);
+  // Start at the first human decision, after the opponent's real opening attack.
+  R.play(game,1,0,1);
+  R.endTurn(game,fixed);
 
   function endTurn() {
     R.endTurn(game,fixed);
-    if (game.active===0 && v.turn===5) arrange(v,[52,5,11,11,23, 11,23,23,55,52]);
+    if (game.active===0 && v.turn===5) arrange(v,[
+      [contagion,2],harvester,zero,zero,repair,
+      [fabricator,2],zero,carrier,overseer,takeover
+    ]);
     if (game.active===1 && p.turn===5) arrange(p,[
       chef,boop,nap,duke,loaf,
       [tater,2],[treats,2],[wind,2],[sock,2],[nap,2]
@@ -11105,18 +11124,29 @@ function createPugTutorial(R) {
   function opponentPlan() {
     const hand=v.hand.slice();
     const battle={type:"battle"};
-    function play(id,lane) {
-      const index=hand.findIndex(card=>card.id===id);
+    function play(id,lane,lesson,level=1) {
+      const index=hand.findIndex(card=>card.id===id && card.level===level);
       if (index<0) throw Error("Missing tutorial opponent: "+R.catalog[id].name);
       const [card]=hand.splice(index,1);
-      return {type:"play",index,card,lane};
+      return {type:"play",index,card,lane,lesson};
     }
     switch (p.turn) {
-      case 2: return [battle,play(52,3),play(21,2)];
-      case 3: return [battle,play(46,4),play(6,1)];
-      case 4: return [play(47,3),play(55,0),battle];
-      case 5: return [play(52,2),play(5,0),battle];
-      case 6: return [play(11,3),battle];
+      case 2: return [battle,
+        play(singularity,3,"Singularity is asleep, but it can still hit Tater back if he attacks it."),
+        play(vector,2,"Vector enters ready. It infects units in combat, so let’s remove it before the next battle.")];
+      case 3: return [battle,
+        play(contagion,4,"Contagion infects Tater and deals 4 damage. When an infected unit falls, Patient Zero heals 1 per infection."),
+        play(singularity,1,"A second Singularity faces Loaf Tank. There’s an empty lane between the two enemies.")];
+      case 4: return [
+        play(contagion,3,"Contagion hits Sock Goblin for 4. Patient Zero recovers 1 health from the infection."),
+        play(fabricator,0,"Fabricator is Aggressive. It can attack Nap Captain in this battle."),battle];
+      case 5: return [
+        play(contagion,2,"That spell is back at level 2. It deals 7 damage to Duke, and the two infections heal Patient Zero for 2.",2),
+        play(harvester,0,"Harvester is asleep, but Nap Captain will attack it and take 4 damage in return."),battle];
+      case 6: return [
+        play(fabricator,3,"Level 2 Fabricator blocks my lane. Aggressive lets it activate right away.",2),
+        {type:"activate",from:3,lane:0,lesson:"Fabricator spends 4 core health to give Harvester +3/+3. That leaves Patient Zero at 18."},
+        battle];
     }
   }
 
@@ -11129,34 +11159,34 @@ function createPugTutorial(R) {
     const {plays,board}=p;
     switch (p.turn) {
       case 1:
-        if (plays===2) return play(loaf,1,"Select Loaf Tank",`I’m Sir Snorts. ${rival.name} went first with 53 health and one play. An Aggressive Fabricator hit us for 3. Now we each get two plays and a battle.`,
+        if (plays===2) return play(loaf,1,"Select Loaf Tank",`I’m Sir Snorts. ${rival.name} opened with ${R.OPENING_HP} health and one play. An Aggressive Fabricator hit us for 3. Now we each get two plays and a battle.`,
           "Block Fabricator in lane 2","Your pugs go on the bottom row. Loaf Tank is a Defender. He strikes back when attacked but never attacks first.");
         if (plays===1) return play(tater,3,"Select Turbo Tater","Loaf’s Thick Crust cuts combat damage by 1. See Discard? Playing him sent a level 2 copy there for a future hand.",
           "Deploy Turbo Tater in lane 4","Most new units sleep until your next turn. They can still defend. Aggressive units like Tater can attack immediately.");
         if (!game.combatDone) return battle("Press Battle to unleash the zoomies","All five lanes fight together. With nobody opposite, Tater hits the core for 4 plus 1 bonus damage.");
         return end("End your turn",`${rival.name} lost 5 health. We’ll draw five fresh cards. Loaf will block Fabricator again.`);
       case 2:
-        if (!board[4]) return {type:"move",from:3,lane:4,title:"Select Turbo Tater on the board",why:"Loaf blocked one damage on each hit. Now Sun Dragon blocks Tater. Mobility 1 lets him move one lane for free once per turn.",
+        if (!board[4]) return {type:"move",from:3,lane:4,title:"Select Turbo Tater on the board",why:"Loaf blocked one damage on each hit. Now Singularity blocks Tater. Mobility 1 lets him move one lane for free once per turn.",
           aim:"Move Tater to lane 5",detail:"Choose the empty paw on the right. We’ll keep both card plays and get a clear shot at the core."};
         if (plays===2) return play(wind,2,"Select The Last Wind","We have permission to deploy the forbidden cheese. Spells resolve as soon as you choose a target.",
-          "Aim at Relay Wasp in lane 3","The target and both neighbors lose 2 attack. Only the target takes 3 damage. Farewell, Relay Wasp.");
-        if (plays===1) return play(sock,3,"Select Sock Goblin","Sun Dragon is down to 4 attack. Let’s steal two more. And possibly a sock.",
-          "Deploy opposite Sun Dragon in lane 4","Goblin takes up to 2 attack from the foe opposite and keeps it. Deploy effects work immediately, even while asleep.");
+          "Aim at Vector in lane 3","The Last Wind deals 3 damage to Vector and cuts attack by 2 in its lane and both flanks. Watch Singularity’s sword.");
+        if (plays===1) return play(sock,3,"Select Sock Goblin","Singularity is down to 3 attack. Let’s steal two more. And possibly a sock.",
+          "Deploy opposite Singularity in lane 4","Goblin takes up to 2 attack from the foe opposite and keeps it. Deploy effects work immediately, even while asleep.");
         return end("End turn to battle automatically","Both plays are spent. End turn fights for you if you haven’t pressed Battle yet.");
       case 3:
         if (plays===2) return play(nap,0,"Select Nap Captain","Seen him before? Consistent means you’ll draw every copy during the four hands of each rank. The exact hand can vary.",
           "Tuck Nap Captain into lane 1","Our core is at 57. Each time he survives a battle, even asleep, he snores us back 2 health. Keep him out of danger.");
-        if (plays===1) return play(duke,2,"Select Duke Drool","His Highness weakens the two foes one lane to either side when he arrives. Find the gap between Singularity and Sun Dragon.",
-          "Deploy Duke Drool in lane 3","Singularity in lane 2 and Sun Dragon in lane 4 will each lose 1 attack. A foe directly opposite Duke would be safe.");
+        if (plays===1) return play(duke,2,"Select Duke Drool","His Highness weakens the foes one lane to either side when he arrives. Find the gap between the two Singularities.",
+          "Deploy Duke Drool in lane 3","The foes in lanes 2 and 4 each lose 1 attack. That leaves the one facing Sock Goblin at zero!");
         if (!game.combatDone) return battle("Battle and watch our core","Duke’s Deploy worked while he slept. His Activate power must wait until he wakes. Listen for the Captain’s tactical snore.");
         return end("End turn for a second snore",`We’re at 59! Nap Captain also heals after ${rival.possessive} battle if he survives, up to our core’s maximum of 60.`);
       case 4:
-        if (plays===2) return play(sir,3,"Select Sir Snorts","Back to 60! Moon Moth’s 3 attack can finish our Captain. Let’s turn the tables. Two powers will help him survive.",
+        if (plays===2) return play(sir,3,"Select Sir Snorts","Back to 60! Fabricator’s 3 attack can finish our Captain. Let’s turn the tables. Two powers will help him survive.",
           "Send me to lane 4","My arrival gives every other pug +1 attack and +1 health. The sword shows attack and the heart shows health.");
         if (!board[2].activated) return {type:"activate",from:2,lane:0,title:"Select Duke Drool in lane 3",
           why:"Nap Captain now has 4 health. Duke is awake! Activate is free once per turn, before or after battle. Duke can still fight.",
-          aim:"Weaken Moon Moth in lane 1",detail:"Unlike his Deploy, Duke’s Activate can reach any foe with attack. Cut Moon Moth from 3 to 2 so the Captain survives."};
-        if (!game.combatDone) return battle("Battle before your second play","We still have a play left. You can battle before, between or after your plays. Watch Nap Captain trade blows with Moon Moth.");
+          aim:"Weaken Fabricator in lane 1",detail:"Unlike his Deploy, Duke’s Activate can reach any foe with attack. Cut Fabricator from 3 to 2 so the Captain keeps 2 health."};
+        if (!game.combatDone) return battle("Battle before your second play","We still have a play left. You can battle before, between or after your plays. Watch Nap Captain trade blows with Fabricator.");
         if (plays===1) return {type:"level",id:treats,title:"Select Treat Storm",why:"Nap Captain survived with 2 health! Save the biscuits for later. Spend a play to level a card without casting it.",
           aim:"Choose Discard to Lv. 2",detail:"The upgraded copy goes into Discard. Cards left in hand at turn end stay at their current level."};
         return end("End turn to rank up","Every four turns, your discards and undrawn cards shuffle together. Watch for the cards you leveled.");
@@ -11166,14 +11196,14 @@ function createPugTutorial(R) {
         if (plays===1) return play(boop,R.LANES,"Select Boop!","Boop! hits a foe or the enemy core for 4 and gives every pug +1 attack. Chef adds his breakfast bonus on top.",
           `Boop ${rival.possessive} portrait`,"Hit the core directly. Watch each pug gain 2 attack and 1 health from the combined effects.");
         if (!game.combatDone) return battle("Press Battle",`Chef is already 6/7, but he’s asleep. I’m awake and unblocked in lane 4. That’s 6 more damage to ${rival.name}.`);
-        return end("End turn to wake Chef",`${rival.name} is down to 18. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.`);
+        return end("End turn to wake Chef",`${rival.name} is down to ${v.hp}. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.`);
       case 6:
         if (plays===2) return play(tater,4,"Select level 2 Turbo Tater","Tater returns with Mobility 2, 6 attack and 3 bonus damage when unblocked. Playing him sends a level 3 copy to Discard. That’s the maximum!",
-          "Take the open lane 5","Tater can strike immediately. Chef and Tater can hit the core for 15 together. I’m blocked by Loaf Tank, so feed one of them.");
+          "Take the open lane 5","Tater can strike immediately. Chef and Tater can hit the core for 15 together. Fabricator blocks me, so feed one of them.");
         if (plays===1) return {type:"play",id:treats,lanes:[2,4],title:"Select level 2 Treat Storm",
           why:"We leveled this spell by discarding it. The chosen ally gets +4/+4. Every other pug gets 4 health. Then Chef feeds everyone.",
           aim:"Feed Chef in lane 3 or Tater in lane 5",detail:"Choose either open attacker. The treats add 4 damage and Chef adds 1 per attacker. Both choices get us to 21!"};
-        return battle("Press Battle to claim the sofa",`Chef hits for ${board[2].atk} and Tater for ${board[4].atk} plus 3. That’s 21 against a core with 18 health. Commence the final zoomies.`);
+        return battle("Press Battle to claim the sofa",`Chef hits for ${board[2].atk} and Tater for ${board[4].atk} plus 3. That’s 21 against a core with ${v.hp} health. Commence the final zoomies.`);
     }
   }
   function canSelect(card) {
@@ -11229,18 +11259,36 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
     return decoded.get(src);
   }
   function source(run,sound,when,offset=0) {
+    const channel=run.channel;
     const node=context.createBufferSource();
     node.buffer=sound;
-    node.connect(run.out);
+    node.connect(channel.out);
+    channel.sources.add(node);
+    run.channels.add(channel);
+    node.onended=()=>{
+      channel.sources.delete(node);
+      if (!channel.sources.size) run.channels.delete(channel);
+      if (node===run.ending && run===current) current=null;
+    };
     node.start(when,offset);
-    run.sources.push(node);
     return node;
   }
   // Start the next pass a few seconds before it is due.
   function schedule(run) {
-    if (run.ending || context.currentTime<run.next-5) return;
-    pass(run,run.next,run.piece.loopStart);
-    run.next+=run.piece.loopEnd-run.piece.loopStart;
+    const now=context.currentTime;
+    if (run.ending || now<run.next-5) return;
+    const {loopStart,loopEnd}=run.piece, period=loopEnd-loopStart;
+    // A throttled timer can miss several passes while the audio clock
+    // keeps going. Starting them in the past would play them all at once.
+    if (now>run.next) {
+      const elapsed=(now-run.next)%period;
+      pass(run,now,loopStart+elapsed);
+      run.next=now+period-elapsed;
+    }
+    if (now>=run.next-5) {
+      pass(run,run.next,loopStart);
+      run.next+=period;
+    }
   }
   // One pass through the recording, from `offset` seconds into it.
   function pass(run,when,offset) {
@@ -11249,10 +11297,14 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
     source(run,run.sound,when,offset);
   }
   // A new output, so that what it replaces can fade by itself.
-  function output(run) {
-    run.out=context.createGain();
-    run.out.connect(master);
-    run.sources=[];
+  function output(run,start,fadeIn=0) {
+    const out=context.createGain();
+    out.connect(master);
+    run.channel={out,start,fadeIn,sources:new Set(),stop:Infinity};
+    if (fadeIn) {
+      out.gain.setValueAtTime(0,start);
+      out.gain.linearRampToValueAtTime(1,start+fadeIn);
+    }
   }
   // Cross to another recording of the piece on the next bar.
   async function change(run,name) {
@@ -11267,13 +11319,12 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       return;
     }
     if (run!==current || run.ending || !run.loop || run.wants!==src || run.sound===sound) return;
+    schedule(run);
     const bar=run.piece.beat*4;
     const at=run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar;
     const playing=run.passes.filter(p=>p.when<=at).at(-1), later=run.passes.filter(p=>p.when>at);
     release(run,at,.5);
-    output(run);
-    run.out.gain.setValueAtTime(0,at);
-    run.out.gain.linearRampToValueAtTime(1,at+.5);
+    output(run,at,.5);
     run.sound=sound;
     run.passes=[];
     pass(run,at,playing.offset+at-playing.when);
@@ -11291,8 +11342,8 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       current=null;
       return failed(piece);
     }
-    output(run);
     run.origin=context.currentTime+.08;
+    output(run,run.origin);
     pass(run,run.origin,0);
     run.next=run.origin+piece.loopEnd;
     if (run.wants) change(run,run.mood);
@@ -11300,17 +11351,31 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
     timer=every(()=>current && current.loop && schedule(current),1000);
   }
   function release(run,at,fade) {
-    if (!run.out) return;
-    run.out.gain.setValueAtTime(1,at);
-    run.out.gain.linearRampToValueAtTime(0,at+fade);
-    for (const node of run.sources) node.stop(at+fade+.05);
+    // The next mood can already be scheduled while the previous one
+    // is still audible. Retire both when a nearer transition takes over.
+    for (const channel of run.channels) {
+      if (channel.start>=at || !fade) {
+        for (const node of channel.sources) node.stop(at);
+        run.channels.delete(channel);
+        continue;
+      }
+      if (channel.stop<=at+fade) continue;
+      const gain=channel.out.gain;
+      gain.cancelScheduledValues(at);
+      if (at<=channel.start+channel.fadeIn) {
+        gain.linearRampToValueAtTime((at-channel.start)/channel.fadeIn,at);
+      } else gain.setValueAtTime(1,at);
+      channel.stop=at+fade;
+      gain.linearRampToValueAtTime(0,channel.stop);
+      for (const node of channel.sources) node.stop(channel.stop+.05);
+    }
   }
 
   return {
     // Choose the piece for a match. It begins from the intro on play().
     start(piece) {
       this.stop();
-      current={piece,sources:[]};
+      current={piece,channels:new Set()};
       if (wanted) this.play();
     },
     play() {
@@ -11333,7 +11398,7 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       context?.suspend();
     },
     stop() {
-      if (current && context) release(current,context.currentTime,.5);
+      if (current && context) release(current,context.currentTime,context.state==="running" ? .5 : 0);
       current=null;
       cancel(timer);
     },
@@ -11349,11 +11414,8 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       const at=run.origin+Math.ceil((context.currentTime+.06-run.origin)/beat)*beat;
       release(run,at,.4);
       // The ending has its own output, so that it is not faded too.
-      output(run);
+      output(run,at);
       run.ending=source(run,run[kind],at);
-      run.ending.onended=()=>{
-        if (current===run) current=null;
-      };
       cancel(timer);
       return true;
     },
@@ -12686,6 +12748,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
+  const watchReader=watchArt($("#reader"));
   const watchPicker=watchArt($("#intro"),el=>movingEffects() &&
     (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.contender')));
   const hideUnitPreview=bindUnitPreview($(".board"),$("#unit-preview"),slot=>{
@@ -12816,6 +12879,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (c.skill==="hotline") return "Choose a lane. Michael puts the nearest new callers On Hold.";
     if (c.skill==="redeem") return `Hit a foe or core for ${c.value}, or a held foe for ${c.value+R.redeemPower(c.level)}.`;
     if (c.skill==="fork") return lanes.length ? "Choose a Morph with a free lane beside it" : "Mirror Fork needs a Morph beside an empty lane";
+    if (c.skill==="resonate") return lanes.length ? `Shift a Morph. Hit for opposing ATK + ${R.swarmSize(player())} or ${R.arcDamage(c,player())} to an open core.` : "Deploy a Morph first.";
     if (c.skill==="repair" && player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
     if (c.skill==="takeover") return lanes.length ? `Hit the host for ${R.takeoverBacklash(c.value)} per stack and turn its attack on its core.` : "Infect an enemy first.";
     if (!lanes.length) return c.target==="ally" ?
@@ -12825,7 +12889,6 @@ function phoneControls({onLayout,canBrowse,browse}) {
       return `Choose an ally to gain +${n}/+${n}.`;
     }
     if (c.skill==="spread") return "Choose an infected foe to reach both flanks, or start a new infection.";
-    if (c.skill==="resonate") return lanes.length ? `Shift a Morph. Hit for opposing ATK + ${R.swarmSize(player())} or ${R.arcDamage(c,player())} to an open core.` : "Deploy a Morph first.";
     if (c.skill==="conduct") return "Deploy beside Morphs to shift and strengthen them.";
     if (c.skill==="cache") return "Boost an ally. A Morph will also change form.";
     if (c.skill==="splitRay") return "Hit a foe or core. All your Morphs will shift.";
@@ -12902,8 +12965,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const mark=el=>el.classList.add("suggested");
     if (type==="battle" || type==="end") mark($(`#actions [data-action="${type}"]`));
     if (index!==undefined) mark($(`#hand [data-card="${index}"]`));
-    if (from!==undefined) mark(cell(0,from));
+    // Hijack starts on the enemy lock. Tapping the Pirate first can
+    // activate its own ability instead. Pick the sacrifice in the dialog.
     if (type==="hijack") mark(cell(1,lane));
+    else if (from!==undefined) mark(cell(0,from));
     if (type==="play") mark(cell(targetSide(0,R.info(R.effectiveCard(game,0,player().hand[index]))),lane));
     if (type==="move") mark(cell(0,to));
     if (type==="activate") mark(cell(R.info(player().board[from]).friendlyAbility ? 0 : 1,lane));
@@ -12918,6 +12983,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       paint($("#reader"),face ?
         `<button data-action="inspect" title="Inspect all levels">${cardFace(card,{fullText:true,deferArt:true})}</button>` : "");
       $("#reader").hidden=!face;
+      watchReader();
       $("#hand-label").textContent=busy || game.result ? "Your hand" : tutorial ? "Training" :
         card ? "Tap to switch" : player().plays ? "Tap or slide to read" : "Tap to inspect";
     }
@@ -12945,7 +13011,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function syncArt() {
     if (!game) return watchPicker();
     const all=loopsEnabled();
-    for (const el of document.querySelectorAll("#match [data-scene]")) {
+    watchReader();
+    for (const el of document.querySelectorAll("#match [data-scene]:not(#reader *)")) {
       setArt(el,!el.closest("[inert]") && (all || (movingEffects() && !!el.closest(".selected,.moving,.arrive"))));
     }
   }
@@ -13158,12 +13225,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
     motion.levelUp(card);
     message(R.info(card).name+" leveled without being played");
   }
-  function showAbility(side,from,old) {
+  function showAbility(side,from,old,lesson) {
     const c=R.info(old.before[side].board[from]);
     motion.changes(game.players,old);
     const gained=gainSound(old);
     if (movingEffects()) cell(side,from).classList.add("zapped");
-    message(c.name+" activated · "+c.activation);
+    message(c.name+" activated · "+c.activation,lesson);
     if (!recorded.some(s=>s.ability(c.name,old.cue)) && !old.cue?.landed && !gained) thunk();
   }
   function chooseAbility(lane) {
@@ -13212,7 +13279,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const token=generation;
     return wait(480).then(()=>{
       if (token!==generation) return;
-      const duration=motion.departures(game.players,{source,actor:side});
+      const duration=motion.departures(game.players,{source,actor:side,fallen});
       drawBoard();
       syncArt();
       if (duration) return wait(duration);
@@ -13233,6 +13300,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (game.result) outcome();
   }
   const cardArtMini=(id,level=1)=>`<span class="warez-mini">${cardArt({id,level},true)}</span>`;
+  function markHintChoice(lane) {
+    const action=hint?.action;
+    if (action?.lane!==lane) return;
+    const choice=action.type==="hijack" ? action.from : action.choice;
+    if (choice===undefined) return;
+    const button=dialog.querySelector(`button[data-choice="${choice}"]`);
+    if (button) {
+      button.classList.add("suggested");
+      button.focus();
+    }
+  }
   function chooseDesign(lane) {
     const level=selection().level;
     show("replicate","Replicate in lane "+(lane+1),
@@ -13241,6 +13319,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
         return `<button data-action="replicate" data-choice="${id}" data-slot="${lane}">${cardArtMini(id,level)}
           <span><strong>${c.name} · ${c.atk}/${c.hp}</strong><br>${c.text}</span></button>`;
       }).join("")}</div>`);
+    markHintChoice(lane);
   }
   function choosePirate(lane,remote=false) {
     const unit=game.players[1].board[lane], list=remote ? R.playChoices(game,0,selected) : hijackers(lane);
@@ -13253,6 +13332,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
         return `<button data-action="${remote?"migrate":"hijack"}" data-slot="${lane}" data-choice="${from}">${cardArtMini(u.id,u.level)}
           <span>Lane ${from+1} · Sacrifice <strong>${R.info(u).name}</strong> · ${u.atk}/${u.hp}</span></button>`;
       }).join("")}</div><button class="quiet" data-action="viewVictim" data-slot="${lane}">Inspect target</button>`);
+    markHintChoice(lane);
   }
   function takeoverEffect(side,from,lane,old) {
     const stolen=old.before[1-side].board[lane];
@@ -13347,7 +13427,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!ability && c.attack) {
       if (!fast) {
         motion.present([source],"DEPLOYS","LANE "+(action.lane+1),c.name);
-        message(`${rival.name} deploys `+c.name+" · "+c.text);
+        message(`${rival.name} deploys `+c.name+(action.lesson?"":" · "+c.text),action.lesson);
         await wait(1050);
       }
       return;
@@ -13356,7 +13436,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const lane=action.lane;
     const name=lane===R.LANES ? "Your core" : game.players[side].board[lane]?R.info(game.players[side].board[lane]).name:"Empty lane";
     const target=lane===R.LANES ? name : name+" · Lane "+(lane+1);
-    message(ability ? c.name+" activates → "+target : `${rival.name} casts `+c.name+" → "+target);
+    message(ability ? c.name+" activates → "+target : `${rival.name} casts `+c.name+" → "+target,action.lesson);
     if (fast) return;
     const fire=ability ? motion.revealAbility(source,action.from,side,lane,name)
                        : motion.revealSpell(source,c,side,lane,name,game.players);
@@ -13397,7 +13477,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
           motion.changes(game.players,old);
           takeoverEffect(1,action.from,action.lane,old);
         } else if (action.type==="activate") {
-          showAbility(1,action.from,old);
+          showAbility(1,action.from,old,action.lesson);
         } else if (action.type==="discard") {
           message(`${rival.name} discarded a card to level it up`);
         } else if (action.type==="move") {
@@ -13407,7 +13487,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
           deploy(1,action.lane,resolved,old);
           if (played.skill==="migration") takeoverEffect(1,action.choice,action.lane,old);
           const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
-          message(`${rival.name} played `+played.name+" · Lv."+action.card.level+" → "+target);
+          message(`${rival.name} played `+played.name+" · Lv."+action.card.level+" → "+target,action.lesson);
         }
         if (!fast && action.type!=="discard") readUntil=performance.now()+1700;
         await Promise.all([deaths,wait(played?.attack ? 900 : 660)]);
@@ -13639,7 +13719,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const shiftRules=`<p><b>Shift</b> swaps a Morph’s form in its lane. It keeps its level, wounds, buffs, Webs and used actions. A sleeping unit stays asleep. The card you played still evolves in your discard.</p>
     <p><b>Double Shift</b> · The second time a Morph shifts in one turn, it gains ${R.doubleShiftText} until it leaves play. Each Morph can earn this once per turn. The arrows above its abilities show when one more Shift will do it.</p>
-    <p><b>Mirror Fork</b> creates a fresh copy of the other form at the spell’s level. Copying does not count as a Shift. It fills the right lane first, then the left if needed. Only Moon Moth enters ready.</p>`;
+    <p><b>Mirror Fork</b> creates a fresh copy of the other form at the spell’s level. Copying does not count as a Shift. It fills the right lane first, then the left if needed. Aggressive copies (Moon Moth and Glasswing) enter ready.</p>`;
   const holdRules = `<p><b>On Hold</b> · Lose up to 2 attack and disable Activate through the end of the unit’s own turn. Held units can still fight, move and trigger automatic effects. Holds never stack. Replacing a unit clears its hold.</p>
     <p>New calls skip held units. Nearest targets and open Transfer lanes break ties to the left. Transfer needs an empty enemy lane and moves a survivor to the one closest to the Manager.</p>`;
   const webStatus = `Webbed units cannot move and take ${R.WEB_BONUS} extra combat damage from spiders.`;
@@ -13656,7 +13736,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const other=card.atk===undefined ? {id:R.info(card).alternate,level:card.level} : R.shifted(card);
     const c=R.info(other);
     const details=[`${other.atk??c.atk}/${other.hp??c.hp}`,card.shifts===1 && `Includes Double Shift ${R.doubleShiftText}`,
-      c.defender && "Defender",
+      c.aggressive && "Aggressive",c.defender && "Defender",
       c.mobility && !other.webbed && "Mobility "+c.mobility,c.text].filter(Boolean);
     return `<button class="other-preview" data-inspect="${other.id}-${other.level}">
       <span class="thumb">${cardArt(other,true)}</span><span>${UnitIcons.glyph("shift")} Shifts into <b>${c.name}</b><br>
@@ -13727,7 +13807,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     clearTimeout(timer);
     opening.reset();
     motion.reset();
-    for (const el of [$("#foe"),$("#home"),$("#hand")]) el.inert=false;
+    // Leaving a tutorial can resume a finished match with one side knocked out.
+    $("#foe").inert=match?.result==="Victory";
+    $("#home").inert=$("#hand").inert=match?.result==="Defeat";
     hideUnitPreview();
     clearHint();
     $(".prompt").classList.remove("advising");
@@ -14043,8 +14125,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!endMusic(title)) beep(title==="Victory" ? 147 : 73,1.1,title==="Victory" ? 220 : 69,title==="Victory" ? "triangle" : "sawtooth");
   }
   function help() {
-    const deck=R.deckInfo(game?.deck ?? setup.deck), theme=R.deckTheme(deck);
-    const rival=R.deckLeader((game || setup).opponentDeck);
+    const match=game || setup, deck=R.deckInfo(match.deck);
+    const rival=R.deckLeader(match.opponentDeck);
+    const decks=[deck,R.deckInfo(match.opponentDeck)];
+    const inMatch=tag=>decks.some(d=>d.ids.some(id=>R.catalog[id][tag]));
     show("help","How to play",`
       ${!tutorial ? `<button class="lesson-link" data-action="tutorial" ${busy?"disabled":""}><span class="thumb">${snortsPortrait()}</span>
         <span><b>Play the Snort Squad tutorial</b>Practice all ten cards in six turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
@@ -14053,19 +14137,19 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
       ${infectionRules}
-      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(hasArchive)?`<h3>Warez</h3>${warezRules}`:""}
-      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].scam))?`<h3>Scam Likely</h3>
+      ${inMatch("warez")?`<h3>Warez</h3>${warezRules}`:""}
+      ${inMatch("scam")?`<h3>Scam Likely</h3>
       <p>Deploy <b>Scammers</b> as units and cast <b>Scams</b> as spells.</p>${holdRules}
       <p>Put a blocker On Hold with Michael, then send Employee of the Month through it before Battle. Facing the call centre? Remove the Supervisor before it grows, or replace a held blocker with a fresh one.</p>`:""}
-      ${deck.ids.some(id=>R.catalog[id].prism)?`<h3>Prism Shift</h3>${shiftRules}
+      ${inMatch("prism")?`<h3>Prism Shift</h3>${shiftRules}
       <p>Stream Koi ⇄ Sun Dragon · Frost Stag ⇄ Night Prowler · Moon Moth ⇄ Rift Mantis · Glasswing ⇄ Shardback</p>
       <p>Move a ready Koi into an open lane, then activate Iris Prime to turn it into a Dragon. Or cast Split Ray to change every friendly Morph at once. Fight before shifting if you prefer their current forms.</p>`:""}
-      ${deck.ids.some(id=>R.catalog[id].spider)?`<h3>Silk Circuit</h3>${webRules}<p>Drop Silk Regent opposite a cluster of foes, then play Rift Mortar in any lane to hit them all.</p>`:""}
-      ${deck.ids.some(id=>R.catalog[id].rogue)?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
+      ${inMatch("spider")?`<h3>Silk Circuit</h3>${webRules}<p>Drop Silk Regent opposite a cluster of foes, then play Rift Mortar in any lane to hit them all.</p>`:""}
+      ${inMatch("rogue")?`<h3>Rogue Agent</h3>${threatRules}<p>Place Night Bloom between two enemy lanes. Cast Privilege Shift on it to hit both foes at its new level.</p>`:""}
       ${hasAdvisor(deck)?"<h3>Move advisor</h3><p>Tap <b>Hint</b> or press <b>H</b> to see a suggested move. The <b>Plan</b> line explains what it sets up or which threat it addresses. Follow the gold outlines, or play your own way. Ask again after each move.</p>":""}
-      ${deck.ids.some(id=>R.catalog[id].choir)?'<h3>Prism Choir</h3><p>Glasswing and Shardback both count toward your three-drone link. Shift to Shardback to absorb a hit or to Glasswing to strike. Shifting a sleeping unit keeps it asleep. Mirror Fork on Shardback makes a fresh Glasswing that can attack immediately.</p><p>Place Choirmaster between two Morphs to shift and strengthen both. Aim Resonant Arc at a friendly Morph in an unblocked lane to hit the enemy core.</p>':""}
-      ${theme==="swarm"?"<h3>Chorus Prime</h3><p>You are one mind spread across many drones. Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
-      ${theme==="pug"?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
+      ${inMatch("choir")?'<h3>Prism Choir</h3><p>Glasswing and Shardback both count toward your three-drone link. Shift to Shardback to absorb a hit or to Glasswing to strike. Shifting a sleeping unit keeps it asleep. Mirror Fork on Shardback makes a fresh Glasswing that can attack immediately.</p><p>Place Choirmaster between two Morphs to shift and strengthen both. Aim Resonant Arc at a friendly Morph in an unblocked lane to hit the enemy core.</p>':""}
+      ${inMatch("swarm")?"<h3>Chorus Prime</h3><p>Twin Mote copies itself into an adjacent empty lane, preferring the right. Only the card you played evolves.</p><p>Link three Swarm units in any lanes. Relay Wasp counts itself on arrival. A ready Ghostwing checks the link at the start of combat. Blackout weakens every enemy unit while linked.</p>":""}
+      ${inMatch("pug")?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Once Chef Waffles is on the board, every spell feeds your Pugs.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. ${phone.matches ?
         "Slide across your hand to read cards. Tap Info to compare levels. Tap a unit to inspect it, move it or activate its ability. You can also hold a card to inspect it." :
         "Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels."}</p>
@@ -14128,7 +14212,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function pet() {
     const replies=["He permits a single pat.","He bestows upon you a damp paw.","He commands you to rub his belly.",
       "His hind leg betrays him.","The sovereign requests another pat."];
-    game.pets=(game.pets||0)+1;
+    game.pets=Number.isSafeInteger(game.pets) && game.pets>=0 ? game.pets+1 : 1;
     $("#snorts").textContent=replies[(game.pets-1)%replies.length];
     if (!fast) $(".pet .thumb").animate([{transform:"rotate(-8deg)"},{transform:"scale(1.08) rotate(8deg)"},{transform:"none"}],300);
     if (RECORDED_SOUNDS) pugSounds.pet(game.pets-1);
