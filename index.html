@@ -3025,7 +3025,7 @@ const RiftwireCards = (() => {
       "Pull the line.", "Break the circuit.", "A district goes dark."),
     pirate(spell("Packet Replay","unit",[1,2,3],n=>"Recast their last spell from last turn at Lv."+n+". Cannot copy Replay.","packetReplay"),
       "I heard that.", "Once more.", "Your voice answers to me."),
-    choir(aggressive(mobile([1,2,2],unit("Glasswing",[4,6,10],[6,9,14],"uplink",[1,3,5],n=>"Attack with 3+ Swarm: Hit their core for "+n+" extra."))),
+    choir(aggressive(mobile([1,2,2],unit("Glasswing",[3,4,9],[6,9,14],"uplink",[1,3,5],n=>"Attack with 3+ Swarm: Hit their core for "+n+" extra."))),
       "One wing hums.", "The city hums back.", "We carry the sky."),
     choir(defender(unit("Shardback",[5,7,11],[6,9,14],"armor",[2,3,5],n=>"Armor: Block "+n+" combat damage.")),
       "Fold the wings.", "Let them break against us.", "Our fortress walks."),
