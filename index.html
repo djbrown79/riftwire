@@ -148,6 +148,25 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .slot.target:hover,.profile.target:hover,.slot.occupied:hover{transform:translateY(-.4rem);filter:brightness(1.24) drop-shadow(0 0 .8rem #4fddff65)}
 /* Keep the offline build's large image URLs out of inherited custom
    properties. */
+.grid-warez1{background-image:url(media/grid-warez1.webp?v=80477b94d30acbae)}
+.grid-warez2{background-image:url(media/grid-warez2.webp?v=64065828ce690ccf)}
+.grid-warez3{background-image:url(media/grid-warez3.webp?v=1fe610928d3a9897)}
+.grid-warez4{background-image:url(media/grid-warez4.webp?v=9dc29140a0139d94)}
+.grid-warez5{background-image:url(media/grid-warez5.webp?v=896c39aa4e9bf332)}
+.art.grid-zero-day{background:url(media/zero-day-still.webp?v=2159114170ad9b3c) center/cover}
+.art.grid-ripper{background:url(media/ripper-still.webp?v=f7c741e5657ec396) center/cover}
+.art.grid-keygen{background:url(media/keygen-still.webp?v=82b833e3db54c47a) center/cover}
+.art.grid-hijacker{background:url(media/hijacker-still.webp?v=289844ff4c6531b8) center/cover}
+.art.grid-mirror-server{background:url(media/mirror-server-still.webp?v=80662dad6471d6f8) center/cover}
+.art.grid-ghost-node{background:url(media/ghost-node-still.webp?v=8b5ae0269d1d5f83) center/cover}
+.art.grid-the-distributor{background:url(media/the-distributor-still.webp?v=bd9c8cadc257a6bc) center/cover}
+.art.grid-null-license{background:url(media/null-license-still.webp?v=924f0dbb34340438) center/cover}
+.art.grid-hostile-migration{background:url(media/hostile-migration-still.webp?v=390222e523995da6) center/cover}
+.art.grid-unauthorized-copy{background:url(media/unauthorized-copy-still.webp?v=07ff66420f514bca) center/cover}
+.art.grid-cold-storage{background:url(media/cold-storage-still.webp?v=fec8c7c2eab545d2) center/cover}
+.art.grid-seeder{background:url(media/seeder-still.webp?v=0c536c8a04cee044) center/cover}
+.art.grid-takedown{background:url(media/takedown-still.webp?v=113c6410ea7dde11) center/cover}
+.art.grid-packet-replay{background:url(media/packet-replay-still.webp?v=6394ab33d612d080) center/cover}
 .grid-call1{background-image:url(media/grid-call1.webp?v=a8d745b18f1666d7)}
 .grid-call2{background-image:url(media/grid-call2.webp?v=6c37ad3821dbe9f5)}
 .grid-call3{background-image:url(media/grid-call3.webp?v=827bc726797a8b04)}
@@ -678,6 +697,7 @@ body[data-turn]{
   --arena-vex:url(media/turn-vex.webp?v=ff114111bc378231);--arena-pug:url(media/turn-snort.webp?v=2adc280b9b4eeca5);
   --arena-swarm:url(media/turn-chorus.webp?v=c1f90ccc34aea1ac);--arena-rogue:url(media/turn-rogue.webp?v=34a8ba9465ec7ada);
   --arena-spider:url(media/turn-silk.webp?v=a0b2ca2fdd1c3fb9);--arena-prism:url(media/turn-prism.webp?v=e60a0fb4cb5a7ecc);
+  --arena-warez:url(media/turn-warez.webp?v=22eb34ff04a40e39);
   --arena-scam:url(media/turn-scam.webp?v=3cc932cc173f9d82);
 }
 .snort[data-turn="you"]{--active:var(--gold)}
@@ -919,13 +939,13 @@ body[data-turn="opponent"]::after{opacity:1}
   background:#231e1b;border:1px solid #bd8a3c;border-radius:.55rem;letter-spacing:.04em}
 #hint[aria-pressed=true],#hint:enabled:hover{background:var(--gold);color:#191522}
 #hint:disabled{color:#90a29e;background:#0b1a20;border-color:#293d43}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .suggested:focus-visible{outline-offset:.5rem}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.target.suggested:after,:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .profile.target.suggested .portrait:after{display:none}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) #hand .suggested,:is(.chorus,.snort,.rogue,.silk,.prism,.scam) #hand .suggested.selected{background:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested{opacity:1;--line:var(--gold)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested .slot-frame:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
-:is(.chorus,.snort,.rogue,.silk,.prism,.scam) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .suggested{position:relative;outline:max(3px,.4rem) solid var(--gold);outline-offset:.25rem;z-index:2;clip-path:none}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .suggested:focus-visible{outline-offset:.5rem}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.target.suggested:after,:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .profile.target.suggested .portrait:after{display:none}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) #hand .suggested,:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) #hand .suggested.selected{background:var(--gold)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.empty.suggested{opacity:1;--line:var(--gold)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.empty.suggested .slot-frame:before{background:radial-gradient(ellipse,#634017,#251b19 76%)}
+:is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .slot.empty.suggested svg{color:var(--gold);width:3.6rem;height:3.6rem;filter:none}
 /* Pull the lit corners inward without scaling the card or its hit area. */
 @keyframes hint-lock{
   0%,100%{opacity:.5;transform:scale(1.055)}
@@ -970,19 +990,56 @@ body[data-turn="opponent"]::after{opacity:1}
 }
 @media(max-aspect-ratio:11/10),(max-width:800px) and (orientation:portrait){
   #hint{width:14rem;margin:0;min-height:7rem;font-size:2.4rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .actions:has(#hint) :is(.primary,.battle){width:22rem}
+  :is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .actions:has(#hint) :is(.primary,.battle){width:22rem}
   .advising>span{width:86rem;padding:1rem 1.6rem;font-size:2.3rem}
   .hint-copy strong{font-size:2.6rem}
 }
 @media(max-width:700px) and (max-aspect-ratio:11/10){
   #hint{width:11rem;font-size:2.2rem;gap:.45rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .actions:has(#hint) .turn-info{width:17.5rem}
-  :is(.chorus,.snort,.rogue,.silk,.prism,.scam) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
+  :is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .actions:has(#hint) .turn-info{width:17.5rem}
+  :is(.chorus,.snort,.rogue,.silk,.prism,.scam,.warez) .actions:has(#hint) :is(.primary,.battle){width:16rem;font-size:2.05rem;gap:.35rem}
   .advising>span{width:63rem;flex-wrap:wrap;gap:.8rem 2rem;font-size:2.1rem}
   .advising .hint-copy{flex-basis:100%}
   .hint-copy strong{font-size:2.4rem}
 }
 .advising button[data-action="level"]:not(.suggested){color:var(--muted);border-color:#587177;background:none}
+
+/* Warez uses the same three slots on either core, oldest first. */
+/* Scope pixel scaling to the card's actual faction, including stolen units. */
+.art[data-pixels],.art[data-pixels] canvas,.pixel-home[data-turn]::before,.pixel-away[data-turn]::after{image-rendering:pixelated}
+.warez{--cyan:#cdff73}
+.warez header{background:#100d20}
+.warez .back{background:var(--cyan)}
+.warez .back:before{background:repeating-conic-gradient(#211746 0 25%,#151130 0 50%) 0 0/1.4rem 1.4rem}
+.filters [data-filter="warez"]{color:#ceff79}
+@media(min-aspect-ratio:4/3){
+  .warez .brand:after{content:"WAREZ";border-left:1px solid #9766cf;padding-left:1.5rem;
+    margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
+}
+.piece.replica{box-shadow:inset 0 0 0 .27rem #14132b,inset 0 0 0 .46rem #ce8fff}
+.warez-lock{position:absolute;top:23%;left:6%;display:grid;place-items:center;width:2em;height:2em;
+  background:#14102cef;border:1px solid #cbff79;box-shadow:2px 2px #080516;font-size:1.54rem}
+.warez-lock .unit-icon{width:1.45em;height:1.45em}
+.takeable .condition{background:#ffdf82;color:#0f1308}
+.takeable:not(.target) .piece{border-color:#ffe693}
+.archive-strip{position:absolute;bottom:0;left:0;right:0;display:flex;gap:4%;padding:3% 7%;align-items:center;
+  font:700 1.23rem var(--hud);text-transform:uppercase;background:#120c29ef;color:#d6ff89}
+.archive-strip b{flex:1}
+.archive-strip i,.warez-mini{display:block;position:relative;isolation:isolate;aspect-ratio:1;width:17%;overflow:hidden;
+  border:1px solid #c2ff75;background:#1d173d}
+.archive-strip i:empty{border-style:dashed;border-color:#9782bf}
+.portrait .archive-strip .art{top:0;clip-path:none;scale:1}
+.warez-options{display:grid;gap:.6em;margin:1em 0}
+.warez-options button{background:#1b1535;border:1px solid #805ba3;color:#f2edff;text-align:left;
+  display:flex;align-items:center;gap:1em;padding:.5em .8em;min-height:48px}
+.warez-options button:hover{border-color:#ceff79;background:#39265d}
+.warez-options strong{font-family:var(--hud);color:#cdff73}
+.warez-mini{width:3.25em;flex:none}
+@media(max-width:850px),(max-aspect-ratio:11/10){
+  .archive-strip b{display:none}
+  .archive-strip{justify-content:center}
+  .archive-strip i{width:28%}
+}
 </style>
   <style>.host-count{position:absolute;top:27%;left:0;padding:2% 6%;background:#850529;color:white;display:flex;align-items:center;gap:.15em;font:bold 1.4rem var(--hud);border:1px solid #ff8487;clip-path:polygon(0 0,85% 0,100% 50%,85% 100%,0 100%)}
 .host-count .unit-icon{height:1em;width:1em}
@@ -1658,6 +1715,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 :is(#hand,#effects)>.card .art{top:0;width:max(100%,calc(var(--hand) - 53px));left:50%;translate:-50% 0}
 :is(#hand,#effects)>.card .full-name{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 :is(#hand,#effects)>.card .short-name{display:block;font-size:clamp(11px,3.2vw,15px)}
+:is(#hand,#effects)>.card .pirate-label{font-size:clamp(9px,2.78vw,14px)}
 :is(#hand,#effects)>.card .name{display:grid;place-items:center;white-space:normal;line-height:1.02;
   font-size:clamp(12px,3.65vw,17px);height:2.25em;margin:1px 2px;text-wrap:balance;overflow-wrap:anywhere}
 :is(#hand,#effects)>.card :is(.unit-stats,.kind){height:24px;width:100%;position:static;font-size:12px;letter-spacing:0;padding:0 3px}
@@ -1835,6 +1893,11 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   #match #prompt{gap:2px}
   #match #prompt .aim-copy{font-size:13px}
 }
+#match .warez-lock{font-size:10px;top:27%}
+#match .archive-strip b{display:none}
+#match .archive-strip{justify-content:center}
+#match .archive-strip i{width:28%}
+#match .slot.takeable:not(.target) .condition{font-size:10px;padding:3px;top:28%;right:2px}
 </style>
 </head>
 <body class="choosing">
@@ -1922,6 +1985,11 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <symbol id="swarm" viewBox="0 0 24 24">
       <path d="M12 4 3 19h18L12 4Zm0 0v10m0 0 9 5m-9-5-9 5"/>
       <g fill="currentColor"><circle cx="12" cy="4" r="2.2"/><circle cx="3" cy="19" r="2.2"/><circle cx="21" cy="19" r="2.2"/><circle cx="12" cy="14" r="2"/></g>
+    </symbol>
+    <symbol id="warez" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" fill-rule="evenodd" shape-rendering="crispEdges"
+        d="M6 2H18V4H21V7H23V15H20V17H17V22H14V19H13V22H11V19H10V22H7V17H4V15H1V7H3V4H6Z
+        M4 8H7V9H10V13H6V12H4ZM20 8H17V9H14V13H18V12H20ZM11 14H13V17H11Z"/>
     </symbol>
     <symbol id="call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M3 4l5-2 3 6-3 2q1 4 6 6l2-3 6 3-2 5C10 22 2 13 3 4ZM15 3q5 0 6 6m-6-2q2 0 2 2"/>
@@ -2016,6 +2084,20 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
   <video id="blackout-vortex" src="media/blackout.mp4?v=54fe8087a617080a" hidden muted loop playsinline preload="none"></video>
   <video id="prism-moth" src="media/prism-moth.mp4?v=c27489c5d6998a60" hidden muted loop playsinline preload="none"></video>
   <video id="null-crown" src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
+  <video id="zero-day-iii" src="media/zero-day.mp4?v=76afe7998ef3397d" hidden muted loop playsinline preload="none"></video>
+  <video id="ripper-iii" src="media/ripper.mp4?v=9d59f731f0e7170e" hidden muted loop playsinline preload="none"></video>
+  <video id="keygen-iii" src="media/keygen.mp4?v=69fa6587f1bd3c09" hidden muted loop playsinline preload="none"></video>
+  <video id="hijacker-iii" src="media/hijacker.mp4?v=091700e74df52718" hidden muted loop playsinline preload="none"></video>
+  <video id="mirror-server-iii" src="media/mirror-server.mp4?v=d168701846d3f025" hidden muted loop playsinline preload="none"></video>
+  <video id="ghost-node-iii" src="media/ghost-node.mp4?v=7d19e4771554742b" hidden muted loop playsinline preload="none"></video>
+  <video id="the-distributor-iii" src="media/the-distributor.mp4?v=631e71aa75524750" hidden muted loop playsinline preload="none"></video>
+  <video id="null-license-iii" src="media/null-license.mp4?v=b8fa2e05788d6c78" hidden muted loop playsinline preload="none"></video>
+  <video id="hostile-migration-iii" src="media/hostile-migration.mp4?v=3342f73c6551995b" hidden muted loop playsinline preload="none"></video>
+  <video id="unauthorized-copy-iii" src="media/unauthorized-copy.mp4?v=50f4ffd2ac93fba3" hidden muted loop playsinline preload="none"></video>
+  <video id="cold-storage-iii" src="media/cold-storage.mp4?v=1dade85441ecd0c5" hidden muted loop playsinline preload="none"></video>
+  <video id="seeder-iii" src="media/seeder.mp4?v=7e0e479e1e1877e9" hidden muted loop playsinline preload="none"></video>
+  <video id="takedown-iii" src="media/takedown.mp4?v=11ee8150a6f76083" hidden muted loop playsinline preload="none"></video>
+  <video id="packet-replay-iii" src="media/packet-replay.mp4?v=7969464c94d706c1" hidden muted loop playsinline preload="none"></video>
   <video id="michael-from-microsoft-iii" src="media/michael-from-microsoft.mp4?v=0279b17525836e42" hidden muted loop playsinline preload="none"></video>
   <video id="the-floor-supervisor-iii" src="media/the-floor-supervisor.mp4?v=6d39521bd2588228" hidden muted loop playsinline preload="none"></video>
   <video id="refund-specialist-iii" src="media/refund-specialist.mp4?v=fb046f9d83db2f6f" hidden muted loop playsinline preload="none"></video>
@@ -2067,6 +2149,11 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
     <source data-deck="vex" data-mood="excited" src="media/no-strangers-left-excited.mp3?v=c5580020da2d9531">
     <source data-deck="vex" data-ending="victory" src="media/no-strangers-left-victory.mp3?v=42eb8912c421d07b">
     <source data-deck="vex" data-ending="defeat" src="media/no-strangers-left-defeat.mp3?v=8010fdc605b2eb38">
+    <source title="No Original Remains" data-deck="warez" data-loop-start="20.000000" data-loop-end="160.000000" data-beat="0.625000" src="media/no-original-remains.mp3?v=0486d144c0efb3af">
+    <source data-deck="warez" data-mood="desperate" src="media/no-original-remains-desperate.mp3?v=bf8c9b92d58d0137">
+    <source data-deck="warez" data-mood="excited" src="media/no-original-remains-excited.mp3?v=fa236ed9cd76b85b">
+    <source data-deck="warez" data-ending="victory" src="media/no-original-remains-victory.mp3?v=41a17fd7dfc7ab9d">
+    <source data-deck="warez" data-ending="defeat" src="media/no-original-remains-defeat.mp3?v=aff877fb0672bcf4">
   </audio>
   <header>
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
@@ -2205,6 +2292,7 @@ dialog:not(#builder){width:min(96vw,480px);max-height:94dvh}
         <div class="tools">
           <div class="filters" aria-label="Card type">
             <button data-filter="all" aria-pressed="true">All cards</button>
+            <button data-filter="warez" aria-pressed="false">Warez</button>
             <button data-filter="scam" aria-pressed="false">Scam Likely</button>
             <button data-filter="prism" aria-pressed="false">Prism</button>
             <button data-filter="spider" aria-pressed="false">Spiders</button>
@@ -2271,7 +2359,9 @@ const RiftwireCards = (() => {
     "#ff5376", "#58f7ed", "#ffac49", "#becaff",
     "#ffb591", "#6cdfff", "#ff734b", "#a2edff", "#edff5e",
     "#80ffda", "#ff68cd", "#ffbc56", "#67ffc3", "#ff8dea",
-    "#ff9146","#64fad1","#c5f583","#ffcd58","#ff7ec5","#67d4ff","#ff693c","#98ff4c","#ffcc54","#70f3ee"];
+    "#ff9146","#64fad1","#c5f583","#ffcd58","#ff7ec5","#67d4ff","#ff693c","#98ff4c","#ffcc54","#70f3ee",
+    "#d883ff","#c8ff72","#edff9d","#b29aff","#a4f5ee","#d8ff5e","#c692ff","#ff8ee7",
+    "#b0ffbd","#d7aaff","#8ddfff","#ceff5b","#e89cff","#a6ffde"];
   function unit(name, attack, health, skill, values, description) {
     return {name, attack, health, skill, values, description, target:"lane"};
   }
@@ -2284,6 +2374,8 @@ const RiftwireCards = (() => {
   const redeemPower=level=>[3,5,8][level-1];
   const transferDamage=level=>[1,3,5][level-1];
   const abilities = {
+    crack:{label:()=>"Crack",text:()=>"Crack any unmarked foe."},
+    reseed:{friendly:true,label:()=>"Seed",text:n=>"Sacrifice this Pirate. Replicate your oldest design here at Lv."+n+"."},
     transfer:{label:n=>"Transfer "+transferDamage(n), text:n=>"Hit a held foe for "+transferDamage(n)+". Move it to the empty enemy lane nearest this Manager."},
     shift: {friendly:true, label:n=>"Shift +"+n+"♥", text:n=>"Shift a Morph and give it +"+n+" HP."},
     seed: {label:()=>"Infect +1",text:()=>"Add 1 infection to a foe."},
@@ -2314,6 +2406,8 @@ const RiftwireCards = (() => {
   const takeoverBacklash=bonus=>bonus+3;
   const contagionDamage=level=>[4,7,11][level-1];
   const vex = (card,...quips) => ({...card,vex:true,quips});
+  const pirateLabels={distributor:"Distributor",bootleg:"Copy",migration:"Migration"};
+  const pirate=(card,...quips)=>({...card,warez:true,shortName:pirateLabels[card.skill],quips});
   const catalog = [
     vex(consistent(activated("seed",unit("Patient Zero",[3,6,9],[5,8,13],"infect",[1,2,2],n=>`Deploy: Infect opposite foe +${n}.`))),
       "One mote is enough.", "The isolation ward is singing.", "There are no strangers left."),
@@ -2454,7 +2548,35 @@ const RiftwireCards = (() => {
     scam(spell("Kindly Do the Needful","ally",[2,4,8],n=>`Give an ally +${n}/+${n}. Double with 3+ held foes.`,"needful"),
       "Just the one button.","You know what to do.","It has been done."),
     scam(spell("Your Call Is Very Important to Us","unit",[1,3,5],n=>`Put ${n===5?"all foes":n===3?"the nearest 3 foes":"a foe"} On Hold.`,"queue"),
-      "You are next in line.","You are still next in line.","Our offices have closed for the millennium.")
+      "You are next in line.","You are still next in line.","Our offices have closed for the millennium."),
+    pirate(consistent(activated("crack",unit("Zero Day",[3,5,8],[6,9,14],"zeroDay",[],()=>"Deploy: Crack the opposite foe."))),
+      "They can revoke a license.", "They cannot recall a copy.", "There is no original anymore."),
+    pirate(aggressive(unit("Ripper",[5,7,10],[5,7,10],"ripper",[],()=>"Crack foes you damage in combat, even on a lethal hit.")),
+      "Find the seam.", "One clean cut.", "The gates are open."),
+    pirate(unit("Keygen",[4,6,9],[5,8,12],"keygen",[2,3,4],n=>"Deploy: Crack both enemy flanks and hit each for "+n+"."),
+      "Two keys.", "The vault remembers me.", "Every lock turns at once."),
+    pirate(unit("Hijacker",[5,8,12],[7,10,15],"hijacker",[],()=>"Can also Hijack one lane to either side."),
+      "Your seat is warm.", "I can reach you.", "Look back at the empty chair."),
+    pirate(defender(unit("Mirror Server",[2,3,4],[5,8,11],"mirrorServer",[1,1,2],n=>"Deploy: Replicate your newest design beside me at Lv."+n+".")),
+      "Face the glass.", "Your reflection is awake.", "They all remember being you."),
+    pirate(mobile([1,2,3],unit("Ghost Node",[5,7,10],[6,9,13],"ghostNode",[1,1,2],n=>"Combat: +"+n+" attack per archived design.")),
+      "Keep moving.", "I took both roads.", "Every route leads here."),
+    pirate(unit("The Distributor",[5,7,10],[7,10,14],"distributor",[2,3,5],n=>"When you Hijack or Replicate, hit their core for "+n+"."),
+      "One receiver.", "The towers are answering.", "The city has a copy."),
+    pirate(spell("Null License","unit",[3,6,10],n=>"Crack a foe. Hit it for "+n+", leaving at least 1 HP.","nullLicense"),
+      "Access denied.", "One thread remains.", "Leave the last light on."),
+    pirate(spell("Hostile Migration","unit",[1,3,5],n=>"Sacrifice any Pirate to Hijack any open lock. Give the unit +"+n+" HP.","migration"),
+      "Vacate the shell.", "A different pulse.", "The address belongs to us."),
+    pirate(spell("Unauthorized Copy","lane",[1,2,3],n=>"Replicate any archived design in an empty lane at Lv."+n+".","bootleg"),
+      "First impression.", "One more witness.", "Count them again."),
+    pirate(defender(unit("Cold Storage",[2,4,7],[8,12,17],"storage",[2,3,5],n=>"When a new design enters your Archive, heal your core for "+n+".")),
+      "Ice keeps a record.", "We keep the lost.", "Nothing thaws without my word."),
+    pirate(activated("reseed",unit("Seeder",[3,5,8],[5,8,12],"seeder",[],()=>"Become a copy of your oldest design.")),
+      "Take root.", "Use what remains.", "I am the ground beneath you."),
+    pirate(spell("Takedown","unit",[2,4,7],n=>"Hit all Cracked foes for "+n+". No designs from these kills.","takedown"),
+      "Pull the line.", "Break the circuit.", "A district goes dark."),
+    pirate(spell("Packet Replay","unit",[1,2,3],n=>"Recast their last spell from last turn at Lv."+n+". Cannot copy Replay.","packetReplay"),
+      "I heard that.", "Once more.", "Your voice answers to me.")
   ];
   // Each form is also a real card. Changing shape never changes base HP.
   for (const [a,b] of [[51,52],[53,54],[55,56]]) {
@@ -2471,12 +2593,13 @@ const RiftwireCards = (() => {
     {name:"Rogue Agent", detail:"Cast Exploits to trigger every persistent threat", ids:themedDeck([28,30,33,34,35,29,31,32,36,39])},
     {name:"Silk Circuit", detail:"Web enemy lanes and hunt trapped units with cybernetic spiders", ids:themedDeck([40,43,41,45,47,42,44,46,48,49])},
     {name:"Prism Shift", detail:"Rewrite a koi into a dragon before combat", ids:themedDeck([50,51,53,55,57,52,54,56,58,59])},
-    {name:"Scam Likely",detail:"Put foes On Hold, then cash in on the queue",ids:themedDeck([60,61,62,63,67,64,65,66,68,69])}
+    {name:"Scam Likely",detail:"Put foes On Hold, then cash in on the queue",ids:themedDeck([60,61,62,63,67,64,65,66,68,69])},
+    {name:"Warez",detail:"Steal enemy units and rebuild them from your Archive",ids:themedDeck([70,71,72,73,74,75,76,77,78,79])}
   ];
 
   // Custom decks can use the same presentation as a themed starter.
   // Matchup-specific AI still depends on the selected starter index.
-  const themes=["vex","pug","swarm","rogue","spider","prism","scam"];
+  const themes=["vex","pug","swarm","rogue","spider","prism","scam","warez"];
   const deckTheme = deck => themes.find(theme=>deck.ids.every(id=>catalog[id][theme]));
   const PUG_DECK = decks.findIndex(d=>deckTheme(d)==="pug");
   const SWARM_DECK = decks.findIndex(d=>deckTheme(d)==="swarm");
@@ -2484,6 +2607,7 @@ const RiftwireCards = (() => {
   const SPIDER_DECK = decks.findIndex(d=>deckTheme(d)==="spider");
   const PRISM_DECK = decks.findIndex(d=>deckTheme(d)==="prism");
   const SCAM_DECK = decks.findIndex(d=>deckTheme(d)==="scam");
+  const WAREZ_DECK = decks.findIndex(d=>deckTheme(d)==="warez");
   function validDraft(deck) {
     if (typeof deck?.name !== "string" || !deck.name.trim() || deck.name.length > NAME_LIMIT ||
         !Array.isArray(deck.ids) || !deck.ids.length || deck.ids.length > DECK_SIZE) return false;
@@ -2521,7 +2645,8 @@ const RiftwireCards = (() => {
   function deckTypes(ids) {
     const units=ids.filter(id=>catalog[id].attack).length;
     const calls=ids.length && ids.every(id=>catalog[id].scam);
-    return {units,spells:ids.length-units,unitLabel:calls?"Scammer":"unit",spellLabel:calls?"Scam":"spell"};
+    const warez=ids.length && ids.every(id=>catalog[id].warez);
+    return {units,spells:ids.length-units,unitLabel:warez?"Pirate":calls?"Scammer":"unit",spellLabel:warez?"HACK":calls?"Scam":"spell"};
   }
   function describe(card) {
     const base = catalog[card.id];
@@ -2534,7 +2659,7 @@ const RiftwireCards = (() => {
   }
 
   return {contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,info:describe,validDeck,validDraft,
-    DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,transferDamage,redeemPower};
+    DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,WAREZ_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
 
@@ -2936,7 +3061,7 @@ if (typeof module!=="undefined") module.exports=PositionModel;
 // Search both plays before committing the first card.
 // All branches use the live rules with private board copies and no battle log.
 function createTurnPlanner({
-  boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
+  boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,hijackTargets,playChoices,
   catalog,nanoValue,pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS
 }) {
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
@@ -3619,6 +3744,41 @@ function createTurnPlanner({
         ? 3 : specialistEvolution(card)
     });
   }
+  function planWarezDefense(root,ids) {
+    const tier=root.difficulty??2;
+    return planSpecialist(root,new Set(ids),false,{
+      evaluate:state=>{
+        const [p,v]=state.players;
+        const marked=v.board.reduce((n,u,l)=>n+(u?.cracked ? (p.board[l]?.hp ? (u.hp+u.atk)*.35 : 1) : 0),0);
+        return coreValue(v.hp)-coreValue(p.hp)+strength(v)-strength(p)-marked-(p.archive?.length||0)*2;
+      },
+      forecast:(end,evaluate,cards)=>{
+        const reply=opponentTurn(end), [p,v]=reply.players;
+        for (const u of v.board) if (u?.cracked) u.cracked=2;
+        const level=Math.min(LEVELS,Math.ceil(reply.turn/(2*TURNS_PER_RANK)));
+        const scores=[];
+        function rate(action) {
+          const test=branch(reply);
+          if (!applyAction(test,action)) return Infinity;
+          if (!test.result) combat(test);
+          return evaluate(test)+(test.result==="Victory" ? -80 : 0);
+        }
+        for (const id of cards) {
+          p.hand=[{id,level}];
+          let worst=Infinity;
+          const choices=playChoices(reply,0,0);
+          for (const lane of targets(reply,0,0)) for (const choice of choices)
+            worst=Math.min(worst,rate({type:"play",index:0,lane,choice}));
+          if (Number.isFinite(worst)) scores.push(worst);
+        }
+        for(let from=0;from<p.board.length;from++)
+          for(const lane of hijackTargets(reply,0,from)) scores.push(rate({type:"hijack",from,lane}));
+        const top=scores.sort((a,b)=>a-b).slice(0,3);
+        return top.length ? top.reduce((a,b)=>a+b,0)/top.length : evaluate(end);
+      },
+      formations:true,width:[6,24,108][tier],limit:[2,4,8][tier],positionWeight:.55
+    });
+  }
   function planAssimilation(root,ids,prism) {
     return planSpecialist(root,new Set(ids),false,{
       evaluate:state=>{
@@ -3632,9 +3792,149 @@ function createTurnPlanner({
       },formations:true,limit:8,positionWeight:.58
     });
   }
-  return {planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
+  return {planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
+
+</script>
+<script>
+"use strict";
+
+// Search the same public actions on either side, including multi-target spells.
+// Keep the decision maker in seat one to reuse the common board evaluator.
+function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,activateTargets,
+  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo}) {
+  const skill=u=>u && catalog[u.id].skill;
+  const usesWarez=g=>g.players.some(p=>p.archive || p.board.some(u=>u && (pirate(u)||u.cracked))) ||
+    g.players[g.active].hand.some(c=>catalog[c.id].warez) ||
+    [g.deck,g.opponentDeck].some(d=>deckInfo(d)?.ids.some(id=>catalog[id].warez));
+  function branch(g,side=g.active) {
+    const me=g.players[side], them=g.players[1-side];
+    return {active:1,combatDone:g.combatDone,turn:g.turn,players:[
+      {...boardSnapshot(them),plays:0},
+      {...boardSnapshot(me),hand:me.hand.slice(),discard:[],plays:me.plays}
+    ]};
+  }
+  function options(g) {
+    const steps=[], p=g.players[1];
+    if (!g.combatDone) steps.push({type:"battle"});
+    p.board.forEach((u,from)=>{
+      if (!u) return;
+      for (const lane of hijackTargets(g,1,from)) steps.push({type:"hijack",from,lane});
+      for (const lane of activateTargets(g,1,from)) steps.push({type:"activate",from,lane});
+      for (const to of moveTargets(g,1,from)) steps.push({type:"move",from,to});
+    });
+    if (p.plays) p.hand.forEach((card,index)=>{
+      if (p.hand.some((c,i)=>i<index && c.id===card.id && c.level===card.level)) return;
+      const lanes=targets(g,1,index);
+      for (const choice of playChoices(g,1,index)) {
+        for (const lane of lanes) steps.push({type:"play",index,lane,card,choice});
+      }
+      if (canDiscard(g,1,index)) steps.push({type:"discard",index});
+    });
+    return steps;
+  }
+  function piracy(p,enemy) {
+    const designs=p.archive?.length||0;
+    let score=designs ? 3+designs*1.35 : 0;
+    for(const [lane,u] of p.board.entries()) {
+      if(!u) continue;
+      if (u.cracked) {
+        const danger=enemy.board.some((v,i)=>pirate(v) && (i===lane ||
+          (skill(v)==="hijacker" && Math.abs(i-lane)===1)));
+        score-=danger ? 2+.36*(u.atk+u.hp) : 1.1;
+      }
+      if (skill(u)==="ghostNode") score+=designs*catalog[u.id].values[u.level-1]*1.4;
+      if (skill(u)==="distributor" && designs) score+=u.level*1.6;
+      if (skill(u)==="ripper" && enemy.board[lane]) score+=1.7;
+      if (skill(u)==="seeder" && designs) score+=u.level;
+      if (catalog[u.id].mobility && !u.webbed) score+=1;
+    }
+    return score;
+  }
+  function evaluate(state) {
+    if(state.result) return {Defeat:10000,Victory:-10000,Draw:0}[state.result];
+    const [a,b]=state.players;
+    return value(state,1.36)+piracy(b,a)-piracy(a,b);
+  }
+  // Probe a public reply after the handoff, including the first available
+  // capture. No access to either draw pile or the hidden opposing hand.
+  function replyScore(node,ids) {
+    if (node.state.result) return node.score;
+    const test=branch(node.state),[opp,us]=test.players;
+    test.combatDone=false;
+    test.active=0;
+    releaseHolds(us);
+    wake(opp);
+    for (const u of us.board) if (u?.cracked) u.cracked=2;
+    opp.hand=ids.map(id=>({id,level:1}));
+    opp.discard=[];
+    const options=[{type:"battle"}];
+    opp.board.forEach((u,from)=>{
+      if (!u) return;
+      for(const lane of hijackTargets(test,0,from)) options.push({type:"hijack",from,lane});
+      for(const lane of activateTargets(test,0,from)) options.push({type:"activate",from,lane});
+    });
+    opp.hand.forEach((_,index)=>{
+      const choices=playChoices(test,0,index);
+      for(const lane of targets(test,0,index)) options.push({type:"play",index,lane,choice:choices[0]});
+    });
+    let worst=Infinity, baseline;
+    for (const step of options) {
+      const trial=branch(test,1);
+      trial.active=0;
+      trial.players[0]={...trial.players[0],plays:2,hand:opp.hand.slice(),discard:[]};
+      if(!applyAction(trial,step)) continue;
+      if(!trial.combatDone && !trial.result) combat(trial);
+      const score=evaluate(trial);
+      baseline??=score;
+      worst=Math.min(worst,score);
+    }
+    return node.score*.66+baseline*.23+Math.max(baseline-40,worst)*.11;
+  }
+  function plan(g,random=Math.random,hint=false) {
+    const difficulty=hint || !g.active ? 2 : g.difficulty??2;
+    const width=[3,6,10][difficulty], noise=[12,4,0][difficulty];
+    const start=branch(g);
+    let frontier=[{state:start,steps:[],bonus:0}];
+    const ends=[];
+    for(let depth=0;depth<14 && frontier.length;depth++) {
+      const next=[];
+      for(const node of frontier) {
+        if(node.state.combatDone) ends.push({...node,score:evaluate(node.state)+node.bonus});
+        for(const step of options(node.state)) {
+          const state=branch(node.state);
+          if(!applyAction(state,step)) continue;
+          const steps=node.steps.concat(step);
+          if(state.result==="Defeat") return steps;
+          const card=node.state.players[1].hand[step.index];
+          const bonus=node.bonus+(card?.level<3 ? (skill(card)==="bootleg"?2.5:1.25) : 0);
+          const score=evaluate(state)+bonus;
+          const child={state,steps,bonus,score};
+          if(state.result) ends.push(child);
+          else {
+            child.order=score+(noise?random()*noise:0);
+            next.push(child);
+          }
+        }
+      }
+      // Keep a battle-first branch even in hands full of strong deployments.
+      next.sort((a,b)=>b.order-a.order);
+      frontier=next.slice(0,width);
+      if(!frontier.some(n=>n.state.combatDone)){
+        const fought=next.find(n=>n.state.combatDone);
+        if(fought) frontier.push(fought);
+      }
+    }
+    const foe=g.active?g.deck:g.opponentDeck;
+    const ids=difficulty===2 ? [...new Set(deckInfo(foe)?.ids)] : [];
+    const best=ends.sort((a,b)=>b.score-a.score).slice(0,width);
+    for (const end of best) end.rank=difficulty===2?replyScore(end,ids):end.score+random()*noise;
+    return best.sort((a,b)=>b.rank-a.rank)[0]?.steps || (g.combatDone?[]:[{type:"battle"}]);
+  }
+  return {usesWarez,plan};
+}
+if(typeof module!=="undefined") module.exports=createWarezPlanner;
 
 </script>
 <script>
@@ -3741,14 +4041,100 @@ const Riftwire = (() => {
     endTurn(g,random);
     return g;
   }
+  const pirate=u=>!!u && !!catalog[u.id].warez && !!catalog[u.id].attack;
+  // The original card is spent and recorded even when casting a replay.
+  function effectiveCard(g,side,card) {
+    if (!card || catalog[card.id].skill!=="packetReplay") return card;
+    const id=g.players[1-side].lastSpell;
+    if (id===undefined || catalog[id].skill==="packetReplay") return null;
+    return {id,level:card.level};
+  }
+  const openLock=u=>u?.cracked===2 && !u.controlled;
+  function hijackTargets(g,side,from,remote=false) {
+    const p=g.players[side], u=p.board[from];
+    if (g.result || g.active!==side || !p.plays || p.hijacked || !Number.isInteger(from) || !pirate(u) || u.controlled ||
+        !remote && (u.sleeping || activationBlocked(u))) return [];
+    const range=info(u).skill==="hijacker"?1:0;
+    return laneIndices.filter(l=>(remote || Math.abs(l-from)<=range) && openLock(g.players[1-side].board[l]));
+  }
+  // An extra choice is either an archived catalog ID or a sacrifice lane.
+  function playChoices(g,side,index) {
+    const card=effectiveCard(g,side,g.players[side].hand[index]);
+    if (!card) return [];
+    const {skill}=catalog[card.id];
+    if (skill==="bootleg") return g.players[side].archive || [];
+    if (skill==="migration") return laneIndices.filter(i=>hijackTargets(g,side,i,true).length);
+    return [undefined];
+  }
+  const crack=u=>{if (u && !u.cracked) u.cracked=1;};
+  function archive(g,side,id,events) {
+    const p=g.players[side], old=p.archive || [];
+    p.archive=old.filter(n=>n!==id).concat(id).slice(-3);
+    note(g,side,"Archived "+catalog[id].name+".");
+    if (!old.includes(id)) p.board.forEach((u,l)=>{
+      if (u && catalog[u.id].skill==="storage" && p.hp) {
+        core(g,side,info(u).value,events);
+        triggered(events,side,u,l);
+      }
+    });
+  }
+  function distributors(p) {
+    return laneIndices.filter(i=>p.board[i] && catalog[p.board[i].id].skill==="distributor");
+  }
+  function distribute(g,side,sources,events) {
+    for (const l of sources) {
+      const u=g.players[side].board[l];
+      core(g,1-side,-info(u).value,events);
+      triggered(events,side,u,l);
+    }
+  }
+  function replicate(g,side,id,level,lane,events) {
+    const sources=distributors(g.players[side]), card={id,level,replica:true};
+    note(g,side,"Replicated "+catalog[id].name+" in lane "+(lane+1)+".");
+    deployUnit(g,side,lane,card,info(card),events);
+    distribute(g,side,sources,events);
+  }
+  function sacrifice(g,side,from,events,stolenFrom) {
+    hit(g,side,from,g.players[side].board[from].hp,events);
+    // The incoming body is a replacement, even when both units have the same ID.
+    if (events.health) Object.assign(events.health.at(-1),{sacrifice:true,stolenFrom});
+    resolveDeaths(g,events);
+    events.deaths.length=0;
+  }
+  function transferUnit(g,side,from,lane,bonus,events) {
+    const p=g.players[side], foe=g.players[1-side], u=foe.board[lane];
+    note(g,side,"Sacrificed "+info(p.board[from]).name+" to Hijack "+info(u).name+" into lane "+(from+1)+".");
+    sacrifice(g,side,from,events,lane);
+    const sources=distributors(p);
+    foe.board[lane]=null;
+    p.board[from]=u;
+    p.hijacked=true;
+    delete u.cracked;
+    u.sleeping=true;
+    u.hp+=bonus;
+    archive(g,side,u.id,events);
+    distribute(g,side,sources,events);
+  }
+  function hijack(g,side,from,lane,effects,health) {
+    if (!hijackTargets(g,side,from).includes(lane)) return false;
+    g.players[side].plays--;
+    transferUnit(g,side,from,lane,0,{deaths:[],effects,health});
+    finish(g);
+    return true;
+  }
   // Indices 0–4 refer to lanes. The extra target at index 5 is the opposing core.
   function targets(g,side,index) {
     const p = g.players[side], other = g.players[1-side];
     if (g.result || g.active!==side || !p.plays || !p.hand[index]) return [];
-    const {target:type,skill}=catalog[p.hand[index].id];
+    const card=effectiveCard(g,side,p.hand[index]);
+    if (!card) return [];
+    const {target:type,skill}=catalog[card.id];
+    if (skill==="bootleg") return p.archive?.length ? laneIndices.filter(i=>!p.board[i]) : [];
+    if (skill==="migration") return playChoices(g,side,index).length ? laneIndices.filter(l=>openLock(other.board[l])) : [];
+    if (skill==="takedown") return laneIndices.filter(l=>other.board[l]?.cracked);
     if (skill==="queue") return laneIndices.filter(l=>other.board[l] && !held(other.board[l]));
     if (skill==="takeover") return laneIndices.filter(l=>other.board[l]?.infection);
-    if (skill==="repair" && p.hp<=repairCost(info(p.hand[index]).value)) return [];
+    if (skill==="repair" && p.hp<=repairCost(info(card).value)) return [];
     if (skill==="fork") return laneIndices.filter(l=>isMorph(p.board[l]) && copyLane(p,l)!==undefined);
     if (type === "lane") return laneIndices.slice();
     if (type === "ally") return laneIndices.filter(l => p.board[l]);
@@ -3882,7 +4268,7 @@ const Riftwire = (() => {
     if (u.hp <= 0) {
       p.board[lane] = null;
       note(g,side,c.pug ? `${c.name} went home for a belly rub.` : `${c.name} destroyed in lane ${lane+1}.`);
-      events.deaths.push({side,card:c,lane,infection:u.infection||0});
+      events.deaths.push({side,card:c,lane,infection:u.infection||0,design:u.cracked ? u.id : undefined});
       if (c.skill==="carrier") triggered(events,side,u,lane);
       if (u.infection) events.effects?.push({side,lane,card:{id:u.id,level:u.level},harvest:true});
     }
@@ -4021,12 +4407,14 @@ const Riftwire = (() => {
     if (g.result || g.active!==side || !Number.isInteger(from) || !u || u.sleeping || u.activated) return [];
     const {ability,friendlyAbility}=info(u);
     if (!ability || activationBlocked(u)) return [];
+    if (ability==="reseed") return p.archive?.length ? [from] : [];
     if (ability==="forge" && p.hp<=u.level+2) return [];
     if (ability==="possess" && g.combatDone) return [];
     const board=friendlyAbility ? p.board : g.players[1-side].board;
     return laneIndices.filter(l=>{
       if (!board[l] || (friendlyAbility && l===from)) return false;
       if (ability==="transfer") return held(board[l]) && transferLane(board,from)!==undefined;
+      if (ability==="crack") return !board[l].cracked;
       if (ability==="seed") return !board[l].controlled && !(board[l].infection>=3);
       if (ability==="possess") return board[l].infection===3;
       if (ability==="command") return isSwarm(board[l]);
@@ -4055,6 +4443,11 @@ const Riftwire = (() => {
         break;
       }
       case "shift": shift(g,side,lane); p.board[lane].hp+=n; break;
+      case "reseed":
+        sacrifice(g,side,from,events);
+        replicate(g,side,p.archive[0],n,from,events);
+        break;
+      case "crack": crack(enemy.board[lane]); break;
       case "seed": infect(enemy.board[lane],1); break;
       case "possess":
         purge(enemy.board[lane]);
@@ -4085,6 +4478,18 @@ const Riftwire = (() => {
     const u = {...card,atk:c.atk,hp:c.hp,sleeping:!c.aggressive};
     p.board[lane] = u;
     switch (c.skill) {
+      case "zeroDay": crack(enemy.board[lane]); break;
+      case "keygen":
+        for (const l of neighbors(lane)) if (enemy.board[l]) {
+          crack(enemy.board[l]);
+          hit(g,1-side,l,c.value,events);
+        }
+        break;
+      case "mirrorServer": {
+        const next=copyLane(p,lane);
+        if (!card.replica && p.archive?.length && next!==undefined) replicate(g,side,p.archive.at(-1),c.value,next,events);
+        break;
+      }
       case "hotline": putOnHold(g,side,lane,c,events); break;
       case "refund": if (held(enemy.board[lane])) stealAttack(u,enemy.board[lane],c.value); break;
       case "raid":
@@ -4126,9 +4531,18 @@ const Riftwire = (() => {
         break;
     }
   }
-  function castSpell(g,side,lane,c,events) {
+  function castSpell(g,side,lane,c,events,choice) {
     const p=g.players[side], enemy=g.players[1-side];
-    if (c.target==="ally") {
+    if (c.skill==="bootleg") {
+      replicate(g,side,choice,c.level,lane,events);
+    } else if (c.skill==="migration") {
+      transferUnit(g,side,choice,lane,c.value,events);
+    } else if (c.skill==="nullLicense") {
+      crack(enemy.board[lane]);
+      hit(g,1-side,lane,Math.min(c.value,enemy.board[lane].hp-1),events);
+    } else if (c.skill==="takedown") {
+      enemy.board.forEach((u,l)=>{ if (u?.cracked) hit(g,1-side,l,c.value,events); });
+    } else if (c.target==="ally") {
       castOnAlly(g,side,lane,c,events);
     } else if (c.skill==="queue" || c.skill==="virus") {
       putOnHold(g,side,lane,c,events);
@@ -4171,10 +4585,18 @@ const Riftwire = (() => {
       }
     }
   }
-  function play(g,side,index,lane,effects,health) {
+  function play(g,side,index,lane,effects,health,choice) {
     if (!targets(g,side,index).includes(lane)) return false;
     const p=g.players[side];
-    const card=spend(p,index), c=info(card);
+    const card=effectiveCard(g,side,p.hand[index]), c=info(card);
+    if (c.skill==="migration" || c.skill==="bootleg") {
+      const choices=playChoices(g,side,index);
+      if (choice===undefined && choices.length===1) choice=choices[0];
+      if (!choices.includes(choice)) return false;
+    }
+    const original=spend(p,index);
+    if (!c.attack) p.lastSpell=original.id;
+    if (original.id!==card.id) note(g,side,"Packet Replay copied "+c.name+".");
     if (side===0 && g.difficulty===2 && vexOpponent(g)) {
       const history=g.deck===PUG_DECK ? (g.pugPlays??=[]) :
         g.deck===ROGUE_DECK ? (g.roguePlays??=[]) :
@@ -4184,7 +4606,7 @@ const Riftwire = (() => {
     note(g,side,`${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
     const events={deaths:[],effects,health};
     if (c.attack) deployUnit(g,side,lane,card,c,events);
-    else castSpell(g,side,lane,c,events);
+    else castSpell(g,side,lane,c,events,choice);
     if (c.skill==="splitRay") for (const l of laneIndices) shift(g,side,l);
     if (isExploit(card)) triggerThreats(g,side,events);
     resolveDeaths(g,events);
@@ -4217,7 +4639,9 @@ const Riftwire = (() => {
       const redirected=units.some(u=>u?.controlled);
       const strikes=units.map((u,i)=>{
         if (!u) return 0;
-        const bonus=info(u).skill==="oversee" ? hosts[1-i]*info(u).value : 0;
+        const c=info(u);
+        const bonus=c.skill==="oversee" ? hosts[1-i]*c.value :
+          c.skill==="ghostNode" ? (g.players[i].archive?.length||0)*c.value : 0;
         const attacker=bonus ? {...u,atk:u.atk+bonus} : u;
         return !redirected && units[1-i] ? damage(attacker,units[1-i]) : attacker.atk;
       });
@@ -4250,6 +4674,7 @@ const Riftwire = (() => {
             if (impact && target.atk!==attack) impact.attackChange=target.atk-attack;
             triggered(events,i,u,l);
           }
+          if (c.skill==="ripper" && strikes[i]>0) crack(target);
           hit(g,1-i,l,strikes[i],events,impact);
         }
         if (effects && attacking) {
@@ -4268,6 +4693,9 @@ const Riftwire = (() => {
     // health changes here, including death effects that can cancel out healing.
     events.health=health;
     resolveDeaths(g,events,healing);
+    // Collect only combat deaths. Surviving storage and all strikes see the
+    // same pre-combat Archive, regardless of the order of the animation.
+    for (const {side,design} of events.deaths) if (design!==undefined) archive(g,1-side,design,events);
     g.players.forEach((p,side)=>p.board.forEach((u,l)=>{
       if (u && catalog[u.id].skill==="nap" && p.hp) {
         if (p.hp<MAX_HP) triggered(events,side,u,l);
@@ -4288,6 +4716,8 @@ const Riftwire = (() => {
   }
   function wake(p) {
     p.plays=PLAYS;
+    delete p.hijacked;
+    delete p.lastSpell;
     for (const u of p.board) if (u) {
       u.sleeping=false;
       u.moved=false;
@@ -4317,12 +4747,17 @@ const Riftwire = (() => {
     g.active=1-g.active;
     g.combatDone=false;
     wake(g.players[g.active]);
+    for (const u of p.board) if (u?.cracked) u.cracked=2;
     return true;
   }
   // AI trials and animations need a snapshot of the public battlefield.
   // Copy the units they may change without touching either player's piles.
   function boardSnapshot(p) {
-    return {hp:p.hp,board:p.board.map(u=>u && {...u})};
+    const view={hp:p.hp,board:p.board.map(u=>u && {...u})};
+    if (p.archive) view.archive=p.archive.slice();
+    if (p.hijacked) view.hijacked=true;
+    if (p.lastSpell!==undefined) view.lastSpell=p.lastSpell;
+    return view;
   }
   const resultScore={Victory:-10000,Defeat:10000,Draw:0};
   // After deploying, compare staying put with each free move. Resolve combat
@@ -4532,11 +4967,14 @@ const Riftwire = (() => {
     return score;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
+  const {planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
-    catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
+    hijackTargets,playChoices,catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
     rogueIds:decks[ROGUE_DECK].ids,spiderIds:decks[SPIDER_DECK].ids,HAND,TURNS_PER_RANK,LEVELS
   });
+  const makeWarezPlanner=typeof module==="undefined" ? createWarezPlanner : require("./warez.js");
+  const {usesWarez,plan:warezPlan}=makeWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,
+    activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random,weights) {
@@ -4573,7 +5011,8 @@ const Riftwire = (() => {
     [32,7,0],      // Rogue Agent
     [21,2.5,0],    // Silk Circuit
     [32,7,0],      // Prism Shift
-    [32,7,0]       // Scam Likely
+    [32,7,0],      // Scam Likely
+    generalTuning   // Warez
   ];
   // Spend a spare play on a future upgrade if every deployment or cast
   // would be wasted or harmful. A discard is never a public card reveal.
@@ -4592,6 +5031,10 @@ const Riftwire = (() => {
   function computerPlay(g,random=Math.random) {
     const cpu=g.players[1];
     if (g.active!==1 || g.result || !cpu.plays || !cpu.hand.length) return null;
+    if (cpu.hand.some(c=>catalog[c.id].warez) || cpu.board.some(pirate)) {
+      const action=warezPlan(g,random).find(step=>step.type==="play" || step.type==="discard");
+      return action && applyAction(g,action) ? action : computerDiscard(g);
+    }
     const weights=!vexOpponent(g) ? generalTuning : Number.isInteger(g.deck) ? tuning[g.deck] : null;
     if (g.difficulty===2 && weights) {
       const move=focusedMove(g,random,weights);
@@ -4646,6 +5089,8 @@ const Riftwire = (() => {
   // the pilot on side 1 so the same decision code works in simulations.
   function computerPlan(g,random=Math.random) {
     if (g.result) return [];
+    const defend=g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
+    if (!defend && usesWarez(g)) return warezPlan(g,random);
     const side=g.active, me=g.players[side], foe=g.players[1-side];
     function trial() {
       return {active:1,turn:g.turn,combatDone:g.combatDone,
@@ -4660,11 +5105,12 @@ const Riftwire = (() => {
     // The one-card opener uses computerPlay just like create(). From then
     // on the specialists plan battle and free actions themselves.
     const calls=state.opponentDeck===SCAM_DECK && g.deck!==undefined;
-    // Vary how often the easier pilots look ahead, never the cards dealt.
-    const forecast=state.difficulty===2 || (state.deck===SCAM_DECK && state.turn>1 &&
+    // Against Warez each tier checks for thefts, with a smaller search on
+    // easier settings. Against Scam Likely the frequency of lookahead varies.
+    const forecast=defend || state.difficulty===2 || (state.deck===SCAM_DECK && state.turn>1 &&
       random() < (state.difficulty===1 ? .87 : .65));
     if (state.turn>1 && forecast && (calls || Number.isInteger(state.deck))) {
-      const steps=calls ? planScam(state,deckInfo(g.deck).ids,true) :
+      const steps=defend ? planWarezDefense(state,decks[g.deck].ids) : calls ? planScam(state,deckInfo(g.deck).ids,true) :
         state.deck===SCAM_DECK ? planScam(state,decks[SCAM_DECK].ids) :
         state.deck===SPIDER_DECK ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
         state.deck===SWARM_DECK ? planChorus(state) :
@@ -4722,14 +5168,15 @@ const Riftwire = (() => {
     return units()<before || Boolean(trial.result);
   }
   function applyAction(g,action,effects,health) {
+    if (action.type==="hijack") return hijack(g,g.active,action.from,action.lane,effects,health);
     if (action.type==="activate") return activate(g,g.active,action.from,action.lane,effects,health);
     if (action.type==="discard") return discardToLevel(g,g.active,action.index);
     if (action.type==="battle") return combat(g,undefined,effects,health);
     if (action.type==="move") return move(g,g.active,action.from,action.to);
-    if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health);
+    if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health,action.choice);
     return false;
   }
-  return {nanoValue,create,deal,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
+  return {warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,create,deal,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
     held,heldCount,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
@@ -4908,8 +5355,45 @@ const MatchAdvisor=(()=>{
 
   // Search complete turns, including free moves and battle in any order.
   // Limit the frontier so multiple Overminds don't multiply work on phones.
+  function warezAdvice(game) {
+    const [p,foe]=game.players, steps=R.warezPlan(game,undefined,true);
+    const action=steps[0] || {type:"end"};
+    const {index,lane,from,to,choice,type}=action;
+    const card=p.hand[index], unit=p.board[from];
+    const c=card && R.info(R.effectiveCard(game,0,card) || card);
+    const target=lane===R.LANES?"their core":"lane "+(lane+1);
+    const next=copy(game);
+    for(const step of steps) R.applyAction(next,step);
+    const winning=next.result==="Victory";
+    let title,why;
+    switch(type) {
+      case "hijack":
+        title="Hijack "+R.info(foe.board[lane]).name+" in "+target;
+        why="Sacrifice "+R.info(unit).name+" in lane "+(from+1)+" to take the unit and save its design.";
+        break;
+      case "move": title="Move "+R.info(unit).name+" to lane "+(to+1); why="Reposition without spending a play."; break;
+      case "activate": title="Activate "+R.info(unit).name+" · "+target; why=R.info(unit).activation; break;
+      case "play":
+        title=R.info(card).name+" → "+target;
+        why=c.skill==="bootleg" ? "Choose "+R.catalog[choice].name+" from the Archive." :
+          c.skill==="migration" ? "Sacrifice the Pirate in lane "+(choice+1)+" for "+R.info(foe.board[lane]).name+"." :
+          (card.id!==R.effectiveCard(game,0,card).id ? "Copy "+c.name+". " : "")+c.text;
+        break;
+      case "discard": title="Level "+R.info(card).name; why="Spend one play to upgrade this copy for a future rank."; break;
+      case "battle": title="Battle now"; why=steps.length>1?"Fight before committing the next action.":"Resolve the current lanes before ending your turn."; break;
+      default: title="End turn"; why="Save the board as it stands.";
+    }
+    const gain=next.players[0].archive?.filter(id=>!p.archive?.includes(id)) || [];
+    const damage=foe.hp-next.players[1].hp;
+    const strategy=type==="end" ? outlook(next,R.deckTheme(R.deckInfo(game.deck))) : gain.length ? "Add "+gain.map(id=>R.catalog[id].name).join(", ")+" to the Archive." :
+      damage>0 ? "This sequence takes "+damage+" HP from the opposing core." :
+      p.board.some(u=>u?.cracked) ? "Deny a theft by removing the Pirate opposite a Cracked ally." :
+      "A Cracked unit lost in combat leaves its design behind.";
+    return {action,title,why,strategy,winning};
+  }
   function suggest(game) {
     if (game.result || game.active!==0) return null;
+    if (R.usesWarez(game)) return warezAdvice(game);
     const theme=R.deckTheme(R.deckInfo(game.deck));
     if (!theme) return null;
     const silk=theme==="spider" && R.vexOpponent(game);
@@ -5028,6 +5512,9 @@ const MatchAdvisor=(()=>{
       const units=theme==="pug" ? "pugs" : theme==="rogue" ? "APTs" : theme==="spider" ? "spiders" : theme==="swarm" ? "drones" : theme==="scam" ? "Scammers" : "units";
       return `Your sleeping ${units} have ${power} attack waiting to wake up. Protect them until your next turn.`;
     }
+    if (theme==="warez") return us.archive?.length ?
+      "Leave a lane beside Mirror Server to copy your newest design." :
+      "Mark an enemy before Battle. If it falls in combat, you keep its design.";
     if (theme==="vex") return them.board.some(u=>u?.infection) ?
       "More stacks let Hostile Takeover deal more damage to the host. Kill it in combat instead if you need core health." :
       "Seed an occupied lane with Patient Zero. A second stack shuts off Activate.";
@@ -5727,11 +6214,11 @@ if (typeof module!=="undefined") module.exports=MatchAdvisor;
 "use strict";
 
 // Stable deck-file IDs. Retired cards occupy 0–33, the first five
-// factions 34–83, Assimilation 84–93 and Scam Likely 94–103.
+// factions 34–83, Assimilation 84–93, Scam Likely 94–103 and Warez 104–117.
 const DeckFile=(()=>{
   const encode=({name,ids})=>({name,ids:ids.map(id=>id<10?id+84:id<60?id+24:id+34)});
   function decode(deck) {
-    if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>103)) return null;
+    if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>117)) return null;
     const ids=deck.ids.filter(id=>id>=34).map(id=>id>=94?id-34:id>=84?id-84:id-24);
     return ids.length || !deck.ids.length ? {name:deck.name,ids} : null;
   }
@@ -5813,7 +6300,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   // Each tab and its count use the same list of catalog IDs.
   const filters={
     all:()=>true, units:c=>c.attack, spells:c=>!c.attack,
-    pugs:c=>c.pug, swarm:c=>c.swarm, rogue:c=>c.rogue, spider:c=>c.spider, prism:c=>c.prism, scam:c=>c.scam,
+    pugs:c=>c.pug, swarm:c=>c.swarm, rogue:c=>c.rogue, spider:c=>c.spider, prism:c=>c.prism, scam:c=>c.scam, warez:c=>c.warez,
     vex:c=>c.vex,
     mobility:c=>c.ranges, consistent:c=>c.consistent, aggressive:c=>c.aggressive,
     defender:c=>c.defender, activate:c=>c.ability
@@ -6891,6 +7378,17 @@ function drawLevelThree({key,skill,source,targets,hit,linked},stage,layers) {
   }
 
   switch (power) {
+    case "zeroDay": case "crack": case "nullLicense": case "keygen": case "packetReplay":
+    case "ripper": case "takedown": case "distributor": case "hijacker": case "migration":
+    case "ghostNode": case "mirrorServer": case "bootleg": case "seeder": case "reseed": case "storage": {
+      // Four pixel brackets close around the selected lane at impact.
+      const corners=wheel(4,()=>'<path fill="#d699ff" d="M-87-36V-87H-36V-76H-76V-36Z"/>');
+      if (hit) draw(corners,0,hit,[["scale(1.45)",0],["scale(1)",1,.55],["scale(.78)",1]],"steps(6,end)");
+      const chips=repeat(16,i=>at((i*47)%155-76,(i*31)%129-64,
+        `<rect width="10" height="10" fill="${i%2?"#ceff66":"#f3eaff"}"/>`));
+      draw(corners+chips,hit,460,[["scale(.78)",1],["scale(1.25)",.86,.45],["scale(1.5)",0]],"steps(8,end)");
+      break;
+    }
     case "hotline": vortex("#75ffd5","jade"); break;
     case "transfer": gate("#ff8ac4","void",6); break;
     case "refund": column("gold","#ffcf61"); break;
@@ -7172,6 +7670,9 @@ const UnitFX=(()=>{
     const adjacent=l=>Math.abs(l-lane)===1;
     let targets;
     switch (c.skill) {
+      case "zeroDay": targets=matching(foe,1-side,(v,l)=>l===lane && !v.cracked); break;
+      case "keygen": targets=matching(foe,1-side,(v,l)=>adjacent(l)); break;
+      case "mirrorServer": targets=matching(p,side,(v,l)=>adjacent(l) && v.replica && !before[side].board[l]); break;
       case "hotline": targets=R.holdTargets(foe.board,lane,c).map(l=>point(1-side,l)); break;
       case "raid": targets=matching(foe,1-side,R.held); break;
       case "refund":
@@ -7225,6 +7726,8 @@ const UnitFX=(()=>{
     const card=before[side].board[lane], c=R.info(card);
     const reactions=[];
     if (ownCore) return reactions;
+    if (c.skill==="ripper" && !direct && damage) reactions.push(cue(card,side,lane,"ripper",[point(1-side,lane)],0));
+    if (c.skill==="ghostNode" && before[side].archive?.length) reactions.push(cue(card,side,lane,"ghostNode",[],0));
     if (c.skill==="oversee" && before[1-side].board.some(u=>u?.infection)) reactions.push(cue(card,side,lane,"oversee",[],0));
     if (direct) {
       if (!attacking) return reactions;
@@ -7260,6 +7763,8 @@ const UnitFX=(()=>{
       seen.add(id);
       let targets;
       switch (key) {
+        case "distributor": targets=[core(1-side)]; break;
+        case "storage": targets=[core(side)]; break;
         case "quota": targets=[]; break;
         case "nap": case "leech":
           if (!health.some(h=>h.side===side && h.lane===R.LANES && h.delta>0)) continue;
@@ -7325,6 +7830,22 @@ function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardL
     ${path("M-5-10Q-21 10-8 16","#fff",5)}`;
 
   switch (key) {
+    case "zeroDay": case "crack": case "ripper": case "keygen": case "mirrorServer":
+    case "ghostNode": case "distributor": case "storage": case "reseed": case "seeder": case "hijacker": {
+      const count=["zeroDay","crack","ripper","keygen","mirrorServer","ghostNode","distributor","storage","reseed","seeder","hijacker"].indexOf(key)+3;
+      const color=key==="distributor"?"#dc89ff":"#ccff74";
+      const corners=repeat(4,i=>at(0,0,`<path d="M-54-23V-54H-22V-45H-45V-23Z" fill="${color}"/>`,i*90));
+      const stamp=corners+repeat(count,i=>at(-48+(i*29)%97,i%2?55:-62,
+        `<rect width="7" height="7" fill="${i%3?color:"#fff"}"/>`));
+      if (hit) charge(icon("warez",color)+stamp);
+      else wave(origin,stamp);
+      for (const t of targets) {
+        if (hit && (source.side!==t.side || source.lane!==t.lane))
+          beam(source,t,repeat(10,i=>at(i*10,-4,`<rect width="7" height="8" fill="${i%2?color:"#fff"}"/>`)));
+        pulse(stage(t),stamp+(key==="storage"?plus:icon("warez",color,46)));
+      }
+      break;
+    }
     case "hotline":
       charge(icon("call","#ffb446",86)+ring(60,"#56ffd3",3,"12 8"),42);
       for (const t of targets) {
@@ -7804,15 +8325,19 @@ if (typeof module!=="undefined") module.exports=vexSpell;
 // Mixed decks get the same effects as the corresponding starter.
 const SpellFX=(()=>{
   const R=typeof module==="undefined" ? Riftwire : require("./game.js");
-  const impact={redeem:460,virus:430,needful:520,queue:475,splitRay:440,cache:480,fork:520,flashweb:440,sting:460,molt:500,boop:420,biscuits:520,toot:390,focus:520,mesh:490,blackout:510};
+  const impact={nullLicense:390,migration:495,bootleg:460,takedown:420,packetReplay:410,redeem:460,virus:430,needful:520,queue:475,splitRay:440,cache:480,fork:520,flashweb:440,sting:460,molt:500,boop:420,biscuits:520,toot:390,focus:520,mesh:490,blackout:510};
   const vexImpact={spread:465,repair:520,takeover:540};
   function plan(card,side,lane,players) {
     const {skill,target,swarm,vex=false}=R.info(card);
     if (!vex && !Object.hasOwn(impact,skill)) return null;
     if (R.info(card).attack) return null;
-    const owner=target==="ally" ? side : 1-side;
+    const owner=target==="ally" || target==="lane" ? side : 1-side;
     const targets=[{side:owner,lane,role:skill}];
-    if (skill==="queue" || skill==="virus") {
+    if (skill==="takedown") {
+      players[owner].board.forEach((u,l)=>{
+        if (l!==lane && u?.cracked) targets.push({side:owner,lane:l,role:skill});
+      });
+    } else if (skill==="queue" || skill==="virus") {
       for (const l of R.holdTargets(players[owner].board,lane,R.info(card)))
         if (l!==lane) targets.push({side:owner,lane:l,role:"hold"});
     } else if (skill==="redeem") {
@@ -7971,6 +8496,20 @@ const SpellFX=(()=>{
     else for(const target of targets) {
       const draw=stage(target);
       switch(target.role) {
+        case "nullLicense": case "migration": case "bootleg": case "takedown": case "packetReplay": {
+          const color=skill==="takedown"?"#ff8ed9":"#cdff73";
+          const bits=repeat(7,i=>at(0,14*i-42,`<rect x="-43" y="0" width="${48+(i*19)%43}" height="6" fill="${color}"/>`));
+          const lock="M-25-9V-32H-16V-40H16V-32H25V-9H35V38H-35V-9ZM-15-9H15V-30H-15ZM0-9V2H-9V17H0V32H8V10H0V9H9V-9Z";
+          const shape=skill==="migration"?"M-38-9H3V-34H14V-22H26V-11H38V11H26V22H14V34H3V9H-38Z":
+            skill==="bootleg"?"M-38-38H18V-25H-25V18H-38ZM-16-16H38V38H-16ZM-5-5H27V27H-5Z":
+            skill==="packetReplay"?"M-39-6H-26V-19H-13V-32H1V-6H33V31H19V9H1V32H-13V19H-26V6H-39Z":lock;
+          const stamp=`<path shape-rendering="crispEdges" d="${shape}" fill-rule="evenodd" fill="${color}"/>`;
+          draw(stamp,0,hit+210,[["translateY(-66px) scale(1.44)",0],["scale(1)",1,.42],["scale(.86)",1,.65],["scale(.15)",0]],"steps(10,end)");
+          const burst=repeat(4,i=>at(0,0,`<path d="M-4-54H4V-80H-4ZM25-49H36V-61H25Z" fill="${color}"/>`,90*i));
+          draw(burst,hit,390,[["scale(.4)",1],["scale(1)",1,.4],["scale(1.6)",0]],"steps(7,end)");
+          if (skill==="bootleg" || skill==="migration") draw(bits,hit,530,[["scaleY(.1)",1],["scaleY(2)",0]],"steps(9,end)");
+          break;
+        }
         case "redeem": {
           // A gift card snaps in half as the caller screams.
           for (const d of [-1,1]) {
@@ -8079,6 +8618,7 @@ const DeathFX=(()=>{
 
   function kind(side,lane,{before,actor,source}) {
     const killer=before ? before[1-side].board[lane] : actor===1-side && source;
+    if (killer && R.info(killer).warez) return "archive";
     if (killer && R.info(killer).scam) return "disconnect";
     if (killer && R.info(killer).vex) return "assimilate";
     if (killer && R.info(killer).prism) return "refraction";
@@ -8663,6 +9203,43 @@ const DeathFX=(()=>{
       }
     };
   }
+
+  // Interleave two stationary masks so the whole card (including its
+  // numbers) splits into scan lines with just one extra copy. Move the
+  // layers continuously and stagger only the small pixel fragments.
+  function archive(group,piece,wind,mobile) {
+    const lines=mobile ? 6 : 10, height=100/lines;
+    const halves=[piece,piece.cloneNode(true)];
+    halves.forEach((strip,i)=>{
+      const dir=i ? 1 : -1;
+      strip.style.position="absolute";
+      strip.style.inset="0";
+      const [top,bottom]=i ? ["transparent","black"] : ["black","transparent"];
+      strip.style.maskImage=`repeating-linear-gradient(to bottom,${top} 0 ${height}%,${bottom} ${height}% ${2*height}%)`;
+      group.append(strip);
+      strip.animate([
+        {transform:"translateX(0) scaleX(1)",opacity:1,easing:"ease-out"},
+        {transform:`translateX(${dir*12}%) scaleX(1)`,opacity:1,offset:.28,easing:"ease-in"},
+        {transform:`translateX(${wind*75}%) scaleX(.02)`,opacity:0}
+      ],timing(420,i*24));
+    });
+    for (let i=0;i<lines;i++) {
+      const dir=i%2 ? 1 : -1;
+      const bit=group.ownerDocument.createElement("i");
+      bit.style.cssText=`position:absolute;left:${50+dir*20}%;top:${(i+.25)*height}%;width:9%;aspect-ratio:1;background:${i%2?"#caff67":"#ca84ff"};box-shadow:${dir*9}px 0 #fafbe4`;
+      group.append(bit);
+      bit.animate([
+        {opacity:0,transform:"translate(0,0)"},
+        {opacity:1,offset:.15},
+        {transform:`translate(${wind*(6+i%4)*100}%,${dir*250}%)`,opacity:0}
+      ],timing(255,90+15*i));
+    }
+    const duration=480*durationScale;
+    const fade=group.animate([{opacity:1,offset:.92},{opacity:0}],duration);
+    fade.onfinish=fade.oncancel=()=>group.remove();
+    return duration;
+  }
+
   function play(layer,piece,r,kind,color,mobile) {
     const group=layer.ownerDocument.createElement("div");
     group.className="unit-death";
@@ -8673,6 +9250,7 @@ const DeathFX=(()=>{
     piece.style.transform="";
     const wind=r.left+r.width/2>layer.ownerDocument.defaultView.innerWidth/2 ? -1 : 1;
     layer.append(group);
+    if (kind==="archive") return archive(group,piece,wind,mobile);
     if (kind==="assimilate") {
       // A red lattice scans the card into packets, then the packets collapse inward.
       group.append(piece);
@@ -8915,7 +9493,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     if (!enabled()) return;
     // Keep damage and recovery separate even when the net change is zero.
     // Group consecutive changes of the same sign on each target.
-    const hits=[];
+    const hits=[], sacrifice=health.find(e=>e.sacrifice);
     function collect(side,lane,hp,atk=0) {
       const amounts=[];
       let defeated=false;
@@ -8942,6 +9520,10 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       collect(i,Riftwire.LANES,p.hp-prev.hp);
       const transfer=health.find(e=>e.side===i && e.transferTo!==undefined);
       prev.board.forEach((u,l)=>{
+        if (sacrifice && (i===sacrifice.side ? l===sacrifice.lane : l===sacrifice.stolenFrom)) {
+          if (i===sacrifice.side && sacrifice.stolenFrom===undefined) arrive(i,l,null);
+          return;
+        }
         if (transfer && l===transfer.transferTo) return;
         if (transfer && l===transfer.lane) {
           slide(i,l,transfer.transferTo);
@@ -9407,6 +9989,9 @@ if (typeof module!=="undefined") module.exports=createOpening;
 // Board, card faces and the rules key all use the same glyphs.
 const UnitIcons = (() => {
   const symbols={
+    crack:["Crack","#d4ff77","M5 10V5H7V3H9V1H15V3H17V5H19V10H22V22H2V10ZM8 10H16V5H8ZM12 10V13H9V17H12V20H15V15H12V14H15V10Z","Save the design on combat death. At the start of the Pirate player’s turn the lock opens."],
+    unlocked:["Hijack","#ffda6b","M4 10V6H6V4H12V2H19V4H21V7H17V5H13V7H8V10H21V22H1V10ZM9 13H13V17H12V20H10V17H9Z","Spend one play and sacrifice a ready Pirate opposite this foe to take it."],
+    archive:["Archive","#d5a2ff","M2 3H22V8H2ZM4 10H20V21H4ZM9 12V15H15V12Z","Keep the three latest distinct designs for replication."],
     infection:["Infection","#ff9098","M12 1v6m0 10v6M1 12h6m10 0h6M4 4l5 5m6 6 5 5M4 20l5-5m6-6 5-5M12 5l7 7-7 7-7-7Z",
       "One stack cuts attack by 1. Two cut it by 2 and block Activate. At three, Singularity can take control."],
     oversee:["Hosts","#ffa0e8","M1 12Q12-3 23 12Q12 27 1 12ZM8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
@@ -9453,6 +10038,7 @@ const UnitIcons = (() => {
   // Only continuing effects belong on the board. Deployment and draw
   // rules have already resolved, so they stay on the full card.
   const effects={
+    ripper:"crack",hijacker:"unlocked",ghostNode:"archive",distributor:"archive",storage:"archive",
     commission:"pierce",quota:"quota",pierce:"pierce",armor:"armor",leech:"leech",duel:"duel",rush:"rush",venom:"venom",uplink:"uplink",
     vector:"infection",oversee:"oversee",carrier:"death",reclaim:"loss",
     screen:"survive",nap:"survive",brunch:"spell"
@@ -9460,7 +10046,9 @@ const UnitIcons = (() => {
   const effect=c=>c.attack && (c.rogue ? "exploit" : effects[c.skill]);
   function glyph(key) {
     const [,color,path]=symbols[key];
-    return `<svg class="unit-icon" style="--ink:${color}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+    const pixel=["crack","unlocked","archive"].includes(key)
+      ? ' fill="currentColor" stroke="none" fill-rule="evenodd" shape-rendering="crispEdges"' : "";
+    return `<svg class="unit-icon" style="--ink:${color}" viewBox="0 0 24 24" aria-hidden="true"><path${pixel} d="${path}"/></svg>`;
   }
   function badges(c,level,webbed=false,muted=false,held=false) {
     const entries=webbed ? [["web"]] : [];
@@ -9468,7 +10056,7 @@ const UnitIcons = (() => {
     if (c.aggressive) entries.push(["aggressive"]);
     if (c.defender) entries.push(["defender"]);
     if (c.mobility && !webbed) entries.push(["mobility",c.mobility]);
-    if (c.ability && !muted) entries.push(["activate",c.vex || c.scam?"":level,c.activation]);
+    if (c.ability && !muted) entries.push(["activate",c.vex || c.scam || c.warez?"":level,c.activation]);
     const key=effect(c);
     if (key) entries.push([key,c.value,c.text]);
     if (!entries.length) return "";
@@ -9510,7 +10098,7 @@ function defineCardLoop(video) {
   let scaled=false;
   function draw(ctx) {
     const {width,height}=ctx.canvas;
-    if (width>=video.videoWidth/2) return ctx.drawImage(video,0,0,width,height);
+    if (!ctx.imageSmoothingEnabled || width>=video.videoWidth/2) return ctx.drawImage(video,0,0,width,height);
     if (!scaled) {
       if (half.width!==video.videoWidth/2) {
         half.width=video.videoWidth/2;
@@ -9536,9 +10124,13 @@ function defineCardLoop(video) {
     for (const {target,contentRect} of entries) {
       const ctx=visible.get(target);
       if (!ctx || !contentRect.width || !contentRect.height) continue;
-      ctx.canvas.width=Math.round(contentRect.width*devicePixelRatio);
-      ctx.canvas.height=Math.round(contentRect.height*devicePixelRatio);
-      ctx.imageSmoothingQuality="high";
+      // Warez encodes four video pixels per sprite pixel. Reconstruct the
+      // native grid once, then let the same CSS scale both canvas and still.
+      const grid=Number(target.closest("[data-pixels]")?.dataset.pixels);
+      ctx.canvas.width=grid || Math.round(contentRect.width*devicePixelRatio);
+      ctx.canvas.height=grid || Math.round(contentRect.height*devicePixelRatio);
+      if (grid) ctx.imageSmoothingEnabled=false;
+      else ctx.imageSmoothingQuality="high";
       if (video.readyState>=video.HAVE_CURRENT_DATA) draw(ctx);
     }
   });
@@ -9732,18 +10324,21 @@ function createCardView(icon,loopsEnabled) {
     "moon-moth","rift-mantis","split-ray","glass-cache","mirror-fork",
     "michael-from-microsoft","the-floor-supervisor","refund-specialist","employee-of-the-month",
     "the-managers-manager","definitely-the-fbi","do-not-redeem",
-    "you-have-a-virus","kindly-do-the-needful","your-call-is-very-important-to-us"
+    "you-have-a-virus","kindly-do-the-needful","your-call-is-very-important-to-us",
+    ...R.catalog.filter(c=>c.warez).map(c=>c.name.toLowerCase().replaceAll(" ","-"))
   ];
   function art(id,tier,layers,deferArt) {
     // Sheet v ends after a single row. Prism starts on a new sheet.
-    const row=id>=60 ? id-60 : id-10+(id>=50?2:0);
+    const row=id>=70 ? id-70 : id>=60 ? id-60 : id-10+(id>=50?2:0);
     const sheet=tier===R.LEVELS && loopSheets[id] ? loopSheets[id] :
+      id>=70 ? "warez"+(1+Math.floor(row/3)) :
       id>=60 ? "call"+(1+Math.floor(row/3)) :
       id<10 ? "vex"+(1+Math.floor(id/3)) : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
     const x=tier-1;
     const y=(id<10 ? id : row)%3;
     const pending=deferArt && !!layers;
-    return `<span class="art grid-${sheet}" style="--x:${x*50}%;--y:${y*50}%"${pending?` data-scene="${id}"`:""}>${pending?"":layers}</span>`;
+    const grid=R.catalog[id].warez?' data-pixels="96"':"";
+    return `<span class="art grid-${sheet}"${grid} style="--x:${x*50}%;--y:${y*50}%"${pending?` data-scene="${id}"`:""}>${pending?"":layers}</span>`;
   }
   const effects = {
     ...assimilationEffects(cardLayers("vex")),
@@ -9752,7 +10347,9 @@ function createCardView(icon,loopsEnabled) {
     ...rogueEffects(cardLayers("rogue")),
     ...spiderEffects(cardLayers("spider")),
     ...prismEffects(cardLayers("prism")),
-    ...scamEffects(cardLayers("scam"))
+    ...scamEffects(cardLayers("scam")),
+    ...Object.fromEntries(R.catalog.flatMap((c,id)=>c.warez ?
+      [[c.name,cardLayers("warez").loop(loopSheets[id]+"-iii")]] : []))
   };
   const sceneFor = id => effects[R.catalog[id].name];
   const cardArt = (card,deferArt=false) => art(card.id,card.level,
@@ -9782,15 +10379,15 @@ function createCardView(icon,loopsEnabled) {
   }
   function cardFooter(card,c,other) {
     if (!c.attack) {
-      const kind=c.scam?"SCAM":c.rogue?"EXPLOIT":"SPELL";
+      const kind=c.warez?"HACK":c.scam?"SCAM":c.rogue?"EXPLOIT":"SPELL";
       return `<span class="kind">${icon("bolt")} ${kind}</span>`;
     }
-    const kind=c.scam?"SCAMMER":other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT";
+    const kind=c.warez?"PIRATE":c.scam?"SCAMMER":other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT";
     return stats(card,c)+`<span class="kind">${kind}</span>`;
   }
   function cardFace(card,{index,fullText=false,deferArt=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
-    const traits = [R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"+(c.ability?" · No Activate":"")],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
+    const traits = [card.cracked && [card.cracked===2?"unlocked":"crack",card.cracked===2?"Open lock":"Cracked"],card.replica && [null,"Replica"],R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"+(c.ability?" · No Activate":"")],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
       c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
       c.ability && !R.activationBlocked(card) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
     const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
@@ -9798,12 +10395,13 @@ function createCardView(icon,loopsEnabled) {
     const other=R.isMorph(card) ? R.info({id:c.alternate,level:card.level}) : null;
     const shift=other ? `<b class="other-form">${UnitIcons.glyph("shift")}${other.name}</b>` : "";
     const name=inHand && c.shortName
-      ? `<span class="full-name">${c.name}</span><span class="short-name" aria-hidden="true">${c.shortName}</span>` : c.name;
+      ? `<span class="full-name">${c.name}</span><span class="short-name${c.warez?" pirate-label":""}" aria-hidden="true">${c.shortName}</span>` : c.name;
     const tag = inHand ? "button" : "div";
+    const longName=(c.scam && c.name.length>=19) || (c.warez && c.name.length>=17);
     return `<${tag} class="card ${c.attack?(c.scam?"scammer":""):"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
       <span class="card-art">${cardArt(card,deferArt)}${trait?`<span title="${(!R.activationBlocked(card) && c.activation)||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
-      <span class="name${c.scam && c.name.length>=19?" long-name":""}">${name}</span>
+      <span class="name${longName?" long-name":""}">${name}</span>
       <span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>
       ${cardFooter(card,c,other)}
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
@@ -9820,7 +10418,8 @@ function createCardView(icon,loopsEnabled) {
       <span class="host-count ${card.controlled?"controlled":card.infection===3?"full":""}" title="${R.infectionStatus(card)}">${UnitIcons.glyph("infection")}${card.controlled?"↶":card.infection}</span>` : "";
     const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
     const condition=badge ? `<span class="condition" title="${status}">${badge}</span>` : "";
-    return `<span class="piece">${cardArt(card,true)}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
+    const lock=card.cracked ? `<span class="warez-lock" title="${card.cracked===2?"Open lock":"Cracked"}">${UnitIcons.glyph(card.cracked===2?"unlocked":"crack")}</span>` : "";
+    return `<span class="piece${card.replica?" replica":""}">${cardArt(card,true)}${lock}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
 
   function evolution(card) {
@@ -11208,7 +11807,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const setup={deck:resumeMatch?.deck ?? R.PUG_DECK,opponentDeck:resumeMatch?.opponentDeck ?? R.VEX_DECK,difficulty:resumeMatch?.difficulty ?? 1};
   if (resumeMatch?.result) resumeMatch=null;
   let game,theme,opponentTheme,tutorial,pausedMatch,homeLeader,rival;
-  const emblems={vex:"mark",pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider",prism:"prism",scam:"call"};
+  const emblems={vex:"mark",pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider",prism:"prism",scam:"call",warez:"warez"};
   function portraitFor(side,defer=false) {
     const {id}=side ? rival : homeLeader;
     return cardArt({id,level:Math.min(R.rankOf(game.players[side]),R.LEVELS)},defer);
@@ -11240,7 +11839,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     browse:i=>{if (i!==selected) select(i,true);},
     onLayout:()=>{if (game && !$("#match").hidden && !busy) message();}
   });
-  const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : targetSide(0,R.info(selection()))===0;
+  const friendly = () => activating>=0 ? R.info(selection()).friendlyAbility : targetSide(0,R.info(R.effectiveCard(game,0,selection()) || selection()))===0;
   const wait = ms => new Promise(resolve=>setTimeout(resolve,fast ? 25 : ms));
 
   function audio() {
@@ -11532,6 +12131,21 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const {side,lane}=slot.dataset;
     return fullCard(game.players[side].board[lane]);
   });
+  const warezRules=`<p>Warez units are <b>Pirates</b>. Warez spells are <b>HACKs</b>.</p>
+    <p><b>Crack</b> marks a foe. Collect its design if it dies in combat. Its lock opens at the start of your next turn. Replacement clears the mark.</p>
+    <p><b>Hijack</b> once per turn for one play. Tap a foe marked Hijack, then sacrifice an awake Pirate opposite it. A held Pirate or one with two infections cannot initiate a theft. Hostile Migration can spend even a sleeping or disabled Pirate.</p>
+    <p>The stolen unit keeps its current stats and abilities. It sleeps and skips Deploy. The <b>Archive</b> stores the last three distinct designs you take, oldest first. Repeats move to the end. Tap a core to inspect its designs.</p>
+    <p><b>Replicate</b> makes a fresh unit with its normal Deploy at the indicated level. A copied Mirror Server cannot create another replica. The original deck stays intact.</p>`;
+  const archiveFor=i=>R.deckInfo(i?game.opponentDeck:game.deck)?.ids.some(id=>R.catalog[id].warez);
+  function archiveStrip(p) {
+    return `<span class="archive-strip" title="Archive · oldest first"><b>Archive</b>${Array.from({length:3},(_,n)=>{
+      const id=p.archive?.[n];
+      return id===undefined ? "<i></i>" : `<i title="${R.catalog[id].name}">${cardArt({id,level:1})}</i>`;
+    }).join("")}</span>`;
+  }
+  function hijackers(lane) {
+    return player().board.flatMap((u,from)=>u && R.hijackTargets(game,0,from).includes(lane)?[from]:[]);
+  }
   function profile(p,i) {
     const count=R.swarmSize(p);
     const deckTheme=i ? opponentTheme : theme;
@@ -11539,7 +12153,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const threats=p.board.filter(R.isApt).length;
     const portrait=portraitFor(i,true);
     return `<button class="profile ${i?"enemy":""} ${p.hp?"":"offline"}" data-side="${i}" data-lane="${R.LANES}" title="Inspect ${i?rival.possessive:"your"} core">
-      <span class="portrait">${portrait}${deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
+      <span class="portrait">${portrait}${archiveFor(i)?archiveStrip(p):deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` : network?`<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>`:""}</span>
       <span class="profile-name"><span>${i?rival.name:"YOU"}</span>${stat(p.hp,true)}</span>
       <span class="meter"><b style="width:${p.hp/R.MAX_HP*100}%"></b></span>
       <span class="rank">${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span></span>
@@ -11589,16 +12203,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const label = slotLabel(side,lane,card,c);
       const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && c?.ability && (!tutorial || tutorial.step().from===lane) && R.activateTargets(game,side,lane).length>0;
-      const status = [R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
+      const take=side && !busy && card?.cracked===2 && hijackers(lane).length;
+      const status = [take && "Tap to Hijack",card?.cracked && (card.cracked===2?"Open lock":"Cracked"),card?.replica && "Replica",R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
         card?.sleeping && "Summoning sickness · Can defend only", card?.moved && "Already moved",
         c?.mobility && (ready?"Select to move · ":"")+"Mobility "+c.mobility,
         c?.ability && !R.activationBlocked(card) && (card.activated ? "Already activated · " : usable?"Select to activate · ":"Activate · ")+c.activation
       ].filter(Boolean).join(" · ");
-      const badge = card?.sleeping ? "Zz" : usable ? "Activate" : card?.activated || card?.moved ? "✓" : "";
+      const badge = take ? "Hijack" : card?.sleeping ? "Zz" : usable ? "Activate" : card?.activated || card?.moved ? "✓" : "";
       slot.className=[
         "slot",card?"occupied":"empty",c?.swarm && "drone",
         card?.sleeping && "sleeping",ready && "mobile",
-        usable && "usable",c?.defender && "defender"
+        usable && "usable",take && "takeable",c?.defender && "defender"
       ].filter(Boolean).join(" ");
       slot.setAttribute("aria-label",[label,status].filter(Boolean).join(", "));
       slot.removeAttribute("aria-description");
@@ -11624,6 +12239,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function selectionPrompt(card) {
     const c=R.info(card);
+    if (c.skill==="packetReplay") {
+      const copy=R.effectiveCard(game,0,card);
+      return !copy?"No spell to replay.":R.info(copy).name+" · "+(valid().length ? R.info(copy).text : "No legal target.");
+    }
+    if (c.skill==="migration") return valid().length ? "Choose an open lock, then a Pirate to sacrifice." : "Needs an open lock, a Pirate and an unused Hijack.";
+    if (c.skill==="bootleg") return valid().length ? "Pick an empty lane, then a design from your Archive." : "Needs an archived design and an empty lane.";
+    if (c.skill==="takedown" && !valid().length) return "Crack a foe first.";
+    if (activating>=0 && c.ability==="reseed") return "Tap Seeder again to sacrifice it and copy "+R.catalog[player().archive[0]].name+".";
     if (activating>=0) return c.activation+" Choose a lit target.";
     if (moving>=0) return "Move "+c.name+" to a lit lane";
     if (c.skill==="queue") return valid().length ? "Choose a new caller. Ties go to the left." : "No new callers to put On Hold.";
@@ -11656,6 +12279,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (card) return selectionPrompt(card);
     const {board,plays,turn}=player();
     const unit=theme==="scam"?"Scammer":"unit";
+    if (game.players[1].board.some((u,l)=>u?.cracked===2 && hijackers(l).length)) return "Tap a foe marked Hijack to steal it for one play.";
     if (board.some((u,i)=>u && R.activateTargets(game,0,i).length)) return `Tap an Activate ${unit} to use its ability for free`;
     if (board.some((_,i)=>R.moveTargets(game,0,i).length)) return `Tap a ↔ ${unit} to move for free`+(plays?"":" or end your turn");
     if (game.combatDone) return "Battle complete · "+(plays ? plays+(plays===1?" play left":" plays left") : "End your turn");
@@ -11664,6 +12288,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (turn===1 && board.some(u=>u?.sleeping)) return `Zz ${unit}s defend until your next turn`;
     if (!plays) return "Battle now or end your turn to fight automatically";
     if (plays===1) return "Battle now or play your second card";
+    if (theme==="warez") return "Crack a foe. Collect its design in Battle or steal it next turn.";
     if (theme==="scam") return game.players[1].board.some(R.held)
       ? "Callers waiting. Raid the queue or use Transfer to clear a lane."
       : "Start with Michael or You Have a Virus to put foes On Hold.";
@@ -11689,7 +12314,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (action.type==="activate") return activating===action.from;
     return selected===action.index;
   }
-  const hasAdvisor=()=>!tutorial && !!theme;
+  const hasAdvisor=()=>!tutorial && (!!theme || archiveFor(0));
   function toggleHint() {
     if (!game || !hasAdvisor() || busy || game.result || game.active!==0) return;
     if (hint) {
@@ -11710,7 +12335,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (type==="battle" || type==="end") mark($(`#actions [data-action="${type}"]`));
     if (index!==undefined) mark($(`#hand [data-card="${index}"]`));
     if (from!==undefined) mark(cell(0,from));
-    if (type==="play") mark(cell(targetSide(0,R.info(player().hand[index])),lane));
+    if (type==="hijack") mark(cell(1,lane));
+    if (type==="play") mark(cell(targetSide(0,R.info(R.effectiveCard(game,0,player().hand[index]))),lane));
     if (type==="move") mark(cell(0,to));
     if (type==="activate") mark(cell(R.info(player().board[from]).friendlyAbility ? 0 : 1,lane));
     message();
@@ -11761,8 +12387,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     hideUnitPreview();
     const card=selection(), lanes=card ? valid() : [];
     const side=card && friendly() ? 0 : 1;
-    const exploit=R.isExploit(card);
-    const chosen=card && R.info(card), skill=chosen?.skill;
+    const resolved=R.effectiveCard(game,0,card) || card;
+    const exploit=R.isExploit(resolved);
+    const chosen=resolved && R.info(resolved), skill=chosen?.skill;
     const singleShift=(activating>=0 && chosen?.ability==="shift") || skill==="cache" || skill==="fork";
     for (const slot of document.querySelectorAll(".board .slot")) {
       const lane=Number(slot.dataset.lane), owner=Number(slot.dataset.side);
@@ -11802,6 +12429,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     document.body.classList.toggle("chorus",theme==="swarm");
     document.body.classList.toggle("rogue",theme==="rogue");
     document.body.classList.toggle("silk",theme==="spider");
+    document.body.classList.toggle("warez",theme==="warez");
     document.body.classList.toggle("scam",theme==="scam");
     document.body.classList.toggle("prism",theme==="prism");
     $("#home").classList.toggle("linked",R.swarmSize(display[0])>=3);
@@ -11822,7 +12450,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <strong>${plays}/${budget}</strong> ${budget===1?"PLAY":"PLAYS"}</div></div>
       ${hasAdvisor() && !finished ? `<button id="hint" data-action="hint"
         aria-keyshortcuts="H" aria-pressed="false" title="Suggest my next move (H)" ${busy || game.active?"disabled":""}>
-        ${icon(emblems[theme])} Hint</button>` : ""}
+        ${icon(emblems[theme] || "warez")} Hint</button>` : ""}
       ${finished?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
         ${game.combatDone?"✓ Fought":icon("sword")+" Battle"}
       </button>`}
@@ -11854,6 +12482,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!phone.matches && i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
       const c=R.info(player().hand[i]);
+      if (c.warez) return message(selectionPrompt(player().hand[i]));
       message(c.skill==="fork"?"Mirror Fork needs a Morph beside an empty lane":c.target==="ally"?
         (theme==="scam"?"Deploy a Scammer first":"Deploy a unit first"):"No enemy units in play");
       return;
@@ -11996,7 +12625,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function renderEffect(old,effects,source,replaceLane) {
     const side=game.active;
-    const fallen=movingEffects() ? old.health.filter(e=>e.defeated) : [];
+    const fallen=movingEffects() ? old.health.filter(e=>e.defeated && !e.sacrifice) : [];
+    const paid=old.health.find(e=>e.sacrifice);
+    if (paid) motion.departures(game.players,{replaceSide:side,replaceLane:paid.lane});
     if (replaceLane!==undefined && !old.arrived) motion.departures(game.players,{replaceSide:side,replaceLane});
     if (fallen.length || game.result) busy=true;
     render(busy && !side,fallen);
@@ -12027,9 +12658,60 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
     if (game.result) outcome();
   }
-  async function use(lane) {
-    const index=selected, card=selection(), c=R.info(card);
-    const old=snapshot(g=>R.play(g,0,index,lane,[],[]));
+  const cardArtMini=(id,level=1)=>`<span class="warez-mini">${cardArt({id,level},true)}</span>`;
+  function chooseDesign(lane) {
+    const level=selection().level;
+    show("replicate","Replicate in lane "+(lane+1),
+      `<p>Choose a fresh level ${level} copy. Your Archive stays intact.</p><div class="warez-options">${player().archive.map(id=>{
+        const c=R.info({id,level});
+        return `<button data-action="replicate" data-choice="${id}" data-slot="${lane}">${cardArtMini(id,level)}
+          <span><strong>${c.name} · ${c.atk}/${c.hp}</strong><br>${c.text}</span></button>`;
+      }).join("")}</div>`);
+  }
+  function choosePirate(lane,remote=false) {
+    const unit=game.players[1].board[lane], list=remote ? R.playChoices(game,0,selected) : hijackers(lane);
+    const ids=player().archive||[];
+    const lost=ids.length===3 && !ids.includes(unit.id) ? " Replaces "+R.catalog[ids[0]].name+" in the Archive." : "";
+    const hp=unit.hp+(remote?R.info(R.effectiveCard(game,0,selection())).value:0);
+    show("hijack","Hijack "+R.info(unit).name+"?",`<p>Spend one play. The stolen unit enters asleep at ${unit.atk}/${hp} in the sacrificed Pirate’s lane. Save its design.${lost}</p>
+      <div class="warez-options">${list.map(from=>{
+        const u=player().board[from];
+        return `<button data-action="${remote?"migrate":"hijack"}" data-slot="${lane}" data-choice="${from}">${cardArtMini(u.id,u.level)}
+          <span>Lane ${from+1} · Sacrifice <strong>${R.info(u).name}</strong> · ${u.atk}/${u.hp}</span></button>`;
+      }).join("")}</div><button class="quiet" data-action="viewVictim" data-slot="${lane}">Inspect target</button>`);
+  }
+  function takeoverEffect(side,from,lane,old) {
+    const stolen=old.before[1-side].board[lane];
+    if (movingEffects()) {
+      const dest=cell(side,from), a=cell(1-side,lane).getBoundingClientRect(), b=dest.getBoundingClientRect();
+      dest.querySelector(".piece")?.animate([
+        {transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,filter:"brightness(2) saturate(.2)"},
+        {transform:"translate(0,0)",filter:"brightness(1)"}
+      ],{duration:430,easing:"steps(8,end)"});
+    }
+    message(R.info(stolen).name+" hijacked · Lane "+(from+1)+" · Design archived");
+    beep(462,.33,110);
+  }
+  function takePirate(btn) {
+    const from=Number(btn.dataset.choice), lane=Number(btn.dataset.slot);
+    dialog.close();
+    if (busy || selection()) return;
+    const old=snapshot(), effects=[];
+    if (!R.hijack(game,0,from,lane,effects,old.health)) return;
+    const sources=enemySources(effects);
+    busy=!!sources.length;
+    const deaths=renderEffect(old,effects,old.before[0].board[from]);
+    takeoverEffect(0,from,lane,old);
+    motion.changes(game.players,old);
+    finishPlay(sources,deaths);
+  }
+  function chosenPlay(btn) {
+    dialog.close();
+    if (!busy && selected>=0) use(Number(btn.dataset.slot),Number(btn.dataset.choice));
+  }
+  async function use(lane,choice) {
+    const index=selected, original=selection(), card=R.effectiveCard(game,0,original), c=R.info(card);
+    const old=snapshot(g=>R.play(g,0,index,lane,[],[],choice));
     const cast=motion.spell(card,0,lane,game.players);
     let settle;
     if (cast) {
@@ -12045,7 +12727,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       busy=false;
     }
     const effects=[];
-    if (!R.play(game,0,index,lane,effects,old.health)) return render();
+    if (!R.play(game,0,index,lane,effects,old.health,choice)) return render();
     const sources=enemySources(effects);
     if (!cast) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
     selected=-1;
@@ -12062,9 +12744,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     settle?.();
     deploy(0,lane,card,old);
     const {quip,swarm,rogue,spider,prism,scam}=c;
-    if (quip && !game.result) message(icon(scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
+    if (quip && !game.result) message(icon(c.warez?"warez":scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
+    if (c.skill==="migration") takeoverEffect(0,choice,lane,old);
     finishPlay(sources,deaths);
-    motion.levelUp(card);
+    motion.levelUp(original);
   }
   async function preview(action,token,cue) {
     if (action.type==="move" && !fast) {
@@ -12074,9 +12757,18 @@ function phoneControls({onLayout,canBrowse,browse}) {
       await wait(650);
       return;
     }
+    if (action.type==="hijack") {
+      const victim=player().board[action.lane];
+      if (!fast) {
+        motion.present([victim],"HIJACK","LANE "+(action.lane+1),R.info(victim).name);
+        message(rival.name+" steals "+R.info(victim).name);
+        await wait(850);
+      }
+      return;
+    }
     const ability=action.type==="activate";
     if (action.type!=="play" && !ability) return;
-    const source=ability ? game.players[1].board[action.from] : action.card;
+    const source=ability ? game.players[1].board[action.from] : R.effectiveCard(game,1,action.card);
     const c=R.info(source);
     if (!ability && c.attack) {
       if (!fast) {
@@ -12088,7 +12780,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
     const side=ability ? (c.friendlyAbility?1:0) : targetSide(1,c);
     const lane=action.lane;
-    const name=lane===R.LANES ? "Your core" : R.info(game.players[side].board[lane]).name;
+    const name=lane===R.LANES ? "Your core" : game.players[side].board[lane]?R.info(game.players[side].board[lane]).name:"Empty lane";
     const target=lane===R.LANES ? name : name+" · Lane "+(lane+1);
     message(ability ? c.name+" activates → "+target : `${rival.name} casts `+c.name+" → "+target);
     if (fast) return;
@@ -12118,15 +12810,19 @@ function phoneControls({onLayout,canBrowse,browse}) {
         await preview(action,token,old.cue);
         if (token!==generation) return;
         R.applyAction(game,action,effects,old.health);
-        const played=action.type==="play" ? R.info(action.card) : null;
+        const resolved=action.type==="play" && R.effectiveCard(game,1,action.card);
+        const played=resolved ? R.info(resolved) : null;
         const delay=played?.attack && arrival(1,action.lane,action.card,old);
         if (delay) {
           await wait(delay);
           if (token!==generation) return;
         }
-        const source=action.type==="activate" ? old.before[1].board[action.from] : action.card;
+        const source=action.from!==undefined ? old.before[1].board[action.from] : resolved;
         const deaths=renderEffect(old,effects,source,played?.attack ? action.lane : undefined);
-        if (action.type==="activate") {
+        if (action.type==="hijack") {
+          motion.changes(game.players,old);
+          takeoverEffect(1,action.from,action.lane,old);
+        } else if (action.type==="activate") {
           showAbility(1,action.from,old);
         } else if (action.type==="discard") {
           message(`${rival.name} discarded a card to level it up`);
@@ -12134,7 +12830,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
           motion.slide(1,action.from,action.to);
           message(R.info(old.before[1].board[action.from]).name+" moved · Lane "+(action.from+1)+" → "+(action.to+1));
         } else {
-          deploy(1,action.lane,action.card,old);
+          deploy(1,action.lane,resolved,old);
+          if (played.skill==="migration") takeoverEffect(1,action.choice,action.lane,old);
           const target=action.lane===R.LANES ? "your core" : "lane "+(action.lane+1);
           message(`${rival.name} played `+played.name+" · Lv."+action.card.level+" → "+target);
         }
@@ -12391,7 +13088,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function inspect(card) {
     const c=R.info(card);
-    const unit=c.scam?"Scammer":"unit";
+    const unit=c.warez?"Pirate":c.scam?"Scammer":"unit";
     const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health. Privilege Shift can level up this ${unit} independently of the card in your deck.</p>`;
     const status=card.sleeping ? `Summoning sickness. This ${unit} can defend but cannot initiate combat, move or activate until its owner’s next turn.` :
       R.held(card) && c.ability ? `On Hold disables Activate until this ${unit}’s turn ends.` :
@@ -12409,6 +13106,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const notes=[status,trait,rules].filter(Boolean).map(text=>`<p>${text}</p>`).join("");
     const back=["draw","discard"].includes(from) ? `<button class="quiet" data-action="${from}">Back to pile</button>` : "";
     show("inspect",c.name,`<div class="evolve">${evolution(card)}</div>
+      ${c.warez||card.cracked?warezRules:""}${card.replica?"<p>Replica · A fresh unit from the Archive.</p>":""}
       ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>${back}`);
     if (phone.matches) {
       const row=$(".evolve");
@@ -12472,6 +13170,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     homeLeader=game && R.deckLeader(game.deck);
     rival=game && R.deckLeader(game.opponentDeck);
     document.body.classList.toggle("mirror",!!game && homeLeader===rival);
+    document.body.classList.toggle("pixel-home",homeLeader?.theme==="warez");
+    document.body.classList.toggle("pixel-away",rival?.theme==="warez");
     if (game) {
       document.body.style.setProperty("--home-arena","var(--arena-"+homeLeader.theme+")");
       document.body.style.setProperty("--away-arena","var(--arena-"+rival.theme+")");
@@ -12488,7 +13188,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       setup.difficulty=game.difficulty;
     }
     if (!game) {
-      document.body.classList.remove("snort","chorus","rogue","silk","prism","scam");
+      document.body.classList.remove("snort","chorus","rogue","silk","prism","scam","warez");
       $('nav [data-action="builder"]').disabled=false;
       $("#tutorial").disabled=false;
       renderPicker();
@@ -12534,7 +13234,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     setup.deck=available(setup.deck) ?? R.PUG_DECK;
     setup.opponentDeck=available(setup.opponentDeck) ?? R.VEX_DECK;
     $("#deck-groups").hidden=!custom.length;
-    const featured=[R.PUG_DECK,R.SCAM_DECK,R.PRISM_DECK,R.SPIDER_DECK,R.ROGUE_DECK,R.SWARM_DECK,R.VEX_DECK];
+    const featured=[R.PUG_DECK,R.WAREZ_DECK,R.SCAM_DECK,R.PRISM_DECK,R.SPIDER_DECK,R.ROGUE_DECK,R.SWARM_DECK,R.VEX_DECK];
     const order=featured.concat(choices.map((_,i)=>i).filter(i=>!featured.includes(i)));
     opponentPicker.replaceChildren();
     const starters=document.createElement("optgroup"), saved=document.createElement("optgroup");
@@ -12773,6 +13473,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <h3>Play up to two cards</h3>
       <p>Choose a card, then tap a highlighted target or drag the card there. Units occupy your lower row. Spells resolve immediately. Fault Line, Focus Fire, Orbital Sting, Split Ray, Do NOT Redeem! and Boop! can also target the enemy portrait.</p>
       ${infectionRules}
+      ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].warez))?`<h3>Warez</h3>${warezRules}`:""}
       ${[deck,R.deckInfo(game?.opponentDeck ?? setup.opponentDeck)].some(d=>d.ids.some(id=>R.catalog[id].scam))?`<h3>Scam Likely</h3>
       <p>Deploy <b>Scammers</b> as units and cast <b>Scams</b> as spells.</p>${holdRules}
       <p>Put a blocker On Hold with Michael, then send Employee of the Month through it before Battle. Facing the call centre? Remove the Supervisor before it grows, or replace a held blocker with a fresh one.</p>`:""}
@@ -12821,6 +13522,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const p=game.players[i], deckTheme=i ? opponentTheme : theme;
     const focusedAssimilation=i && R.vexOpponent(game) && game.difficulty===2;
     show("core",i?rival.name:homeLeader.name,`<h3>${p.hp} / ${R.MAX_HP} HEALTH</h3><p>Deck · ${i?escapeText(opponentDeckName(game)):currentDeckName()}</p>
+      ${archiveFor(i)?`<h3>Archive · oldest first</h3><div class="warez-options">${p.archive?.map(id=>`<button data-inspect="${id}-1">${cardArtMini(id)}${R.catalog[id].name}</button>`).join("") || "No designs collected yet."}</div>${warezRules}`:""}
       ${deckTheme==="vex"?infectionRules:""}
       ${i && R.focusedPugs(game)?`<p>Focused · ${rival.name} tracks public plays and tests replies from the remaining pugs and spells. Your hand stays hidden.</p>`:""}
       ${focusedAssimilation && game.deck===R.SWARM_DECK?`<p>Focused · ${rival.name} checks how two plays affect your formation in combat. Your hand stays hidden.</p>`:""}
@@ -12859,7 +13561,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
     if (activating>=0) {
       const from=activating;
-      if (!side && from===lane) return select(-1);
+      if (!side && from===lane && R.info(u).ability!=="reseed") return select(-1);
       if (!el.classList.contains("target")) return message("Choose a highlighted target");
       const old=snapshot(g=>R.activate(g,0,from,lane,[],[])), effects=[];
       const delay=motion.unitEffect(UnitFX.activation(old.before[0].board[from],0,from,lane),old.cue);
@@ -12894,11 +13596,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
       render(); save(); motion.slide(0,from,lane); beep(196,.14,147);
       return;
     }
+    if (!selection() && side && u?.cracked===2 && hijackers(lane).length) return choosePirate(lane);
     if (!selection()) return lane===R.LANES ? showCore(side) : u && inspect(u);
     if (!el.classList.contains("target")) return message("Choose a highlighted target");
     if (friendly() && u && R.info(selection()).target==="lane") {
       show("confirm","Replace unit?",`<p>Remove ${R.info(u).name} from lane ${lane+1} and deploy ${R.info(selection()).name}? This will not trigger death effects.</p><button class="primary" data-action="confirm" data-replace="${lane}">Replace</button><button class="quiet" data-action="close">Cancel</button>`);
-    } else use(lane);
+    } else {
+      const skill=R.info(R.effectiveCard(game,0,selection())).skill;
+      if (skill==="migration") return choosePirate(lane,true);
+      if (skill==="bootleg") return chooseDesign(lane);
+      use(lane);
+    }
   }
   const actions={
     tutorial:beginTutorial,restart:beginTutorial,leave:exitTutorial,graduation,
@@ -12908,6 +13616,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     audio:()=>{sound=!sound;put("sound",sound);put("music",music);audioIcon();beep();},
     music:()=>setMusic(!music),skip:skipTrack,
     battle:()=>advance(false),end:()=>advance(true),draw:()=>pile("draw"),discard:()=>pile("discard"),
+    hijack:takePirate,replicate:chosenPlay,migrate:chosenPlay,
+    viewVictim:btn=>inspect(game.players[1].board[Number(btn.dataset.slot)]),
     confirm:btn=>{dialog.close();use(Number(btn.dataset.replace));}
   };
   document.addEventListener("input",e=>{
