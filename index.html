@@ -896,10 +896,10 @@ body[data-turn="opponent"]::after{opacity:1}
 .shuffle-card .level{font-size:2rem}
 .shuffle-card.right .level{left:auto;right:0;padding-inline:1rem .5rem;clip-path:polygon(0 0,100% 0,100% 100%,20% 100%,0 68%)}
 .shuffle-card .name{display:none}
-.shuffle-fx.enemy .back{background:var(--glow)}
-.shuffle-fx.enemy .back:before{background:repeating-linear-gradient(45deg,#381529 0 4px,#200f23 4px 7px)}
-.shuffle-fx.enemy .back:after{border-color:#ff698c85;background:none}
-.shuffle-fx.enemy svg{color:var(--glow);filter:drop-shadow(0 0 1rem #ff406e88)}
+:is(.shuffle-fx.enemy,.lost-back) .back{background:var(--glow)}
+:is(.shuffle-fx.enemy,.lost-back) .back:before{background:repeating-linear-gradient(45deg,#381529 0 4px,#200f23 4px 7px)}
+:is(.shuffle-fx.enemy,.lost-back) .back:after{border-color:#ff698c85;background:none}
+:is(.shuffle-fx.enemy,.lost-back) svg{color:var(--glow);filter:drop-shadow(0 0 1rem #ff406e88)}
 .shuffle-title{position:absolute;bottom:3%;left:50%;translate:-50% 0;width:52rem;z-index:8;
   text-align:center;text-transform:uppercase;color:var(--glow);font:700 1.7rem/1.4 var(--hud);letter-spacing:.23em;
   padding:.85rem 0;background:linear-gradient(90deg,transparent,#080d21fa 18% 82%,transparent);
@@ -1495,6 +1495,11 @@ nav [data-action="quit"]:hover{color:white}
 .core-break .core-ember{width:calc(var(--size)*.32);height:2px;translate:none;transform-origin:left;
   background:linear-gradient(90deg,transparent,var(--burst),white);z-index:2}
 .core-ember:nth-child(3n){height:4px;clip-path:polygon(0 50%,76% 0,100% 54%,76% 100%)}
+
+/* Leave the layout in place under the flying copies and after the reveal. */
+#match .row[inert] .occupied,#hand[inert],#hand-label:has(+ #hand[inert]){visibility:hidden}
+#effects .lost-back{--glow:var(--pink)}
+#effects .lost-back .back{width:100%;height:100%}
 
 /* A single, persistent result screen. Replay controls live in the reveal. */
 dialog:is([data-view=result],[data-view=graduation]){
@@ -7125,6 +7130,77 @@ if (typeof module!=="undefined") module.exports=scamEffects;
 // Keep all parts of the finishing blow on the same slow-motion clock.
 const FINISHER_RATE=.45;
 
+// One gravity for the entire field. A card near the bottom gets a higher
+// kick, while cards high on the screen have farther to fall.
+function knockoutFlight({x,y,w,h,index,fromCore},{width,height}) {
+  const spin=index%2 ? -1 : 1;
+  const rise=Math.min(Math.max(0,y-h*.35),height*(.115+.033*(index%4)));
+  const drop=Math.max(0,height-y)+Math.hypot(w,h);
+  const gravity=height*2.25;
+  const up=Math.sqrt(rise/gravity);
+  const seconds=up+Math.sqrt((drop+rise)/gravity);
+  // Keep the outer lanes in view until they drop past the bottom edge.
+  const aimX=fromCore ? width*(.12+index*.19) : x+(x-width/2)*.38+spin*w*.55;
+  const drift=Math.max(w*.35,Math.min(width-w*.35,aimX))-x;
+  const frames=Array.from({length:25},(_,i)=>{
+    const t=i/24, time=t*seconds;
+    const dx=drift*(fromCore ? t*(2-t) : t), dy=gravity*time*(time-2*up);
+    const roll=spin*(155+index%3*58)*t;
+    const tilt=Math.sin(t*Math.PI*(index%2+1))*spin;
+    const scale=fromCore ? Math.min(1,t*7) : 1+Math.sin(Math.PI*t)*.1;
+    return {transform:`translate(${dx}px,${dy}px) perspective(${h*4}px) rotate(${roll}deg) rotateX(${tilt*40}deg) rotateY(${tilt*52}deg) scale(${scale})`};
+  });
+  return {frames,duration:seconds*1000};
+}
+if (typeof module!=="undefined") module.exports={knockoutFlight};
+
+// Use the fixed effects layer so the falling cards never grow the page.
+// The hidden hand contributes only its size and the opponent's card back.
+function scatterCards(layer,row,hand,core,back,count) {
+  const viewport=layer.getBoundingClientRect();
+  const {width,height}=viewport;
+  const cards=[];
+  function capture(el,index,inHand) {
+    const {x,y,w,h}=combatBounds(el);
+    const copy=el.cloneNode(true);
+    copy.querySelector(".art").replaceChildren();
+    copy.removeAttribute("data-card");
+    const node=inHand ? copy : document.createElement("div");
+    if (!inHand) {
+      node.className="unit-death";
+      node.style.setProperty("--team",hand ? "var(--cyan)" : "var(--pink)");
+      node.append(copy);
+    }
+    const distance=Math.hypot(x-core.x,y-core.y);
+    const delay=60+Math.min(280,320*distance/Math.hypot(width,height))+(inHand?120:0);
+    cards.push({node,index,x,y,w,h,delay});
+  }
+  for (const slot of row.querySelectorAll(".occupied")) {
+    capture(slot.querySelector(".piece"),Number(slot.dataset.lane),false);
+  }
+  if (hand) {
+    [...hand.children].forEach((el,i)=>capture(el,i,true));
+  } else {
+    const w=Math.min(width*.16,core.w*.86), h=w*1.38;
+    for (let i=0;i<count;i++) {
+      const node=document.createElement("div");
+      node.className="lost-back";
+      node.innerHTML=back;
+      cards.push({node,index:i,x:core.x,y:core.y,w,h,fromCore:true,delay:40+i*55});
+    }
+  }
+  return cards.map(card=>{
+    const {node,x,y,w,h,delay}=card;
+    node.inert=true;
+    node.style.cssText+=`;position:absolute;left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px`;
+    layer.append(node);
+    const {frames,duration}=knockoutFlight(card,viewport);
+    const flight=node.animate(frames,{duration,delay,fill:"both"});
+    flight.onfinish=flight.oncancel=()=>node.remove();
+    return flight;
+  });
+}
+
 // Dim the field around the core as the attacker winds up. Use the swing's
 // clock so a slow frame or an interrupted fight cannot leave a veil behind.
 function focusFinisher(layer,f) {
@@ -9787,6 +9863,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
   const verb=cast.querySelector(".cast-source small");
   const destination=cast.querySelector(".cast-dest");
   let combat,finalHit;
+  let flights=[];
   function breakCore(side,target) {
     target.el.closest(".profile").classList.add("offline");
     finalHit=shatterCore(layer,target,side,mobile);
@@ -10345,6 +10422,8 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     combat?.abort();
     finalHit?.cancel();
     finalHit=null;
+    for (const flight of flights) flight.cancel();
+    flights=[];
     stopHintMotion();
     nextNumber.clear();
     hideCast();
@@ -10353,7 +10432,19 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     document.querySelectorAll(".cast-target,.splash-target").forEach(el=>el.classList.remove("cast-target","splash-target"));
     for (const el of hand.children) el.style.visibility="";
   }
-  const finishing=()=>finalHit?.finished.catch(()=>{});
+  async function finishing(loser,back,count) {
+    if (loser!==null) {
+      const row=document.getElementById(loser ? "foe" : "home");
+      if (enabled()) {
+        const core=combatBounds(aim(loser,Riftwire.LANES));
+        flights=scatterCards(layer,row,loser ? null : hand,core,back,count);
+      }
+      row.inert=true;
+      if (!loser) hand.inert=true;
+    }
+    await Promise.allSettled([finalHit,...flights].map(a=>a?.finished));
+    flights=[];
+  }
   return {arrive,departures,deal,reshuffle,take,levelUp,slide,changes,aim,fight,finishing,setPrompt,
     spell,unitEffect,triggers,revealSpell,revealAbility,present,unitCapacity,fadeCasts,hideCast,reset};
 }
@@ -12848,7 +12939,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!game) return watchPicker();
     const all=loopsEnabled();
     for (const el of document.querySelectorAll("#match [data-scene]")) {
-      setArt(el,all || (movingEffects() && !!el.closest(".selected,.moving,.arrive")));
+      setArt(el,!el.closest("[inert]") && (all || (movingEffects() && !!el.closest(".selected,.moving,.arrive"))));
     }
   }
   // Selecting a card only changes targeting. Keep the existing pieces,
@@ -13624,6 +13715,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     clearTimeout(timer);
     opening.reset();
     motion.reset();
+    for (const el of [$("#foe"),$("#home"),$("#hand")]) el.inert=false;
     hideUnitPreview();
     clearHint();
     $(".prompt").classList.remove("advising");
@@ -13911,7 +14003,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   async function outcome() {
     const token=generation;
-    await motion.finishing();
+    const loser=game.result==="Victory" ? 1 : game.result==="Defeat" ? 0 : null;
+    await motion.finishing(loser,cardBack(emblems[rival.theme]),game.players[1].hand.length);
     if (token!==generation) return;
     busy=false;
     render();
@@ -14198,7 +14291,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     target(el);
   });
   document.addEventListener("keydown",e=>{
-    if (!game||dialog.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
+    if (!game||$("#hand").inert||dialog.open||$("#builder").open||busy||e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
     const key=e.key.toLowerCase();
     if (e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
       const from=Number(e.code.at(-1))-1;
