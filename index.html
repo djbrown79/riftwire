@@ -590,29 +590,9 @@ select{padding:.5rem 1rem;background:#16263e;border:1px solid #47617d}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
-/* Deck library and editor */
-nav [data-action="builder"] svg,#builder-title svg{color:var(--cyan)}
-#builder-title,.breakdown,.deck-buttons,.file-actions,
-.tools,.tools label,.filters,.quantity,.deck-row,#play-deck{display:flex;align-items:center}
-.breakdown,.file-actions,.tools,.quantity{justify-content:space-between}
+nav [data-action="builder"] svg{color:var(--cyan)}
 dialog p{overflow-wrap:anywhere}
-#builder{width:116rem;height:79rem;max-height:94dvh;max-width:96vw;
-  background:linear-gradient(115deg,#101b31,#080f1f 60%);font-size:1.65rem}
-#builder-title{gap:1.1rem;margin-right:auto}
-#deck-picker{width:26rem}
-#builder select,#deck-name{padding:.8rem 1rem;border:1px solid #41506d;background:#091226;
-  color:#eff6ff;font:500 1.65rem Barlow,Arial,sans-serif}
-#builder button:hover:enabled{color:var(--cyan)}
-#builder button:disabled{cursor:default}
-#builder #new-deck{font:700 1.65rem var(--hud);color:var(--cyan);white-space:nowrap}
-.workspace{display:grid;grid-template-columns:79rem 1fr;min-height:0;flex:1}
-.collection,.composition{display:flex;flex-direction:column;min-height:0;min-width:0}
-.tools{padding:1.7rem 2.5rem;flex:none}
-.tools,.filters{flex-wrap:wrap;row-gap:.6rem}
-.tools label{color:var(--muted);gap:1rem}
-.filters button,.builder-tabs button{padding:.75rem .8rem;color:#b2c0d7;font:700 1.6rem var(--hud);
-  border-bottom:2px solid #30405b}
-.filters [data-filter="prism"],.other-form{color:#ffb99d}
+.other-form{color:#ffb99d}
 .other-form{display:block;font:700 .96em var(--hud);white-space:nowrap}
 .shift-ready{position:absolute;right:0;top:21%;display:flex;align-items:center;gap:.18em;
   padding:.14em .28em;background:#261223f5;color:#ffdbb9;border:1px solid #ffb99d;
@@ -625,7 +605,6 @@ dialog p{overflow-wrap:anywhere}
 .slot[data-form]:before{content:attr(data-form);position:absolute;z-index:2;pointer-events:none;
   left:0;right:0;top:34%;padding:.32em .1em;background:#261223ee;color:#ffdbb9;
   font:700 1.57rem/1.1 var(--hud);border-block:1px solid #ffb99d}
-.filters [data-filter="scam"]{color:#ffb15c}
 .scam{--cyan:#ffb15c}
 .scam header{background:#201416}
 .scam .back{background:var(--cyan)}
@@ -636,7 +615,7 @@ dialog p{overflow-wrap:anywhere}
 .prism .back{background:var(--cyan)}
 .prism .back:before{background:repeating-conic-gradient(from 45deg,#572c37 0deg 3deg,#160e21 3deg 45deg)}
 .prism .friendly .empty svg{width:3.6rem;height:3.6rem}
-.filters [data-filter="spider"],.quip.thread{color:#ffac84}
+.quip.thread{color:#ffac84}
 .silk{--cyan:#ffbb87}
 .silk header{background:#190e17}
 .silk .back{background:var(--cyan)}
@@ -645,7 +624,7 @@ dialog p{overflow-wrap:anywhere}
 .piece .webbing{width:100%;height:56%;position:absolute;inset:0;pointer-events:none;fill:none;overflow:hidden}
 .unit-badge[data-trait="hold"]{color:#ffbf69;border:1px solid currentColor}
 .unit-badge[data-trait="web"]{color:#98fff7;border:1px solid currentColor}
-.filters [data-filter="rogue"],.quip.fragment{color:#ff9de6}
+.quip.fragment{color:#ff9de6}
 .rogue{--cyan:#ff8ada}
 .rogue header{background:#13081c}
 .rogue .friendly .empty svg{width:3.6rem;height:3.6rem}
@@ -665,7 +644,7 @@ dialog p{overflow-wrap:anywhere}
   .rogue .brand:after{content:"ROGUE AGENT";border-left:1px solid #863567;padding-left:1.5rem;
     margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
 }
-.filters [data-filter="swarm"],.quip.signal{color:#7effc0}
+.quip.signal{color:#7effc0}
 .chorus{--cyan:#64ffc1}
 .chorus header{background:#051515ef}
 .chorus .friendly .empty svg{width:3.4rem;height:3.4rem}
@@ -680,7 +659,7 @@ dialog p{overflow-wrap:anywhere}
   .chorus .brand:after{content:"CHORUS PRIME";border-left:1px solid #35876e;padding-left:1.5rem;
     margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
 }
-.filters [data-filter="pugs"],.quip,#snorts{color:#ffcd80}
+.quip,#snorts{color:#ffcd80}
 .quip{width:17rem;line-height:1.25;font-size:1.5rem;margin-top:1rem}
 .evolve{align-items:flex-start}
 .pet{display:flex;align-items:center;gap:2rem;margin:2rem 0}
@@ -750,103 +729,13 @@ body[data-turn="opponent"]::after{opacity:1}
   [data-turn] .turn{letter-spacing:.02em}
   [data-turn] .turn strong{font-size:2rem}
 }
-#builder button[aria-pressed=true]{color:var(--cyan);background:#24b8ff14;border-color:var(--cyan)}
-#collection,#lineup{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#425878 #101a2c}
-#collection{display:grid;grid-template-columns:repeat(4,17rem);gap:2rem 1.6rem;
-  padding:.4rem 2rem 2.5rem 2.5rem;align-content:start}
-.pick{position:relative}
-.pick>[data-add]{display:block}
-.pick>[data-add]:hover:enabled{filter:brightness(1.15)}
-[data-view-art],#art-viewer button{display:grid;place-items:center;color:var(--white);
-  background:#070b18e6;border:1px solid #a4b3ca88;border-radius:6px}
-[data-view-art]{position:absolute;right:.8rem;top:.8rem;width:max(32px,3.2rem);aspect-ratio:1;font-size:max(16px,1.7rem)}
-:is([data-view-art],#art-viewer button):is(:hover,:focus-visible){color:var(--cyan);border-color:currentColor;background:#103044}
-/* Leave the close button outside the painting, even on square screens. */
-#art-viewer{width:min(100vw,100dvh,max(100vw,100dvh) - 112px);min-width:0;max-width:none;max-height:none;
-  background:none;border:0;cursor:zoom-out}
-#art-viewer::backdrop{background:#030715;backdrop-filter:none}
-#art-viewer .art{position:relative;z-index:0}
-#art-viewer button{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));
-  width:44px;height:44px;font-size:21px}
-.quantity{margin-top:.55rem;background:#14213a;border:1px solid #304462;font:700 1.75rem var(--hud)}
-.quantity b{color:#95a9c6}
-.quantity.included{background:#103044;border-color:#2585a0}
-.quantity.included b{color:var(--cyan)}
-.quantity button{display:grid;place-items:center;height:3.6rem;width:4.7rem;
-  font:500 2.3rem/1 Arial,sans-serif;color:#e4edff}
-.quantity button:enabled:hover{background:#194156}
-.quantity button:disabled{color:#526583}
-.composition{border-left:1px solid #314561;background:#0b1427;padding:2rem 2.2rem}
-.composition label{color:var(--muted);text-transform:uppercase;letter-spacing:.12em;font:700 1.35rem var(--hud)}
-#deck-name{margin:.7rem 0 1.3rem;height:4.5rem;width:100%;font:700 2rem var(--hud);user-select:text;-webkit-user-select:text}
-#deck-name:focus,#builder select:focus{outline:1px solid var(--cyan)}
-.breakdown strong{font:700 2rem var(--hud)}
-.breakdown span{color:#c5d3ea;white-space:pre}
-.progress{height:.55rem;background:#283a55;margin:1rem 0 1.25rem;flex:none}
-.progress div{height:100%;background:var(--cyan);box-shadow:0 0 1rem #2bf2ff70}
-#lineup{flex:1}
-.empty-list{display:grid;justify-items:center;align-content:center;text-align:center;height:100%;gap:.8rem;color:var(--muted);padding:0 2rem;line-height:1.4}
-.empty-list svg{height:5.5rem;width:5.5rem;color:#4e688a;margin-bottom:.6rem}
-.empty-list b,.deck-row{font:700 1.7rem var(--hud);color:#e4edff}
-.deck-row{gap:1rem;margin-bottom:.6rem;background:linear-gradient(90deg,#1b2d4a,#111f36);font-size:1.55rem}
-.deck-row .thumb{width:4rem;height:4rem}
-.deck-row .quantity{margin:0 0 0 auto;border:0;background:none}
-.deck-row .quantity button{width:3.5rem}
-.deck-controls{border-top:1px solid #314561;padding-top:1rem}
-#deck-status{color:#bfd1ea;font-size:1.5rem;line-height:1.4;min-height:2.2rem;margin-bottom:1rem}
-.deck-buttons{gap:1rem}
-#builder .primary{flex:1}
-#builder .primary:enabled:hover{color:#051322}
-#play-deck{justify-content:center;gap:.6rem;border:1px solid var(--cyan);color:var(--cyan);
-  padding:0 1.7rem;height:5.3rem;font:700 1.8rem var(--hud);text-transform:uppercase}
-#play-deck:enabled:hover{background:#124057}
-.file-actions{gap:2rem;margin-top:1.3rem;color:#c8d4ec;font:700 1.5rem var(--hud)}
-#delete-deck{margin-left:auto;color:#ff8097}
-#builder .file-actions button:disabled,#play-deck:disabled{color:#7286a5;border-color:#314766}
-.builder-tabs{display:none}
 @media(max-aspect-ratio:11/10){
   nav button:not([data-action="builder"]) span{display:none}
   nav{gap:1.6rem}
-  #builder{height:94dvh}
-  #builder .modal-top{gap:1.2rem}
-  .workspace{display:flex;flex-direction:column}
-  .builder-tabs{display:flex}
-  .builder-tabs button{flex:1;font-size:2rem;padding:1.5rem}
-  .collection,.composition{flex:1}
-  #builder[data-pane="cards"] .composition,#builder[data-pane="list"] .collection{display:none}
-  #collection{justify-content:space-evenly}
-  .composition{padding:2rem 4rem;font-size:2rem}
-  .deck-row,.deck-row .quantity,#deck-status,.file-actions{font-size:2rem}
-  .deck-row .thumb{height:5rem;width:5rem}
-  .quantity button,.deck-row .quantity button{height:5rem;width:6rem}
 }
 @media(max-width:700px) and (max-aspect-ratio:11/10){
-  #builder{max-width:100%;width:100%;height:100dvh;max-height:100dvh}
-  #builder .modal-top{flex-wrap:wrap;padding:1.5rem 2.4rem}
-  #builder-title{font-size:3rem}
-  #deck-picker{order:1;width:100%}
-  #builder select,#builder #new-deck,#deck-name,.builder-tabs button{font-size:max(2.5rem,15px)}
-  .tools{padding:1.6rem}
-  .tools label{font-size:0;gap:0}
-  .filters button,.composition label{font-size:2.25rem}
-  .filters button{padding:1rem .55rem;font-size:2rem;white-space:nowrap}
   .network{font-size:1.4rem;letter-spacing:0}
-  .filters span{display:none}
   .quip{width:20rem;font-size:2.1rem}
-  #collection{grid-template-columns:repeat(2,28rem);padding:1rem 1rem 2rem;gap:2rem 1rem}
-  .pick .card{width:28rem;height:38rem}
-  .pick .card-art{height:17rem}
-  .pick .card .text{font-size:2.4rem;line-height:1.18}
-  .pick .card .name,.pick .stat,.breakdown strong{font-size:3rem}
-  .pick .card .kind,.pick .level{font-size:2.2rem}
-  .pick .card .kind,.pick .unit-stats{height:6rem}
-  .quantity button,.deck-row .quantity button{height:7rem;width:8rem;font-size:3.4rem}
-  .composition{padding:2.4rem}
-  #deck-name{height:7rem}
-  .deck-row,.deck-row .quantity,.file-actions,#deck-status,.quantity,.breakdown,.empty-list,.empty-list b,#play-deck{font-size:2.5rem}
-  .deck-row .thumb{width:7rem;height:7rem}
-  .file-actions button{height:6rem}
-  #play-deck,#save-deck{height:8rem;padding:0 3.5rem}
 }
 
 /* Equal-width side labels keep the spell row centered over the hand. */
@@ -1038,7 +927,6 @@ body[data-turn="opponent"]::after{opacity:1}
 .warez header{background:#100d20}
 .warez .back{background:var(--cyan)}
 .warez .back:before{background:repeating-conic-gradient(#211746 0 25%,#151130 0 50%) 0 0/1.4rem 1.4rem}
-.filters [data-filter="warez"]{color:#ceff79}
 @media(min-aspect-ratio:4/3){
   .warez .brand:after{content:"WAREZ";border-left:1px solid #9766cf;padding-left:1.5rem;
     margin-left:.9rem;letter-spacing:.13em;font:700 1.35rem var(--hud);color:var(--cyan)}
@@ -1889,28 +1777,17 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
 #content .evolve .level{font-size:17px}
 #content .evolve .kind{font-size:15px}
 .evolve .quip,.evolve .ability-text{width:auto;max-width:none;font-size:16px}
-.pile-grid,#builder #collection{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pile-grid button,.pick>[data-add]{width:100%;min-width:0}
-:is(#content,#builder) .card{width:100%;height:100%;padding-bottom:35px}
-:is(#content,#builder) .card-art{height:clamp(86px,24vw,130px)}
-:is(#content,#builder) .name{white-space:normal;font-size:16px}
-:is(#content,#builder) .text{font-size:15px;line-height:1.15}
-:is(#content,#builder) .trait{font-size:13px}
-:is(#content,#builder) .unit-stats,:is(#content,#builder) .kind{height:32px}
-:is(#content,#builder) .stat{font-size:18px}
-:is(#content,#builder) .level{font-size:14px}
-:is(#content,#builder) .kind{letter-spacing:0;font-size:12px}
-#builder .tools{flex-wrap:nowrap;gap:6px;padding:7px}
-#builder .tools label{font-size:0;gap:0}
-#builder .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
-#builder .filters span{display:none}
-#builder .filters button{white-space:nowrap;flex:none;padding:10px 9px}
-#builder :is(#deck-picker,#preview-level,#deck-name,#new-deck){font-size:15px}
-#builder .pick{display:flex;flex-direction:column;min-width:0}
-#builder .pick>[data-add]{flex:1}
-#builder [data-view-art]{width:40px;font-size:18px}
-#builder .quantity button{height:42px;width:44px;font-size:20px}
-#builder :is(.quantity,.filters button,.deck-row,.file-actions,#deck-status){font-size:15px}
+.pile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pile-grid button{width:100%;min-width:0}
+#content .card{width:100%;height:100%;padding-bottom:35px}
+#content .card-art{height:clamp(86px,24vw,130px)}
+#content .name{white-space:normal;font-size:16px}
+#content .text{font-size:15px;line-height:1.15}
+#content .trait{font-size:13px}
+#content .unit-stats,#content .kind{height:32px}
+#content .stat{font-size:18px}
+#content .level{font-size:14px}
+#content .kind{letter-spacing:0;font-size:12px}
 
 @media(max-height:790px) and (orientation:portrait){
   :root{--bar:44px;--gutter:5px;--gap:4px;--read:15px;--tap:44px}
@@ -1954,17 +1831,6 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
   #match #cast .card{width:23vw}
   #match #cast .card:only-child{width:min(34vw,208px)}
   #match #cast .spell:not(:last-child){width:10vw}
-  #builder{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh}
-  #builder .modal-top{padding:2px 8px;flex-wrap:nowrap}
-  #builder #builder-title{font-size:16px}
-  #builder #deck-picker{width:32%;order:0}
-  #builder .workspace{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  #builder .composition{overflow:auto;padding:8px}
-  #builder .composition label,#builder .breakdown,#builder .empty-list{font-size:14px}
-  #builder .composition #lineup{flex:1 0 100px}
-  #builder .deck-buttons button{font-size:15px;padding:0 6px;min-height:42px}
-  #builder .file-actions{gap:4px;flex-wrap:wrap}
-  #builder .file-actions button{min-height:40px}
 }
 @media(orientation:landscape) and (max-width:730px), (orientation:landscape) and (max-height:355px){
   :root{--read:15px;--gap:3px;--gutter:4px}
@@ -1990,6 +1856,218 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
 #match .archive-strip{justify-content:center}
 #match .archive-strip i{width:28%}
 #match .slot.takeable:not(.target) .condition{font-size:10px;padding:3px;top:28%;right:2px}
+</style>
+  <style>/* Triptych. Hide covered loops so their existing visibility observers
+   release the canvas and pause playback until the dialog closes. */
+body:has(#builder[open]) .card-fx:not(#builder *,#art-viewer *),
+body:has(#art-viewer[open]) #builder .card-fx{display:none}
+
+#builder{
+  --accent:#ffc27c;--edge:#333646;--sub:#b9bdd1;--wash:#ffc27c19;
+  --cut:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));
+  width:min(96vw,156dvh,1440px);height:min(94dvh,930px);max-height:100dvh;
+  border:1px solid var(--edge);border-radius:12px;background:#10111f;
+  font:500 clamp(14px,1.22vw,17px)/1.25 Barlow,sans-serif}
+#builder :is(button,select,input):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#builder button:enabled:hover{color:var(--accent)}
+#builder button:disabled{color:#676d85}
+#builder .modal-top{padding:0 1.15em;flex:none;height:3.7em;gap:1em;background:#0a0e1a;border-color:var(--edge)}
+#builder-title{display:flex;align-items:center;gap:.55em;font-size:1.24em;margin-right:auto;white-space:nowrap}
+#builder-title svg{color:#59eff9;width:1.5em;height:1.4em;stroke:none}
+#builder .modal-top button{font:700 1em var(--hud);justify-content:center;white-space:nowrap;padding:.4em}
+#close-builder svg{width:1.4em;height:1.4em}
+#builder select,#builder .tools label{min-width:0;height:2.45em;background:#0c0f1c;
+  padding:0 .6em;border:1px solid #393b50;border-radius:6px}
+#deck-picker{width:min(34%,21em)}
+.builder-tabs{display:none}
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) max(26%,255px)}
+.collection,.composition{display:flex;flex-direction:column;min-height:0;min-width:0;background:#131522}
+#spotlight{display:flex;flex-direction:column;flex:0 0 56%;background:#0c0f1c;min-height:0}
+#triptych{display:flex;flex:1;min-height:0;overflow:hidden;background:#070916;--slash:clamp(14px,2vw,28px)}
+#triptych button{flex:1;position:relative;isolation:isolate;min-width:0;container-type:size;
+  margin-left:calc(3px - var(--slash));transition:flex-grow .22s ease;
+  clip-path:polygon(var(--slash) 0,100% 0,calc(100% - var(--slash)) 100%,0 100%)}
+#triptych button:first-child{margin:0;clip-path:polygon(0 0,100% 0,calc(100% - var(--slash)) 100%,0 100%)}
+#triptych button:last-child{clip-path:polygon(var(--slash) 0,100% 0,100% 100%,0 100%)}
+#triptych button[aria-pressed=true]{flex-grow:1.33;color:var(--accent)}
+#triptych button:after,.pick:after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#080a19fa,transparent 42%);pointer-events:none}
+#triptych button[aria-pressed=true]:after{box-shadow:inset 0 -3px var(--accent)}
+#triptych button:focus-visible:after{box-shadow:inset 0 4px white,inset 0 -4px white}
+#builder :is(#triptych,.pick) .art{width:max(100cqw,100cqh);left:50%;top:32%;transform:translate(-50%,-32%)}
+#triptych button[aria-pressed=false]:not(:hover) .art{filter:brightness(.85) saturate(.85)}
+.tier{position:absolute;top:12px;left:calc(var(--slash) + 5px);font:700 .8em var(--hud);
+  letter-spacing:.06em;text-transform:uppercase;background:#080a19e6;color:white;padding:.36em .75em;clip-path:var(--cut)}
+#triptych button:first-child .tier{left:14px}
+#triptych [aria-pressed=true] .tier{background:var(--accent);color:#111321}
+.level-stats{position:absolute;inset:auto 0 12px;display:flex;align-items:center;justify-content:center;gap:1em}
+.level-stats .stat{font-size:1.36em;gap:.2em}
+.level-stats .stat svg{width:.9em;height:.9em}
+.card-summary,.browse-card,.add-card,.tools,.tools label,.breakdown,.deck-row,.quantity,.deck-buttons,.file-actions,#play-deck{
+  display:flex;align-items:center}
+.card-summary{gap:1em;padding:.78em 1.15em .95em;border-bottom:1px solid var(--edge);min-height:7.6em}
+.details{flex:1;min-width:0}
+#card-family,.deck-banner label{font:700 max(11px,.78em) var(--hud);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.browse-card{gap:5px;margin:.15em 0 .27em}
+#preview-name{color:var(--white);font:700 1.66em/1.06 var(--hud);letter-spacing:-.035em;margin:0 .26em 0 0}
+.browse-card button{flex:none;display:grid;place-items:center;width:2em;height:2em;
+  background:#181a28;border:1px solid #404253;border-radius:5px}
+.browse-card button:enabled:hover{background:var(--wash)}
+#preview-effect{line-height:1.3;overflow-wrap:anywhere}
+#preview-effect b{color:var(--accent);font-family:var(--hud)}
+.add-card{width:max(32%,190px);gap:.55em}
+.add-card [data-remove]{width:2em;border:1px solid #424254;border-radius:5px;font-size:1.24em;background:#1f2030}
+.add-card b{font:700 1em var(--hud);white-space:nowrap}
+#builder .primary,#play-deck,.add-card [data-remove]{min-height:max(38px,2.55em)}
+.add-card [data-remove]{min-height:0;align-self:stretch}
+#builder .primary,#play-deck{flex:1;justify-content:center;font:700 1em var(--hud);letter-spacing:0;
+  text-transform:none;padding:0 .5em;gap:.35em;white-space:nowrap}
+#builder .primary:enabled{color:#13131b;background:var(--accent)}
+#builder .primary:enabled:hover{background:#ffdaad;transform:none}
+#builder .primary:disabled{background:#292636;color:#bca990}
+.tools{flex:none;gap:.6em;padding:1em 1.1em .8em}
+.tools h3{margin:0 .35em 0 0;font-size:1.25em;color:var(--white);letter-spacing:0}
+#found{font:500 .74em Barlow,sans-serif;color:var(--sub)}
+.tools label{flex:1;gap:.45em;color:var(--sub)}
+#find-card,#deck-name{background:none;color:white;font:inherit;width:100%;min-width:0;
+  border:none;padding:0;user-select:text;-webkit-user-select:text}
+#find-card{height:100%}
+#find-card::placeholder,#deck-name::placeholder{color:#a3a9c0}
+.tools select{max-width:24%}
+#collection,#lineup{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#49506b transparent;min-height:0;flex:1}
+#collection{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:calc((100% - 9px)/2);
+  gap:9px;align-content:start;padding:0 1.1em .4em}
+#collection p{grid-column:1/-1;color:var(--sub);text-align:center}
+.pick{position:relative;isolation:isolate;overflow:hidden;border:1px solid #46495c;border-radius:6px;container-type:size}
+.pick:after{background:linear-gradient(0deg,#070819 0%,#080918d4 14%,transparent 56%)}
+.pick-name{position:absolute;inset:auto 2px 6px;font:700 max(12px,.89em)/1.06 var(--hud);
+  text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pick b:not(:empty){position:absolute;top:0;left:0;font:700 12px var(--hud);background:var(--accent);
+  padding:2px 9px 2px 5px;color:#0b0d1c;clip-path:polygon(0 0,100% 0,calc(100% - 5px) 100%,0 100%)}
+.pick[aria-pressed=true],.pick:hover{border-color:var(--accent);color:var(--accent)}
+.pick[aria-pressed=true]:after{box-shadow:inset 0 0 0 1px var(--accent)}
+.composition{border-left:1px solid var(--edge)}
+.deck-banner{padding:.9em 1em .8em;background:linear-gradient(115deg,#252033,#121525);border-bottom:1px solid var(--edge)}
+#deck-name{display:block;height:1.32em;font:700 1.45em/1.25 var(--hud);margin:.13em 0 .36em}
+.breakdown,.file-actions{justify-content:space-between}
+.breakdown strong{font:700 1.15em var(--hud);color:var(--accent)}
+.breakdown span{color:#d0d3e3;white-space:pre;font-size:.96em}
+.progress{height:5px;margin-top:.4em;background:#353846;mask:repeating-linear-gradient(to right,black 0 calc(100% / 30 - 2px),transparent 0 calc(100% / 30))}
+.progress div{height:100%;background:var(--accent)}
+#lineup{padding:.3em .8em}
+.deck-row{border-bottom:1px solid var(--edge);min-height:2.7em}
+.deck-row:has([aria-pressed=true]){background:var(--wash);box-shadow:-2px 0 var(--accent);color:var(--accent)}
+.deck-row [data-inspect]{flex:1;min-width:0;display:flex;align-items:center;gap:.55em;text-align:left;line-height:1.12;padding:.24em}
+.deck-row .thumb{width:2.25em;height:2em;overflow:hidden;flex:none;border-radius:3px}
+.quantity{color:var(--sub)}
+.quantity button{height:2em;width:1.5em;font:500 1.22em Arial,sans-serif}
+.quantity b{width:1.12em;text-align:center;color:var(--accent);font:700 1em var(--hud)}
+.empty-list{display:grid;justify-items:center;align-content:center;text-align:center;height:100%;gap:.55em;
+  color:var(--sub);padding:0 1em;line-height:1.35}
+.empty-list svg{height:3.6em;width:3.6em;color:#696883}
+.empty-list b{font:700 1.18em var(--hud);color:white}
+.deck-controls{padding:.7em 1em .5em;border-top:1px solid var(--edge)}
+#deck-status{margin-bottom:.6em;line-height:1.25;font-size:.92em;color:var(--sub)}
+.deck-buttons{gap:.65em}
+#play-deck{border:1px solid currentColor;color:var(--accent)}
+#play-deck:enabled:hover{background:var(--wash)}
+#play-deck:disabled{border-color:var(--edge)}
+.file-actions button{padding:.55em 0;color:var(--sub);font-size:.92em}
+#delete-deck{color:#ff92ab}
+#art-viewer{width:min(100vw,100dvh,max(100vw,100dvh) - 112px);min-width:0;max-width:none;max-height:none;
+  background:none;border:0;cursor:zoom-out}
+#art-viewer::backdrop{background:#030715;backdrop-filter:none}
+#art-viewer .art{position:relative;z-index:0}
+#art-viewer button{display:grid;place-items:center;background:#070b18e6;border:1px solid #a4b3ca88;border-radius:6px;
+  position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));
+  width:44px;height:44px;font-size:21px}
+#art-viewer button:hover{color:var(--cyan)}
+
+@media(max-width:950px),(max-height:640px){
+  #builder{width:100vw;max-width:100vw;height:100dvh;border-radius:0}
+  .tools h3{display:none}
+  #collection{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max(80px,calc((100% - 9px)/2))}
+  .card-summary{gap:.7em;padding:.6em .8em;min-height:7em}
+  .add-card{width:177px;gap:.4em}
+  #preview-name{font-size:1.4em}
+  .tools{padding:.65em .85em}
+  #collection{padding-inline:.85em}
+}
+@media(max-width:760px),(max-aspect-ratio:11/10),(max-height:500px){
+  #builder{width:100vw;max-width:100vw;height:100dvh;border-radius:0}
+  #builder .modal-top{padding:0 10px;gap:7px;height:50px}
+  #builder-title{font-size:16px}
+  #builder .modal-top button{font-size:14px;padding:0 4px;min-width:0}
+  #deck-picker{width:32%}
+  .workspace{display:flex}
+  .collection,.composition{flex:1}
+  .builder-tabs{display:flex;background:#0a0e1a}
+  .builder-tabs button{flex:1;font:700 15px var(--hud);height:40px;color:var(--sub);border-bottom:2px solid var(--edge)}
+  .builder-tabs button[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:currentColor}
+  #builder[data-pane="cards"] .composition,#builder[data-pane="list"] .collection{display:none}
+  #builder .quantity button,#builder .file-actions button{height:44px;min-width:44px}
+  .composition{font-size:16px}
+  #builder .primary,#play-deck,.add-card [data-remove]{min-height:42px}
+  .browse-card button{width:35px;height:35px}
+  #collection{grid-auto-rows:clamp(88px,16vw,148px)}
+}
+@media(max-width:550px){
+  #builder .modal-top{height:auto;flex-wrap:wrap;padding:3px 11px 8px;row-gap:0}
+  #builder .modal-top button{height:40px;min-height:40px}
+  #deck-picker{order:1;width:100%}
+  #builder select,#find-card{font-size:16px}
+  #builder .tools label,#builder select{height:36px}
+  #spotlight{flex-basis:clamp(265px,47dvh,470px)}
+  #triptych{--slash:14px}
+  #triptych button[aria-pressed=true]{flex-grow:1.24}
+  #triptych button .tier,#triptych button:first-child .tier{left:50%;transform:translateX(-50%);
+    top:9px;white-space:nowrap;font-size:10px;padding:5px 7px;--cut:polygon(0 0,90% 0,100% 24%,100% 100%,10% 100%,0 76%)}
+  .level-stats{gap:7px;bottom:10px}
+  .level-stats .stat{font-size:16px;gap:2px}
+  .level-stats .stat svg{width:13px;height:13px}
+  .card-summary{flex-direction:column;align-items:stretch;gap:8px}
+  #preview-name{font-size:1.52em;flex:1}
+  .browse-card button{height:36px;width:36px}
+  .add-card{width:100%;gap:13px}
+  .add-card [data-remove]{width:44px}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tools label{grid-column:1/-1}
+  .tools select{max-width:none}
+  #collection{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(80px,23vw,125px);gap:6px}
+}
+@media(max-width:550px) and (max-height:690px){
+  #builder .modal-top{padding-block:0 4px}
+  .builder-tabs button{height:34px}
+  #spotlight{flex-basis:max(265px,45dvh)}
+  .card-summary{padding:6px 10px;gap:5px}
+  #preview-name{font-size:1.28em}
+  .browse-card button{height:32px;width:32px}
+}
+@media(max-height:500px) and (min-width:551px){
+  #builder .modal-top{height:44px}
+  .builder-tabs button{height:32px}
+  .collection{display:grid;grid-template-columns:60% 40%;grid-template-rows:auto minmax(0,1fr)}
+  #spotlight{grid-row:1/3}
+  #triptych{min-height:105px}
+  .card-summary{flex:none}
+  .tools{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:6px}
+  .tools label{grid-column:1/-1}
+  .tools select{max-width:none}
+  #collection{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:85px;padding:0 6px 6px;gap:6px}
+  .card-summary{display:block;padding:6px 9px}
+  .browse-card{margin:0}
+  .add-card{width:100%;margin-top:5px}
+  .composition,#spotlight{overflow:auto}
+  #lineup{flex-basis:95px;flex-shrink:0}
+  #builder .primary,#play-deck,.add-card [data-remove]{min-height:34px}
+  .level-stats{gap:6px;bottom:5px}
+  .level-stats .stat{font-size:15px}
+  .tier{top:5px}
+}
+@media(max-width:355px){
+  #collection{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .level-stats .stat{font-size:14px}
+}
 </style>
 </head>
 <body class="choosing">
@@ -2398,7 +2476,7 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
   </dialog>
   <dialog id="builder" aria-labelledby="builder-title">
     <div class="modal-top">
-      <h2 id="builder-title"><svg><use href="#pile"/></svg>Deck builder</h2>
+      <h2 id="builder-title"><svg><use href="#mark"/></svg>Deck builder</h2>
       <select id="deck-picker" aria-label="Open a deck"></select>
       <button id="new-deck">+ New deck</button>
       <button id="close-builder" aria-label="Close deck builder"><svg><use href="#close"/></svg></button>
@@ -2409,39 +2487,63 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
     </div>
     <div class="workspace">
       <section class="collection" aria-label="Card collection">
-        <div class="tools">
-          <div class="filters" aria-label="Card type">
-            <button data-filter="all" aria-pressed="true">All cards</button>
-            <button data-filter="warez" aria-pressed="false">Warez</button>
-            <button data-filter="scam" aria-pressed="false">Scam Likely</button>
-            <button data-filter="choir" aria-pressed="false">Choir</button>
-            <button data-filter="prism" aria-pressed="false">Prism</button>
-            <button data-filter="spider" aria-pressed="false">Spiders</button>
-            <button data-filter="rogue" aria-pressed="false">Rogue</button>
-            <button data-filter="swarm" aria-pressed="false">Swarm</button>
-            <button data-filter="pugs" aria-pressed="false">Pugs</button>
-            <button data-filter="vex" aria-pressed="false">Assimilation</button>
-            <button data-filter="units" aria-pressed="false">Units</button>
-            <button data-filter="spells" aria-pressed="false">Spells</button>
-            <button data-filter="mobility" aria-pressed="false">Mobility</button>
-            <button data-filter="consistent" aria-pressed="false">Consistent</button>
-            <button data-filter="aggressive" aria-pressed="false">Aggressive</button>
-            <button data-filter="defender" aria-pressed="false">Defender</button>
-            <button data-filter="activate" aria-pressed="false">Activate</button>
+        <div id="spotlight">
+          <div id="triptych" role="group" aria-label="Preview level"></div>
+          <div class="card-summary">
+            <div class="details">
+              <div id="card-family"></div>
+              <div class="browse-card">
+                <h3 id="preview-name"></h3>
+                <button data-browse="-1" aria-label="Previous card"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+                <button data-browse="1" aria-label="Next card"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button data-view-art aria-label="View full artwork" aria-haspopup="dialog" title="View full artwork"><svg><use href="#expand-art"/></svg></button>
+              </div>
+              <div id="preview-effect" aria-live="polite"></div>
+            </div>
+            <div class="add-card">
+              <button data-remove aria-label="Remove one copy">−</button>
+              <b></b>
+              <button data-add class="primary" aria-describedby="deck-status">+ Add to deck</button>
+            </div>
           </div>
-          <label>Preview <select id="preview-level">
-            <option value="1">Level 1</option>
-            <option value="2">Level 2</option>
-            <option value="3">Level 3</option>
-          </select></label>
+        </div>
+        <div class="tools">
+          <h3>Collection <span id="found"></span></h3>
+          <label><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="find-card" type="search" aria-label="Search cards" placeholder="Search cards" autocomplete="off">
+          </label>
+          <select id="faction" aria-label="Faction">
+            <option value="">All factions</option>
+            <option value="vex">Assimilation</option>
+            <option value="pug">Pugs</option>
+            <option value="swarm">Swarm</option>
+            <option value="rogue">Rogue</option>
+            <option value="spider">Spiders</option>
+            <option value="prism">Prism</option>
+            <option value="scam">Scam Likely</option>
+            <option value="warez">Warez</option>
+            <option value="choir">Choir</option>
+          </select>
+          <select id="card-type" aria-label="Type or trait">
+            <option value="">All types</option>
+            <option value="units">Units</option>
+            <option value="spells">Spells</option>
+            <option value="ranges">Mobility</option>
+            <option value="consistent">Consistent</option>
+            <option value="aggressive">Aggressive</option>
+            <option value="defender">Defender</option>
+            <option value="ability">Activate</option>
+          </select>
         </div>
         <div id="collection"></div>
       </section>
       <section class="composition" aria-label="Deck contents">
-        <label for="deck-name">Deck name</label>
-        <input id="deck-name" placeholder="Name your deck" autocomplete="off">
-        <div class="breakdown"><strong id="total"></strong><span id="types"></span></div>
-        <div class="progress"><div></div></div>
+        <div class="deck-banner">
+          <label for="deck-name">Your deck</label>
+          <input id="deck-name" placeholder="Name your deck" autocomplete="off">
+          <div class="breakdown"><strong id="total"></strong><span id="types"></span></div>
+          <div class="progress"><div></div></div>
+        </div>
         <div id="lineup"></div>
         <div class="deck-controls">
           <div id="deck-status" role="status"></div>
@@ -6986,14 +7088,14 @@ const DeckFile=(()=>{
 })();
 if (typeof module!=="undefined") module.exports=DeckFile;
 
-function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
+function createDeckBuilder({get, put, levelPanels, cardArt, play}) {
   const R = Riftwire;
   const panel = document.querySelector("#builder");
   const $ = selector => panel.querySelector(selector);
   const picker = $("#deck-picker"), name = $("#deck-name");
   const status = $("#deck-status"), fileInput = $("#deck-file");
-  const collection=$("#collection"), watchCollection=watchArt(collection);
-  // Keep the draft and browsing position, not all 88 rendered card faces.
+  const collection=$("#collection"), triptych=$("#triptych");
+  // Keep the draft and browsing position, not the rendered collection or video.
   let collectionOffset=0;
   collection.addEventListener("scroll",()=>{
     if (panel.open && collection.clientHeight) collectionOffset=collection.scrollTop;
@@ -7001,16 +7103,15 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   panel.addEventListener("close",()=>{
     if (panel.open) return;
     collection.replaceChildren();
-    watchCollection();
+    triptych.replaceChildren();
   });
   const viewer = document.querySelector("#art-viewer");
   const artwork = viewer.querySelector("div");
-  const watchArtwork = watchArt(artwork);
   const storageKey = "decks-v1";
   const {encode,decode}=DeckFile;
   const stored = get(storageKey);
   const decks = Array.isArray(stored) ? stored.map(decode).filter(R.validDraft) : [];
-  let ids = [], editing = -1, original = "", filter = "all", temporary = false;
+  let ids = [], editing = -1, original = "", temporary = false;
   name.maxLength = R.NAME_LIMIT;
 
   // Drafts never share their card list with a starter, saved deck or live match.
@@ -7071,50 +7172,105 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
       <button data-add="${id}" aria-label="Add one ${title}">+</button>
     </div>`;
   }
-  // Each tab and its count use the same list of catalog IDs.
-  const filters={
-    all:()=>true, units:c=>c.attack, spells:c=>!c.attack,
-    pugs:c=>c.pug, swarm:c=>c.swarm, rogue:c=>c.rogue, spider:c=>c.spider, prism:c=>c.prism, scam:c=>c.scam, warez:c=>c.warez,
-    vex:c=>c.vex, choir:c=>c.choir,
-    mobility:c=>c.ranges, consistent:c=>c.consistent, aggressive:c=>c.aggressive,
-    defender:c=>c.defender, activate:c=>c.ability
-  };
-  const collections={};
-  for (const button of panel.querySelectorAll("[data-filter]")) {
-    const key=button.dataset.filter;
-    collections[key]=R.catalog.flatMap((card,id)=>filters[key](card,id) ? [id] : []);
-    const label=document.createElement("span");
-    label.textContent=" · "+collections[key].length;
-    button.append(label);
+  // Only the featured art gets live layers. The list and collection use
+  // the still from the same illustration, with no visibility observers.
+  const still = id => cardArt({id,level:R.LEVELS},true);
+  const themes = new Map(R.decks.map(deck=>[R.deckTheme(deck),deck.name]));
+  const traits = c => [c.consistent && "Consistent",c.aggressive && "Aggressive",c.defender && "Defender",
+    c.mobility && "Mobility "+c.mobility].filter(Boolean);
+  const catalog=R.catalog.map((card,id)=>{
+    const levels=Array.from({length:R.LEVELS},(_,i)=>R.info({id,level:i+1}));
+    const family=themes.get(R.deckTheme({ids:[id]}));
+    const {unitLabel,spellLabel}=R.deckTypes([id]);
+    const kind=card.attack ? unitLabel : spellLabel;
+    const search=[card.name,family,kind,...levels.flatMap(c=>
+      [...traits(c),c.text,c.activation && "Activate "+c.activation])].join(" ").toLowerCase();
+    return {card,levels,search,family,kind};
+  });
+  // Lead with a cross-section of the collection, then keep catalog order.
+  const featured=[50,52,40,84,54,0,51,19,55,85,44,47];
+  const order=[...new Set([...featured,...catalog.keys()])];
+  let matches=[], selected=featured[0], level=R.LEVELS;
+
+  function showLevel(next) {
+    level=next;
+    for (const button of triptych.children) button.setAttribute("aria-pressed",Number(button.dataset.level)===level);
+    const c=catalog[selected].levels[level-1];
+    const tags=traits(c);
+    if (R.isMorph({id:selected,level})) tags.push("Shifts into "+R.catalog[c.alternate].name);
+    $("#preview-effect").innerHTML=(tags.length ? "<b>"+tags.join(" · ")+"</b> " : "")+c.text+
+      (c.activation ? " <b>Activate</b> "+c.activation : "");
+    $("[data-view-art]").setAttribute("aria-label","View "+c.name+" level "+level+" artwork");
+  }
+
+  function preview(id) {
+    const {card,levels,family,kind}=catalog[id];
+    if (selected!==id || !triptych.childElementCount) {
+      selected=id;
+      triptych.innerHTML=levelPanels(id,levels);
+      $("#card-family").textContent=family+" / "+kind;
+      $("#preview-name").textContent=card.name;
+      $(".add-card [data-remove]").dataset.remove=id;
+      $(".add-card [data-add]").dataset.add=id;
+      showLevel(level);
+    }
+    for (const el of panel.querySelectorAll('[data-inspect][aria-pressed="true"]')) el.setAttribute("aria-pressed","false");
+    for (const el of panel.querySelectorAll(`[data-inspect="${id}"]`)) el.setAttribute("aria-pressed","true");
+    for (const el of panel.querySelectorAll("[data-browse]")) el.disabled=matches.length<2;
+    updatePreviewCount();
   }
 
   function renderCollection(keepPosition=false) {
-    if (panel.open) collectionOffset=keepPosition ? collection.scrollTop : 0;
-    const level = Number($("#preview-level").value);
-    collection.innerHTML = collections[filter].map(id=>{
-      const card=R.catalog[id];
-      return `<div class="pick">
-        <button data-add="${id}" aria-label="Add ${card.name}" title="Add ${card.name}" aria-describedby="deck-status">${cardFace({id,level},{deferArt:true})}</button>
-        <button data-view-art="${id}" aria-label="View artwork for ${card.name}" title="View full artwork" aria-haspopup="dialog"><svg><use href="#expand-art"/></svg></button>
-        ${controls(id)}
-      </div>`;
-    }).join("");
-    if (panel.open) collection.scrollTop=collectionOffset;
-    watchCollection();
+    const faction=$("#faction").value, type=$("#card-type").value, query=$("#find-card").value.trim().toLowerCase();
+    matches=order.filter(id=>{
+      const {card,search}=catalog[id];
+      return (!faction || card[faction]) && (!type || (type==="units" ? card.attack : type==="spells" ? !card.attack : card[type])) &&
+        search.includes(query);
+    });
+    $("#found").textContent=matches.length;
+    collection.innerHTML=matches.map(id=>`
+      <button class="pick" aria-pressed="false" data-inspect="${id}" aria-label="Inspect ${R.catalog[id].name}">
+        ${still(id)}<b></b><span class="pick-name">${R.catalog[id].name}</span>
+      </button>`).join("") || '<p>No matching cards. Try another search or filter.</p>';
+    if (!keepPosition) collectionOffset=0;
+    collection.scrollTop=collectionOffset;
+    preview(matches.length && !matches.includes(selected) ? matches[0] : selected);
     updateCounts();
+  }
+
+  function browse(direction) {
+    if (!matches.length) return;
+    const index=matches.indexOf(selected);
+    const next=index<0 ? (direction>0 ? 0 : matches.length-1) : (index+direction+matches.length)%matches.length;
+    preview(matches[next]);
+    collection.children[next].scrollIntoView({block:"nearest",inline:"nearest"});
+  }
+
+  function updatePreviewCount() {
+    const add=$(".add-card [data-add]"), n=count(selected);
+    $(".add-card b").textContent=n+" / "+R.MAX_COPIES;
+    $(".add-card [data-remove]").disabled=!n;
+    add.textContent=n>=R.MAX_COPIES ? "Max copies" : ids.length>=R.DECK_SIZE ? "Deck full" :
+      guaranteedFull() && R.catalog[selected].consistent ? "Draw limit" : "+ Add to deck";
+    add.disabled=n>=R.MAX_COPIES || ids.length>=R.DECK_SIZE || (R.catalog[selected].consistent && guaranteedFull());
   }
 
   function updateCounts() {
     const capped=guaranteedFull();
     const copies = Array(R.catalog.length).fill(0);
     for (const id of ids) copies[id]++;
+    for (const pick of collection.querySelectorAll("[data-inspect]")) {
+      const n=copies[pick.dataset.inspect];
+      const label=pick.querySelector("b"), text=n ? "×"+n : "";
+      if (label.textContent!==text) label.textContent=text;
+    }
+    updatePreviewCount();
     panel.querySelectorAll("[data-quantity]").forEach(el=>{
       const n = copies[el.dataset.quantity];
       el.querySelector("b").textContent = n;
-      el.classList.toggle("included",n>0);
       el.querySelector("[data-remove]").disabled = !n;
     });
-    panel.querySelectorAll("[data-add]").forEach(btn=>{
+    panel.querySelectorAll("#lineup [data-add]").forEach(btn=>{
       btn.disabled = ids.length>=R.DECK_SIZE || copies[btn.dataset.add]>=R.MAX_COPIES ||
         (capped && !!R.catalog[btn.dataset.add].consistent);
     });
@@ -7147,38 +7303,39 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
     const scroll = lineup.scrollTop;
     lineup.innerHTML = [...new Set(ids)].map(id=>`
       <div class="deck-row">
-        <span class="thumb">${cardArt({id,level:1})}</span>
-        <span>${R.catalog[id].name}</span>${controls(id)}
+        <button data-inspect="${id}" aria-pressed="${id===selected}">
+          <span class="thumb">${still(id)}</span>${R.catalog[id].name}
+        </button>${controls(id)}
       </div>`).join("") ||
       `<div class="empty-list"><svg><use href="#pile"/></svg><b>Your deck is empty</b>
-        <span>Select a card to add it, or choose a starter deck above to customize.</span></div>`;
+        <span>Pick a card and choose Add to deck, or copy a starter deck above.</span></div>`;
     lineup.scrollTop=scroll;
     updateCounts();
     updateStatus(message);
   }
 
   viewer.onclick = ()=>viewer.close();
-  viewer.onclose = ()=>{
-    artwork.replaceChildren();
-    watchArtwork();
-  };
+  viewer.onclose = ()=>artwork.replaceChildren();
   panel.addEventListener("click",event=>{
     const btn = event.target.closest("button");
     if (!btn) return;
     const data = btn.dataset;
     if (data.viewArt!==undefined) {
-      const id = Number(data.viewArt), level = Number($("#preview-level").value);
-      viewer.setAttribute("aria-label",`${R.catalog[id].name} level ${level} artwork`);
-      artwork.innerHTML = cardArt({id,level},true);
+      viewer.setAttribute("aria-label",`${R.catalog[selected].name} level ${level} artwork`);
+      artwork.innerHTML=cardArt({id:selected,level});
       viewer.showModal();
-      watchArtwork();
       return;
     }
-    if (data.pane) choosePane(data.pane);
-    if (data.filter) {
-      filter = data.filter;
-      panel.querySelectorAll("[data-filter]").forEach(el=>el.setAttribute("aria-pressed",el===btn));
-      renderCollection();
+    if (data.pane) return choosePane(data.pane);
+    if (data.level) return showLevel(Number(data.level));
+    if (data.browse) return browse(Number(data.browse));
+    if (data.inspect!==undefined) {
+      preview(Number(data.inspect));
+      if (btn.closest("#lineup")) {
+        choosePane("cards");
+        collection.querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest"});
+      }
+      return;
     }
     if (data.add===undefined && data.remove===undefined) return;
     const id = Number(data.add ?? data.remove);
@@ -7201,7 +7358,8 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
       if (count(id)===1) list.scrollTop=list.scrollHeight;
     }
   });
-  $("#preview-level").onchange = ()=>renderCollection(true);
+  $("#find-card").oninput = ()=>renderCollection();
+  $("#faction").onchange = $("#card-type").onchange = ()=>renderCollection();
   name.oninput = ()=>updateStatus();
   $("#close-builder").onclick = ()=>panel.close();
   $("#new-deck").onclick = ()=>{
@@ -7268,7 +7426,7 @@ function createDeckBuilder({get, put, cardFace, cardArt, watchArt, play}) {
   load();
   choosePane("cards");
   function open() {
-    if (!collection.childElementCount) renderCollection();
+    if (!collection.childElementCount) renderCollection(true);
     panel.showModal();
     collection.scrollTop=collectionOffset;
   }
@@ -11450,6 +11608,20 @@ function createCardView(icon,loopsEnabled) {
     return `<span class="piece${card.replica?" replica":""}">${cardArt(card,true)}${lock}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
 
+  // Keep the three portraits mounted when the user changes the inspected
+  // level. Only the last one has a live loop, even when another is selected.
+  function levelPanels(id,levels) {
+    return levels.map(c=>{
+      const {level,atk,hp}=c;
+      const values=c.attack ? stat(atk,false,atk)+stat(hp,true,hp) :
+        `<span class="stat">${icon("bolt")}${c.text.match(/[+−-]?\d+(?:\/[+]?\d+)?/g)?.join(" · ") || "Spell"}</span>`;
+      const label=c.attack ? atk+" attack, "+hp+" health" : c.text;
+      return `<button data-level="${level}" aria-label="Level ${level}, ${label}">
+        ${cardArt({id,level})}<span class="tier">Level ${level}</span>
+        <span class="level-stats">${values}</span></button>`;
+    }).join("");
+  }
+
   function evolution(card) {
     return Array.from({length:R.LEVELS},(_,i)=>{
       const copy={id:card.id,level:i+1}, c=R.info(copy);
@@ -11458,7 +11630,7 @@ function createCardView(icon,loopsEnabled) {
       return `<div class="${copy.level===card.level?"current":""}"><h3>LEVEL ${copy.level}</h3>${cardFace(copy)}${ability}${quip}</div>`;
     }).join("");
   }
-  return {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt};
+  return {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,levelPanels,watchArt,setArt};
 }
 
 // Delegate to the board so replacing the lane buttons needs no new listeners.
@@ -13215,7 +13387,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return vexSounds.power(e.key,e.level,e.hit,e.targets.length,cue) ||
       chorusSounds.power(e.key,e.level,e.hit,e.targets.length,e.linked,cue);
   }
-  const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,watchArt,setArt}=createCardView(icon,loopsEnabled);
+  const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,levelPanels,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
   dialog.addEventListener("close",()=>{
     if (dialog.open) return;
@@ -14293,7 +14465,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>${hands ? hands+" more "+(hands===1?"hand":"hands")+" before the next shuffle." : "Your deck reshuffles next turn."} The 10 undrawn cards shuffle back in unchanged.</p>
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c,{deferArt:true})}</button>`).join("")}</div>`);
   }
-  const builder = createDeckBuilder({get,put,cardFace,cardArt,watchArt,play:deck=>intro(deck)});
+  const builder = createDeckBuilder({get,put,levelPanels,cardArt,play:deck=>intro(deck)});
   function openBuilder() {
     if (busy) return;
     if (dialog.open) dialog.close();
