@@ -3069,7 +3069,8 @@ if (typeof module!=="undefined") module.exports=PositionModel;
 // All branches use the live rules with private board copies and no battle log.
 function createTurnPlanner({
   boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,hijackTargets,playChoices,
-  catalog,nanoValue,pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS
+  catalog,info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,nanoValue,
+  pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS,TURN_LIMIT
 }) {
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
   function branch(g) {
@@ -3165,12 +3166,10 @@ function createTurnPlanner({
     return plan;
   }
 
-  // Prism can threaten the core without drawing a card. Wake only Prism,
-  // then test an immediate battle and up to two free actions in either
+  // Test an immediate battle and up to two public free actions in either
   // order. A Koi can slip past a blocker before Iris turns it into a Dragon,
   // or a Mantis can become a mobile Moth. Never grant a second move.
-  function prismValue(state) {
-    const current=value(state);
+  function freeReply(state,evaluate,current) {
     const turn=state.turn+1;
     const snapshot=g=>({active:0,turn,players:g.players.map(boardSnapshot)});
     const next=snapshot(state);
@@ -3181,7 +3180,7 @@ function createTurnPlanner({
       const fight=snapshot(g);
       combat(fight);
       if (fight.result==="Victory") return true;
-      const score=fight.result==="Defeat" ? current : fight.result==="Draw" ? 0 : value(fight);
+      const score=fight.result==="Defeat" ? current : fight.result==="Draw" ? 0 : evaluate(fight);
       worst=Math.min(worst,score);
       if (!remaining) return false;
       function threatens(action) {
@@ -3200,9 +3199,13 @@ function createTurnPlanner({
       }
       return false;
     }
+    return search(next,2) ? -Infinity : worst;
+  }
+  function prismValue(state) {
+    const current=value(state), worst=freeReply(state,value,current);
     // Penalize visible lethal heavily. Otherwise use the projected fight
     // mainly to break close calls, since Prism still has two unknown plays.
-    if (search(next,2)) return current-75;
+    if (worst===-Infinity) return current-75;
     return current+.025*(worst-current);
   }
 
@@ -3287,7 +3290,8 @@ function createTurnPlanner({
   // A turn can start with a battle or a free action. Keep the strongest
   // partial plans and compare stopping after each one with spending another play.
   function planSpecialist(root,cards,cardsOnly,{
-    evaluate,forecast,estimate,formations=false,limit=12,width=128,upgrade=specialistEvolution,upgradeWeight=1,positionWeight=.25
+    evaluate,forecast,estimate,formations=false,limit=12,width=128,upgrade=specialistEvolution,upgradeWeight=1,positionWeight=.25,
+    keepBattle=false
   }) {
     // Apply the same infection economics to every matchup-specific forecast.
     // The older learned models cannot see control, muted abilities or harvests.
@@ -3344,6 +3348,12 @@ function createTurnPlanner({
       }
       choices.sort((a,b)=>b.priority-a.priority);
       frontier=choices.slice(0,width);
+      // A narrow search can fill up with deployments even when fighting
+      // now would free a lane or keep the next deployment alive.
+      if (keepBattle && !frontier.some(node=>node.state.combatDone)) {
+        const fought=choices.find(node=>node.state.combatDone);
+        if (fought) frontier.push(fought);
+      }
     }
     const finalists=[...shortlist.values()].sort((a,b)=>b.score-a.score).slice(0,limit);
     // Keep a certain draw over a losing position. If every line loses,
@@ -3799,7 +3809,116 @@ function createTurnPlanner({
       },formations:true,limit:8,positionWeight:.58
     });
   }
-  return {planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
+  // Shared with hints. Score the actual neighbors, allies and targets a
+  // unit can work with, including in decks that combine several factions.
+  function formation(p,enemy) {
+    const drones=swarmSize(p);
+    const pack=p.board.filter(isPug).length;
+    let score=drones>=3 ? 4 : drones;
+    p.board.forEach((u,lane)=>{
+      if (!u) return;
+      const c=info(u), health=Math.min(1,u.hp/(3+3*u.level));
+      // Direct hits can pick off wounded units before they act.
+      score+=(u.atk*(.8+.85*health)+u.hp*.8+1)*(c.defender ? .55 : 1);
+      if (held(u)) score+=u.holdLoss*.72;
+      if (u.webbed) score-=c.mobility ? 3 : 1.5;
+      switch (c.skill) {
+        case "quota": score+=c.value*2.4; break;
+        case "commission": score+=c.value*(held(enemy.board[lane]) ? 1.35 : .62); break;
+        case "escalate": if (heldCount(enemy) && enemy.board.includes(null)) score+=u.level*2; break;
+        case "refold": score+=p.board.some(isMorph) ? u.level*2 : 0; break;
+        case "duel": if (c.prism && enemy.board[lane]) score+=c.value; break;
+        case "venom": if (c.prism) score+=c.value; break;
+        case "lace": score+=u.level*1.6; break;
+        // An APT can trigger while asleep. Score the useful targets it
+        // would have for another Exploit, in addition to actual combat.
+        case "crown": score+=c.value*(enemy.hp<=15 ? 2.4 : 1.5); break;
+        case "echo": score+=c.value*(enemy.board[lane] ? .45 : .95); break;
+        case "root": score+=c.value*1.8; break;
+        case "thread": score+=Math.min(enemy.board[lane]?.atk||0,c.value)+u.level; break;
+        case "bloom": case "veil": {
+          const targets=c.skill==="bloom" ? enemy.board : p.board;
+          for (const n of [lane-1,lane+1]) if (targets[n]) score+=c.skill==="bloom" ? c.value+u.level : c.value*.85;
+          break;
+        }
+        case "brunch": score+=c.value*(2+pack*1.5); break;
+        case "nap": score+=c.value*2; break;
+        case "rush": score+=c.value+u.level; break;
+        case "drool": score+=u.level*2; break;
+        case "reclaim": score+=c.value*Math.min(3,drones-1); break;
+        case "screen":
+          for (const n of [lane-1,lane+1]) if (isSwarm(p.board[n])) score+=c.value*1.7;
+          break;
+        case "consensus": if (drones>1) score+=1.5*u.level; break;
+        case "uplink": score+=drones>=3 ? c.value*1.4 : 1; break;
+        case "armor": case "rage": case "grow": case "leech": case "salvage":
+          score+=c.value*1.6; break;
+      }
+    });
+    return score;
+  }
+  // Regent is guaranteed to return next rank. Mortar scales across all
+  // trapped lanes. Once level threes are live, favor this fight over a
+  // payoff that may never make it back into our hand.
+  const silkUpgrades={regent:8,mortar:5,rush:3,fang:3,molt:3,pierce:2,trapdoor:0};
+  function upgradeValue(card,turn) {
+    if (card.level===LEVELS) return 0;
+    const c=info(card);
+    if (c.spider) {
+      const rank=Math.ceil(turn/(2*TURNS_PER_RANK));
+      const weight=rank===1 ? 1 : rank===2 ? .65 : .1;
+      return (silkUpgrades[c.skill] ?? 1)*weight;
+    }
+    if (c.consistent) return 4;
+    if (c.vex) return ["oversee","vector","spread","takeover"].includes(c.skill) ? 3 : 1.5;
+    if (c.scam) return ["virus","commission","redeem","raid"].includes(c.skill) ? 3 : 1.4;
+    if (c.prism) return c.attack ? 1.5 : 3;
+    if (c.rogue) return ["echo","crown","enemy","drain","upgrade"].includes(c.skill) ? 3 : 1.5;
+    if (["boop","biscuits","brunch","rush","toot"].includes(c.skill)) return 3;
+    if (["relay","blackout","mesh","consensus"].includes(c.skill)) return 2.5;
+    return 1;
+  }
+
+  function planGeneral(root,ids,random) {
+    const focused=root.difficulty===2;
+    const level=Math.min(LEVELS,Math.ceil((root.turn+1)/(2*TURNS_PER_RANK)));
+    const counters=focused ? Array.from(new Set(ids),id=>({id,level})) : [];
+    // Keep reply simulations bounded for custom lists with up to 30
+    // distinct designs. A ten-design starter gets ten finalists.
+    const limit=focused ? Math.floor(100/Math.max(10,counters.length)) : 4;
+    return planSpecialist(root,counters,false,{
+      evaluate:state=>{
+        const [p,v]=state.players;
+        return coreValue(v.hp)-coreValue(p.hp)+formation(v,p)-formation(p,v);
+      },
+      upgrade:card=>upgradeValue(card,root.turn),
+      formations:true,keepBattle:true,width:focused ? 32 : 6,limit,
+      positionWeight:focused ? .55 : .8,
+      forecast:(end,evaluate,cards)=>{
+        const now=evaluate(end);
+        if (!focused) return now+random()*18;
+        // A kill already on the board matters more than a hypothetical
+        // card. If the deck list is unknown, use only visible replies.
+        const worst=freeReply(end,evaluate,now);
+        if (worst===-Infinity) return now-500;
+        if (!cards.length) return worst;
+        const next=opponentTurn(end);
+        // See which survivors can actually strike back after our sleepers
+        // wake. The responding player's holds expire at that handoff.
+        function outcome(reply) {
+          combat(reply);
+          if (reply.result) return {Victory:-100,Defeat:100,Draw:0}[reply.result];
+          if (reply.turn>=TURN_LIMIT) return 0;
+          const score=evaluate(reply);
+          releaseHolds(reply.players[0]);
+          const after=returnBattle(reply);
+          return score*.55+.45*evaluate(after)+(after.result==="Defeat" ? 35 : after.result==="Victory" ? -45 : 0);
+        }
+        return worst*.35+pairedReplies(next,cards,outcome,end.players[1].hp<=14)*.65;
+      }
+    });
+  }
+  return {formation,upgradeValue,planGeneral,planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value,rogueRange};
 }
 if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
@@ -5097,7 +5216,9 @@ const Riftwire = (() => {
     return score;
   }
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
-  const {planWarezDefense,planScam,planAssimilation,planPugs,planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
+  const {formation,upgradeValue,planGeneral,planWarezDefense,planScam,planAssimilation,planPugs,
+    planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
+    info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
     hijackTargets,playChoices,catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
     rogueIds:decks[ROGUE_DECK].ids,spiderIds:decks[SPIDER_DECK].ids,HAND,TURNS_PER_RANK,LEVELS
@@ -5131,8 +5252,7 @@ const Riftwire = (() => {
     if (first && cpu.plays===PLAYS) followUp.set(cpu.hand,second||null);
     return first||null;
   }
-  // Score variation per starter, in deck order. Focused compares complete
-  // plans, while Easy and Standard compare individual card placements.
+  // Score variation for the single-card pilot, in starter deck order.
   const generalTuning=[32,7,0];
   const tuning=[
     generalTuning, // Assimilation
@@ -5237,19 +5357,25 @@ const Riftwire = (() => {
     const state=trial(), prefix=[], cards=[];
     // After the one-card opener, the matchup specialists also plan battle
     // timing and free actions.
-    const calls=state.opponentDeck===SCAM_DECK && g.deck!==undefined;
+    const calls=state.difficulty===2 && state.opponentDeck===SCAM_DECK && g.deck!==undefined;
     // Against Warez each tier checks for thefts, with a smaller search on
     // easier settings. Against Scam Likely the frequency of lookahead varies.
     const forecast=defend || state.difficulty===2 || (state.deck===SCAM_DECK && state.turn>1 &&
       random() < (state.difficulty===1 ? .87 : .65));
-    if (state.turn>1 && forecast && (calls || Number.isInteger(state.deck))) {
-      const steps=defend ? planWarezDefense(state,decks[g.deck].ids) : calls ? planScam(state,deckInfo(g.deck).ids,true) :
+    const specialist=calls || Number.isInteger(state.deck);
+    let steps;
+    if (state.turn>1 && forecast && specialist) {
+      steps=defend ? planWarezDefense(state,decks[g.deck].ids) : calls ? planScam(state,deckInfo(g.deck).ids,true) :
         state.deck===SCAM_DECK ? planScam(state,decks[SCAM_DECK].ids) :
         state.deck===SPIDER_DECK ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
         state.deck===SWARM_DECK ? planChorus(state) :
         state.deck===ROGUE_DECK ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
         state.deck===PUG_DECK ? planPugs(state,rankOf(foe),g.pugPlays||[]) :
         planAssimilation(state,decks[state.deck].ids,state.deck===PRISM_DECK);
+    } else if (!specialist && state.difficulty>=1) {
+      steps=planGeneral(state,deckInfo(side===1 ? g.deck : g.opponentDeck)?.ids,random);
+    }
+    if (steps) {
       for (const step of steps) applyAction(state,step);
       let discard;
       while ((discard=computerDiscard(state))) steps.push(discard);
@@ -5310,7 +5436,8 @@ const Riftwire = (() => {
     if (action.type==="play") return play(g,g.active,action.index,action.lane,effects,health,action.choice);
     return false;
   }
-  return {warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
+  return {formation,upgradeValue,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
+    create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
@@ -5357,52 +5484,7 @@ const MatchAdvisor=(()=>{
     return choices;
   }
 
-  function formation(p,enemy) {
-    const drones=R.swarmSize(p);
-    const pack=p.board.filter(R.isPug).length;
-    let score=drones>=3 ? 4 : drones;
-    p.board.forEach((u,lane)=>{
-      if (!u) return;
-      const c=R.info(u), health=Math.min(1,u.hp/(3+3*u.level));
-      // Direct hits can pick off wounded units before they act.
-      score+=(u.atk*(.8+.85*health)+u.hp*.8+1)*(c.defender ? .55 : 1);
-      if (R.held(u)) score+=u.holdLoss*.72;
-      if (u.webbed) score-=c.mobility ? 3 : 1.5;
-      switch (c.skill) {
-        case "quota": score+=c.value*2.4; break;
-        case "commission": score+=c.value*(R.held(enemy.board[lane]) ? 1.35 : .62); break;
-        case "escalate": if (R.heldCount(enemy) && enemy.board.includes(null)) score+=u.level*2; break;
-        case "refold": score+=p.board.some(R.isMorph) ? u.level*2 : 0; break;
-        case "duel": if (c.prism && enemy.board[lane]) score+=c.value; break;
-        case "venom": if (c.prism) score+=c.value; break;
-        case "lace": score+=u.level*1.6; break;
-        // An APT can trigger while asleep. Score the useful targets it
-        // would have for another Exploit, in addition to actual combat.
-        case "crown": score+=c.value*(enemy.hp<=15 ? 2.4 : 1.5); break;
-        case "echo": score+=c.value*(enemy.board[lane] ? .45 : .95); break;
-        case "root": score+=c.value*1.8; break;
-        case "thread": score+=Math.min(enemy.board[lane]?.atk||0,c.value)+u.level; break;
-        case "bloom": case "veil": {
-          const targets=c.skill==="bloom" ? enemy.board : p.board;
-          for (const n of [lane-1,lane+1]) if (targets[n]) score+=c.skill==="bloom" ? c.value+u.level : c.value*.85;
-          break;
-        }
-        case "brunch": score+=c.value*(2+pack*1.5); break;
-        case "nap": score+=c.value*2; break;
-        case "rush": score+=c.value+u.level; break;
-        case "drool": score+=u.level*2; break;
-        case "reclaim": score+=c.value*Math.min(3,drones-1); break;
-        case "screen":
-          for (const n of [lane-1,lane+1]) if (R.isSwarm(p.board[n])) score+=c.value*1.7;
-          break;
-        case "consensus": if (drones>1) score+=1.5*u.level; break;
-        case "uplink": score+=drones>=3 ? c.value*1.4 : 1; break;
-        case "armor": case "rage": case "grow": case "leech": case "salvage":
-          score+=c.value*1.6; break;
-      }
-    });
-    return score+R.nanoValue(p,enemy);
-  }
+  const formation=(p,enemy)=>R.formation(p,enemy)+R.nanoValue(p,enemy);
   function value(g) {
     const [p,v]=g.players;
     // Build the board early. Gradually raise the value of core damage
@@ -5465,28 +5547,6 @@ const MatchAdvisor=(()=>{
     const threats=scores.slice(0,3);
     return threats.reduce((sum,n)=>sum+n,0)/threats.length;
   }
-  // Regent is guaranteed to return next rank. Mortar scales across all
-  // trapped lanes. Once level threes are live, favor this fight over a
-  // payoff that may never make it back into our hand.
-  const silkUpgrades={regent:8,mortar:5,rush:3,fang:3,molt:3,pierce:2,trapdoor:0};
-  function evolution(card,turn) {
-    if (card.level===R.LEVELS) return 0;
-    const c=R.info(card);
-    if (c.spider) {
-      const rank=Math.ceil(turn/(2*R.TURNS_PER_RANK));
-      const weight=rank===1 ? 1 : rank===2 ? .65 : .1;
-      return (silkUpgrades[c.skill] ?? 1)*weight;
-    }
-    if (c.consistent) return 4;
-    if (c.vex) return ["oversee","vector","spread","takeover"].includes(c.skill) ? 3 : 1.5;
-    if (c.scam) return ["virus","commission","redeem","raid"].includes(c.skill) ? 3 : 1.4;
-    if (c.prism) return c.attack ? 1.5 : 3;
-    if (c.rogue) return ["echo","crown","enemy","drain","upgrade"].includes(c.skill) ? 3 : 1.5;
-    if (["boop","biscuits","brunch","rush","toot"].includes(c.skill)) return 3;
-    if (["relay","blackout","mesh","consensus"].includes(c.skill)) return 2.5;
-    return 1;
-  }
-
   const finalDraw="This is the final turn. End it with both cores intact for a draw.";
   function warezAdvice(game,actionOnly) {
     const [p,foe]=game.players, steps=R.warezPlan(game,undefined,true);
@@ -5575,7 +5635,7 @@ const MatchAdvisor=(()=>{
           const state=copy(node.state);
           R.applyAction(state,step);
           const action=node.action || step;
-          const bonus=node.bonus+(step.index===undefined ? 0 : evolution(p.hand[step.index],root.turn));
+          const bonus=node.bonus+(step.index===undefined ? 0 : R.upgradeValue(p.hand[step.index],root.turn));
           // Retain the path so the hint can explain the exact continuation,
           // including hand indices that change after each play.
           const plan={state,action,bonus,previous:node,step};
