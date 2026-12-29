@@ -2461,7 +2461,7 @@ const RiftwireCards = (() => {
       "I stand between you and the shot.", "We tile the sky.", "Even the rain needs clearance."),
     swarm(unit("Reclaimer", [4,6,10], [5,8,13], "reclaim", [1,2,3], n => `Gain +${n}/+${n} per friendly Swarm unit destroyed.`),
       "I found a memory in the wreckage.", "We carry the fallen forward.", "Nothing we learned has died."),
-    swarm(mobile([1,2,3],unit("Ghostwing", [5,8,13], [4,6,10], "uplink", [2,4,7], n => `At 3+ Swarm, hit their core for ${n} extra in combat.`)),
+    swarm(mobile([1,2,3],unit("Ghostwing", [5,8,13], [4,6,10], "uplink", [2,4,7], n => `Attack with 3+ Swarm: Hit their core for ${n} extra.`)),
       "I slip between radar sweeps.", "We borrow the shape of the night.", "The shadow reaches orbit."),
     swarm(spell("Focus Fire", "enemy", [3,5,8], n => `Hit a foe or core for ${n} plus 1 per Swarm unit.`, "focus"),
       "I mark the point.", "We agree on a single atom.", "A million eyes blink at once."),
@@ -2515,7 +2515,7 @@ const RiftwireCards = (() => {
       "Time for a new shell.", "Spin carbon into crystal.", "I leave the old world behind."),
     prism(consistent(activated("shift",unit("Iris Prime",[4,6,10],[5,8,13],"refold",[],()=>"Deploy: Shift adjacent Morphs."))),
       "I wrote a fish.", "The fish rewrote me.", "We are still deciding what to be."),
-    prism(mobile([2,2,3],unit("Stream Koi",[3,5,8],[6,9,14],"leech",[2,3,5],n=>`Siphon: Heal ${n} on attack.`)),
+    prism(mobile([2,2,3],unit("Stream Koi",[3,5,8],[6,9,14],"leech",[2,3,5],n=>`Siphon: Heal ${n} if your attack deals damage.`)),
       "I swim through the gaps.", "The current runs both ways.", "The waterfall remembers my wings."),
     prism(unit("Sun Dragon",[6,9,14],[6,9,14],"pierce",[],()=>"Pierce: Excess hits the core."),
       "The river boiled.", "I drink the horizon.", "Sometimes I miss the rain."),
@@ -3810,7 +3810,7 @@ if (typeof module!=="undefined") module.exports=createTurnPlanner;
 // Search the same public actions on either side, including multi-target spells.
 // Keep the decision maker in seat one to reuse the common board evaluator.
 function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,activateTargets,
-  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo}) {
+  hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,TURN_LIMIT}) {
   const skill=u=>u && catalog[u.id].skill;
   const usesWarez=g=>g.players.some(p=>p.archive || p.board.some(u=>u && (pirate(u)||u.cracked))) ||
     g.players[g.active].hand.some(c=>catalog[c.id].warez) ||
@@ -3837,7 +3837,7 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
       for (const choice of playChoices(g,1,index)) {
         for (const lane of lanes) steps.push({type:"play",index,lane,card,choice});
       }
-      if (canDiscard(g,1,index)) steps.push({type:"discard",index});
+      if (g.turn<TURN_LIMIT && canDiscard(g,1,index)) steps.push({type:"discard",index});
     });
     return steps;
   }
@@ -3855,7 +3855,7 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
       if (skill(u)==="distributor" && designs) score+=u.level*1.6;
       if (skill(u)==="ripper" && enemy.board[lane]) score+=1.7;
       if (skill(u)==="seeder" && designs) score+=u.level;
-      if (catalog[u.id].mobility && !u.webbed) score+=1;
+      if (catalog[u.id].ranges?.[u.level-1] && !u.webbed) score+=1;
     }
     return score;
   }
@@ -3901,21 +3901,29 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
   }
   function plan(g,random=Math.random,hint=false) {
     const difficulty=hint || !g.active ? 2 : g.difficulty??2;
-    const width=[3,6,10][difficulty], noise=[12,4,0][difficulty];
+    const finalTurn=g.turn>=TURN_LIMIT;
+    const width=[3,6,finalTurn ? 32 : 10][difficulty], noise=[12,4,0][difficulty];
     const start=branch(g);
+    let draw=start.combatDone ? [] : null;
     let frontier=[{state:start,steps:[],bonus:0}];
     const ends=[];
     for(let depth=0;depth<14 && frontier.length;depth++) {
       const next=[];
       for(const node of frontier) {
-        if(node.state.combatDone) ends.push({...node,score:evaluate(node.state)+node.bonus});
+        if(!finalTurn && node.state.combatDone) ends.push({...node,score:evaluate(node.state)+node.bonus});
         for(const step of options(node.state)) {
           const state=branch(node.state);
           if(!applyAction(state,step)) continue;
           const steps=node.steps.concat(step);
           if(state.result==="Defeat") return steps;
+          // In this search the acting player is always seat one. Record
+          // the shortest draw before pruning, but keep looking for a win.
+          if(finalTurn) {
+            if(state.result==="Draw" || (state.combatDone && !state.result)) draw??=steps;
+            if(state.result) continue;
+          }
           const card=node.state.players[1].hand[step.index];
-          const bonus=node.bonus+(card?.level<3 ? (skill(card)==="bootleg"?2.5:1.25) : 0);
+          const bonus=node.bonus+(!finalTurn && card?.level<3 ? (skill(card)==="bootleg"?2.5:1.25) : 0);
           const score=evaluate(state)+bonus;
           const child={state,steps,bonus,score};
           if(state.result) ends.push(child);
@@ -3933,6 +3941,7 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
         if(fought) frontier.push(fought);
       }
     }
+    if(finalTurn) return draw ?? [{type:"battle"}];
     const foe=g.active?g.deck:g.opponentDeck;
     const ids=difficulty===2 ? [...new Set(deckInfo(foe)?.ids)] : [];
     const best=ends.sort((a,b)=>b.score-a.score).slice(0,width);
@@ -4248,9 +4257,16 @@ const Riftwire = (() => {
     restoreAttack(u,"infectionLoss");
     delete u.infection;
   }
-  const takeoverDamage=(u,n)=>u.atk+(u.infectionLoss||0)-hiddenLoss(u,"infectionLoss")+n;
-  const infectionStatus=u=>u?.controlled ? "Controlled · Attacks its own core this battle" :
-    u?.infection ? ["","Infected · −1 attack","Compromised · −2 attack, Activate disabled","Assimilated · −2 attack, Activate disabled, open to control"][u.infection] : "";
+  const visibleLoss=(u,key)=>(u[key]||0)-hiddenLoss(u,key);
+  const takeoverDamage=(u,n)=>u.atk+visibleLoss(u,"infectionLoss")+n;
+  function infectionStatus(u) {
+    if (u?.controlled) return "Controlled · Attacks its own core this battle";
+    if (!u?.infection) return "";
+    const name=["","Infected","Compromised","Assimilated"][u.infection];
+    const loss=visibleLoss(u,"infectionLoss");
+    return name+(loss ? " · −"+loss+" attack" : "")+
+      (u.infection>=2 ? " · Activate disabled" : "")+(u.infection===3 ? " · Open to control" : "");
+  }
   function boost(u,n) {
     u.atk+=n;
     u.hp+=n;
@@ -4264,6 +4280,11 @@ const Riftwire = (() => {
   // A zero-attack foe is still held. Track only the power actually taken
   // so releases never invent attack or erase later buffs and debuffs.
   const held=u=>u?.holdLoss!==undefined;
+  function holdStatus(u) {
+    if (!held(u)) return "";
+    const loss=visibleLoss(u,"holdLoss");
+    return "On Hold"+(loss ? " · −"+loss+" attack" : "")+(info(u).ability ? " · No Activate" : "");
+  }
   const activationBlocked=u=>held(u) || u.infection>=2 || !!u.controlled;
   const heldCount=p=>p.board.filter(held).length;
   const nearest=(a,b,center)=>Math.abs(a-center)-Math.abs(b-center)||a-b;
@@ -4418,6 +4439,7 @@ const Riftwire = (() => {
       if (!isApt(u)) return;
       const {name,skill,value:n}=info(u);
       active.push(name);
+      triggered(events,side,u,lane);
       switch (skill) {
         case "crown":
           core(g,1-side,-n,events);
@@ -4696,17 +4718,21 @@ const Riftwire = (() => {
         const attacker=bonus ? {...u,atk:u.atk+bonus} : u;
         return !redirected && units[1-i] ? damage(attacker,units[1-i]) : attacker.atk;
       });
-      units.forEach((u,i) => {
-        if (!u) return;
+      // Both blows in a controlled lane hit the same core. Cap them in
+      // replay order, with the commandeered unit striking second.
+      const order=units[0]?.controlled ? [1,0] : [0,1];
+      for (const i of order) {
+        const u=units[i];
+        if (!u) continue;
         const c=info(u), target=redirected ? null : units[1-i], attacking=canAttack(u);
         if (u.controlled) {
           delete u.controlled;
           const damage=Math.min(g.players[i].hp,u.atk);
           core(g,i,-damage);
           impacts?.push({side:i,lane:l,attacking:true,damage:0,coreDamage:damage,redirected:true,ownCore:true});
-          return;
+          continue;
         }
-        if (!target && !attacking) return;
+        if (!target && !attacking) continue;
         if (c.skill==="oversee" && hosts[1-i]) triggered(events,i,u,l);
         const coreBefore=g.players[1-i].hp;
         const impact=impacts && {lane:l,side:i,attacking,damage:target ? strikes[i] : 0};
@@ -4738,7 +4764,7 @@ const Riftwire = (() => {
           impacts.push(impact);
         }
         if (attacking && c.skill==="leech" && strikes[i]) healing[i]+=c.value;
-      });
+      }
     }
     // The attack replay already accounts for strikes. Only record subsequent
     // health changes here, including death effects that can cancel out healing.
@@ -5031,7 +5057,7 @@ const Riftwire = (() => {
   });
   const makeWarezPlanner=typeof module==="undefined" ? createWarezPlanner : require("./warez.js");
   const {usesWarez,plan:warezPlan}=makeWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,
-    activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo});
+    activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,TURN_LIMIT});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
   const followUp = new WeakMap();
   function focusedMove(g,random,weights) {
@@ -5146,6 +5172,9 @@ const Riftwire = (() => {
   // the pilot on side 1 so the same decision code works in simulations.
   function computerPlan(g,random=Math.random) {
     if (g.result) return [];
+    // The shared action search can play every deck and stops looking for
+    // replies once both players have had their final hand.
+    if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
     const defend=g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
     if (!defend && usesWarez(g)) return warezPlan(g,random);
     const side=g.active, me=g.players[side], foe=g.players[1-side];
@@ -5236,7 +5265,7 @@ const Riftwire = (() => {
   return {warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,easyPugs,standardPugs,focusedPugs,
-    held,heldCount,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
+    held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
     takeoverDamage,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
 })();
 if (typeof module !== "undefined") module.exports = Riftwire;
@@ -5410,6 +5439,7 @@ const MatchAdvisor=(()=>{
     return 1;
   }
 
+  const finalDraw="This is the final turn. End it with both cores intact for a draw.";
   function warezAdvice(game,actionOnly) {
     const [p,foe]=game.players, steps=R.warezPlan(game,undefined,true);
     const action=steps[0] || {type:"end"};
@@ -5441,7 +5471,10 @@ const MatchAdvisor=(()=>{
     }
     const gain=next.players[0].archive?.filter(id=>!p.archive?.includes(id)) || [];
     const damage=foe.hp-next.players[1].hp;
-    const strategy=type==="end" ? outlook(next,R.deckTheme(R.deckInfo(game.deck))) : gain.length ? "Add "+gain.map(id=>R.catalog[id].name).join(", ")+" to the Archive." :
+    const strategy=next.result==="Draw" ? "Both cores fall in this fight. Take the draw." :
+      next.result==="Defeat" ? "I couldn’t find a way to save your core in the mandatory battle." :
+      game.turn>=R.TURN_LIMIT && !next.result ? finalDraw :
+      type==="end" ? outlook(next,R.deckTheme(R.deckInfo(game.deck))) : gain.length ? "Add "+gain.map(id=>R.catalog[id].name).join(", ")+" to the Archive." :
       damage>0 ? "This sequence takes "+damage+" HP from the opposing core." :
       p.board.some(u=>u?.cracked) ? "Deny a theft by removing the Pirate opposite a Cracked ally." :
       "A Cracked unit lost in combat leaves its design behind.";
@@ -5455,8 +5488,21 @@ const MatchAdvisor=(()=>{
     const theme=R.deckTheme(R.deckInfo(game.deck));
     if (!theme && !actionOnly) return null;
     const root=copy(game);
-    const plan=choosePlan(root,theme);
+    const plan=game.turn>=R.TURN_LIMIT ? finalPlan(root) : choosePlan(root,theme);
     return actionOnly ? {action:plan.action} : explain(root,plan,theme);
+  }
+  // Reconstruct the same sequence used by the computer so the explanation
+  // sees each intermediate board, without forecasting a nonexistent reply.
+  function finalPlan(root) {
+    const steps=R.computerPlan(root);
+    const action=steps[0] || {type:"end"};
+    let plan={state:root,action};
+    for (const step of steps) {
+      const state=copy(plan.state);
+      R.applyAction(state,step);
+      plan={state,action,previous:plan,step};
+    }
+    return plan;
   }
   // Search complete turns, including free moves and battle in any order.
   // Limit the frontier so multiple Overminds don't multiply work on phones.
@@ -5605,6 +5651,8 @@ const MatchAdvisor=(()=>{
     const [first,next]=line;
     const card=playedCard(first), later=playedCard(next);
     const drones=R.swarmSize(us);
+    if (root.turn>=R.TURN_LIMIT && !end.result)
+      return (next ? "Then "+line.slice(1).map(followUp).join(" → ")+". " : "")+finalDraw;
     if (!first) return outlook(end,theme);
     if (end.result==="Victory") {
       if (theme==="vex") {
@@ -6071,6 +6119,7 @@ const MatchAdvisor=(()=>{
     const rival=opponent(g);
     const [p,v]=g.players, {type,index,lane,from,to}=action;
     const advice=(title,why)=>({action,title,why,winning});
+    if (type==="end" && g.turn>=R.TURN_LIMIT) return advice("End your turn","Battle is over. I couldn’t find a winning play.");
     if (type==="end") return advice("End your turn",p.plays
       ? "Keep this formation. The remaining plays would not improve it."
       : "Battle is over and both plays are spent. Draw a new hand.");
@@ -6090,6 +6139,7 @@ const MatchAdvisor=(()=>{
       if (next.result==="Victory") return advice("Battle now",outcome);
       if (next.result==="Draw") return advice("Battle for a draw","Both cores fall in this fight.");
       if (next.result==="Defeat") return advice("Battle","I couldn't find a way to save your core.");
+      if (g.turn>=R.TURN_LIMIT && !winning) return advice("Battle now",outcome || "Both cores survive this fight.");
       const remaining=p.plays ? "You can still play "+(p.plays===1?"one card.":"two cards.") : "";
       return advice("Battle now",[outcome,remaining].filter(Boolean).join(" ") ||
         `Resolve combat before handing the turn to ${rival.name}.`);
@@ -10056,7 +10106,7 @@ const UnitIcons = (() => {
     unlocked:["Hijack","#ffda6b","M4 10V6H6V4H12V2H19V4H21V7H17V5H13V7H8V10H21V22H1V10ZM9 13H13V17H12V20H10V17H9Z","Spend one play and sacrifice a ready Pirate opposite this foe to take it."],
     archive:["Archive","#d5a2ff","M2 3H22V8H2ZM4 10H20V21H4ZM9 12V15H15V12Z","Keep the three latest distinct designs for replication."],
     infection:["Infection","#ff9098","M12 1v6m0 10v6M1 12h6m10 0h6M4 4l5 5m6 6 5 5M4 20l5-5m6-6 5-5M12 5l7 7-7 7-7-7Z",
-      "One stack cuts attack by 1. Two cut it by 2 and block Activate. At three, Singularity can take control."],
+      "The first two stacks each cut attack by up to 1. Two block Activate. At three, Singularity can take control."],
     oversee:["Hosts","#ffa0e8","M1 12Q12-3 23 12Q12 27 1 12ZM8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0",
       "Extra combat attack per infected enemy."],
     shift:["Shift","#ffb38e","M2 8h13l-4-4m4 4-4 4m11 4H9l4 4m-4-4 4-4",
@@ -10450,7 +10500,7 @@ function createCardView(icon,loopsEnabled) {
   }
   function cardFace(card,{index,fullText=false,deferArt=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
-    const traits = [card.cracked && [card.cracked===2?"unlocked":"crack",card.cracked===2?"Open lock":"Cracked"],card.replica && [null,"Replica"],R.held(card) && ["hold","On Hold · −"+card.holdLoss+" attack"+(c.ability?" · No Activate":"")],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
+    const traits = [card.cracked && [card.cracked===2?"unlocked":"crack",card.cracked===2?"Open lock":"Cracked"],card.replica && [null,"Replica"],R.held(card) && ["hold",R.holdStatus(card)],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
       c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
       c.ability && !R.activationBlocked(card) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
     const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
@@ -12234,7 +12284,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const shiftReady=`Shift again this turn for ${R.doubleShiftText}.`;
   function slotLabel(side,lane,card,c) {
     const name=`${side?"Enemy":"Your"} lane ${lane+1}`;
-    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${R.held(card)?"On Hold. Cannot activate. ":""}${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
+    return card ? `${name}, ${c.name}, level ${card.level}, ${card.atk} attack, ${card.hp} health. ${c.text}`+(card.shifts===1?" "+shiftReady:"") : name+", empty";
   }
   // Replace only the readout. Remounting a piece would interrupt its recoil
   // and the artwork animation before the next strike.
@@ -12268,7 +12318,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && c?.ability && (!tutorial || tutorial.step().from===lane) && R.activateTargets(game,side,lane).length>0;
       const take=side && !busy && card?.cracked===2 && hijackers(lane).length;
-      const status = [take && "Tap to Hijack",card?.cracked && (card.cracked===2?"Open lock":"Cracked"),card?.replica && "Replica",R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
+      const status = [take && "Tap to Hijack",card?.cracked && (card.cracked===2?"Open lock":"Cracked"),card?.replica && "Replica",R.holdStatus(card),R.infectionStatus(card),card?.webbed && webStatus,c?.defender && "Defender", c?.aggressive && "Aggressive",
         card?.sleeping && "Summoning sickness · Can defend only", card?.moved && "Already moved",
         c?.mobility && (ready?"Select to move · ":"")+"Mobility "+c.mobility,
         c?.ability && !R.activationBlocked(card) && (card.activated ? "Already activated · " : usable?"Select to activate · ":"Activate · ")+c.activation
@@ -12301,30 +12351,31 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (top) face = key==="draw" ? `<span class="layered">${cardBack(emblems[theme] || "mark")}</span>` : discardFace(top);
     return face+`<span class="count">${key==="draw"?"DECK":"DISCARD"} <b>${cards.length}</b></span>`;
   }
-  function selectionPrompt(card) {
+  function selectionPrompt(card,lanes=valid()) {
     const c=R.info(card);
     if (c.skill==="packetReplay") {
       const copy=R.effectiveCard(game,0,card);
-      return !copy?"No spell to replay.":R.info(copy).name+" · "+(valid().length ? R.info(copy).text : "No legal target.");
+      return !copy?"No spell to replay.":R.info(copy).name+" · "+(lanes.length ? R.info(copy).text : "No legal target.");
     }
-    if (c.skill==="migration") return valid().length ? "Choose an open lock, then a Pirate to sacrifice." : "Needs an open lock, a Pirate and an unused Hijack.";
-    if (c.skill==="bootleg") return valid().length ? "Pick an empty lane, then a design from your Archive." : "Needs an archived design and an empty lane.";
-    if (c.skill==="takedown" && !valid().length) return "Crack a foe first.";
+    if (c.skill==="migration") return lanes.length ? "Choose an open lock, then a Pirate to sacrifice." : "Needs an open lock, a Pirate and an unused Hijack.";
+    if (c.skill==="bootleg") return lanes.length ? "Pick an empty lane, then a design from your Archive." : "Needs an archived design and an empty lane.";
+    if (c.skill==="takedown" && !lanes.length) return "Crack a foe first.";
     if (activating>=0 && c.ability==="reseed") return "Tap Seeder again to sacrifice it and copy "+R.catalog[player().archive[0]].name+".";
     if (activating>=0) return c.activation+" Choose a lit target.";
     if (moving>=0) return "Move "+c.name+" to a lit lane";
-    if (c.skill==="queue") return valid().length ? "Choose a new caller. Ties go to the left." : "No new callers to put On Hold.";
+    if (c.skill==="queue") return lanes.length ? "Choose a new caller. Ties go to the left." : "No new callers to put On Hold.";
     if (c.skill==="hotline") return "Choose a lane. Michael puts the nearest new callers On Hold.";
     if (c.skill==="redeem") return `Hit a foe or core for ${c.value}, or a held foe for ${c.value+R.redeemPower(c.level)}.`;
+    if (c.skill==="fork") return lanes.length ? "Choose a Morph with a free lane beside it" : "Mirror Fork needs a Morph beside an empty lane";
+    if (c.skill==="repair" && player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
+    if (c.skill==="takeover") return lanes.length ? `Hit the host for ${R.takeoverBacklash(c.value)} per stack and turn its attack on its core.` : "Infect an enemy first.";
+    if (!lanes.length) return c.target==="ally" ?
+      (theme==="scam"?"Deploy a Scammer first":"Deploy a unit first") : "No enemy units in play";
     if (c.skill==="needful") {
       const n=R.needfulBonus(c,game.players[1]);
       return `Choose an ally to gain +${n}/+${n}.`;
     }
-    if (c.skill==="fork") return valid().length ? "Choose a Morph with a free lane beside it" : "Mirror Fork needs a Morph beside an empty lane";
-    if (c.skill==="repair" && player().hp<=R.repairCost(c.value)) return "You must keep at least 1 core HP.";
-    if (c.skill==="takeover") return valid().length ? `Hit the host for ${R.takeoverBacklash(c.value)} per stack and turn its attack on its core.` : "Infect an enemy first.";
     if (c.skill==="spread") return "Choose an infected foe to reach both flanks, or start a new infection.";
-    if (!valid().length) return "No targets available";
     if (c.skill==="cache") return "Boost an ally. A Morph will also change form.";
     if (c.skill==="splitRay") return "Hit a foe or core. All your Morphs will shift.";
     if (c.skill==="refold") return "Deploy beside Morphs to change their forms";
@@ -12546,11 +12597,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (i>=0 && (!player().plays || game.result)) return inspect(player().hand[i]);
     if (!phone.matches && i>=0 && !R.targets(game,0,i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
-      const c=R.info(player().hand[i]);
-      if (c.warez) return message(selectionPrompt(player().hand[i]));
-      message(c.skill==="fork"?"Mirror Fork needs a Morph beside an empty lane":c.target==="ally"?
-        (theme==="scam"?"Deploy a Scammer first":"Deploy a unit first"):"No enemy units in play");
-      return;
+      return message(selectionPrompt(player().hand[i],[]));
     }
     moving=activating=-1;
     selected = !drag && selected===i ? -1 : i;
@@ -13136,7 +13183,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const webStatus = `Webbed units cannot move and take ${R.WEB_BONUS} extra combat damage from spiders.`;
   const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs last until the unit leaves play and never stack.</p>`;
   const infectionRules=`<h3>Assimilation · Infection</h3>
-    <p>Red circuits mark an infected unit. At 1 stack it loses 1 attack. At 2 it loses 2 attack total and cannot Activate. At 3, Singularity can take control before battle.</p>
+    <p>Red circuits mark an infected unit. The first two stacks each remove up to 1 attack. At 2 stacks the unit cannot Activate. At 3, Singularity can take control before battle.</p>
     <p>Control spends all 3 stacks. Even a sleeping unit or Defender strikes its own core once at restored attack. It lets the attacker opposite through, then returns to normal.</p>
     <p><b>Hostile Takeover</b> spends all stacks. The host hits its core at restored attack plus the spell bonus, then takes damage for each stack spent. A kill gives no healing.</p>
     <p><b>Nano Repair</b> adds health and grants 1 attack per core HP paid. Both bonuses last while the ally stays in play.</p>
@@ -13584,7 +13631,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function log() {
     const sides=["You",rival.name,"System"];
-    show("log","Battle log",game.log.map(entry=>`<div class="event s${entry.side}"><span>T${entry.turn}</span><b>${sides[entry.side]}</b><span>${entry.msg}</span></div>`).join(""));
+    show("log","Battle log",game.log.map(entry=>`<div class="event s${entry.side}"><span>T${entry.turn}</span><b>${sides[entry.side]}</b><span>${escapeText(entry.msg)}</span></div>`).join(""));
   }
   function showCore(i) {
     const p=game.players[i], deckTheme=i ? opponentTheme : theme;
