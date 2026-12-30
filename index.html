@@ -316,6 +316,14 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .level{position:absolute;left:0;top:0;background:#070b18f5;color:white;font:700 1.6rem/1 var(--hud);padding:.45rem 1rem .5rem .5rem;gap:.12rem;clip-path:polygon(0 0,100% 0,100% 68%,80% 100%,0 100%);z-index:1}
 .level svg{width:1.7rem;height:1.7rem;color:var(--color,var(--team))}
 .l2{color:#63fffe}.l3{color:#ffda61}
+.l4{color:#fff5bb;text-shadow:0 0 .6rem #ffac18}
+.art.world-koi{background-size:cover;background-position:center}
+.koi-1{background-image:url(media/world-koi-1.webp?v=d0a45da236376ca4)}
+.koi-2{background-image:url(media/world-koi-2.webp?v=8b160f2f2bd9f6af)}
+.art.grid-the-world-koi{background:url(media/the-world-koi-still.webp?v=f2e7fd5cafe30407) center/cover}
+.art.grid-world-koi-ocean{background:url(media/world-koi-ocean-still.webp?v=eeb414e4a9192306) center/cover}
+.piece:is(.dual,.ascended){box-shadow:inset 0 0 1.6rem #67fcff,inset 0 0 .4rem #ffcf65}
+#card-viewer :is(.stock,button)[hidden]{display:none}
 .profiles{display:grid;gap:4.6rem}
 .profile{width:16rem;display:flex;flex-direction:column;justify-content:center;align-items:stretch;height:19.8rem;position:relative;transition:transform .15s}
 .mirror :is(.profile.enemy .portrait,.coin-face.opponent,.defeat .victor) .art{scale:-1 1}
@@ -2060,6 +2068,11 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 #triptych button[aria-pressed=true]:after{box-shadow:inset 0 -3px var(--accent)}
 #triptych button:focus-visible:after{box-shadow:inset 0 4px white,inset 0 -4px white}
 #builder :is(#triptych,.pick) .art{width:max(100cqw,100cqh);left:50%;top:32%;transform:translate(-50%,-32%)}
+/* Keep the fish's face inside even the narrowest four-panel crop. */
+#builder #triptych .art.koi-1{left:68%;transform:translate(-68%,-32%)}
+#builder #triptych .art.koi-2{left:10%;transform:translate(-10%,-32%)}
+#builder #triptych .art.grid-the-world-koi{left:38%;transform:translate(-38%,-32%)}
+#builder #triptych .art.grid-world-koi-ocean{left:32%;transform:translate(-32%,-32%)}
 #triptych button[aria-pressed=false]:not(:hover) .art{filter:brightness(.85) saturate(.85)}
 .tier{position:absolute;top:12px;left:calc(var(--slash) + 5px);font:700 .8em var(--hud);
   letter-spacing:.06em;text-transform:uppercase;background:#080a19e6;color:white;padding:.36em .75em;clip-path:var(--cut)}
@@ -2696,6 +2709,8 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
   <video id="packet-replay-iii" data-src="media/packet-replay.mp4?v=7969464c94d706c1" hidden muted loop playsinline preload="none"></video>
   <video id="glasswing-iii" data-src="media/glasswing.mp4?v=b367c0cb22f56e54" hidden muted loop playsinline preload="none"></video>
   <video id="shardback-iii" data-src="media/shardback.mp4?v=5beeceacff1651a6" hidden muted loop playsinline preload="none"></video>
+  <video id="the-world-koi-iii" data-src="media/the-world-koi.mp4?v=19c49870e48337bc" hidden muted loop playsinline preload="none"></video>
+  <video id="world-koi-iv" data-src="media/world-koi-ocean.mp4?v=7549b6833237ca9f" hidden muted loop playsinline preload="none"></video>
   <video id="choirmaster-iii" data-src="media/choirmaster.mp4?v=cd137ac0f38c53ce" hidden muted loop playsinline preload="none"></video>
   <video id="resonant-arc-iii" data-src="media/resonant-arc.mp4?v=edf452e01c73cda4" hidden muted loop playsinline preload="none"></video>
   <video id="michael-from-microsoft-iii" data-src="media/michael-from-microsoft.mp4?v=99fe1593eae1e1db" hidden muted loop playsinline preload="none"></video>
@@ -2960,6 +2975,7 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
             <option value="spells">Spells</option>
             <option value="ranges">Mobility</option>
             <option value="consistent">Consistent</option>
+            <option value="ascended">Ascended</option>
             <option value="aggressive">Aggressive</option>
             <option value="defender">Defender</option>
             <option value="ability">Activate</option>
@@ -3018,6 +3034,7 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
         <button data-level="1" aria-label="Level 1">I</button>
         <button data-level="2" aria-label="Level 2">II</button>
         <button data-level="3" aria-label="Level 3">III</button>
+        <button data-level="4" aria-label="Level 4" hidden>IV</button>
       </div>
       <button class="print-flip" aria-pressed="false">
         <svg viewBox="0 0 24 24"><path d="M4 13V6q0-2 2-2h12q2 0 2 2v7M8 14l-4 4 4 4M4 18h14q2 0 2-2"/></svg>Flip
@@ -3058,7 +3075,7 @@ const RiftwireCards = (() => {
     "#ff9146","#64fad1","#c5f583","#ffcd58","#ff7ec5","#67d4ff","#ff693c","#98ff4c","#ffcc54","#70f3ee",
     "#d883ff","#c8ff72","#edff9d","#b29aff","#a4f5ee","#d8ff5e","#c692ff","#ff8ee7",
     "#b0ffbd","#d7aaff","#8ddfff","#ceff5b","#e89cff","#a6ffde",
-    "#60fff2","#b990ff","#ffcf69","#ff97dc"];
+    "#60fff2","#b990ff","#ffcf69","#ff97dc","#ffd786"];
   function unit(name, attack, health, skill, values, description) {
     return {name, attack, health, skill, values, description, target:"lane"};
   }
@@ -3282,8 +3299,17 @@ const RiftwireCards = (() => {
     choir(unit("Choirmaster",[3,5,8],[6,9,14],"conduct",[2,3,5],n=>"Deploy: Shift adjacent Morphs. Give them +"+n+"/+"+n+"."),
       "Find your pitch.", "On my signal.", "A thousand wings. One note."),
     choir(spell("Resonant Arc","ally",[3,5,8],n=>"Shift a Morph. Hit opposite foe for its ATK or open core for "+n+". Add 1 per Swarm.","resonate"),
-      "Catch the light.", "Tune the beam.", "Let the heavens ring.")
+      "Catch the light.", "Tune the beam.", "Let the heavens ring."),
+    prism(consistent({...unit("The World Koi",[2,4,6,10],[4,6,9,15],"worldKoi",[1,1,2,3],
+      (n,level)=>level===4 ? "Spawn a Lv.3 Stream Koi beside me. While I live, your Morphs have both forms." :
+        "Spawn a Lv."+n+" "+(level===3 ? "Stream Koi or Sun Dragon" : level===2 ? "Sun Dragon" : "Stream Koi")+" beside me."),
+      ascended:true,shortName:"World Koi"}),
+      "Iris wrote a fish.", "Its reflection answered.", "The street became a river.", "The fish wrote the ocean.")
   ];
+  const WORLD_KOI=88, STREAM_KOI=51, SUN_DRAGON=52;
+  const maxLevel=id=>catalog[id]?.ascended ? 4 : LEVELS;
+  const copyLimit=id=>catalog[id]?.ascended ? 1 : MAX_COPIES;
+  const canReserve=id=>Number.isInteger(id) && !!catalog[id] && !catalog[id].ascended;
   // Each form is also a real card. Changing shape never changes base HP.
   // The action word is presentation only. Every card follows the same
   // Override rule, including new designs without a custom word.
@@ -3313,8 +3339,8 @@ const RiftwireCards = (() => {
     catalog[a].alternate=b;
     catalog[b].alternate=a;
   }
-  // Each themed starter has three copies of each card, with the tutorial hand first.
-  const themedDeck = ids => [...ids,...ids,...ids];
+  // Keep the opening order intact for the scripted tutorial.
+  const themedDeck = (ids,replace) => [...ids,...ids,...ids.map(id=>id===replace ? WORLD_KOI : id)];
   const VEX_DECK=0;
   const decks = [
     {name:"Assimilation", detail:"Infect their units and turn them against their own core", ids:themedDeck([0,1,2,3,7,4,5,6,8,9])},
@@ -3322,7 +3348,7 @@ const RiftwireCards = (() => {
     {name:"Chorus Prime", detail:"Replicate drones and link three to amplify attacks", ids:themedDeck([19,20,21,24,25,22,23,26,27,38])},
     {name:"Rogue Agent", detail:"Cast Exploits to trigger every persistent threat", ids:themedDeck([28,30,33,34,35,29,31,32,36,39])},
     {name:"Silk Circuit", detail:"Web enemy lanes and hunt trapped units with cybernetic spiders", ids:themedDeck([40,43,41,45,47,42,44,46,48,49])},
-    {name:"Prism Shift", detail:"Rewrite a koi into a dragon before combat", ids:themedDeck([50,51,53,55,57,52,54,56,58,59])},
+    {name:"Prism Shift", detail:"Ascend the World Koi and unite both forms", ids:themedDeck([50,51,53,55,57,52,54,56,58,59],STREAM_KOI)},
     {name:"Scam Likely",detail:"Put foes On Hold, then cash in on the queue",ids:themedDeck([60,61,62,63,67,64,65,66,68,69])},
     {name:"Warez",detail:"Steal enemy units and rebuild them from your Archive",ids:themedDeck([70,71,72,73,74,75,76,77,78,79])},
     {name:"Prism Choir",detail:"Shift a linked swarm between wing and armor",ids:themedDeck([86,84,85,87,20,19,25,50,56,59])}
@@ -3344,12 +3370,13 @@ const RiftwireCards = (() => {
   function validDraft(deck) {
     if (typeof deck?.name !== "string" || !deck.name.trim() || deck.name.length > NAME_LIMIT ||
         !Array.isArray(deck.ids) || !deck.ids.length || deck.ids.length > DECK_SIZE) return false;
-    if (deck.override!=null && !deck.ids.includes(deck.override)) return false;
+    if (deck.override!=null && (!canReserve(deck.override) || !deck.ids.includes(deck.override))) return false;
     const counts = Array(catalog.length).fill(0);
-    let guaranteed=0;
+    let guaranteed=0, ascended=0;
     for (const id of deck.ids) {
       if (!Number.isInteger(id) || !catalog[id] || ++counts[id] > MAX_COPIES) return false;
       if (catalog[id].consistent && ++guaranteed>MAX_CONSISTENT) return false;
+      if (catalog[id].ascended && ++ascended>1) return false;
     }
     return true;
   }
@@ -3391,12 +3418,22 @@ const RiftwireCards = (() => {
     const i = card.level - 1;
     const value = base.values[i] || 0;
     const ability=abilities[base.ability];
-    return {...base, level:card.level, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
+    const c={...base, level:card.level, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
       friendlyAbility:!!ability?.friendly, color:colors[card.id], value, text:base.description(value,card.level), quip:base.quips?.[i],
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
+    if (card.dual && base.alternate!==undefined) {
+      const other=describe({id:base.alternate,level:card.level});
+      c.other=other;
+      c.atk=Math.max(c.atk,other.atk);
+      c.defender=!!(c.defender && other.defender);
+      c.aggressive=!!(c.aggressive || other.aggressive);
+      c.mobility=Math.max(c.mobility,other.mobility);
+      c.text=[c.text,other.text].map(t=>t.replace(/^Defender\. /,"")).join(" ");
+    }
+    return c;
   }
 
-  return {CHOIR_DECK,contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
+  return {WORLD_KOI,STREAM_KOI,SUN_DRAGON,maxLevel,copyLimit,canReserve,CHOIR_DECK,contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,WAREZ_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -3800,7 +3837,7 @@ if (typeof module!=="undefined") module.exports=PositionModel;
 // All branches use the live rules with private board copies and no battle log.
 function createTurnPlanner({
   boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,hijackTargets,playChoices,
-  catalog,info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,nanoValue,shifted,
+  catalog,info,maxLevel,swarmSize,isPug,isMorph,isSwarm,held,heldCount,nanoValue,shifted,
   pugIds,swarmIds,rogueIds,spiderIds,HAND,TURNS_PER_RANK,LEVELS,TURN_LIMIT,overrideCost,overrideRisk
 }) {
   const model=typeof module==="undefined" ? PositionModel : require("./position-model.js");
@@ -3816,7 +3853,16 @@ function createTurnPlanner({
     for (let index=0;index<p.hand.length;index++) {
       const card=p.hand[index];
       if (p.hand.some((c,i)=>i<index && card.id===c.id && card.level===c.level)) continue;
-      for (const lane of targets(g,side,index)) {
+      const lanes=targets(g,side,index);
+      for (const lane of lanes) {
+        if (catalog[card.id].ascended && card.level===3) {
+          for (const choice of playChoices(g,side,index)) {
+            const next=branch(g);
+            play(next,side,index,lane,undefined,undefined,choice);
+            visit(next,{index,lane,card,choice});
+          }
+          continue;
+        }
         const next=branch(g);
         play(next,side,index,lane);
         visit(next,{index,lane,card});
@@ -4022,7 +4068,7 @@ function createTurnPlanner({
   // partial plans and compare stopping after each one with spending another play.
   function planSpecialist(root,cards,cardsOnly,{
     evaluate,forecast,estimate,formations=false,limit=12,width=128,upgrade=specialistEvolution,upgradeWeight=1,positionWeight=.25,
-    keepBattle=false,previewBattle=false
+    keepBattle=false,previewBattle=false,ascend=false
   }) {
     // Apply the same infection economics to every matchup-specific forecast.
     // The older learned models cannot see control, muted abilities or harvests.
@@ -4088,6 +4134,15 @@ function createTurnPlanner({
         // computerPlay can only commit card plays. The browser and
         // simulations use the full action search for the rest of the match.
         if (cardsOnly) continue;
+        // Spend a play to level the Koi without replacing a valuable
+        // attacker. Compete with deployment on the same turn budget.
+        if (ascend && state.players[1].plays) {
+          const index=state.players[1].hand.findIndex(c=>catalog[c.id].ascended && c.level<maxLevel(c.id));
+          if (index!==-1) {
+            const next=branch(state), action={type:"discard",index};
+            if (applyAction(next,action)) add(next,action,upgrade(state.players[1].hand[index])*upgradeWeight);
+          }
+        }
         if (pending && !end.result) add(end,{type:"battle"});
         function attempt(action) {
           const next=branch(state);
@@ -4575,22 +4630,51 @@ function createTurnPlanner({
         const top=scores.sort((a,b)=>a-b).slice(0,3);
         return top.length ? top.reduce((a,b)=>a+b,0)/top.length : evaluate(end);
       },
-      upgrade:style?.upgrade,previewBattle:!!style,keepBattle:!!style,
+      upgrade:style?.upgrade,ascend:style?.ascend,previewBattle:!!style,keepBattle:!!style,
       formations:true,width:[6,24,56,108][tier],limit:[2,4,6,8][tier],positionWeight:.55
     });
   }
-  function planAssimilation(root,ids,prism) {
-    return planSpecialist(root,new Set(ids),false,{
+  // Patient Zero returns reliably. Evolve the units and spells that let
+  // a surviving attacker convert that infection into a second strong turn.
+  const assimilationUpgrades={infect:5,forge:4,repair:4,spread:3,takeover:3,possess:3,carrier:2};
+  function planAssimilation(root,ids,contain,piracy) {
+    const rank=Math.ceil(root.turn/(2*TURNS_PER_RANK));
+    const weight=rank===1 ? 1 : rank===2 ? .65 : .1;
+    const engine=contain ? .3 : .6;
+    const style={
+      positionWeight:contain ? .55 : .52,
+      upgrade:card=>card.level===LEVELS ? 0 : weight*(assimilationUpgrades[catalog[card.id].skill] ?? 1),
       evaluate:state=>{
-        const [p,v]=state.players;
-        return coreValue(v.hp)-coreValue(p.hp)+strength(v)-strength(p);
-      },
-      forecast:(end,evaluate,cards)=>{
-        const replies=replyScore(end,evaluate,cards);
-        // Check the visible shift/move combinations once per finalist.
-        return replies+(prism ? prismValue(end)-value(end) : 0);
-      },formations:true,limit:8,positionWeight:.58
-    });
+        const [foe,me]=state.players;
+        let momentum=0;
+        for (const [lane,u] of me.board.entries()) {
+          if (!u) continue;
+          momentum+=(contain ? .05 : .45)*(Math.min(u.hp,u.atk)+u.hp*.65);
+          if (!contain && !foe.board[lane]) momentum+=u.atk*.42;
+          if (u.infection>=2 || held(u)) continue;
+          // Reward repeatable activations only when a useful target exists.
+          const ability=catalog[u.id].ability;
+          if (ability==="forge" && me.hp>=10 && me.board.some(a=>a && a!==u)) momentum+=engine*(u.level+2);
+          if (ability==="seed" && foe.board.some(a=>a && !a.infection)) momentum+=engine*1.5;
+          if (ability==="possess" && foe.board.some(a=>a?.infection>=2)) momentum+=engine*3;
+        }
+        // Remove engines before they can shift, trigger on an Exploit or
+        // steal a reinforced unit. Keep the full Hijack forecast for Warez.
+        if (contain) {
+          for (const u of foe.board) {
+            if (!u) continue;
+            const c=catalog[u.id];
+            if (c.prism) momentum-=u.level*2+(c.skill==="refold" && (u.infection??0)<2 ? 4 : 0);
+            if (c.rogue) momentum-=u.level*2+(c.skill==="crown" ? 3 : 0);
+            if (c.warez) momentum-=u.level*1.5;
+          }
+          if (piracy) for (const u of me.board) if (u?.cracked) momentum-=(u.hp+u.atk)*.4;
+        }
+        return coreValue(me.hp)-coreValue(foe.hp)+(contain ? .15 : .55)*(me.hp-foe.hp)+
+          formation(me,foe)-(contain ? 1.5 : 1.12)*formation(foe,me)+momentum+engine*nano(me,foe)*.5;
+      }
+    };
+    return piracy ? planWarezDefense(root,ids,style) : planField(root,ids,undefined,style);
   }
   // Shared with hints. Score the actual neighbors, allies and targets a
   // unit can work with, including in decks that combine several factions.
@@ -4645,7 +4729,7 @@ function createTurnPlanner({
   // payoff that may never make it back into our hand.
   const silkUpgrades={regent:8,mortar:5,rush:3,fang:3,molt:3,pierce:2,trapdoor:0};
   function upgradeValue(card,turn) {
-    if (card.level===LEVELS) return 0;
+    if (card.level>=maxLevel(card.id)) return 0;
     const c=info(card);
     if (c.spider) {
       const rank=Math.ceil(turn/(2*TURNS_PER_RANK));
@@ -4835,16 +4919,29 @@ function createTurnPlanner({
     ensemble:choirUpgrades,
     nano:{infect:5,oversee:4,forge:4,repair:4,takeover:4,vector:3,spread:4}
   };
-  function planDeck(root,ids,pilot,piracy,vsAssimilation) {
+  function planDeck(root,ids,pilot,piracy,vsAssimilation,pursue=true) {
     if (pilot==="scam") return planScam(root,ids,piracy);
     const rank=Math.ceil(root.turn/(2*TURNS_PER_RANK));
     const weight=rank===1 ? 1 : rank===2 ? .65 : .1;
     const opportunities=strategies[pilot];
+    const ascend=pilot==="morph" && pursue;
+    const canReturn=root.turn<=TURN_LIMIT-2*TURNS_PER_RANK;
     // Rogue, Silk and Prism have reach from hand even behind a full
     // board. Drones and pugs gain more from keeping durable buff targets.
     const reach=pilot==="exploits" || pilot==="web" || pilot==="morph";
     const style={
-      upgrade:card=>card.level===LEVELS ? 0 : weight*(deckUpgrades[pilot][info(card).skill] ?? 1),
+      ascend,
+      upgrade:card=>{
+        if (catalog[card.id].ascended) {
+          if (!canReturn || card.level===maxLevel(card.id)) return 0;
+          if (!ascend) return card.level===LEVELS ? 0 : weight;
+          // Three real investments unlock both forms. Don't trade a
+          // necessary blocker for a reward we might not survive to draw.
+          const safety=Math.min(1,root.players[1].hp/18);
+          return [0,8,11,16][card.level]*safety;
+        }
+        return card.level===LEVELS ? 0 : weight*(deckUpgrades[pilot][info(card).skill] ?? 1);
+      },
       evaluate:state=>{
         const [p,v]=state.players;
         // Units that survive the reply can attack again and receive the
@@ -4878,7 +4975,7 @@ function createTurnPlanner({
         const [p,v]=state.players;
         return coreValue(v.hp)-coreValue(p.hp)+formation(v,p)-formation(p,v);
       }),
-      estimate:style?.estimate,
+      estimate:style?.estimate,ascend:style?.ascend,
       upgrade:style?.upgrade ?? (card=>upgradeValue(card,root.turn)),
       // Standard follows its best continuation plus the early-combat and
       // core-damage alternatives. Experienced compares a much wider set of plans.
@@ -4918,7 +5015,7 @@ if (typeof module!=="undefined") module.exports=createTurnPlanner;
 
 // Search the same public actions on either side, including multi-target spells.
 // Keep the decision maker in seat one to reuse the common board evaluator.
-function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,activateTargets,
+function createWarezPlanner({catalog,maxLevel,boardSnapshot,applyAction,targets,moveTargets,activateTargets,
   hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,WAREZ_DECK,TURN_LIMIT,overrideCost,overrideRisk}) {
   const skill=u=>u && catalog[u.id].skill;
   const usesWarez=g=>g.players.some(p=>p.archive || p.board.some(u=>u && (pirate(u)||u.cracked))) ||
@@ -4972,7 +5069,7 @@ function createWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTarge
   // and Keygen can open two lanes. Invest in those upgrades early.
   const upgrades={ripper:6,ghostNode:5,keygen:4};
   function evolution(card,specialist) {
-    if (!card || card.level>=3) return 0;
+    if (!card || card.level>=maxLevel(card.id)) return 0;
     const key=skill(card);
     if (specialist && upgrades[key]) return upgrades[key];
     return key==="bootleg" ? 2.5 : 1.25;
@@ -5133,10 +5230,10 @@ const Riftwire = (() => {
   const difficulties=["Beginner","Standard","Experienced","Advanced"];
   // The opponent must be able to pilot this matchup. A player-side hint
   // specialist or a custom copy of a starter doesn't qualify the opponent.
-  const defenses=new Map([
-    [PUG_DECK,"pugs"],[SWARM_DECK,"chorus"],[ROGUE_DECK,"rogue"],[SPIDER_DECK,"spiders"],
-    [PRISM_DECK,"shifts"],[cardData.CHOIR_DECK,"shifts"],[SCAM_DECK,"queue"],
-    [cardData.WAREZ_DECK,"theft"],[VEX_DECK,"mirror"]
+  const assimilationPlans=new Map([
+    [PUG_DECK,"pressure"],[SWARM_DECK,"pressure"],[SCAM_DECK,"pressure"],[cardData.CHOIR_DECK,"pressure"],
+    [ROGUE_DECK,"contain"],[PRISM_DECK,"contain"],[cardData.WAREZ_DECK,"contain"],
+    [SPIDER_DECK,"spiders"],[VEX_DECK,"mirror"]
   ]);
   const pilots=new Map([
     [VEX_DECK,"nano"],[PUG_DECK,"pack"],[SWARM_DECK,"link"],[ROGUE_DECK,"exploits"],
@@ -5144,7 +5241,7 @@ const Riftwire = (() => {
     [SCAM_DECK,"scam"],[cardData.WAREZ_DECK,"warez"]
   ]);
   function specialistFor(deck,opponentDeck=VEX_DECK) {
-    if (opponentDeck===VEX_DECK && defenses.has(deck)) return defenses.get(deck);
+    if (opponentDeck===VEX_DECK && assimilationPlans.has(deck)) return assimilationPlans.get(deck);
     if (choirVsPugs(opponentDeck,deck)) return "choir";
     return pilots.get(opponentDeck);
   }
@@ -5161,8 +5258,12 @@ const Riftwire = (() => {
   const isExploit = card => Boolean(card && catalog[card.id].rogue && !catalog[card.id].attack);
   // A search can resolve thousands of hypothetical combats. Card metadata
   // is constant at each level, even if a unit in play has taken damage.
-  const levels=catalog.map((_,id)=>Array.from({length:LEVELS},(_,i)=>cardData.info({id,level:i+1})));
-  const info = card => levels[card.id][card.level-1];
+  const {WORLD_KOI,STREAM_KOI,SUN_DRAGON,maxLevel,canReserve}=cardData;
+  const levels=catalog.map((_,id)=>Array.from({length:maxLevel(id)},(_,i)=>cardData.info({id,level:i+1})));
+  const combined=levels.map((forms,id)=>forms[0].alternate===undefined ? null :
+    forms.map(c=>cardData.info({id,level:c.level,dual:true})));
+  const info = card => (card.dual ? combined : levels)[card.id][card.level-1];
+  const ocean=u=>u?.id===WORLD_KOI && u.level===4;
   function shuffle(cards, random) {
     for (let i=cards.length-1; i>0; i--) {
       const j = Math.floor(random()*(i+1));
@@ -5225,7 +5326,7 @@ const Riftwire = (() => {
   function validSave(g) {
     const between=(n,min,max)=>Number.isSafeInteger(n) && n>=min && n<=max;
     const validId=id=>between(id,0,catalog.length-1);
-    const validCard=c=>validId(c?.id) && between(c.level,1,LEVELS);
+    const validCard=c=>validId(c?.id) && between(c.level,1,maxLevel(c.id));
     const flag=value=>value===undefined || typeof value==="boolean";
     const validLoss=(u,key,max)=>(u[key]===undefined || between(u[key],0,max)) &&
       (u[key+"AfterShift"]===undefined || between(u[key+"AfterShift"],1,u[key]));
@@ -5261,7 +5362,9 @@ const Riftwire = (() => {
       // A normal Hijack spends a play without a hand card. Hostile Migration
       // sets the same flag but consumes the spell. Inactive hands are fresh.
       const id=g.overrides?.[side], reserved=id!=null;
-      if (reserved && (!validId(id) || !deck.ids.includes(id))) return false;
+      if (reserved && (!canReserve(id) || !deck.ids.includes(id))) return false;
+      const united=p.board.some(ocean);
+      if (p.board.some(u=>u && (u.dual!==undefined && u.dual!==true || !!u.dual!==(united && isMorph(u))))) return false;
       const used=p.overrideTurn!==undefined;
       if (used && (!reserved || !between(p.overrideTurn,1,turn-(active?0:1)))) return false;
       if (p.override!==(reserved && !used ? id : undefined)) return false;
@@ -5296,7 +5399,7 @@ const Riftwire = (() => {
       const id=choices[i];
       if (id==null) return player(ids,intro,random);
       const pool=ids.slice(), index=pool.lastIndexOf(id);
-      if (index<0) throw new RangeError("Override must belong to the deck");
+      if (index<0 || !canReserve(id)) throw new RangeError("Override must belong to the deck and cannot be Ascended");
       pool[index]=pool.at(-1);
       pool.pop();
       return {...player(pool,intro,random),override:id};
@@ -5331,12 +5434,13 @@ const Riftwire = (() => {
     const range=info(u).skill==="hijacker"?1:0;
     return laneIndices.filter(l=>(remote || Math.abs(l-from)<=range) && openLock(g.players[1-side].board[l]));
   }
-  // An extra choice is either an archived catalog ID or a sacrifice lane.
+  // An extra choice is a spawn design, an archived design or a sacrifice lane.
   function playChoices(g,side,index) {
     if (!Number.isInteger(index)) return [];
     const card=effectiveCard(g,side,g.players[side].hand[index]);
     if (!card) return [];
     const {skill}=catalog[card.id];
+    if (skill==="worldKoi" && card.level===3) return [STREAM_KOI,SUN_DRAGON];
     if (skill==="bootleg") return g.players[side].archive || [];
     if (skill==="migration") return laneIndices.filter(i=>hijackTargets(g,side,i,true).length);
     return [undefined];
@@ -5443,6 +5547,18 @@ const Riftwire = (() => {
     return a.hp===b.hp ? "Draw" : a.hp ? "Victory" : "Defeat";
   }
   function finish(g) {
+    // Update only after the whole action. Even a fatal hit in the first
+    // lane leaves the rest of this simultaneous combat under the aura.
+    for (const {board} of g.players) {
+      const united=board.some(ocean);
+      for (const u of board) {
+        if (!u || !!u.dual===united || !isMorph(u)) continue;
+        const base=info(u).atk;
+        if (united) u.dual=true;
+        else delete u.dual;
+        changeBase(u,base);
+      }
+    }
     const result=coreResult(g.players);
     if (result) g.result=result;
   }
@@ -5559,6 +5675,7 @@ const Riftwire = (() => {
   function triggered(events,side,u,lane,lanes) {
     if (!events.effects) return;
     const effect={side,lane,card:{id:u.id,level:u.level}};
+    if (u.dual) effect.card.dual=true;
     if (lanes) effect.lanes=lanes;
     events.effects.push(effect);
   }
@@ -5612,14 +5729,17 @@ const Riftwire = (() => {
   const doubleShiftText=`+${DOUBLE_SHIFT}/+${DOUBLE_SHIFT}`;
   // A debuff can push the weaker form below zero.
   // Remember that shortfall so shifting back never restores lost attack.
-  function shifted(u) {
-    const from=info(u), next={...u,id:from.alternate};
+  function changeBase(next,base) {
     delete next.holdLossAfterShift;
     delete next.infectionLossAfterShift;
-    const attack=u.atk+info(next).atk-from.atk-(u.suppressed||0);
+    const attack=next.atk+info(next).atk-base-(next.suppressed||0);
     next.atk=Math.max(0,attack);
     if (attack<0) next.suppressed=-attack;
     else delete next.suppressed;
+  }
+  function shifted(u) {
+    const from=info(u), next={...u,id:from.alternate};
+    changeBase(next,from.atk);
     // Count on the body so a move carries progress and a fresh copy doesn't.
     next.shifts=Math.min(2,(u.shifts||0)+1);
     if (u.shifts===1) boost(next,DOUBLE_SHIFT);
@@ -5652,7 +5772,7 @@ const Riftwire = (() => {
       case "fork": {
         const to=copyLane(p,lane), id=info(ally).alternate;
         const form=info({id,level:n});
-        p.board[to]={id,level:n,atk:form.atk,hp:form.hp,sleeping:!form.aggressive};
+        p.board[to]={id,level:n,atk:form.atk,hp:form.hp,sleeping:!entersReady(form,p.board)};
         note(g,side,`Mirror Fork created ${form.name} in lane ${to+1}.`);
         break;
       }
@@ -5722,12 +5842,13 @@ const Riftwire = (() => {
       delete p.override;
       return {id:card.id,level:card.level};
     }
-    p.discard.push({id:card.id,level:Math.min(LEVELS,card.level+1)});
+    p.discard.push({id:card.id,level:Math.min(maxLevel(card.id),card.level+1)});
     return card;
   }
   function canDiscard(g,side,index) {
     const p=g.players[side];
-    return !g.result && g.active===side && p.plays>0 && Number.isInteger(index) && p.hand[index]?.level<LEVELS && !p.hand[index].override;
+    const card=p.hand[index];
+    return !g.result && g.active===side && p.plays>0 && Number.isInteger(index) && !!card && card.level<maxLevel(card.id) && !card.override;
   }
   function discardToLevel(g,side,index) {
     if (!canDiscard(g,side,index)) return false;
@@ -5806,12 +5927,26 @@ const Riftwire = (() => {
     finish(g);
     return true;
   }
-  function deployUnit(g,side,lane,card,c,events) {
+  const entersReady=(c,board)=>c.aggressive || (c.alternate!==undefined && catalog[c.alternate].aggressive && board.some(ocean));
+  function deployUnit(g,side,lane,card,c,events,choice) {
     const p=g.players[side], enemy=g.players[1-side], ally=p.board[lane];
     if (ally) note(g,side,`${info(ally).name} replaced.`);
-    const u = {...card,atk:c.atk,hp:c.hp,sleeping:!c.aggressive};
+    // A unit replacing the World Koi cannot inherit its outgoing aura.
+    const u = {...card,atk:c.atk,hp:c.hp};
     p.board[lane] = u;
+    u.sleeping=!entersReady(c,p.board);
     switch (c.skill) {
+      case "worldKoi": {
+        const next=copyLane(p,lane);
+        if (next!==undefined) {
+          const id=c.level===2 ? SUN_DRAGON : c.level===3 ? choice ?? STREAM_KOI : STREAM_KOI;
+          const spawn={id,level:c.value};
+          deployUnit(g,side,next,spawn,info(spawn),events);
+          note(g,side,`The World Koi summoned ${catalog[id].name} in lane ${next+1}.`);
+        }
+        if (c.level===4) note(g,side,"An Ocean · All allied Morphs have both forms.");
+        break;
+      }
       case "zeroDay": crack(enemy.board[lane]); break;
       case "keygen":
         for (const l of neighbors(lane)) if (enemy.board[l]) {
@@ -5929,6 +6064,7 @@ const Riftwire = (() => {
     if (!targets(g,side,index).includes(lane)) return false;
     const p=g.players[side];
     const card=effectiveCard(g,side,p.hand[index]), c=info(card);
+    if (c.ascended && choice!==undefined && !playChoices(g,side,index).includes(choice)) return false;
     if (c.skill==="migration" || c.skill==="bootleg") {
       const choices=playChoices(g,side,index);
       if (choice===undefined && choices.length===1) choice=choices[0];
@@ -5950,7 +6086,7 @@ const Riftwire = (() => {
     const label=reserved ? "Override · "+catalog[original.id].overrideWord+" · " : "";
     note(g,side,`${label}${c.name} Lv.${card.level} → ${lane===LANES ? "enemy core" : "lane "+(lane+1)}.`+(c.quip?" "+c.quip:""));
     const events={deaths:[],effects,health};
-    if (c.attack) deployUnit(g,side,lane,original,c,events);
+    if (c.attack) deployUnit(g,side,lane,original,c,events,choice);
     else castSpell(g,side,lane,c,events,choice);
     if (c.skill==="splitRay") for (const l of laneIndices) shift(g,side,l);
     if (isExploit(card)) triggerThreats(g,side,events);
@@ -5959,10 +6095,11 @@ const Riftwire = (() => {
     finish(g);
     return true;
   }
+  const powerOf=(c,skill)=>c?.skill===skill ? c.value : c?.other?.skill===skill ? c.other.value : 0;
   function attackPower(unit,defender) {
     const a = info(unit);
     const bonus=a.spider && defender.webbed ? WEB_BONUS : 0;
-    return unit.atk+bonus+(a.skill==="commission" && held(defender) ? a.value : 0)+(a.skill==="duel" ? a.value : 0);
+    return unit.atk+bonus+(a.skill==="commission" && held(defender) ? a.value : 0)+powerOf(a,"duel");
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
   function combat(g,impacts,effects,health) {
@@ -6005,9 +6142,10 @@ const Riftwire = (() => {
         }
         if (!target && !attacking) continue;
         const defender=target && info(target);
-        const absorbed=defender?.skill==="armor" ? Math.min(power[i],defender.value) : 0;
+        const absorbed=Math.min(power[i],powerOf(defender,"armor"));
         const strike=power[i]-absorbed;
-        const uplink=attacking && c.skill==="uplink" && linked[i];
+        const uplink=attacking && linked[i] && powerOf(c,"uplink");
+        const siphon=attacking && strike && powerOf(c,"leech");
         if ((c.skill==="oversee" && hosts[1-i]) || (c.skill==="ghostNode" && g.players[i].archive?.length))
           triggered(events,i,u,l);
         const coreBefore=g.players[1-i].hp;
@@ -6017,11 +6155,11 @@ const Riftwire = (() => {
           if (impact) impact.absorbed=absorbed;
           triggered(events,1-i,target,l);
         }
-        if (uplink) core(g,1-i,-c.value);
-        if (!target) core(g,1-i,-strike-(c.skill==="rush"?c.value:0));
+        if (uplink) core(g,1-i,-uplink);
+        if (!target) core(g,1-i,-strike-powerOf(c,"rush"));
         else {
-          if (attacking && (c.skill==="pierce" || c.skill==="commission") && strike>target.hp) core(g,1-i,target.hp-strike);
-          if (attacking && c.skill==="venom") core(g,1-i,-c.value);
+          if (attacking && (c.skill==="pierce" || c.other?.skill==="pierce" || c.skill==="commission") && strike>target.hp) core(g,1-i,target.hp-strike);
+          if (attacking && powerOf(c,"venom")) core(g,1-i,-powerOf(c,"venom"));
           if (c.skill==="vector" && strike && canInfect(target)) {
             const attack=target.atk;
             infect(target,c.value);
@@ -6035,16 +6173,16 @@ const Riftwire = (() => {
           hit(g,1-i,l,strike,events);
         }
         // Ordinary open-lane damage doesn't trigger Pierce or blocked powers.
-        const coreBonus=attacking && coreBefore>g.players[1-i].hp && (!!target || uplink || c.skill==="rush");
-        if (coreBonus || (target && (c.skill==="duel" || (c.skill==="commission" && held(target)))) ||
-            (attacking && c.skill==="leech" && strike)) triggered(events,i,u,l);
+        const coreBonus=attacking && coreBefore>g.players[1-i].hp && (!!target || uplink || powerOf(c,"rush"));
+        if (coreBonus || (target && (powerOf(c,"duel") || (c.skill==="commission" && held(target)))) ||
+            siphon) triggered(events,i,u,l);
         // Optional presentation data. Keep it out of saves and AI trials.
         if (impact) {
           impact.coreDamage=coreBefore-g.players[1-i].hp;
           if (coreBonus) impact.coreBonus=true;
           impacts.push(impact);
         }
-        if (attacking && c.skill==="leech" && strike) healing[i]+=c.value;
+        if (siphon) healing[i]+=siphon;
       }
     }
     // The attack replay already accounts for strikes. Only record subsequent
@@ -6337,7 +6475,7 @@ const Riftwire = (() => {
   }
   // A reserve stays outside the five-card hand until a legal play spends it.
   function overrideCard(p) {
-    if (p.override===undefined) return null;
+    if (!canReserve(p.override)) return null;
     return {id:p.override,level:Math.min(LEVELS,rankOf(p)),override:true};
   }
   function overrideOptions(g,side) {
@@ -6349,7 +6487,7 @@ const Riftwire = (() => {
   }
   function playOverride(g,action,effects,health) {
     const p=g.players[g.active];
-    if (!Number.isInteger(p.override) || !catalog[p.override]) return false;
+    if (!canReserve(p.override)) return false;
     const index=p.hand.push(overrideCard(p))-1;
     if (play(g,g.active,index,action.lane,effects,health,action.choice)) {
       p.overrideTurn=p.turn;
@@ -6407,13 +6545,13 @@ const Riftwire = (() => {
   const makePlanner = typeof module==="undefined" ? createTurnPlanner : require("./focused.js");
   const {formation,upgradeValue,planGeneral,planDeck,planChoir,planWarezDefense,planScamDefense,planAssimilation,planPugs,
     planFormation,planRogue,planChorus,planSpiders,prismValue,value} = makePlanner({
-    info,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,shifted,overrideCost,overrideRisk,
+    info,maxLevel,swarmSize,isPug,isMorph,isSwarm,held,heldCount,TURN_LIMIT,shifted,overrideCost,overrideRisk,
     boardSnapshot,play,targets,combat,wake,releaseHolds,applyAction,moveTargets,activateTargets,
     hijackTargets,playChoices,catalog,nanoValue,pugIds:decks[PUG_DECK].ids,swarmIds:decks[SWARM_DECK].ids,
     rogueIds:decks[ROGUE_DECK].ids,spiderIds:decks[SPIDER_DECK].ids,HAND,TURNS_PER_RANK,LEVELS
   });
   const makeWarezPlanner=typeof module==="undefined" ? createWarezPlanner : require("./warez.js");
-  const {usesWarez,plan:warezPlan}=makeWarezPlanner({catalog,boardSnapshot,applyAction,targets,moveTargets,
+  const {usesWarez,plan:warezPlan}=makeWarezPlanner({catalog,maxLevel,boardSnapshot,applyAction,targets,moveTargets,
     activateTargets,hijackTargets,playChoices,canDiscard,value,wake,releaseHolds,combat,pirate,deckInfo,
     WAREZ_DECK:cardData.WAREZ_DECK,TURN_LIMIT,overrideCost,overrideRisk});
   // The UI animates each play separately. A fresh hand starts a fresh plan.
@@ -6480,7 +6618,7 @@ const Riftwire = (() => {
     if (g.difficulty>=2 && weights) {
       const move=focusedMove(g,random,weights);
       if (!move) return computerDiscard(g);
-      play(g,1,move.index,move.lane);
+      play(g,1,move.index,move.lane,undefined,undefined,move.choice);
       return move;
     }
     // Beginner still sees every legal move. More variation lets it miss good
@@ -6569,7 +6707,7 @@ const Riftwire = (() => {
     if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
     const specialist=g.active===1 && g.difficulty===3 ? specialistFor(g.deck,g.opponentDeck) : undefined;
     // Lower tiers use the general or piracy search while a reserve is live.
-    // Advanced always resolves Assimilation vs Warez through "theft" below.
+    // Advanced applies Assimilation's strategy to the piracy search below.
     const defend=!withOverride && g.active===1 && vexMatchup(g)===cardData.WAREZ_DECK && g.turn>1;
     const piracy=usesWarez(g);
     if (piracy && !defend && (!specialist || specialist==="warez")) return warezPlan(g,random);
@@ -6590,18 +6728,20 @@ const Riftwire = (() => {
     const tuned=!withOverride && state.difficulty<2 && Number.isInteger(state.deck);
     const queue=tuned && state.deck===SCAM_DECK && state.turn>1 && random()<(state.difficulty===1 ? .87 : .65);
     let steps;
-    if (defend || specialist==="theft") steps=planWarezDefense(state,decks[g.deck].ids);
-    else if (specialist && (state.turn===1 || !vexOpponent(g) || specialist==="mirror" || specialist==="nano")) {
+    // In Boop! range, check the pack's burst damage before racing it.
+    if (specialist==="pressure" && g.deck===PUG_DECK && me.hp<=14) {
+      steps=planPugs(state,rankOf(foe),g.pugPlays||[]);
+    } else if (specialist==="pressure" || specialist==="contain") {
+      steps=planAssimilation(state,decks[g.deck].ids,specialist==="contain",piracy);
+    } else if (defend) steps=planWarezDefense(state,decks[g.deck].ids);
+    else if (specialist==="spiders" && state.turn>1) {
+      steps=planSpiders(state,rankOf(foe),g.spiderPlays||[]);
+    } else if (specialist) {
       const ids=deckInfo(g.deck ?? VEX_DECK).ids;
       const pilot=pilots.get(g.opponentDeck ?? VEX_DECK);
       steps=planDeck(state,ids,pilot,piracy,g.deck===VEX_DECK);
-    } else if (state.turn>1 && (specialist || queue)) {
-      steps=specialist==="queue" || queue ? planScamDefense(state,decks[SCAM_DECK].ids) :
-        specialist==="spiders" ? planSpiders(state,rankOf(foe),g.spiderPlays||[]) :
-        specialist==="chorus" ? planChorus(state) :
-        specialist==="rogue" ? planRogue(state,rankOf(foe),g.roguePlays||[]) :
-        specialist==="pugs" ? planPugs(state,rankOf(foe),g.pugPlays||[]) :
-        planAssimilation(state,decks[state.deck].ids,specialist==="shifts");
+    } else if (queue) {
+      steps=planScamDefense(state,decks[SCAM_DECK].ids);
     } else if (withOverride || (!tuned && state.difficulty>=1)) {
       steps=planGeneral(state,deckInfo(side===1 ? g.deck : g.opponentDeck)?.ids,random);
     }
@@ -6708,7 +6848,11 @@ const MatchAdvisor=(()=>{
       const lanes=R.targets(g,0,index);
       // Linked Blackout hits every enemy regardless of which one we tap.
       if (R.info(card).skill==="blackout" && R.swarmSize(p)>=3) lanes.splice(1);
-      for (const lane of lanes) choices.push({type:"play",index,lane});
+      for (const lane of lanes) {
+        if (card.id===R.WORLD_KOI && card.level===3 && R.copyLane(p,lane)!==undefined) {
+          for (const choice of R.playChoices(g,0,index)) choices.push({type:"play",index,lane,choice});
+        } else choices.push({type:"play",index,lane});
+      }
       if (R.canDiscard(g,0,index)) choices.push({type:"discard",index});
     });
     return choices;
@@ -6779,6 +6923,26 @@ const MatchAdvisor=(()=>{
     return threats.reduce((sum,n)=>sum+n,0)/threats.length;
   }
   const finalDraw="This is the final turn. End it with both cores intact for a draw.";
+  function koiAdvice(game,action,winning) {
+    const p=game.players[0], {type,index,lane,choice}=action;
+    const card=p.hand[index];
+    if (card?.id!==R.WORLD_KOI || (type!=="play" && type!=="discard")) return;
+    const {level}=card, next=R.copyLane(p,lane);
+    const strategy=winning ? "This line can win the match this turn." :
+      level===4 ? "Keep the World Koi alive. Your Morphs have both abilities and the higher attack, so even a ready Frost Stag can strike." :
+      level===3 ? "This earns level 4 for the next shuffle. Keep Morphs in play so both forms can strike as one when it returns." :
+      "Level the Koi each rank. The extra body buys time to reach level 4 and unite both forms of every allied Morph.";
+    if (type==="discard") return {action,winning,title:"Discard The World Koi to level it",
+      why:"Keep your formation and put level "+(level+1)+" in your discard pile.",strategy};
+    const id=level===2 ? R.SUN_DRAGON : choice ?? R.STREAM_KOI;
+    const spawn=R.catalog[id].name, pick=level===3 && next!==undefined;
+    const title="Play The World Koi in lane "+(lane+1)+(pick?" · Choose "+spawn:"");
+    const why=next===undefined ? "Both neighboring slots are unavailable. The Koi enters alone." :
+      "Gain a level "+R.info(card).value+" "+spawn+" in lane "+(next+1)+" for free."+
+      (pick ? id===R.SUN_DRAGON ? " Pierce sends excess damage to the core." : " Mobility and Siphon help you hold the board." : "");
+    return {action,winning,title,why,strategy};
+  }
+
   function actionAdvice(game,actionOnly,steps) {
     const [p,foe]=game.players;
     const action=steps[0] || {type:"end"};
@@ -6791,6 +6955,8 @@ const MatchAdvisor=(()=>{
     if (p.override!==undefined) Object.assign(next.players[0],{override:p.override,turn:p.turn});
     for(const step of steps) R.applyAction(next,step);
     const winning=next.result==="Victory";
+    const koi=koiAdvice(game,action,winning);
+    if (koi) return koi;
     let title,why;
     switch(type) {
       case "hijack":
@@ -6938,6 +7104,8 @@ const MatchAdvisor=(()=>{
   function explain(root,plan,theme) {
     const line=[];
     for (let node=plan;node.step;node=node.previous) line.unshift(node);
+    const koi=koiAdvice(root,plan.action,plan.state.result==="Victory");
+    if (koi) return koi;
     const hint=describe(root,plan.action,plan.state.result==="Victory");
     hint.strategy=strategy(root,line,plan.state,theme);
     return hint;
@@ -7742,7 +7910,7 @@ if (typeof module!=="undefined") module.exports=MatchAdvisor;
 "use strict";
 
 // Stable deck-file IDs. Retired cards occupy 0–33, the first five
-// factions 34–83, Assimilation 84–93, Scam Likely 94–103, Warez 104–117 and Prism Choir 118–121.
+// factions 34–83, Assimilation 84–93, Scam Likely 94–103, Warez 104–117 Prism Choir 118–121 and The World Koi 122.
 const DeckFile=(()=>{
   const external=id=>id<10?id+84:id<60?id+24:id+34;
   const internal=id=>id>=94?id-34:id>=84?id-84:id-24;
@@ -7752,7 +7920,7 @@ const DeckFile=(()=>{
     return deck;
   }
   function decode(deck) {
-    if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>121)) return null;
+    if (!Array.isArray(deck?.ids) || deck.ids.some(id=>!Number.isInteger(id) || id<0 || id>122)) return null;
     const ids=deck.ids.filter(id=>id>=34).map(internal);
     if (!ids.length && deck.ids.length) return null;
     const result={name:deck.name,ids};
@@ -7905,14 +8073,14 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
   }
   // Only the featured art gets live layers. The list and collection use
   // the still from the same illustration, with no visibility observers.
-  const still = id => cardArt({id,level:R.LEVELS},true);
+  const still = id => cardArt({id,level:R.maxLevel(id)},true);
   const themes = new Map(R.decks.map(deck=>[R.deckTheme(deck),deck.name]));
   const traits = (c,mark=()=>"") => [
-    c.consistent && mark("consistent")+"Consistent",c.aggressive && mark("aggressive")+"Aggressive",
+    c.ascended && "Ascended",c.consistent && mark("consistent")+"Consistent",c.aggressive && mark("aggressive")+"Aggressive",
     c.defender && mark("defender")+"Defender",c.mobility && mark("mobility")+"Mobility "+c.mobility
   ].filter(Boolean);
   const catalog=R.catalog.map((card,id)=>{
-    const levels=Array.from({length:R.LEVELS},(_,i)=>R.info({id,level:i+1}));
+    const levels=Array.from({length:R.maxLevel(id)},(_,i)=>R.info({id,level:i+1}));
     const family=themes.get(R.deckTheme({ids:[id]}));
     const {unitLabel,spellLabel}=R.deckTypes([id]);
     const kind=card.attack ? unitLabel : spellLabel;
@@ -7951,7 +8119,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
       $("#preview-name").textContent=card.name;
       $(".add-card [data-remove]").dataset.remove=id;
       $(".add-card [data-add]").dataset.add=id;
-      showLevel(level);
+      showLevel(Math.min(level,R.maxLevel(id)));
     }
     for (const el of panel.querySelectorAll('[data-inspect][aria-pressed="true"]')) el.setAttribute("aria-pressed","false");
     for (const el of panel.querySelectorAll(`[data-inspect="${id}"]`)) el.setAttribute("aria-pressed","true");
@@ -7987,11 +8155,11 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
 
   function updatePreviewCount() {
     const add=$(".add-card [data-add]"), n=count(selected);
-    $(".add-card b").textContent=n+" / "+R.MAX_COPIES;
+    $(".add-card b").textContent=n+" / "+R.copyLimit(selected);
     $(".add-card [data-remove]").disabled=!n;
-    add.textContent=n>=R.MAX_COPIES ? "Max copies" : ids.length>=R.DECK_SIZE ? "Deck full" :
+    add.textContent=n>=R.copyLimit(selected) ? "Max copies" : ids.length>=R.DECK_SIZE ? "Deck full" :
       guaranteedFull() && R.catalog[selected].consistent ? "Draw limit" : "+ Add to deck";
-    add.disabled=n>=R.MAX_COPIES || ids.length>=R.DECK_SIZE || (R.catalog[selected].consistent && guaranteedFull());
+    add.disabled=n>=R.copyLimit(selected) || ids.length>=R.DECK_SIZE || (R.catalog[selected].consistent && guaranteedFull());
   }
 
   function updateCounts() {
@@ -8010,7 +8178,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
       el.querySelector("[data-remove]").disabled = !n;
     });
     panel.querySelectorAll("#lineup [data-add]").forEach(btn=>{
-      btn.disabled = ids.length>=R.DECK_SIZE || copies[btn.dataset.add]>=R.MAX_COPIES ||
+      btn.disabled = ids.length>=R.DECK_SIZE || copies[btn.dataset.add]>=R.copyLimit(+btn.dataset.add) ||
         (capped && !!R.catalog[btn.dataset.add].consistent);
     });
   }
@@ -8026,7 +8194,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     if (message) status.textContent = message;
     else if (taken) status.textContent = "Choose a different deck name.";
     else if (!complete && guaranteedFull()) status.textContent = `All ${R.MAX_CONSISTENT} guaranteed draws filled. Choose cards without Consistent.`;
-    else if (!complete) status.textContent = `Choose ${R.DECK_SIZE} cards. Up to ${R.MAX_COPIES} of each.`;
+    else if (!complete) status.textContent = `Choose ${R.DECK_SIZE} cards. Up to ${R.MAX_COPIES} of each, one Ascended total.`;
     else if (!title) status.textContent = "Enter a deck name to save.";
     else if (changed) status.textContent = "Ready to save. All cards start at level 1.";
     else status.textContent = temporary ? "Session only. Export to keep a copy." : "Saved in this browser.";
@@ -8039,7 +8207,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     $("#types").textContent = `${plural(unitLabel)} ${units}  ·  ${plural(spellLabel)} ${spells}`;
     $(".progress div").style.width = (100*ids.length/R.DECK_SIZE)+"%";
     if (!ids.includes(override)) override=null;
-    reserve.replaceChildren(new Option("None",""),...[...new Set(ids)].map(id=>new Option(R.catalog[id].name,id)));
+    reserve.replaceChildren(new Option("None",""),...[...new Set(ids)].filter(R.canReserve).map(id=>new Option(R.catalog[id].name,id)));
     reserve.disabled=!ids.length;
     reserve.value=override ?? "";
     const card=R.catalog[override];
@@ -8123,16 +8291,16 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     // printed rules need only the complete ability and any trait keywords.
     const summaryOnly=["forge","recycle","possess","transfer","reseed"].includes(c.ability);
     const number=String(selected+1).padStart(3,"0");
-    front.classList.toggle("holo",level===3);
+    front.classList.toggle("holo",level>=3);
     front.style.setProperty("--tint",c.color);
     front.innerHTML=`
       <div class="stock-heading">
         <h3 class="${c.name.length>24?"two-lines":c.name.length>16?"compact":""}">${c.name}</h3>
-        <span aria-label="Level ${level}">${"I".repeat(level)}</span>
+        <span aria-label="Level ${level}">${level===4?"IV":"I".repeat(level)}</span>
       </div>
       <div class="stock-art">
         ${cardArt({id:selected,level},true)}
-        ${level===3?'<span class="foil-spectrum"></span><span class="foil-glints"></span>':""}
+        ${level>=3?'<span class="foil-spectrum"></span><span class="foil-glints"></span>':""}
       </div>
       <div class="stock-type">${icon(symbol)}${family}<b>${kind}</b></div>
       <div class="stock-paper">
@@ -8161,17 +8329,19 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
       spread:read("--spread")/100, lift:read("--lift")/100, angle:read("--angle"), scale:read("--side-scale")
     };
     const name=R.catalog[selected].name;
-    print.setAttribute("aria-label",name+" level "+level+(level===3?" holographic":"")+" physical card");
+    print.setAttribute("aria-label",name+" level "+level+(level>=3?" holographic":"")+" physical card");
     for (const btn of printControls.querySelectorAll("[data-level]")) btn.setAttribute("aria-pressed",+btn.dataset.level===level);
     for (const card of fan.children) {
       const previous=Number(card.dataset.slot);
       // Wrap around the selected rank to keep the slots at -1, 0 and 1.
-      const slot=(Number(card.dataset.rank)-level+R.LEVELS+1)%R.LEVELS-1;
+      const ranks=fan.childElementCount;
+      const slot=(Number(card.dataset.rank)-level+ranks+1)%ranks-1;
+      card.hidden=slot===2;
       card.dataset.slot=slot;
       card.classList.remove("turned");
       card.setAttribute("aria-hidden",slot!==0);
       card.removeAttribute("style");
-      if (layout) {
+      if (layout && slot!==2 && previous!==2) {
         const frames=fanFrames(previous,slot,layout);
         flight.push(card.animate(frames,{duration:layout.lift<0 ? 620 : 540}));
       }
@@ -8200,7 +8370,8 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
   }
 
   function spin(direction) {
-    selectRank(((queuedLevel ?? level)-1+direction+R.LEVELS)%R.LEVELS+1);
+    const ranks=fan.childElementCount;
+    selectRank(((queuedLevel ?? level)-1+direction+ranks)%ranks+1);
   }
 
   function printCards() {
@@ -8208,6 +8379,14 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     const theme=R.deckTheme({ids:[selected]});
     print.style.setProperty("--print-arena",`var(--arena-${theme},var(--city))`);
     for (const btn of printControls.querySelectorAll("[data-browse]")) btn.disabled=matches.length<2;
+    const ranks=R.maxLevel(selected);
+    printControls.querySelector('[data-level="4"]').hidden=ranks!==4;
+    while (fan.childElementCount>ranks) fan.lastElementChild.remove();
+    for (let rank=fan.childElementCount+1;rank<=ranks;rank++) {
+      const card=print.querySelector("template").content.firstElementChild.cloneNode(true);
+      card.dataset.rank=rank;
+      fan.append(card);
+    }
     for (const [i,c] of catalog[selected].levels.entries()) {
       printFace(fan.children[i].querySelector(".stock-front"),c,emblems[theme]);
     }
@@ -8233,11 +8412,6 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
         </g>
         <use href="#mark" x="-33" y="-29" width="66" height="58" stroke="none" style="--mark-fill:url(#foil-ink)"/>
       </g>`);
-      for (let rank=1;rank<=R.LEVELS;rank++) {
-        const card=print.querySelector("template").content.firstElementChild.cloneNode(true);
-        card.dataset.rank=rank;
-        fan.append(card);
-      }
     }
     printCards();
     print.showModal();
@@ -8355,7 +8529,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     const id = Number(data.add ?? data.remove);
     const inList = btn.closest("#lineup");
     if (data.add!==undefined) {
-      if (ids.length>=R.DECK_SIZE || count(id)>=R.MAX_COPIES || (R.catalog[id].consistent && guaranteedFull())) return;
+      if (ids.length>=R.DECK_SIZE || count(id)>=R.copyLimit(id) || (R.catalog[id].consistent && guaranteedFull())) return;
       ids.push(id);
     } else {
       const index = ids.lastIndexOf(id);
@@ -8607,7 +8781,8 @@ function prismEffects({loop}) {
     "Rift Mantis":loop("rift-mantis-iii"),
     "Split Ray":loop("split-ray-iii"),
     "Glass Cache":loop("glass-cache-iii"),
-    "Mirror Fork":loop("mirror-fork-iii")
+    "Mirror Fork":loop("mirror-fork-iii"),
+    "The World Koi":loop("the-world-koi-iii")
   };
 }
 if (typeof module!=="undefined") module.exports=prismEffects;
@@ -9503,6 +9678,7 @@ function drawLevelThree({key,skill,source,targets,hit,linked},stage,layers) {
     case "harvest": shock("jade","#98ffe1"); break;
     case "possess": shock("void","#ff1b4b"); break;
     case "shift": wings("#79ffde",star); break;
+    case "worldKoi": vortex("#9fffff","gold"); break;
     case "refold": orbit("#ffbc83",star,6); break;
     case "splitRay": salvo("#ffae71","gold"); break;
     case "cache": gate("#7cffda","jade",6); break;
@@ -9791,6 +9967,10 @@ const UnitFX=(()=>{
     const adjacent=l=>Math.abs(l-lane)===1;
     let targets;
     switch (c.skill) {
+      case "worldKoi":
+        targets=matching(p,side,(v,l)=>v.dual || (adjacent(l) && !before[side].board[l]));
+        if (card.level===4) return cue(card,side,lane,c.skill,targets,525);
+        break;
       case "zeroDay": targets=matching(foe,1-side,(v,l)=>l===lane && !v.cracked); break;
       case "keygen": targets=matching(foe,1-side,(v,l)=>adjacent(l)); break;
       case "mirrorServer": targets=matching(p,side,(v,l)=>adjacent(l) && v.replica && !before[side].board[l]); break;
@@ -9855,7 +10035,8 @@ const UnitFX=(()=>{
       if (!coreBonus) return reactions;
       const key=c.spider && c.skill==="rush" ? "shuttle" : c.spider && c.skill==="pierce" ? "cleave" :
         c.skill==="rush" && c.pug ? "turbo" : c.skill;
-      reactions.push(cue(card,side,lane,key,[core(1-side)],0));
+      const bonus=[key,c.other?.skill].find(k=>["rush","uplink","pierce","venom"].includes(k));
+      reactions.push(cue(card,side,lane,c.other ? bonus : key,[core(1-side)],0));
     } else {
       const target=before[1-side].board[lane], victim=R.info(target);
       if (c.skill==="commission" && R.held(target)) reactions.push(cue(card,side,lane,"commission",[point(1-side,lane)],0));
@@ -9863,7 +10044,7 @@ const UnitFX=(()=>{
         reactions.push(cue(card,side,lane,c.skill,[point(1-side,lane)],0));
       if (absorbed)
         reactions.push(cue(target,1-side,lane,victim.pug?"crust":"armor",[],0));
-      if (c.skill==="duel") reactions.push(cue(card,side,lane,"duel",[point(1-side,lane)],0));
+      if (c.skill==="duel" || c.other?.skill==="duel") reactions.push(cue(card,side,lane,"duel",[point(1-side,lane)],0));
     }
     return reactions;
   }
@@ -9872,7 +10053,8 @@ const UnitFX=(()=>{
   function triggers(events,{before,health},players,inBattle=false) {
     const seen=new Set(), result=[];
     for (const {card,side,lane,harvest,lanes} of events) {
-      const key=R.info(card).skill, p=players[side];
+      const c=R.info(card), p=players[side];
+      const key=c.other?.skill==="leech" ? "leech" : c.skill;
       const id=side+":"+lane;
       if (harvest) {
         if (health.some(h=>h.side!==side && h.lane===R.LANES && h.delta>0))
@@ -10152,6 +10334,26 @@ function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardL
       }
       if (key==="consensus") wave(origin,glow(hex,"#45ffd4")+ring(91,"#abfff1",4,"21 9"));
       else lift(stage(target),signal+icon("sword","#edfff4"));
+      break;
+    }
+    case "worldKoi": {
+      const fish=color=>`<g fill="${color}" stroke="white" stroke-width="1.8">
+        <path d="M-52 0Q-23-42 28-9L55-23 43 0 55 23 28 9Q-23 42-52 0Z"/>
+        <path d="M-17-15Q-8-34 17-31L5-15M-16 15Q-6 32 15 30L7 14"/>
+        <circle cx="-32" cy="-4" r="4" fill="#101039"/></g>`;
+      const tide=ring(69,"#8effff",4,"68 14")+ring(76,"#ffdc77",2,"9 5");
+      const pair=at(0,-33,scale(.77,fish("#26dce9")))+at(0,33,scale(.77,fish("#ff9f29")),180);
+      charge(light(92,"jade")+tide+pair,230);
+      if (level===4) {
+        origin(rays+tide+light(91,"gold"),hit-80,720,
+          [["scale(.35)",1],["scale(1.1) rotate(18deg)",1,.25],["scale(2.4) rotate(50deg)",0]]);
+      }
+      for (const t of targets) {
+        const dragon=level===2;
+        send(source,t,scale(.58,level===4?pair:fish(dragon?"#ff9f29":"#26dce9")),-43);
+        wave(stage(t),tide+light(80,dragon?"gold":"jade"));
+        if (level===4) pulse(stage(t),pair+star);
+      }
       break;
     }
     case "replicate": {
@@ -11624,7 +11826,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     animation.onfinish=animation.oncancel=()=>label.remove();
   }
   function levelUp(card) {
-    if (!enabled() || card.level>=Riftwire.LEVELS) return;
+    if (!enabled() || card.level>=Riftwire.maxLevel(card.id)) return;
     const {x,y}=pile("discard");
     const label=document.createElement("b");
     label.textContent="↑ LV "+(card.level+1);
@@ -12245,6 +12447,8 @@ const UnitIcons = (() => {
     if (c.ability && !muted) entries.push(["activate",c.vex || c.scam || c.warez?"":level,c.activation]);
     const key=effect(c);
     if (key) entries.push([key,c.value,c.text]);
+    const second=c.other && effect(c.other);
+    if (second && second!==key) entries.push([second,c.other.value,c.other.text]);
     if (!entries.length) return "";
     const items=entries.map(([id,value,detail])=>{
       const [name,,,rule]=symbols[id];
@@ -12527,12 +12731,13 @@ function createCardView(icon,loopsEnabled) {
     "michael-from-microsoft","the-floor-supervisor","refund-specialist","employee-of-the-month",
     "the-managers-manager","definitely-the-fbi","do-not-redeem",
     "you-have-a-virus","kindly-do-the-needful","your-call-is-very-important-to-us",
-    ...R.catalog.filter(c=>c.warez || c.choir).map(c=>c.name.toLowerCase().replaceAll(" ","-"))
+    ...R.catalog.filter(c=>c.warez || c.choir || c.ascended).map(c=>c.name.toLowerCase().replaceAll(" ","-"))
   ];
   function art(id,tier,layers,deferArt) {
+    if (id===R.WORLD_KOI && tier<3) return `<span class="art world-koi koi-${tier}"></span>`;
     // Sheet v ends after a single row. Prism starts on a new sheet.
     const row=id>=70 ? id-70 : id>=60 ? id-60 : id-10+(id>=50?2:0);
-    const sheet=tier===R.LEVELS && loopSheets[id] ? loopSheets[id] :
+    const sheet=tier===4 ? "world-koi-ocean" : tier===R.LEVELS && loopSheets[id] ? loopSheets[id] :
       R.catalog[id].choir ? "choir" : id>=70 ? "warez"+(1+Math.floor(row/3)) :
       id>=60 ? "call"+(1+Math.floor(row/3)) :
       id<10 ? "vex"+(1+Math.floor(id/3)) : "ijklmnopqrstuvwxyz"[Math.floor(row/3)];
@@ -12540,7 +12745,7 @@ function createCardView(icon,loopsEnabled) {
     const y=R.catalog[id].choir ? (id-84)*2/3 : (id<10 ? id : row)%3;
     const pending=deferArt && !!layers;
     const grid=R.catalog[id].warez?' data-pixels="96"':"";
-    return `<span class="art grid-${sheet}"${grid} style="--x:${x*50}%;--y:${y*50}%"${pending?` data-scene="${id}"`:""}>${pending?"":layers}</span>`;
+    return `<span class="art grid-${sheet}"${grid} style="--x:${x*50}%;--y:${y*50}%"${pending?` data-scene="${id}" data-tier="${tier}"`:""}>${pending?"":layers}</span>`;
   }
   const effects = {
     ...assimilationEffects(cardLayers("vex")),
@@ -12553,14 +12758,15 @@ function createCardView(icon,loopsEnabled) {
     ...Object.fromEntries(R.catalog.flatMap((c,id)=>c.warez || c.choir ?
       [[c.name,cardLayers(c.choir?"chorus":"warez").loop(loopSheets[id]+"-iii")]] : []))
   };
-  const sceneFor = id => effects[R.catalog[id].name];
+  const ocean=cardLayers("prism").loop("world-koi-iv");
+  const sceneFor = (id,tier) => tier===4 ? ocean : effects[R.catalog[id].name];
   const cardArt = (card,deferArt=false) => art(card.id,card.level,
-    card.level===R.LEVELS ? sceneFor(card.id) : "",deferArt);
+    card.level>=R.LEVELS ? sceneFor(card.id,card.level) : "",deferArt);
   const deckArt = deck => cardArt({id:R.deckLeader(deck).id,level:R.LEVELS},true);
   // Mount animation layers only while a deferred painting is visible.
   function setArt(el,active) {
     if (!el || !!el.firstElementChild===active) return;
-    if (active) el.innerHTML=sceneFor(Number(el.dataset.scene));
+    if (active) el.innerHTML=sceneFor(Number(el.dataset.scene),Number(el.dataset.tier));
     else el.replaceChildren();
   }
   function watchArt(container,enabled=loopsEnabled) {
@@ -12589,13 +12795,13 @@ function createCardView(icon,loopsEnabled) {
   }
   function cardFace(card,{index,fullText=false,deferArt=false}={}) {
     const c = R.info(card), inHand = index!==undefined;
-    const traits = [card.cracked && [card.cracked===2?"unlocked":"crack",card.cracked===2?"Open lock":"Cracked"],card.replica && [null,"Replica"],R.held(card) && ["hold",R.holdStatus(card)],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
+    const traits = [c.ascended && [null,"Ascended"],card.dual && ["shift","Both forms"],card.cracked && [card.cracked===2?"unlocked":"crack",card.cracked===2?"Open lock":"Cracked"],card.replica && [null,"Replica"],R.held(card) && ["hold",R.holdStatus(card)],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
       c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
       c.ability && !R.activationBlocked(card) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
     const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
     const effect=UnitIcons.effect(c);
     const other=R.isMorph(card) ? R.info({id:c.alternate,level:card.level}) : null;
-    const shift=other ? `<b class="other-form">${UnitIcons.glyph("shift")}${other.name}</b>` : "";
+    const shift=other && !card.dual ? `<b class="other-form">${UnitIcons.glyph("shift")}${other.name}</b>` : "";
     const name=inHand && c.shortName
       ? `<span class="full-name">${c.name}</span><span class="short-name${c.warez?" pirate-label":""}" aria-hidden="true">${c.shortName}</span>` : c.name;
     const tag = inHand ? "button" : "div";
@@ -12621,11 +12827,11 @@ function createCardView(icon,loopsEnabled) {
     const ready=card.shifts===1 ? `<span class="shift-ready" title="Shift again this turn for ${R.doubleShiftText}">${UnitIcons.glyph("shift")}<span>${R.doubleShiftText}</span></span>` : "";
     const condition=badge ? `<span class="condition${badge==="Zz"?" sleep-badge":""}" title="${status}">${badge}</span>` : "";
     const lock=card.cracked ? `<span class="warez-lock" title="${card.cracked===2?"Open lock":"Cracked"}">${UnitIcons.glyph(card.cracked===2?"unlocked":"crack")}</span>` : "";
-    return `<span class="piece${card.replica?" replica":""}">${cardArt(card,true)}${lock}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
+    return `<span class="piece${card.dual?" dual":card.level===4?" ascended":""}${card.replica?" replica":""}">${cardArt(card,true)}${lock}${web}${host}${level(card)}${condition}${ready}${UnitIcons.badges(c,card.level,card.webbed,R.activationBlocked(card),R.held(card))}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
 
-  // Keep the three portraits mounted when the user changes the inspected
-  // level. Only the last one has a live loop, even when another is selected.
+  // Keep the portraits mounted when the user changes the inspected
+  // level. The loops stay mounted, even when another level is selected.
   function levelPanels(id,levels) {
     return levels.map(c=>{
       const {level,atk,hp}=c;
@@ -12639,7 +12845,7 @@ function createCardView(icon,loopsEnabled) {
   }
 
   function evolution(card) {
-    return Array.from({length:R.LEVELS},(_,i)=>{
+    return Array.from({length:R.maxLevel(card.id)},(_,i)=>{
       const copy={id:card.id,level:i+1}, c=R.info(copy);
       const ability=c.ability ? `<div class="ability-text"><b>Activate</b> · ${c.activation}</div>` : "";
       const quip=c.quip ? `<div class="quip ${c.spider?"thread":c.rogue?"fragment":c.swarm?"signal":""}">${c.quip}</div>` : "";
@@ -15342,7 +15548,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const OVERRIDE=R.HAND;
   const selectable=i=>i===OVERRIDE ? R.overrideCard(player()) : player().hand[i];
   const playLanes=i=>i===OVERRIDE ? R.overrideOptions(game,0).lanes : R.targets(game,0,i);
-  const overrideRules="Set aside one of your 30 cards. Both players can see it. It levels with your rank up to level 3. Play it once for one play, before or after Battle. It never enters your discard pile.";
+  const overrideRules="Set aside one non-Ascended card from your deck. Both players can see it. It levels with your rank up to level 3. Play it once for one play, before or after Battle. It never enters your discard pile.";
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let fast = get("fast") ?? reduced.matches;
   const mobile=matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
@@ -16322,12 +16528,16 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
   }
   function chooseDesign(lane) {
-    const level=selection().level;
-    show("replicate","Replicate in lane "+(lane+1),
-      `<p>Choose a fresh level ${level} copy. Your Archive stays intact.</p><div class="warez-options">${player().archive.map(id=>{
+    const koi=selection().id===R.WORLD_KOI;
+    const level=koi ? 2 : selection().level;
+    const options=koi ? R.playChoices(game,0,selected) : player().archive;
+    const message=koi ? "Spawn a level 2 Morph in lane "+(R.copyLane(player(),lane)+1)+" beside The World Koi." :
+      "Choose a fresh level "+level+" copy. Your Archive stays intact.";
+    show("replicate",koi?"Choose a companion":"Replicate in lane "+(lane+1),
+      `<p>${message}</p><div class="warez-options">${options.map(id=>{
         const c=R.info({id,level});
         return `<button data-action="replicate" data-choice="${id}" data-slot="${lane}">${cardArtMini(id,level)}
-          <span><strong>${c.name} · ${c.atk}/${c.hp}</strong><br>${c.text}</span></button>`;
+          <span><strong>${c.name} · ${c.atk}/${c.hp}</strong><br>${c.mobility ? "Mobility "+c.mobility+" · " : ""}${c.text}</span></button>`;
       }).join("")}</div>`);
     markHintChoice(lane);
   }
@@ -16387,6 +16597,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   async function use(lane,choice) {
     const index=selected, original=selection(), card=R.effectiveCard(game,0,original), c=R.info(card);
+    if (card.id===R.WORLD_KOI && card.level===3 && choice===undefined && R.copyLane(player(),lane)!==undefined)
+      return chooseDesign(lane);
     const action={type:index===OVERRIDE?"override":"play",index,lane,choice};
     const old=snapshot(g=>R.applyAction(g,action,[],[]));
     const cast=motion.spell(card,0,lane,game.players);
@@ -16793,7 +17005,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const extra=card.override ? `<p><b>Override · ${c.overrideWord}${card.spent?" · Spent":""}</b> · ${card.unavailable || overrideRules}</p>` : "";
     show("inspect",c.name,`${extra}<div class="evolve">${evolution(card)}</div>
       ${c.warez||card.cracked?warezRules:""}${card.replica?"<p>Replica · A fresh unit from the Archive.</p>":""}
-      ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}${card.override?"":`<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.LEVELS} is the maximum.</p>`}${back}`);
+      ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${c.ascended || card.dual ? "<p><b>The World Koi</b> spawns to the right, then tries the left. At level 4, your Morphs use the higher attack and both abilities while the Koi lives. Each strikes once. Shifting still changes the form they keep.</p>" : ""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}${card.override?"":`<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.maxLevel(card.id)} is the maximum.</p>`}${back}`);
     if (phone.matches) {
       const row=$(".evolve");
       const current=row.querySelector(".current");
@@ -17045,7 +17257,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const preferred=R.decks.includes(deck) ? deck.ids[0] : deck.override ?? null;
     const choice=saved && saved.preferred===preferred && (saved.id===null || deck.ids.includes(saved.id))
       ? saved.id : preferred;
-    select.replaceChildren(new Option("None",""),...[...new Set(deck.ids)].map(id=>{
+    select.replaceChildren(new Option("None",""),...[...new Set(deck.ids)].filter(R.canReserve).map(id=>{
       const c=R.catalog[id];
       return new Option(c.name+" · "+c.overrideWord,id);
     }));
@@ -17086,13 +17298,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
       return "Public Override · One use, one play. Levels with rank.";
     if (difficulty===3) {
       const plan={
-        pugs:"tracks public plays and tests two-card pug combos.",
+        pressure:"builds up attackers in open lanes and turns infections into core damage.",
+        contain:"targets units that enable combos and checks which attackers can strike back.",
         spiders:"checks for web combos, Shuttle moves and Lacemaker shots.",
-        rogue:"tracks public plays and tests APT and Exploit combinations.",
-        chorus:"plans both plays to break your drone link.",
-        shifts:"looks for moves and shifts that can slip past its blockers.",
-        queue:"tests blockers against Michael followed by a raid or a piercing attack.",
-        theft:"checks which units you could steal or copy before committing to a lane.",
         mirror:"weighs your infection and takeover options before attacking.",
         nano:"infects high-attack units to turn them against your core.",
         pack:"builds a pack around Chef Waffles and looks for a Turbo Tater finish.",
@@ -17321,7 +17529,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       ${inMatch("pug")?"<h3>The Snort Squad</h3><p>Send Sock Goblin across from a strong enemy to steal its attack. Put Turbo Tater in an open lane for zoomies. Chef Waffles feeds your other Pugs when you cast Boop!, Treat Storm or The Last Wind. Two Chefs can feed each other.</p>":""}
       <p>Deploying over an ally replaces it without a death effect. ${phone.matches ?
         "Slide across your hand to read cards. Tap Info to compare levels. Tap a unit to inspect it, move it or activate its ability. You can also hold a card to inspect it." :
-        "Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see all three levels."}</p>
+        "Hover over a unit or use Tab to read its full card. Right-click a card or use its info button to see every level."}</p>
       ${UnitIcons.legend()}
       <h3>Summoning sickness · Zz</h3>
       <p>New units and their copies can defend immediately. They cannot start a fight, hit a core in combat, move or activate until their owner’s next turn. Deploy, spell, death and survival effects still work.</p>
@@ -17337,14 +17545,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <p>All lanes resolve together on each player’s turn. Ready attackers on both sides deal their attack ${icon("sword")} to the opposing unit or the enemy core if unblocked. Blockers strike back simultaneously. If neither unit can attack, both wait. Survivors keep their remaining health ${icon("heart")}. A destroyed core cannot be healed.</p>
       <p>If both cores survive the end of turn ${R.TURN_LIMIT} (${R.TURN_LIMIT/2} turns each), the game ends in a draw.</p>
       <h3>Discard to level</h3>
-      <p>Select a level 1 or 2 card and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
-      <p>Each card you play from hand puts a stronger copy in your discard pile, up to level 3. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
+      <p>Select a card below its maximum level and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
+      <p>Each card you play from hand puts a stronger copy in your discard pile, up to level 3 or level 4 for Ascended cards. Your deck may hold one Ascended card. It cannot be an Override. Cards left in hand are discarded unchanged. You draw five fresh cards each turn.</p>
       <p>Privilege Shift levels up an allied APT and gives it health. The APT keeps its buffs and damage. At level 3 it still gains health. Then all your APTs trigger, including the target.</p>
       <p>+2/+2 means 2 extra attack and 2 extra health. Adjacent units are one lane to either side. Sacrificing a unit triggers death effects. Survive effects apply after all lanes fight.</p>
       <p>Each player ranks up independently after four of their own turns. You draw 20 cards per rank. At rank-up, the undrawn cards shuffle together with your discards. The four segments under each portrait track this cycle. Tap Deck or Discard to inspect your cards.</p>
       <p>Consistent guarantees every shuffled copy of that card appears among the 20 cards each rank. It can show up in any of the four hands.</p>
       <h3>Build your own deck</h3>
-      <p>Open Deck builder to choose ${R.DECK_SIZE} cards, up to three copies each. Save your deck, then choose Play to set up a new match. Export a file to take your deck to another browser.</p>
+      <p>Open Deck builder to choose ${R.DECK_SIZE} cards, up to three copies each and one Ascended card total. Save your deck, then choose Play to set up a new match. Export a file to take your deck to another browser.</p>
       <h3>Keyboard</h3>
       <p>1–5 select a card or Shift + 1–5 selects a unit to move or activate. Then 1–5 choose a lane. Press O to select your Override. Press D to discard a selected card to level it. Use 0 to target the enemy core, I to inspect the selection, Escape to cancel, B to battle and E to end your turn.</p>
       <button class="primary" data-action="close">Got it</button>`);
