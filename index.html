@@ -2877,7 +2877,7 @@ const RiftwireCards = (() => {
       "Hold still.", "I kept a copy.", "Death was a rounding error."),
     vex(spell("Hostile Takeover","unit",[1,3,6],n=>`Spend all stacks. Host takes ${takeoverBacklash(n)} each. Core takes restored ATK +${n}.`,"takeover"),
       "The hand moves first.", "Your aim is excellent.", "Target confirmed."),
-    pug(unit("Sir Snorts", [4,7,11], [6,9,14], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
+    pug(unit("Sir Snorts", [3,6,10], [6,9,14], "rally", [1,2,3], n => `Deploy: Give your other Pugs +${n}/+${n}.`),
       "The colander chose him.", "I carry the last of the squeaky relics.", "By the Duck, I claim this sofa."),
     pug(defender(unit("Loaf Tank", [3,5,9], [8,12,18], "armor", [1,2,3], n => `Thick crust: Take ${n} less combat damage.`)),
       "The crust will hold.", "Bring the toaster to bear.", "Fire both croissants."),
@@ -13511,7 +13511,7 @@ function createPugTutorial(R) {
           "Put Chef Waffles in lane 3","Whenever you cast a Pug spell, Chef gives each of your other Pugs +1 attack and +1 health.");
         if (plays===1) return play(boop,R.LANES,"Select Boop!","Boop! hits a foe or the enemy core for 4 and gives every pug +1 attack. Chef adds his breakfast bonus on top.",
           `Boop ${rival.possessive} portrait`,"Hit the core directly. Boop! gives both of us +1 attack. Chef serves the extra +1/+1 to me alone.");
-        if (!game.combatDone) return battle("Press Battle",`Chef is 5/6, but he’s asleep. I’m awake and unblocked in lane 4. That’s 6 more damage to ${rival.name}.`);
+        if (!game.combatDone) return battle("Press Battle",`Chef is ${board[2].atk}/${board[2].hp}, but he’s asleep. I’m awake and unblocked in lane 4. That’s ${board[3].atk} more damage to ${rival.name}.`);
         return end("End turn to wake Chef",`${rival.name} is down to ${v.hp}. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.`);
       case 6:
         if (plays===2) return play(tater,4,"Select level 2 Turbo Tater","Tater returns with Mobility 2, 6 attack and 3 bonus damage when unblocked. Playing him sends a level 3 copy to Discard. That’s the maximum!",
