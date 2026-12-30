@@ -38,6 +38,20 @@ nav{gap:2.6rem;color:#c2cde0}
 nav button{gap:.8rem;font:700 1.45rem var(--hud);letter-spacing:.015em}
 nav svg{width:2rem;height:2rem}
 nav i{width:1px;height:2.6rem;background:#31384b}
+#test-koi:not([hidden]){
+  display:flex;align-items:center;gap:.55em;padding:.49em .8em;white-space:nowrap;
+  color:#ffdf99;border:1px solid #bf924c;background:linear-gradient(115deg,#312238,#142537);
+  clip-path:var(--cut);font:700 1.45rem var(--hud)}
+#test-koi svg{color:#9efaff}
+#test-koi:enabled:hover,#test-koi[aria-pressed=true]{color:#1a1624;background:#ffdf99}
+#test-koi:is(:enabled:hover,[aria-pressed=true]) svg{color:inherit}
+#test-koi:disabled{opacity:.48}
+@media(max-aspect-ratio:2/1){
+  header:has(#test-koi:not([hidden])) .brand:after{display:none}
+}
+@media(max-aspect-ratio:11/10){
+  header:has(#test-koi:not([hidden])) .brand span{display:none}
+}
 #music[aria-pressed=true]{color:var(--cyan)}
 #music[aria-pressed=true] .slash{display:none}
 #music .slash{stroke-width:2.5}
@@ -323,6 +337,12 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-the-world-koi{background:url(media/the-world-koi-still.webp?v=f2e7fd5cafe30407) center/cover}
 .art.grid-world-koi-ocean{background:url(media/world-koi-ocean-still.webp?v=eeb414e4a9192306) center/cover}
 .piece:is(.dual,.ascended){box-shadow:inset 0 0 1.6rem #67fcff,inset 0 0 .4rem #ffcf65}
+.koi-unit{position:relative;display:block;height:100%;isolation:isolate;z-index:1}
+/* A swing in an outside lane must not widen the mobile viewport. */
+#match:has(.koi-trail){overflow:clip}
+.koi-wings,.koi-trail{position:absolute;pointer-events:none}
+.koi-wings{z-index:-1;left:-40%;top:50%;translate:0 -50%;width:180%;height:calc(150% / 1.3)}
+.koi-aura{position:absolute;top:-10%;left:-12%;width:124%;height:120%;z-index:-1;pointer-events:none}
 #card-viewer :is(.stock,button)[hidden]{display:none}
 .profiles{display:grid;gap:4.6rem}
 .profile{width:16rem;display:flex;flex-direction:column;justify-content:center;align-items:stretch;height:19.8rem;position:relative;transition:transform .15s}
@@ -1687,6 +1707,11 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 [data-turn] #turn{font-size:14px;gap:5px;flex-direction:row;letter-spacing:.04em;white-space:nowrap}
 [data-turn] #turn strong{display:none}
 #phone-menu,.choosing #phone-tutorial{display:flex;align-items:center;gap:6px;min-height:44px;font:700 16px var(--hud)}
+#test-koi:not([hidden]){font-size:13px;padding:0 8px;min-height:36px}
+@media(max-width:365px){
+  #test-koi svg{display:none}
+  header:has(#test-koi:not([hidden])){padding-inline:6px;gap:4px}
+}
 #phone-menu svg{width:21px;height:21px;color:var(--active,var(--cyan))}
 .choosing #phone-tutorial{color:var(--gold);margin-left:auto;padding:0 8px}
 #controls:not(:popover-open){display:none}
@@ -1741,6 +1766,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #rail:before{inset-inline:0}
 #rail b{width:34px;height:calc(var(--rail) - 4px);font-size:14px}
 #match .slot{min-height:0}
+#match .koi-aura{top:-8%;left:-8%;width:116%;height:116%}
 #match .slot:hover:not(.moving),#match .profile:hover{transform:none}
 #match .slot.empty svg{width:26px;height:26px}
 :is(#match,.unit-death) .piece :is(.webbing,.black-graft){height:calc(100% - 42px)}
@@ -2279,9 +2305,14 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 #card-viewer [data-level][aria-pressed=true]{color:#211c17;background:var(--brass)}
 #card-viewer .print-flip{display:flex;gap:7px;justify-content:center;width:78px}
 .print-fan{
-  --spread:73.5%;--lift:5.5%;--angle:16.5deg;--side-scale:.86;
+  --upright:0;--spread:73.5%;--lift:5.5%;--angle:16.5deg;--side-scale:.86;
   width:min(550px,34vw,calc((100dvh - 154px) * .67));aspect-ratio:5/7;
   position:relative;isolation:isolate;touch-action:pinch-zoom;flex:none}
+.four-levels .print-fan{
+  --spread:81%;--lift:-17%;--angle:15deg;--side-scale:.81;
+  --back-lift:-45%;--back-scale:.66;
+  --width:min(550px,34vw,calc((100dvh - 132px) * .55));
+  width:var(--width);margin-top:calc(var(--width) * .392)}
 .stock{position:absolute;inset:0;container-type:inline-size;perspective:1600px;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
   transform:translate(0,0) rotate(0deg) scale(1);z-index:2}
@@ -2290,6 +2321,7 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 .stock:not([data-slot="0"]){
   z-index:1;
   transform:translate(calc(var(--side) * var(--spread)),var(--lift)) rotate(calc(var(--side) * var(--angle))) scale(var(--side-scale))}
+.stock[data-slot="2"]{transform:translate(0,var(--back-lift)) rotate(0deg) scale(var(--back-scale))}
 .stock:not([data-slot="0"]) .stock-tilt{filter:brightness(.84)}
 @media(hover:hover){
   .stock:not([data-slot="0"]):hover .stock-tilt{filter:brightness(1)}
@@ -2402,6 +2434,63 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
   background-clip:text;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 .3cqw .25cqw #000)}
 .holo .stock-heading span{box-shadow:inset 0 0 0 .45cqw #18172d,inset 0 0 0 .7cqw #fff,
   inset 0 0 0 1.1cqw #373450,0 0 0 .21cqw #c5ecff}
+/* Only level IV gets the gold frame and iridescent paper. */
+.stock-front.ascended{
+  --brass:#ffdc80;
+  --foil:linear-gradient(118deg,#b76c17,#ffe6a0 10%,#fffbe2 14%,#ffcb51 20%,#b67617 30%,
+    #ffe083 40%,#fffad1 46%,#efb039 49%,#9e5813 62%,#ffce53 71%,#fffcd4 79%,#e4a435 91%,#fff3c0);
+  --metal:var(--foil)}
+.stock-front.ascended:before{
+  inset:1.1cqw;border-width:1.5cqw;border-radius:3.6cqw;
+  background-position:var(--light,50%) var(--light-y,50%);background-size:165% 135%}
+/* Level IV simulates a virtual image behind a flat foil surface.
+   Keep the fine grating still. Only its broad interference bands travel,
+   so the highlights change smoothly even at phone resolutions. */
+/* Fade only the illustration into the arena. One continuous foil layer
+   sits underneath the type line, translucent rules panel and footer. */
+.ascended .stock-art{inset:0;height:auto;mask-image:none}
+.ascended .stock-art:before{
+  content:"";position:absolute;inset:0;
+  background:var(--print-arena) center bottom/auto 48% no-repeat #10121c}
+.ascended .stock-art .art{mask-image:linear-gradient(#000 77%,transparent 97%)}
+.ascended .stock-art:after{
+  box-shadow:none;border-radius:inherit;
+  background:linear-gradient(#020518eb,#050716b8 11cqw,transparent 25cqw,transparent 114cqw,#04051bcc)}
+.ascended .foil-spectrum{
+  opacity:.58;mix-blend-mode:screen;
+  mask-image:radial-gradient(ellipse at 38% 51cqw,#0002 5%,#0009 34%,#000 67%),
+    repeating-radial-gradient(circle at -45cqw 110cqw,#000 0,#0008 .23cqw,#000 .49cqw);
+  mask-composite:intersect}
+.ascended .foil-spectrum:before{
+  inset:-32cqw;
+  background:repeating-radial-gradient(circle at -13cqw 142cqw,
+    #010013 0,#331684 6cqw,#0086ec 9cqw,#36fff9 11cqw,#b7ffac 12.5cqw,
+    #fff9bf 13cqw,#ff9e38 14.5cqw,#f120a0 17cqw,#300853 21cqw,#010013 31cqw)}
+.ascended .foil-glints{opacity:.72}
+@media(prefers-reduced-motion:no-preference){
+  /* Tilt shifts the image and the reflected spectrum in opposite directions.
+     Overscan hides the edges even at the steepest tilt. */
+  body:not(.quick) .ascended .stock-art:before,
+  body:not(.quick) .ascended .stock-art .art{
+    transform:translate(calc(-8cqw * sin(var(--ry,0deg))),calc(8cqw * sin(var(--rx,0deg)))) scale(1.026);
+    transition:transform .18s ease-out}
+  body:not(.quick) .ascended .foil-spectrum:before{
+    transform:translate(calc(74cqw * sin(var(--ry,0deg))),calc(-68cqw * sin(var(--rx,0deg))))}
+}
+.ascended .stock-heading span{
+  box-shadow:0 0 0 .24cqw #fff2b1,inset 0 0 0 .38cqw #61330d,
+    inset 0 0 0 .67cqw #ffefa2,inset 0 0 0 1cqw #995217}
+.ascended .stock-type{background:linear-gradient(90deg,#171229da,#16213796,#171229da);color:#ffe6a1}
+.ascended .stock-paper{
+  border-width:.62cqw;
+  background:
+    repeating-radial-gradient(ellipse at 4% 128%,transparent 0 2.2cqw,#fff9de29 2.27cqw 2.4cqw),
+    radial-gradient(ellipse at 5% 0%,#8ef3eb8a,transparent 60%),
+    radial-gradient(ellipse at 98% 105%,#cec2ff8a,transparent 56%),
+    linear-gradient(118deg,#ffe3aeb5,#fff3cecf 47%,#ffcabcb5);
+  box-shadow:inset 0 0 3cqw #9a4f1366}
+.ascended .print-traits{color:#563615}
+.ascended .stock-paper em{color:#46344b}
 .foil-spectrum,.foil-glints{position:absolute;inset:0;z-index:1;pointer-events:none}
 .foil-spectrum:before,.foil-glints:before{
   content:"";position:absolute;inset:0 -80%;
@@ -2449,9 +2538,16 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 /* On narrow screens expose the upper portion of each illustration,
    keeping the centered card large enough to read. */
 @media(max-aspect-ratio:1/1){
+  .four-levels .print-fan{
+    --spread:42%;--lift:-48%;--angle:6deg;--side-scale:.395;
+    --back-lift:-55%;--back-scale:.39;
+    --width:min(75vw,calc((100dvh - 150px) * .55),510px);
+    margin-top:calc(var(--width) * .35)}
+  .four-levels .print-controls{gap:4px}
+  #card-viewer.four-levels .print-controls button:not(.print-flip){width:min(42px,10.25vw)}
   #card-viewer{padding-top:40px;padding-bottom:env(safe-area-inset-bottom)}
   .print-fan{width:min(76vw,calc((100dvh - 132px) * .535),510px);
-    --spread:24%;--lift:-45%;--angle:10deg;--side-scale:.61;
+    --upright:1;--spread:24%;--lift:-45%;--angle:10deg;--side-scale:.61;
     margin-top:min(32vw,calc((100dvh - 132px) * .225),215px)}
 }
 @media(max-width:365px){
@@ -2463,6 +2559,9 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
   /* Reserve both wings so the right card clears the controls. */
   .print-fan{--width:min(60dvh,calc((96vw - 100px) * .345));--lift:3%;
     width:var(--width);margin-inline:calc(var(--width) * .89)}
+  .four-levels .print-fan{--width:min(51dvh,calc((96vw - 100px) * .345))}
+  .four-levels .print-controls{margin-top:44px}
+  #card-viewer.four-levels .print-controls button{height:min(42px,calc((100dvh - 90px) / 7))}
   .print-controls,.print-controls div{flex-direction:column;gap:2px}
   #card-viewer .print-controls button{height:min(13dvh,42px)}
 }
@@ -2772,6 +2871,9 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
   </audio>
   <header>
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
+    <button id="test-koi" data-action="testKoi" hidden aria-pressed="false" title="Place a level 4 World Koi for free in one of your lanes">
+      <svg aria-hidden="true"><use href="#prism"/></svg>Test World Koi IV
+    </button>
     <div class="turn" id="turn" aria-live="polite" aria-atomic="true"></div>
     <button id="phone-tutorial" data-action="tutorial" hidden>Tutorial</button>
     <button id="phone-menu" popovertarget="controls" hidden>
@@ -6006,6 +6108,16 @@ const Riftwire = (() => {
         break;
     }
   }
+  // Board test only. Skip spending a card or a play, but run the real
+  // deployment and recompute both forms exactly as for a played World Koi.
+  const TEST_KOI=Object.freeze({id:WORLD_KOI,level:4});
+  function placeTestKoi(g,lane) {
+    if (g.active!==0 || g.result || !laneIndices.includes(lane)) return false;
+    note(g,0,`Test · The World Koi Lv.4 → lane ${lane+1}.`);
+    deployUnit(g,0,lane,TEST_KOI,info(TEST_KOI),{deaths:[]});
+    finish(g);
+    return true;
+  }
   function castSpell(g,side,lane,c,events,choice) {
     const p=g.players[side], enemy=g.players[1-side];
     if (c.skill==="bootleg") {
@@ -6807,7 +6919,7 @@ const Riftwire = (() => {
     return false;
   }
   return {overrideCard,overrideOptions,arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
-    create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
+    isAscendedKoi:ocean,TEST_KOI,placeTestKoi,create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
     ...cardData,boardSnapshot,swarmSize,isPug,isAssimilationUnit,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
@@ -7938,8 +8050,8 @@ if (typeof module!=="undefined") module.exports=DeckFile;
 // Card translations are fractions of the card's width and height. The two
 // exchanging cards trace mirror paths. Their depth changes at the widest
 // separation, in the same keyframes as the motion, even if frames are skipped.
-function fanFrames(from,to,{spread,lift,angle,scale}) {
-  const upright=lift<0, across=from!==0 && to!==0, incoming=to===0;
+function fanFrames(from,to,{spread,lift,angle,scale,backScale,backLift,upright}) {
+  const across=from!==0 && to!==0, incoming=to===0;
   const side=from || to;
   const smooth=x=>x*x*(3-2*x);
   return Array.from({length:41},(_,i)=>{
@@ -7948,7 +8060,15 @@ function fanFrames(from,to,{spread,lift,angle,scale}) {
     const u=incoming ? 1-t : t;
     const p=smooth(u);
     let x,y,rotation,size;
-    if (across) {
+    if (from===2 || to===2) {
+      // The two rear cards follow each other along the top of the fan.
+      const wing=from===2 ? p : 1-p, sign=from===2 ? to : from;
+      // Swing slightly outward to clear the other rear card's inside corner.
+      x=sign*(spread*wing+(upright ? 0 : .05*Math.sin(Math.PI*wing)));
+      y=backLift+(lift-backLift)*wing;
+      rotation=sign*angle*wing;
+      size=backScale+(scale-backScale)*wing;
+    } else if (across) {
       // In portrait the wings also overlap. Tuck the third card fully
       // behind the center before changing its order relative to either wing.
       const wing=upright ? smooth(Math.max(0,1-Math.min(t,1-t)/.22)) : 1;
@@ -7975,7 +8095,12 @@ function fanFrames(from,to,{spread,lift,angle,scale}) {
       rotation=side*angle*p*p;
       size=1+(scale-1)*p*p;
     }
-    const zIndex=across ? 1 : u<.25 ? 2 : u<.5 ? 3 : u<=.75 ? 2 : 1;
+    // In the four-card fan both exchanging cards pass in front of the rear pair.
+    let zIndex=1;
+    if (!across) {
+      if (backScale) zIndex=u<.5 ? 3 : u<1 ? 2 : 1;
+      else zIndex=u<.25 ? 2 : u<.5 ? 3 : u<=.75 ? 2 : 1;
+    }
     return {transform:`translate(${100*x}%,${100*y}%) rotate(${rotation}deg) scale(${size})`,zIndex};
   });
 }
@@ -8292,6 +8417,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     const summaryOnly=["forge","recycle","possess","transfer","reseed"].includes(c.ability);
     const number=String(selected+1).padStart(3,"0");
     front.classList.toggle("holo",level>=3);
+    front.classList.toggle("ascended",level===4 && !!c.ascended);
     front.style.setProperty("--tint",c.color);
     front.innerHTML=`
       <div class="stock-heading">
@@ -8322,28 +8448,35 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     queuedLevel=undefined;
   }
 
-  function positionFan(animate=false) {
+  function positionFan(previousLevel=level) {
+    const ranks=fan.childElementCount;
+    // Cycle in the order front, right, back (if present), left.
+    const slotAt=(rank,center)=>(rank-center+ranks+1)%ranks-1;
+    // A click on the opposite card travels two adjacent arcs in one animation.
+    const midway=ranks===4 && Math.abs(previousLevel-level)===2 ? previousLevel%ranks+1 : null;
     const style=getComputedStyle(fan);
     const read=key=>parseFloat(style.getPropertyValue(key));
-    const layout=animate && movingEffects() && {
-      spread:read("--spread")/100, lift:read("--lift")/100, angle:read("--angle"), scale:read("--side-scale")
+    const layout=previousLevel!==level && movingEffects() && {
+      upright:read("--upright")===1,
+      spread:read("--spread")/100, lift:read("--lift")/100, angle:read("--angle"), scale:read("--side-scale"),
+      backScale:ranks===4 ? read("--back-scale") : 0, backLift:ranks===4 ? read("--back-lift")/100 : 0
     };
     const name=R.catalog[selected].name;
     print.setAttribute("aria-label",name+" level "+level+(level>=3?" holographic":"")+" physical card");
     for (const btn of printControls.querySelectorAll("[data-level]")) btn.setAttribute("aria-pressed",+btn.dataset.level===level);
     for (const card of fan.children) {
-      const previous=Number(card.dataset.slot);
-      // Wrap around the selected rank to keep the slots at -1, 0 and 1.
-      const ranks=fan.childElementCount;
-      const slot=(Number(card.dataset.rank)-level+ranks+1)%ranks-1;
-      card.hidden=slot===2;
+      const rank=Number(card.dataset.rank), slot=slotAt(rank,level);
       card.dataset.slot=slot;
       card.classList.remove("turned");
       card.setAttribute("aria-hidden",slot!==0);
       card.removeAttribute("style");
-      if (layout && slot!==2 && previous!==2) {
-        const frames=fanFrames(previous,slot,layout);
-        flight.push(card.animate(frames,{duration:layout.lift<0 ? 620 : 540}));
+      if (layout) {
+        const previous=slotAt(rank,previousLevel);
+        const via=midway ? slotAt(rank,midway) : slot;
+        const frames=fanFrames(previous,via,layout);
+        if (midway) frames.push(...fanFrames(via,slot,layout).slice(1));
+        const duration=layout.upright ? 620 : 540;
+        flight.push(card.animate(frames,{duration:midway ? duration*1.5 : duration}));
       }
     }
     turnOver(false);
@@ -8365,8 +8498,9 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
       return;
     }
     if (next===level) return turnOver(false);
+    const previous=level;
     showLevel(next);
-    positionFan(true);
+    positionFan(previous);
   }
 
   function spin(direction) {
@@ -8380,6 +8514,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movin
     print.style.setProperty("--print-arena",`var(--arena-${theme},var(--city))`);
     for (const btn of printControls.querySelectorAll("[data-browse]")) btn.disabled=matches.length<2;
     const ranks=R.maxLevel(selected);
+    print.classList.toggle("four-levels",ranks===4);
     printControls.querySelector('[data-level="4"]').hidden=ranks!==4;
     while (fan.childElementCount>ranks) fan.lastElementChild.remove();
     for (let rank=fan.childElementCount+1;rank<=ranks;rank++) {
@@ -9470,7 +9605,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
 
   function recoil(f) {
     const {target}=f;
-    const el=f.core ? target.el : target.el.querySelector(".piece");
+    const el=f.core ? target.el : target.el.firstElementChild;
     const kick=f.core ? f.kick : target.h*(.04+f.power*.1);
     const {ux,uy}=f.aim;
     const across=f.core ? -Math.sign(f.sweep)*kick*.65 : 0;
@@ -9491,8 +9626,9 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
   async function strike(f) {
     const view=ctx && prepareCanvas(f);
     f.el.classList.add("engaged");
-    const swing=f.el.querySelector(".piece").animate(swingFrames(f,mobile),f.duration);
+    const swing=f.el.firstElementChild.animate(swingFrames(f,mobile),f.duration);
     const animations=[swing,recoil(f)];
+    const crystals=f.el.firstElementChild.matches(".koi-unit") ? overrideFX.koiStrike(f,mobile) : null;
     if (f.core) animations.push(coreJolt(f));
     if (f.core && f.lethal) {
       animations.push(focusFinisher(layer,f));
@@ -9500,23 +9636,25 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     }
     const cancel=()=>animations.forEach(a=>a.cancel());
     signal.addEventListener("abort",cancel,{once:true});
-    let frameId,launched=false,hit=false;
-    // During the approach and after the last spark, only the card moves.
-    // Clear once at the end of the flash, then let the compositor finish
-    // the return. Keep watching the swing clock for sound and contact.
+    let frameId,launched=false,hit=false,impactDone=false;
+    // The Koi's crystals travel home after the impact canvas has cleared.
     const fxStart=f.attacking ? f.arrival : f.contact-200;
     function land() {
       hit=true;
       sound.hit(f);
       // Recoil animates over this resting pose, which the shreds inherit.
-      if (f.fallAngle) f.target.el.querySelector(".piece").style.transform=`rotate(${f.fallAngle}deg)`;
+      if (f.fallAngle) f.target.el.firstElementChild.style.transform=`rotate(${f.fallAngle}deg)`;
       onHit(f);
     }
     function frame() {
       const t=swing.currentTime ?? 0;
-      if (ctx && t>=fxStart) {
-        ctx.clearRect(view.left,view.top,view.width,view.height);
-        draw(f,t);
+      crystals?.frame(t);
+      if (!impactDone && t>=fxStart) {
+        impactDone=t>f.contact+IMPACT_MS;
+        if (ctx) {
+          ctx.clearRect(view.left,view.top,view.width,view.height);
+          if (!impactDone) draw(f,t);
+        }
       }
       if (!launched && t>=f.release) {
         launched=true;
@@ -9525,7 +9663,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
       if (!hit && t>=f.contact) {
         land();
       }
-      if (t>f.contact+IMPACT_MS) return;
+      if (impactDone && !crystals) return;
       frameId=requestAnimationFrame(frame);
     }
     frameId=requestAnimationFrame(frame);
@@ -9537,6 +9675,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
       if (error.name!=="AbortError") throw error;
     } finally {
       cancelAnimationFrame(frameId);
+      crystals?.remove();
       // A fast recovery or an interrupted frame may leave the last
       // sparks visible during the next attack's approach.
       if (ctx) ctx.clearRect(view.left,view.top,view.width,view.height);
@@ -11917,7 +12056,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     for (const {side,lane,point,amounts,atk,defeated} of hits) {
       amounts.forEach((hp,i)=>floatNumber(side,lane,point,hp,i===amounts.length-1?atk:0,defeated && !i));
       if (defeated) {
-        const piece=cell(side,lane).querySelector(".piece");
+        const piece=cell(side,lane).firstElementChild;
         const angle=defeatedAngle(side,lane);
         piece.style.transform=`rotate(${angle}deg)`;
         unitRecoil(piece,n=>`translateY(${(side?-8:8)*n}%)`,0,angle);
@@ -12067,7 +12206,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
   }
   function arrive(side,lane,source) {
     if (!enabled()) return;
-    const slot=cell(side,lane), piece=slot.querySelector(".piece");
+    const slot=cell(side,lane), piece=slot.firstElementChild;
     const bounds=rect(slot), to=midpoint(bounds), from=source && center(source);
     const start=from ? `translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-8deg) scale(.42)` :
       `translateY(${side?-4:4}rem) scale(.75) rotateX(30deg)`;
@@ -12104,6 +12243,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     for (const {slot,side,lane,replaced,r} of leaving) {
       const color=side?"var(--pink)":"var(--cyan)";
       const piece=slot.querySelector(".piece").cloneNode(true);
+      piece.style.transform=slot.firstElementChild.style.transform;
       piece.querySelector(".art").replaceChildren();
       piece.querySelectorAll(".condition,.unit-badges").forEach(el=>el.remove());
       const kind=DeathFX.kind(side,lane,cause);
@@ -13817,7 +13957,7 @@ const overrideFX=(()=>{
       flare(tip[0],tip[1],3+7*glint,"#e1faff",alpha*(.38+glint));
     }
   }
-  function crystalFan(side){
+  function crystalFan(side,elapsed,t,power){
     c.save();c.scale(side,1);
     const release=smooth((elapsed-.33)/.32),fold=smooth((elapsed-1.025)/.37);
     const bloom=release*(1-fold);
@@ -13855,11 +13995,178 @@ const overrideFX=(()=>{
     }
     c.restore();
   }
+  // Run the medallion choreography around a 100 × 130 card. Compress the
+  // two fans into the lane gutters and send the leading light along the rim.
+  function drawKoi(ctx,seconds){
+    c=ctx;
+    const scale=c.canvas.width/124;
+    c.setTransform(scale,0,0,scale,62*scale,78*scale);
+    c.clearRect(-62,-78,124,156);
+    c.lineJoin=c.lineCap="round";
+    c.globalCompositeOperation="lighter";
+    const phase=clamp((seconds-.24)/1.36);
+    const spread=smooth((seconds-.33)/.32)*(1-smooth((seconds-1.025)/.37));
+    const flash=bell(seconds-.39,.076)+bell(seconds-1.25,.085);
+    const distance=230*smooth((seconds-.24)/1.2);
+    const shine=smooth(distance/8)*smooth((230-distance)/8);
+    for(const side of [-1,1]){
+      c.save();
+      c.translate(side*47,0);
+      c.scale(.1,.51);
+      crystalFan(side,seconds,phase,1);
+      c.restore();
+      glow(side*50,0,10,"#8ffaff",.26+.5*spread,57);
+      flare(side*51,0,3+4*flash,"#ffe4ff",.45+.5*spread+flash);
+
+      // The top facets open first, the bottom facets close last.
+      c.save();
+      c.scale(side,side);
+      const time=seconds+side*.07;
+      const open=smooth((time-.28)/.34)*(1-smooth((time-1.05)/.34));
+      const roll=(seconds-.84)*4;
+      glow(0,-65,48,"#ffcd77",.46+.36*open,7);
+      for(const dir of [-1,1]){
+        c.save();c.scale(dir*.5,.5);
+        crystal(2,-128,56*open,5.2,-.24*open,.5+roll,.03,dir>0?184:332,open);
+        crystal(18,-128,56*open,4,-.12*open,1-roll,.08,dir>0?222:32,open);
+        c.restore();
+      }
+      flare(0,-65,4+2*flash,"#ffdf98",.68+flash);
+      c.restore();
+
+      // Split at the top gemstone and reunite below the stats.
+      for(let j=0;j<9;j++){
+        const d=distance-j*3;
+        if(d<=0)break;
+        const x=side*(Math.min(d,50,230-d)+1),y=Math.max(-66,Math.min(66,d-115));
+        if(!j)flare(x,y,4,"#fffde0",shine);
+        else glow(x,y,4,spectrumColors[j],shine*(1-j/10));
+      }
+    }
+    c=null;
+  }
+
+  // The live collection follows replacements and Hijacks. Render once per
+  // tick, then copy that frame to any other World Koi on either side.
+  let koiRequest=null;
+  function stopKoi(){
+    if(koiRequest!==null)cancelAnimationFrame(koiRequest);
+    koiRequest=null;
+  }
+  function syncKoi(canvases,animate){
+    if(!animate || !canvases.length)stopKoi();
+    if(!canvases.length || koiRequest!==null)return;
+    const start=performance.now(),fps=30,frames=3.6*fps;
+    let last=-1;
+    function frame(now){
+      if(!canvases.length)return stopKoi();
+      if(animate)koiRequest=requestAnimationFrame(frame);
+      const tick=Math.floor(Math.max(0,now-start)*fps/1000);
+      if(tick===last || (animate && document.hidden))return;
+      last=tick;
+      const ctx=canvases[0].getContext("2d");
+      if(!ctx)return stopKoi();
+      drawKoi(ctx,animate ? .18+1.32*(tick%frames)/frames : .84);
+      for(let i=1;i<canvases.length;i++){
+        const copy=canvases[i].getContext("2d");
+        if(!copy)continue;
+        copy.resetTransform();
+        copy.globalAlpha=1;
+        copy.globalCompositeOperation="copy";
+        copy.drawImage(ctx.canvas,0,0);
+      }
+    }
+    frame(start);
+  }
+  // Keep the larger facets on the moving card. Shed the glitter into a
+  // separate, stationary layer so it lingers along the actual swing path.
+  function koiStrike(f,mobile){
+    const {el,w,h,target}=f,unit=el.firstElementChild;
+    const wings=document.createElement("canvas"),trail=document.createElement("canvas");
+    const glass=wings.getContext("2d"),dust=trail.getContext("2d");
+    if(!glass || !dust)return;
+    wings.className="koi-wings";
+    trail.className="koi-trail";
+    for(const canvas of [wings,trail])canvas.setAttribute("aria-hidden","true");
+    const density=mobile?1:Math.min(devicePixelRatio,2);
+    wings.width=180*(mobile?2:3);
+    wings.height=150*(mobile?2:3);
+    const dx=target.x-f.x,dy=target.y-f.y,pad=Math.ceil(1.35*Math.max(w,h));
+    const left=Math.min(0,dx)-pad,top=Math.min(0,dy)-pad;
+    const width=Math.ceil(Math.abs(dx))+2*pad,height=Math.ceil(Math.abs(dy))+2*pad;
+    trail.width=width*density;trail.height=height*density;
+    trail.style.cssText=`left:${left+w/2}px;top:${top+h/2}px;width:${width}px;height:${height}px`;
+    dust.setTransform(density,0,0,density,-left*density,-top*density);
+    dust.globalCompositeOperation="lighter";
+    unit.append(wings);
+    el.append(trail);
+    const sparks=[];
+    let last=-Infinity,seed=0;
+    function frame(ms){
+      if(ms-last<(mobile?30:16))return;
+      last=ms;
+      const rise=smooth(ms/(f.release*.94)),fall=smooth((ms-f.contact)/(f.duration-f.contact));
+      const lift=rise*(1-fall);
+      const seconds=.44+.35*rise+.26*smooth((ms-f.release)/(f.duration-f.release));
+      c=glass;
+      const scale=wings.width/180;
+      c.setTransform(scale,0,0,scale,90*scale,75*scale);
+      c.clearRect(-90,-75,180,150);
+      c.lineJoin=c.lineCap="round";
+      c.globalCompositeOperation="lighter";
+      const span=.1+.21*lift;
+      for(const side of [-1,1]){
+        c.save();
+        c.translate(side*(50-40*span),0);
+        c.scale(span,.51+.15*lift);
+        crystalFan(side,seconds,(seconds-.24)/1.36,lift);
+        c.restore();
+        flare(side*52,0,7*lift,"#fff1ac",lift);
+      }
+
+      // Project the wing tips and trailing edge through the same rotation
+      // and perspective as the card, including the hinge on core attacks.
+      if(lift>.1){
+        const pose=new DOMMatrixReadOnly(getComputedStyle(unit).transform);
+        for(const side of [-1,0,1]){
+          const n=++seed;
+          const x=side ? side*w*(.52+.21*lift) : (rand(n)-.5)*w*.85;
+          const y=side ? h*(rand(n)-.5)*.46 : -(f.core?f.edge:f.dir)*h*.5;
+          const p=pose.transformPoint({x,y});
+          const bright=n%4===0;
+          sparks.push({x:p.x/p.w,y:p.y/p.w,birth:ms,life:235+rand(n+71)*145,
+            vx:(rand(n+93)-.5+side*.32)*w*.31,vy:(rand(n+41)-.5)*h*.28,
+            size:Math.max(100,w)*(bright ? .092 : .032+.026*rand(n+13)),
+            bright,peak:.22+.38*rand(n+18),color:spectrumColors[n%9]});
+        }
+      }
+      c=dust;
+      c.clearRect(left,top,width,height);
+      for(let i=sparks.length-1;i>=0;i--){
+        const p=sparks[i],age=(ms-p.birth)/p.life;
+        if(age>=1){sparks.splice(i,1);continue;}
+        // Each glint catches the light at a different point in its drift.
+        const flash=bell(age-p.peak,.14);
+        const shine=smooth(age/.12)*smooth((1-age)/.42)*(1-fall*fall);
+        const size=p.size*(.54+.62*flash);
+        const x=p.x+age*p.vx,y=p.y+age*p.vy+age*age*h*.054;
+        if(p.bright){
+          flare(x,y,size,p.color,shine*(.65+.55*flash));
+          c.save();c.translate(x,y);c.rotate(Math.PI/4);
+          star(0,0,size*.56,p.color,shine*flash);
+          c.restore();
+        }else star(x,y,size,p.color,shine);
+      }
+      c=null;
+    }
+    return {frame,remove(){wings.remove();trail.remove();}};
+  }
+
   function spectrum(front){
     const launch=bell(elapsed-.362,.092),fold=bell(elapsed-1.289,.077);
     const spread=ease((elapsed-.375)/.435)*(1-smooth((elapsed-1.02)/.34));
     if(!front){
-      for(const side of [-1,1])crystalFan(side);
+      for(const side of [-1,1])crystalFan(side,elapsed,t,power);
       for(let j=0;j<2;j++){
         const h=elapsed-(j===0 ? .36 : 1.18),v=clamp(h/.37);
         if(v<=0||v>=1)continue;
@@ -14082,6 +14389,7 @@ const overrideFX=(()=>{
 
   const active=new Set();
   function reset(){
+    stopKoi();
     for(const stop of active)stop();
   }
   function play(layer,button,theme){
@@ -14154,7 +14462,7 @@ const overrideFX=(()=>{
     active.add(stop);
     frame(start);
   }
-  return {play,reset};
+  return {play,reset,syncKoi,koiStrike};
 })();
 
 </script>
@@ -15544,10 +15852,13 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const snortsPortrait=()=>cardArt({id:R.deckLeader(R.PUG_DECK).id,level:1});
   let selected = -1, moving = -1, activating = -1, busy = false, sound = get("sound") ?? true;
   let hint=null;
-  // The reserve gets a distinct selection slot outside the five-card hand.
-  const OVERRIDE=R.HAND;
-  const selectable=i=>i===OVERRIDE ? R.overrideCard(player()) : player().hand[i];
-  const playLanes=i=>i===OVERRIDE ? R.overrideOptions(game,0).lanes : R.targets(game,0,i);
+  // Neither the reserve nor the test card occupies a hand slot.
+  const OVERRIDE=R.HAND, KOI_SLOT=R.HAND+1;
+  const selectable=i=>i===KOI_SLOT ? R.TEST_KOI : i===OVERRIDE ? R.overrideCard(player()) : player().hand[i];
+  function playLanes(i) {
+    if (i===KOI_SLOT) return player().board.map((_,lane)=>lane);
+    return i===OVERRIDE ? R.overrideOptions(game,0).lanes : R.targets(game,0,i);
+  }
   const overrideRules="Set aside one non-Ascended card from your deck. Both players can see it. It levels with your rank up to level 3. Play it once for one play, before or after Battle. It never enters your discard pile.";
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let fast = get("fast") ?? reduced.matches;
@@ -16012,6 +16323,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // A later heal can restore the exact pre-battle markup.
     painted.delete(slot);
   }
+  const koiAuras=$("#match").getElementsByClassName("koi-aura");
+  const koiFrame=`<canvas class="koi-aura" aria-hidden="true" width="${mobile?248:372}" height="${mobile?312:468}"></canvas>`;
   function drawSlots(side,fallen,board=game.players[side].board) {
     const row=$(side?"#foe":"#home");
     board.forEach((card,lane)=>{
@@ -16049,8 +16362,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
       slot.style.removeProperty("--glow");
       slot.draggable=!!ready;
       slot.disabled=!card;
-      paint(slot,card ? piece(card,c,badge,status,side*R.LANES+lane) :
-        '<span class="slot-frame"></span>'+icon(!side && theme ? emblems[theme] : "cross"));
+      // The first child of an occupied slot moves as one unit. Keep the
+      // crystals outside the clipped face but inside that moving layer.
+      const face=card ? piece(card,c,badge,status,side*R.LANES+lane) :
+        '<span class="slot-frame"></span>'+icon(!side && theme ? emblems[theme] : "cross");
+      paint(slot,R.isAscendedKoi(card) ? `<span class="koi-unit">${face}${koiFrame}</span>` : face);
     });
   }
   const cardBack = symbol => `<span class="back">${icon(symbol)}</span>`;
@@ -16110,6 +16426,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function turnPrompt(card) {
     if (game.result) return busy ? "Core offline" : game.result;
     if (busy) return game.active ? `${rival.name} is deploying…` : "Resolving your play…";
+    if (selected===KOI_SLOT) return "Test World Koi IV · Choose one of your lanes · Free";
     if (card) return (card.override ? R.info(card).overrideWord+" · 1 play · " : "")+selectionPrompt(card);
     if (game.turn===R.TURN_LIMIT) return "Final turn · If both cores survive, the match ends in a draw.";
     const {board,plays,turn}=player();
@@ -16220,6 +16537,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function syncArt() {
     if (!game) return watchPicker();
+    overrideFX.syncKoi(koiAuras,movingEffects());
     const all=loopsEnabled();
     watchReader();
     for (const el of document.querySelectorAll("#match [data-scene]:not(#reader *)")) {
@@ -16280,6 +16598,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#home").classList.toggle("linked",R.swarmSize(display[0])>=3);
     $('nav [data-action="builder"]').disabled=busy;
     $("#tutorial").disabled=busy;
+    $("#test-koi").hidden=!!tutorial || !!game.result;
+    $("#test-koi").disabled=busy || game.active!==0;
     // A dialog opened during a turn can stay open through the handoff.
     if (dialog.open) {
       const button=dialog.querySelector('[data-action="intro"],[data-action="tutorial"]');
@@ -16320,6 +16640,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     message();
   }
   function markSelection() {
+    $("#test-koi").setAttribute("aria-pressed",selected===KOI_SLOT);
     const reserve=$('.override[data-owner="0"]');
     if (reserve) {
       reserve.classList.toggle("selected",selected===OVERRIDE);
@@ -16332,8 +16653,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function select(i,drag=false) {
     if (busy) return;
+    if (i===KOI_SLOT && (!game || tutorial || game.active || game.result)) return;
     if (tutorial && i>=0 && !tutorial.canSelect(player().hand[i])) return remind();
-    if (i>=0 && (!player().plays || game.result)) return inspect(selectable(i));
+    if (i>=0 && i!==KOI_SLOT && (!player().plays || game.result)) return inspect(selectable(i));
     if (!phone.matches && i>=0 && !playLanes(i).length && !R.canDiscard(game,0,i)) {
       if (selection()) select(-1);
       if (i===OVERRIDE) return inspect({...selectable(i),unavailable:selectionPrompt(selectable(i),[])});
@@ -16558,7 +16880,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const stolen=old.before[1-side].board[lane];
     if (movingEffects()) {
       const dest=cell(side,from), a=cell(1-side,lane).getBoundingClientRect(), b=dest.getBoundingClientRect();
-      dest.querySelector(".piece")?.animate([
+      dest.firstElementChild?.animate([
         {transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,opacity:.76},
         {transform:"translate(0,0)",opacity:1}
       ],{duration:430,easing:"cubic-bezier(.38,0,.2,1)"});
@@ -16599,8 +16921,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const index=selected, original=selection(), card=R.effectiveCard(game,0,original), c=R.info(card);
     if (card.id===R.WORLD_KOI && card.level===3 && choice===undefined && R.copyLane(player(),lane)!==undefined)
       return chooseDesign(lane);
+    const fromHand=index<R.HAND;
     const action={type:index===OVERRIDE?"override":"play",index,lane,choice};
-    const old=snapshot(g=>R.applyAction(g,action,[],[]));
+    const old=index===KOI_SLOT ? snapshot() : snapshot(g=>R.applyAction(g,action,[],[]));
     const cast=motion.spell(card,0,lane,game.players);
     let settle;
     if (cast) {
@@ -16610,15 +16933,16 @@ function phoneControls({onLayout,canBrowse,browse}) {
       selected=-1;
       render(true);
       message(c.name+" · "+c.text);
-      if (index!==OVERRIDE) settle=motion.take(index,null,true);
+      if (fromHand) settle=motion.take(index,null,true);
       await wait(cast);
       if (token!==generation) return;
       busy=false;
     }
     const effects=[];
-    if (!resolveAction(action,effects,old.health)) return render();
+    const placed=index===KOI_SLOT ? R.placeTestKoi(game,lane) : resolveAction(action,effects,old.health);
+    if (!placed) return render();
     const sources=enemySources(effects);
-    if (!cast && index!==OVERRIDE) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
+    if (!cast && fromHand) settle=motion.take(index,motion.aim(targetSide(0,c),lane));
     selected=-1;
     const delay=c.attack && arrival(0,lane,card,old);
     if (delay) {
@@ -16636,7 +16960,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (quip && !game.result) message(icon(c.warez?"warez":scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
     if (c.skill==="migration") takeoverEffect(0,choice,lane,old);
     finishPlay(sources,deaths);
-    if (index!==OVERRIDE) motion.levelUp(original);
+    if (fromHand) motion.levelUp(original);
   }
   async function preview(action,token,cue) {
     if (action.type==="move" && !fast) {
@@ -17063,6 +17387,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     busy=false;
     selected=moving=activating=-1;
     game=match;
+    $("#test-koi").hidden=true;
     delete document.body.dataset.turn;
     paint($("#turn-flash"),"");
     for (const sounds of recorded) sounds.setMatch(game);
@@ -17650,6 +17975,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
   }
   const actions={
+    testKoi:()=>select(KOI_SLOT),
     override:btn=>chooseOverride(Number(btn.dataset.owner)),
     readOverride:btn=>chooseOverride(Number(btn.dataset.owner),false,true),
     tutorial:beginTutorial,restart:beginTutorial,leave:exitTutorial,graduation,
