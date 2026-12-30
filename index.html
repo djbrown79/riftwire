@@ -683,9 +683,8 @@ dialog p{overflow-wrap:anywhere}
 .snort .back:before{background:repeating-linear-gradient(135deg,#1c1a23 0 4px,#302931 4px 6px)}
 .snort .prompt{color:#ffdfae}
 
-/* Crossfade the two leaders' arenas. Opponents face in from the right. */
-body[data-turn]{
-  position:relative;isolation:isolate;background:#050a15;--active:var(--cyan);
+/* The battlefield and printed card viewer share each faction's scenery. */
+body[data-turn],#card-viewer{
   --arena-vex:url(media/turn-vex.webp?v=ff114111bc378231);--arena-pug:url(media/turn-snort.webp?v=2adc280b9b4eeca5);
   --arena-swarm:url(media/turn-chorus.webp?v=c1f90ccc34aea1ac);--arena-rogue:url(media/turn-rogue.webp?v=34a8ba9465ec7ada);
   --arena-choir:var(--arena-prism);
@@ -693,6 +692,8 @@ body[data-turn]{
   --arena-warez:url(media/turn-warez.webp?v=22eb34ff04a40e39);
   --arena-scam:url(media/turn-scam.webp?v=3cc932cc173f9d82);
 }
+/* Crossfade the two leaders' arenas. Opponents face in from the right. */
+body[data-turn]{position:relative;isolation:isolate;background:#050a15;--active:var(--cyan)}
 .snort[data-turn="you"]{--active:var(--gold)}
 body[data-turn="opponent"]{--active:#ff6989}
 body[data-turn]::before,body[data-turn]::after,#match::before{
@@ -1895,7 +1896,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match #cast .spell:not(:last-child) :is(.name,.kind){position:static;font-size:13px;height:auto;overflow-wrap:anywhere}
 
 /* One evolution at a time. Adjacent levels peek into the scrollport. */
-dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:94dvh}
+dialog:not(#builder,#art-viewer,#card-viewer,#deck-return){width:min(96vw,480px);max-height:94dvh}
 .modal-top{padding:5px 12px}
 .modal-top h2{font-size:21px}
 .modal-top button{min-width:44px;min-height:44px;justify-content:center;font-size:19px}
@@ -2024,7 +2025,7 @@ dialog:not(#builder,#art-viewer,#deck-return){width:min(96vw,480px);max-height:9
   <style>/* Triptych. Hide covered loops so their existing visibility observers
    release the canvas and pause playback until the dialog closes. */
 body:has(#builder[open]) .card-fx:not(#builder *,#art-viewer *),
-body:has(#art-viewer[open]) #builder .card-fx{display:none}
+body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 
 #builder{
   --accent:#ffc27c;--edge:#333646;--sub:#b9bdd1;--wash:#ffc27c19;
@@ -2073,7 +2074,8 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
 .details{flex:1;min-width:0}
 #card-family,.deck-banner label{font:700 max(11px,.78em) var(--hud);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
 .browse-card{gap:5px;margin:.15em 0 .27em}
-#preview-name{color:var(--white);font:700 1.66em/1.06 var(--hud);letter-spacing:-.035em;margin:0 .26em 0 0}
+.browse-card [data-view-print]{color:var(--accent)}
+#preview-name{overflow-wrap:anywhere;color:var(--white);font:700 1.66em/1.06 var(--hud);letter-spacing:-.035em;margin:0 .26em 0 0}
 .browse-card button{flex:none;display:grid;place-items:center;width:2em;height:2em;
   background:#181a28;border:1px solid #404253;border-radius:5px}
 .browse-card button:enabled:hover{background:var(--wash)}
@@ -2238,6 +2240,222 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
 @media(max-width:355px){
   #collection{grid-template-columns:repeat(3,minmax(0,1fr))}
   .level-stats .stat{font-size:14px}
+}
+</style>
+  <style>/* A 2.5 × 3.5 inch trading card. Size all the print in card widths. */
+#card-viewer{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.92' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+  --brass:#f0ce94;
+  width:100vw;height:100dvh;max-width:none;max-height:none;min-width:0;border:0;
+  background:radial-gradient(ellipse at 39% 25%,#393c40 0%,#1c1e24 47%,#090b11 93%);
+  align-items:center;justify-content:center;gap:min(4dvh,38px);
+  font:700 16px var(--hud);color:#eeeae3;isolation:isolate}
+#card-viewer::backdrop{background:#090b11;backdrop-filter:none}
+#card-viewer:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:var(--grain),repeating-linear-gradient(55deg,#0003 0 1px,transparent 1px 3px);
+  mix-blend-mode:overlay;opacity:.65}
+#card-viewer button{display:grid;place-items:center;width:42px;height:42px;border-radius:7px}
+#card-viewer button:enabled:hover{background:#ffffff19;color:white}
+#card-viewer button:disabled{opacity:.32}
+#card-viewer .print-close{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));font-size:21px;z-index:2}
+.print-controls,.print-controls div{display:flex;align-items:center}
+.print-controls{gap:9px;background:#101115e6;border:1px solid #ffffff26;border-radius:12px;
+  padding:4px;box-shadow:0 4px 14px #0005}
+.print-controls div{gap:2px}
+#card-viewer [data-level]{font:700 17px Georgia,serif;color:#d6d2cc}
+#card-viewer [data-level][aria-pressed=true]{color:#211c17;background:var(--brass)}
+#card-viewer .print-flip{display:flex;gap:7px;justify-content:center;width:78px}
+.print-fan{
+  --spread:73.5%;--lift:5.5%;--angle:16.5deg;--side-scale:.86;
+  width:min(550px,34vw,calc((100dvh - 154px) * .67));aspect-ratio:5/7;
+  position:relative;isolation:isolate;touch-action:pinch-zoom;flex:none}
+.stock{position:absolute;inset:0;container-type:inline-size;perspective:1600px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transform:translate(0,0) rotate(0deg) scale(1);z-index:2}
+.stock[data-slot="-1"]{--side:-1}
+.stock[data-slot="1"]{--side:1}
+.stock:not([data-slot="0"]){
+  z-index:1;
+  transform:translate(calc(var(--side) * var(--spread)),var(--lift)) rotate(calc(var(--side) * var(--angle))) scale(var(--side-scale))}
+.stock:not([data-slot="0"]) .stock-tilt{filter:brightness(.84)}
+@media(hover:hover){
+  .stock:not([data-slot="0"]):hover .stock-tilt{filter:brightness(1)}
+}
+.stock-tilt,.stock-flip,.stock-front,.stock-back{position:absolute;inset:0;transform-style:preserve-3d;border-radius:4.6cqw}
+.stock-tilt{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.stock-flip{
+  box-shadow:0 .25cqw .08cqw #a99d89,0 .48cqw .1cqw #605444,0 .63cqw .1cqw #332b26,
+    .6cqw 1.2cqw 1cqw #0009,1.8cqw 4.8cqw 6cqw #0009,4cqw 6cqw 14cqw #0006}
+.turned .stock-flip{transform:rotateY(180deg)}
+.stock-front,.stock-back{
+  transform-style:flat;overflow:hidden;backface-visibility:hidden;isolation:isolate;
+  box-shadow:inset .14cqw .23cqw .24cqw #fff8,inset -.2cqw -.12cqw .25cqw #000c;
+  --metal:linear-gradient(117deg,#9a7043,#ffe7aa 17%,#ad8353 32%,#ffeab7 49%,#946b37 70%,#fbe2aa 93%);
+  color:#fff5de;background:#11131a}
+.stock-front:before,.stock-back:before{content:"";position:absolute;inset:2.4cqw;
+  border:.28cqw solid transparent;border-radius:2.65cqw;z-index:-1}
+.stock-front:after,.stock-back:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at var(--light,20%) -6%,#ffffed60,transparent 57%),
+    linear-gradient(110deg,transparent 25%,#ecd4a80a 38%,#fff2dc13 44%,transparent 61%) var(--light,25%) 0 / 180% 100%,
+    var(--grain);
+  mix-blend-mode:soft-light;opacity:.84}
+/* Full-bleed level art meets the faction landscape under the type line.
+   Preserve the square sprite cells to avoid showing adjacent cards. */
+.stock-front{padding:4.4cqw;display:grid;grid-template-rows:77cqw 9.5cqw 1fr 10cqw;
+  grid-template-columns:100%;text-align:left;
+  background:linear-gradient(transparent 80%,#04041455 90%,#030512ed),
+    var(--print-arena) center bottom/auto 48% no-repeat #10121c}
+.stock-front:before{
+  z-index:2;pointer-events:none;border-color:var(--brass)}
+@supports (mask-composite:exclude){
+  .stock-front:before{
+    background:var(--metal) border-box;border-color:transparent;
+    mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
+    mask-clip:content-box,border-box;mask-composite:exclude}
+}
+.stock-heading,.stock-type,.stock-footer,.stock-footer b{display:flex;align-items:center}
+.stock-heading{align-self:start;height:11.9cqw;margin-top:-1.4cqw;padding:0 1.3cqw 0 2.5cqw;gap:2cqw}
+.stock-heading h3{font:700 7.8cqw/1 var(--hud);letter-spacing:-.04em;margin:0 auto 0 0;
+  color:#fff2d3;text-shadow:0 .32cqw .3cqw #000}
+.stock-heading h3.compact{font-size:6.2cqw}
+.stock-heading h3.two-lines{font-size:5.1cqw;text-wrap:balance}
+.stock-heading span{flex:none;display:grid;place-items:center;width:9.6cqw;aspect-ratio:1;
+  color:#18151a;font:700 4.55cqw Georgia,serif;letter-spacing:-.07em;padding-right:.28cqw;
+  background:var(--metal);border-radius:50%;box-shadow:inset 0 0 0 .45cqw #20181b,inset 0 0 0 .7cqw #ffecab,
+    inset 0 0 0 1.1cqw #654d36,0 0 0 .21cqw #c6a776}
+.stock-art{position:absolute;inset:0 0 auto;height:93cqw;overflow:hidden;z-index:-1;
+  mask-image:linear-gradient(#000 82%,transparent)}
+.stock-art .art{z-index:0}
+.stock-art:after{content:"";position:absolute;inset:0;z-index:2;
+  background:linear-gradient(#020518eb,#050716b8 12%,transparent 27%,transparent 77%,#08091a88);
+  border-radius:4.6cqw 4.6cqw 0 0;
+  box-shadow:inset .14cqw .23cqw .24cqw #fff8,inset -.2cqw 0 .25cqw #000c,inset 0 0 8cqw #000b}
+.stock-type{padding:0 2.3cqw;gap:1.6cqw;letter-spacing:.075em;text-transform:uppercase;font-size:3.65cqw;
+  background:#050718b8;border-top:.35cqw solid;border-image:var(--metal) 1;
+  text-shadow:0 .3cqw .55cqw #000}
+.stock-type b{margin-left:auto;color:var(--brass);font-size:3.15cqw;letter-spacing:.12em}
+.stock-type svg{width:5.7cqw;height:5.7cqw;color:var(--tint)}
+.stock-paper{
+  display:grid;grid-template-columns:max-content minmax(0,1fr);align-content:center;
+  gap:.94cqw 1.5cqw;padding:1.6cqw 3.35cqw;
+  border:.45cqw solid;border-image:var(--metal) 1;
+  background:#fff4dad9;
+  box-shadow:inset 0 0 4cqw #6e481e55;
+  color:#201e21;font:500 4cqw/1.18 Barlow,sans-serif;text-wrap:pretty}
+.stock-paper>*{grid-column:1/-1}
+/* Share the label column across abilities so wrapped lines stay with the effect. */
+.stock-paper>div:has(.print-trigger){
+  display:grid;grid-template-columns:max-content 1fr;grid-template-columns:subgrid;
+  align-items:baseline;column-gap:inherit}
+.stock-paper svg{color:inherit;stroke-width:2.65;width:1.02em;height:1.02em;vertical-align:-.14em;margin-right:.18em}
+.print-traits{display:flex;align-items:center;flex-wrap:wrap;gap:.2em .85em;
+  color:#60401f;font:700 3.35cqw/1.2 var(--hud);letter-spacing:.055em;text-transform:uppercase}
+.print-traits:after{content:"";flex:1;height:.18cqw;background:#92745080}
+.print-traits span,.print-action,.print-trigger,.print-stat,.print-pair{white-space:nowrap}
+.print-traits svg{width:1.29em;height:1.29em;vertical-align:-.25em;margin-right:.32em}
+.print-action svg{color:#503822}
+.print-trigger{font:700 3.74cqw/1.2 var(--hud);color:#24212a}
+.stock-paper .print-trigger svg{
+  width:1.2em;height:1.2em;padding:.17em;margin-right:.35em;vertical-align:-.23em;
+  color:#fff4d8;stroke-width:3;background:#40304c;border-radius:50%;
+  box-shadow:0 0 0 .045em #fff1c7,0 0 0 .095em #674423,0 .1em .12em #3d1e1166}
+.stock-paper [data-trigger="deploy"] svg{background:#16395a}
+.stock-paper [data-trigger="activate"] svg{background:#105249}
+.stock-paper [data-trigger="death"] svg{background:#792d3b}
+.print-stat{font-weight:700;font-variant-numeric:tabular-nums}
+.stock-paper .print-stat svg{width:.85em;height:.85em;margin-left:.07em;margin-right:0;vertical-align:-.05em;color:#743817}
+.stock-paper .print-stat[title="HP"] svg{color:#9b2139}
+.stock-paper em{margin-top:.5cqw;padding-top:1.2cqw;border-top:.18cqw solid #9274508a;
+  font:italic 3.65cqw/1.14 Georgia,serif;color:#514133}
+.stock-footer{padding:1.25cqw 1.8cqw 0;gap:1.25cqw;color:var(--brass);text-shadow:0 .25cqw .5cqw #000}
+.stock-footer>svg{width:6cqw;height:5cqw}
+.stock-footer span,.stock-back span{font:900 3.35cqw Orbitron,sans-serif;letter-spacing:.055em}
+.stock-footer small{font:700 3cqw var(--hud);letter-spacing:.05em;margin-right:auto}
+.stock-footer b{font:700 6.5cqw/1 var(--hud);gap:1cqw;color:#fff3d9}
+.stock-footer b svg{width:5.15cqw;height:5.15cqw;color:#ffce79}
+.stock-footer b svg+svg{color:#fc7775;margin-left:2.65cqw}
+/* Holographic stock. The two spectra move across the fixed embossing
+   at different angles. The rules panel and the reverse keep their ink. */
+.stock-front.holo{
+  --foil:linear-gradient(113deg,#b29bff,#8deaff 12%,#baffdc 22%,#ffed9b 31%,#ffabb9 40%,#ddbcff 49%,
+    #89edff 59%,#fafecf 68%,#ffb3c4 80%,#beb1ff 91%,#8cfff2);
+  --metal:var(--foil);
+  /* Keep the combined tilt and idle sweep within the foil's overscan. */
+  --sweep:calc((var(--light,50%) - 50%) * -.3 + (var(--light-y,50%) - 50%) * -.15);
+  --brass:#c8eeff;
+  touch-action:pinch-zoom}
+.holo .stock-heading h3,.holo .stock-footer span{
+  color:transparent;background:var(--foil) var(--light,33%) 50% / 175% 100%;
+  background-clip:text;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 .3cqw .25cqw #000)}
+.holo .stock-heading span{box-shadow:inset 0 0 0 .45cqw #18172d,inset 0 0 0 .7cqw #fff,
+  inset 0 0 0 1.1cqw #373450,0 0 0 .21cqw #c5ecff}
+.foil-spectrum,.foil-glints{position:absolute;inset:0;z-index:1;pointer-events:none}
+.foil-spectrum:before,.foil-glints:before{
+  content:"";position:absolute;inset:0 -80%;
+  transform:translateX(var(--sweep));transition:transform .18s ease-out}
+.foil-spectrum{
+  mix-blend-mode:color-dodge;opacity:.64;
+  mask-image:radial-gradient(ellipse at 50% 42%,#0003 8%,#0009 39%,#000 72%),
+    repeating-linear-gradient(115deg,#000 0 1px,#000b 1px 3px);
+  mask-composite:intersect}
+.foil-spectrum:before{
+  background:repeating-linear-gradient(115deg,#0a001a 0,#7d38b9 6cqw,#1d9ce6 11cqw,#2affdc 14cqw,
+    #d4ff86 17cqw,#ff974c 21cqw,#ff4394 26cqw,#7014bf 32cqw,#060318 41cqw,#020208 55cqw,#0a001a 62cqw)}
+.foil-glints{
+  mix-blend-mode:screen;
+  /* Fine parallel grooves, faceted flakes and pinpoints catch the light. */
+  mask-image:repeating-linear-gradient(118deg,#0002 0 1px,#0000 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 138'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10Q.6-.6 8 0Q.6.6 0 10Q-.6.6-8 0Q-.6-.6 0-10Z'/%3E%3Cpattern id='p' width='40' height='46' patternUnits='userSpaceOnUse'%3E%3Cpath opacity='.18' d='M0 0 20 11.5 0 23 20 34.5 40 23 20 11.5 40 0V23L20 34.5V46H0Z'/%3E%3Cpath opacity='.5' d='M5 8l1 2-2-1zm12 22 2 1-1 2zm13-14 2 1-2 2zm5 22 1 3-3-2z'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23p)' d='M0 0h160v138H0z'/%3E%3Cuse href='%23s' transform='translate(32 30)'/%3E%3Cuse href='%23s' transform='translate(103 76) scale(.7)'/%3E%3Cuse href='%23s' transform='translate(145 16) scale(.38)'/%3E%3Cuse href='%23s' transform='translate(67 119) scale(.45)'/%3E%3Cuse href='%23s' transform='translate(12 93) scale(.32)'/%3E%3Cuse href='%23s' transform='translate(140 105) scale(.36)'/%3E%3C/svg%3E");
+  mask-size:auto,37cqw auto}
+.foil-glints:before{
+  background:repeating-linear-gradient(128deg,#010119 0,#105cad 5cqw,#3bffef 10cqw,#fffbd4 14cqw,
+    #ff9cee 18cqw,#6321c4 23cqw,#07051b 29cqw,#010119 43cqw)}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .foil-spectrum:before,body:not(.quick) .foil-glints:before{
+    animation:foil-shine 5.5s ease-in-out infinite alternate}
+  body:not(.quick) .foil-glints:before{animation-direction:alternate-reverse}
+  body:not(.quick) .turned :is(.foil-spectrum,.foil-glints):before{animation-play-state:paused}
+  @keyframes foil-shine{from{translate:-5%}to{translate:13%}}
+}
+.stock-back{transform:rotateY(180deg);color:var(--brass)}
+.stock-back:before{
+  box-shadow:0 0 0 .55cqw #11131a,0 0 0 .67cqw #dfc58791;
+  background:repeating-linear-gradient(45deg,#171e2b 0 .35cqw,#111926 .35cqw .9cqw) padding-box,var(--metal) border-box}
+.stock-back>svg{width:100%;height:100%}
+.stock-back span{position:absolute;left:0;right:0;text-align:center;top:13.5%;font-size:6cqw;letter-spacing:.14em}
+.stock-back span+span{top:auto;bottom:13.5%;transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .stock-tilt{transition:transform .18s ease-out,filter .3s ease-out}
+  body:not(.quick) .stock-flip{transition:transform .55s cubic-bezier(.22,.7,.27,1)}
+  /* Face the departing card forward before it passes behind the new one. */
+  body:not(.quick) .stock:not([data-slot="0"]) .stock-flip{transition-duration:.26s}
+  body:not(.quick) .stock{transition:translate .16s ease-out,rotate .16s ease-out}
+  body:not(.quick) #card-viewer[open] .print-fan{animation:lift-card .28s ease-out}
+  @keyframes lift-card{from{opacity:0;transform:translateY(2%) scale(.96)}}
+}
+/* On narrow screens expose the upper portion of each illustration,
+   keeping the centered card large enough to read. */
+@media(max-aspect-ratio:1/1){
+  #card-viewer{padding-top:40px;padding-bottom:env(safe-area-inset-bottom)}
+  .print-fan{width:min(76vw,calc((100dvh - 132px) * .535),510px);
+    --spread:24%;--lift:-45%;--angle:10deg;--side-scale:.61;
+    margin-top:min(32vw,calc((100dvh - 132px) * .225),215px)}
+}
+@media(max-width:365px){
+  .print-controls{gap:4px}
+  #card-viewer .print-controls button:not(.print-flip){width:36px}
+}
+@media(max-height:540px) and (min-aspect-ratio:6/5){
+  #card-viewer{flex-direction:row;gap:2.5vw}
+  /* Reserve both wings so the right card clears the controls. */
+  .print-fan{--width:min(60dvh,calc((96vw - 100px) * .345));--lift:3%;
+    width:var(--width);margin-inline:calc(var(--width) * .89)}
+  .print-controls,.print-controls div{flex-direction:column;gap:2px}
+  #card-viewer .print-controls button{height:min(13dvh,42px)}
+}
+@media(max-height:370px) and (min-aspect-ratio:6/5){
+  .print-controls{margin-top:48px}
+  #card-viewer .print-controls button{height:calc((100dvh - 90px) / 6)}
 }
 </style>
 </head>
@@ -2705,6 +2923,9 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
                 <h3 id="preview-name"></h3>
                 <button data-browse="-1" aria-label="Previous card"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
                 <button data-browse="1" aria-label="Next card"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+                <button data-view-print aria-label="View physical card" aria-haspopup="dialog" title="View physical card">
+                  <svg viewBox="0 0 24 24"><g transform="rotate(12 12 12)"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M12 8l3 4-3 4-3-4Z" fill="currentColor"/></g></svg>
+                </button>
                 <button data-view-art aria-label="View full artwork" aria-haspopup="dialog" title="View full artwork"><svg><use href="#expand-art"/></svg></button>
               </div>
               <div id="preview-effect" aria-live="polite"></div>
@@ -2773,6 +2994,35 @@ body:has(#art-viewer[open]) #builder .card-fx{display:none}
           </div>
         </div>
       </section>
+    </div>
+  </dialog>
+  <dialog id="card-viewer" aria-label="Physical card preview">
+    <button class="print-close" aria-label="Close card preview" autofocus><svg><use href="#close"/></svg></button>
+    <template>
+      <div class="stock">
+        <div class="stock-tilt">
+          <div class="stock-flip">
+            <article class="stock-front"></article>
+            <div class="stock-back" aria-hidden="true">
+              <svg viewBox="-125 -175 250 350"><use href="#stock-engraving"/></svg>
+              <span>RIFTWIRE</span><span>RIFTWIRE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+    <div class="print-fan" role="group" aria-label="Card levels" aria-live="polite"></div>
+    <div class="print-controls">
+      <button title="Previous card (Shift + ←)" data-browse="-1" aria-label="Previous card"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div role="group" aria-label="Card level">
+        <button data-level="1" aria-label="Level 1">I</button>
+        <button data-level="2" aria-label="Level 2">II</button>
+        <button data-level="3" aria-label="Level 3">III</button>
+      </div>
+      <button class="print-flip" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M4 13V6q0-2 2-2h12q2 0 2 2v7M8 14l-4 4 4 4M4 18h14q2 0 2-2"/></svg>Flip
+      </button>
+      <button title="Next card (Shift + →)" data-browse="1" aria-label="Next card"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
   </dialog>
   <dialog id="art-viewer">
@@ -7517,7 +7767,52 @@ const DeckFile=(()=>{
 })();
 if (typeof module!=="undefined") module.exports=DeckFile;
 
-function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
+// Card translations are fractions of the card's width and height. The two
+// exchanging cards trace mirror paths. Their depth changes at the widest
+// separation, in the same keyframes as the motion, even if frames are skipped.
+function fanFrames(from,to,{spread,lift,angle,scale}) {
+  const upright=lift<0, across=from!==0 && to!==0, incoming=to===0;
+  const side=from || to;
+  const smooth=x=>x*x*(3-2*x);
+  return Array.from({length:41},(_,i)=>{
+    const t=i/40;
+    // Progress from center to wing, reversed for the card coming forward.
+    const u=incoming ? 1-t : t;
+    const p=smooth(u);
+    let x,y,rotation,size;
+    if (across) {
+      // In portrait the wings also overlap. Tuck the third card fully
+      // behind the center before changing its order relative to either wing.
+      const wing=upright ? smooth(Math.max(0,1-Math.min(t,1-t)/.22)) : 1;
+      const sweep=upright ? Math.sign(.5-t)*wing : 1-2*p;
+      x=side*spread*sweep;
+      const tucked=-.105+.185*Math.sin(2*Math.PI*t);
+      y=upright ? tucked+(lift-tucked)*wing : lift+.025*Math.sin(Math.PI*p);
+      rotation=side*angle*sweep;
+      size=scale-.05*Math.sin(Math.PI*p);
+    } else if (upright) {
+      // On a narrow screen, separate the cards vertically. The selected
+      // card lifts above the departing one and drops into the foreground.
+      const midY=incoming ? -.57 : .16;
+      const first=u<=.5, f=smooth(first ? u*2 : u*2-1);
+      x=side*spread*p;
+      y=first ? midY*f : midY+(lift-midY)*f;
+      rotation=side*angle*p*p;
+      size=first ? 1-.34*f : .66+(scale-.66)*f;
+    } else {
+      // Both inner edges swing clear before either card turns back in.
+      const arc=Math.sin(Math.PI*p);
+      x=side*spread*(p+.29*arc);
+      y=lift*p-.055*arc;
+      rotation=side*angle*p*p;
+      size=1+(scale-1)*p*p;
+    }
+    const zIndex=across ? 1 : u<.25 ? 2 : u<.5 ? 3 : u<=.75 ? 2 : 1;
+    return {transform:`translate(${100*x}%,${100*y}%) rotate(${rotation}deg) scale(${size})`,zIndex};
+  });
+}
+
+function createDeckBuilder({get, put, levelPanels, cardArt, icon, emblems, movingEffects, close, play}) {
   const R = Riftwire;
   const panel = document.querySelector("#builder");
   const $ = selector => panel.querySelector(selector);
@@ -7612,8 +7907,10 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
   // the still from the same illustration, with no visibility observers.
   const still = id => cardArt({id,level:R.LEVELS},true);
   const themes = new Map(R.decks.map(deck=>[R.deckTheme(deck),deck.name]));
-  const traits = c => [c.consistent && "Consistent",c.aggressive && "Aggressive",c.defender && "Defender",
-    c.mobility && "Mobility "+c.mobility].filter(Boolean);
+  const traits = (c,mark=()=>"") => [
+    c.consistent && mark("consistent")+"Consistent",c.aggressive && mark("aggressive")+"Aggressive",
+    c.defender && mark("defender")+"Defender",c.mobility && mark("mobility")+"Mobility "+c.mobility
+  ].filter(Boolean);
   const catalog=R.catalog.map((card,id)=>{
     const levels=Array.from({length:R.LEVELS},(_,i)=>R.info({id,level:i+1}));
     const family=themes.get(R.deckTheme({ids:[id]}));
@@ -7628,12 +7925,18 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
   const order=[...new Set([...featured,...catalog.keys()])];
   let matches=[], selected=featured[0], level=R.LEVELS;
 
+  function cardTraits(c,mark=()=>"") {
+    const tags=traits(c,mark);
+    if (R.isMorph({id:selected,level:c.level})) tags.push(mark("shift")+"Shifts into "+R.catalog[c.alternate].name);
+    return tags;
+  }
+
   function showLevel(next) {
     level=next;
     for (const button of triptych.children) button.setAttribute("aria-pressed",Number(button.dataset.level)===level);
     const c=catalog[selected].levels[level-1];
-    const tags=traits(c);
-    if (R.isMorph({id:selected,level})) tags.push("Shifts into "+R.catalog[c.alternate].name);
+    const tags=cardTraits(c);
+    $("[data-view-print]").setAttribute("aria-label","View "+c.name+" level "+level+" as a physical card");
     $("#preview-effect").innerHTML=(tags.length ? "<b>"+tags.join(" · ")+"</b> " : "")+c.text+
       (c.activation ? " <b>Activate</b> "+c.activation : "");
     $("[data-view-art]").setAttribute("aria-label","View "+c.name+" level "+level+" artwork");
@@ -7758,12 +8061,279 @@ function createDeckBuilder({get, put, levelPanels, cardArt, close, play}) {
     updateStatus(message);
   }
 
+  // Mount one copy of each level. Spinning changes only their positions
+  // so the printed art and the level III foil stay with the same cards.
+  const print=document.querySelector("#card-viewer");
+  const fan=print.querySelector(".print-fan"), flip=print.querySelector(".print-flip");
+  const printControls=print.querySelector(".print-controls");
+  const current=()=>fan.children[level-1];
+
+  function turnOver(back) {
+    current().classList.toggle("turned",back);
+    flip.setAttribute("aria-pressed",back);
+    current().querySelector(".stock-front").setAttribute("aria-hidden",back);
+  }
+
+  // Use the board's glyphs for shared abilities. These extra marks are
+  // printed only on the full card, never added to the battlefield legend.
+  const printMarks={
+    deploy:"M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6",
+    consistent:"M5 17H2V3h14v3M7 8h14v14H7ZM10 15l3 3 5-6",
+    hit:"M3 12h5m8 0h5M12 3v5m0 8v5M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0",
+    heal:"M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z",
+    sacrifice:"M12 2 4 12l8 10 8-10ZM3 21 21 3",
+    spawn:"M12 2v20m0-11L5 4m7 7 7-7M3 13l9 9 9-9",
+    recast:"M4 10a8.5 8.5 0 1 1 1 7M3 4v7h7",
+    replicate:"M5 16H2V2h14v3M8 8h14v14H8ZM11 15h8m-4-4v8"
+  };
+  function mark(key) {
+    const path=printMarks[key];
+    return path ? `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>` : UnitIcons.glyph(key);
+  }
+  const actions={
+    infect:"infection",infection:"infection",web:"web",webbed:"web",shift:"shift",
+    "on hold":"hold",crack:"crack",cracked:"crack",hijack:"unlocked",replicate:"replicate",
+    sacrifice:"sacrifice",hit:"hit",heal:"heal",pierce:"pierce",archive:"archive",
+    spawn:"spawn",recast:"recast",stacks:"infection",move:"mobility"
+  };
+  const actionWords=new RegExp("\\b(?:"+Object.keys(actions).join("|")+")\\b","gi");
+  function printRule(text,trigger) {
+    let lead="";
+    if (trigger) {
+      const colon=text.indexOf(":");
+      lead=`<strong class="print-trigger" data-trigger="${trigger}">${mark(trigger)}${text.slice(0,colon+1)}</strong>`;
+      text=text.slice(colon+1);
+    }
+    // Keep a symbol and its word or number together across line breaks.
+    const stat=(value,label)=>`<span class="print-stat" title="${label}" role="img" aria-label="${value} ${label}">${value}${icon(label==="HP"?"heart":"sword")}</span>`;
+    const body=text.replace(actionWords,(word,offset)=>{
+      if (word==="hit" && text[offset+3]===".") return word; // “a lethal hit” is not an action.
+      return `<span class="print-action">${mark(actions[word.toLowerCase()])}${word}</span>`;
+    })
+      .replace(/([+−]?\d+)\/(\+\d+)|([+−]?\d+) (attack|HP)\b/g,(_,atk,hp,value,label)=>
+        atk ? `<span class="print-pair">${stat(atk,"attack")}/${stat(hp,"HP")}</span>` : stat(value,label));
+    return `<div>${lead}<span>${body}</span></div>`;
+  }
+
+  function printFace(front,c,symbol) {
+    const {family,kind}=catalog[selected], {level}=c;
+    const tags=cardTraits(c,mark);
+    const trigger=c.text.startsWith("Deploy:")?"deploy":c.text.includes(":") && UnitIcons.effect(c);
+    // These cards' short descriptions summarize their activation. The
+    // printed rules need only the complete ability and any trait keywords.
+    const summaryOnly=["forge","recycle","possess","transfer","reseed"].includes(c.ability);
+    const number=String(selected+1).padStart(3,"0");
+    front.classList.toggle("holo",level===3);
+    front.style.setProperty("--tint",c.color);
+    front.innerHTML=`
+      <div class="stock-heading">
+        <h3 class="${c.name.length>24?"two-lines":c.name.length>16?"compact":""}">${c.name}</h3>
+        <span aria-label="Level ${level}">${"I".repeat(level)}</span>
+      </div>
+      <div class="stock-art">
+        ${cardArt({id:selected,level},true)}
+        ${level===3?'<span class="foil-spectrum"></span><span class="foil-glints"></span>':""}
+      </div>
+      <div class="stock-type">${icon(symbol)}${family}<b>${kind}</b></div>
+      <div class="stock-paper">
+        ${tags.length?`<strong class="print-traits">${tags.map(tag=>`<span>${tag}</span>`).join(" ")}</strong>`:""}
+        ${summaryOnly?"":printRule(c.text,trigger)}
+        ${c.activation?printRule("Activate: "+c.activation,"activate"):""}
+        ${c.quip?`<em>“${c.quip}”</em>`:""}
+      </div>
+      <div class="stock-footer">
+        ${icon("mark")}<span>RIFTWIRE</span><small>${number} / ${String(R.catalog.length).padStart(3,"0")}</small>
+        ${c.attack?`<b aria-label="${c.atk} attack, ${c.hp} health">${icon("sword")}${c.atk}${icon("heart")}${c.hp}</b>`:icon("bolt")}
+      </div>`;
+  }
+
+  let flight=[], queuedLevel;
+  function stopFan() {
+    for (const animation of flight) animation.cancel();
+    flight=[];
+    queuedLevel=undefined;
+  }
+
+  function positionFan(animate=false) {
+    const style=getComputedStyle(fan);
+    const read=key=>parseFloat(style.getPropertyValue(key));
+    const layout=animate && movingEffects() && {
+      spread:read("--spread")/100, lift:read("--lift")/100, angle:read("--angle"), scale:read("--side-scale")
+    };
+    const name=R.catalog[selected].name;
+    print.setAttribute("aria-label",name+" level "+level+(level===3?" holographic":"")+" physical card");
+    for (const btn of printControls.querySelectorAll("[data-level]")) btn.setAttribute("aria-pressed",+btn.dataset.level===level);
+    for (const card of fan.children) {
+      const previous=Number(card.dataset.slot);
+      // Wrap around the selected rank to keep the slots at -1, 0 and 1.
+      const slot=(Number(card.dataset.rank)-level+R.LEVELS+1)%R.LEVELS-1;
+      card.dataset.slot=slot;
+      card.classList.remove("turned");
+      card.setAttribute("aria-hidden",slot!==0);
+      card.removeAttribute("style");
+      if (layout) {
+        const frames=fanFrames(previous,slot,layout);
+        flight.push(card.animate(frames,{duration:layout.lift<0 ? 620 : 540}));
+      }
+    }
+    turnOver(false);
+    if (flight.length) {
+      flight[0].onfinish=event=>{
+        if (flight[0]!==event.target) return;
+        flight=[];
+        const next=queuedLevel;
+        queuedLevel=undefined;
+        if (next && next!==level) selectRank(next);
+      };
+    }
+  }
+
+  function selectRank(next) {
+    // Coalesce rapid clicks without cutting an exchange short mid-flight.
+    if (flight.length) {
+      queuedLevel=next;
+      return;
+    }
+    if (next===level) return turnOver(false);
+    showLevel(next);
+    positionFan(true);
+  }
+
+  function spin(direction) {
+    selectRank(((queuedLevel ?? level)-1+direction+R.LEVELS)%R.LEVELS+1);
+  }
+
+  function printCards() {
+    stopFan();
+    const theme=R.deckTheme({ids:[selected]});
+    print.style.setProperty("--print-arena",`var(--arena-${theme},var(--city))`);
+    for (const btn of printControls.querySelectorAll("[data-browse]")) btn.disabled=matches.length<2;
+    for (const [i,c] of catalog[selected].levels.entries()) {
+      printFace(fan.children[i].querySelector(".stock-front"),c,emblems[theme]);
+    }
+    positionFan();
+  }
+
+  function openPrint() {
+    if (!fan.childElementCount) {
+      // Fine interlaced lines around the foil stamp on the reverse.
+      const repeat=(n,shape)=>Array.from({length:n},(_,i)=>
+        `<g transform="rotate(${i*360/n})">${shape}</g>`).join("");
+      document.querySelector(".symbols").insertAdjacentHTML("beforeend",`<g id="stock-engraving">
+        <defs><linearGradient id="foil-ink" x2=".7" y2="1">
+          <stop stop-color="#ad8053"/><stop offset=".4" stop-color="#ffe5ab"/>
+          <stop offset=".6" stop-color="#c19159"/><stop offset="1" stop-color="#ffedba"/>
+        </linearGradient></defs>
+        <g stroke="url(#foil-ink)" stroke-width=".65">
+          ${repeat(2,'<path d="M-109 0V-129l29-29H80l29 29V0M-104 0V-151H104V0 M-95-139H95M-76-144H76 M-6-158l6-6 6 6-6 6Z"/>')}
+          ${repeat(48,'<ellipse cy="-43" rx="31" ry="58"/>')}
+          <circle r="105"/><circle r="108"/><circle r="57" fill="#101823"/>
+          ${repeat(24,'<path d="M0-99l3 5-3 5-3-5Z"/>')}
+          <path d="M0-54 47-27V27L0 54-47 27V-27Z" stroke-width="1.4"/>
+        </g>
+        <use href="#mark" x="-33" y="-29" width="66" height="58" stroke="none" style="--mark-fill:url(#foil-ink)"/>
+      </g>`);
+      for (let rank=1;rank<=R.LEVELS;rank++) {
+        const card=print.querySelector("template").content.firstElementChild.cloneNode(true);
+        card.dataset.rank=rank;
+        fan.append(card);
+      }
+    }
+    printCards();
+    print.showModal();
+  }
+
+  let drag,dragged=false;
+  print.onclick=event=>{
+    const btn=event.target.closest("button"), card=event.target.closest(".stock");
+    if (dragged && !btn) return;
+    if (event.target===print || btn?.matches(".print-close")) return print.close();
+    if (card && card!==current()) return selectRank(+card.dataset.rank);
+    if (btn===flip || card) return turnOver(!current().classList.contains("turned"));
+    if (btn?.dataset.level) return selectRank(+btn.dataset.level);
+    if (btn?.dataset.browse) {
+      browse(+btn.dataset.browse);
+      printCards();
+    }
+  };
+  print.onkeydown=event=>{
+    if (event.key==="ArrowRight" || event.key==="ArrowLeft") {
+      event.preventDefault();
+      const direction=event.key==="ArrowRight"?1:-1;
+      if (event.shiftKey) printControls.querySelector(`[data-browse="${direction}"]`).click();
+      else spin(direction);
+    }
+  };
+
+  // One wheel gesture advances one card, including trackpad momentum.
+  let lastWheel=-Infinity;
+  fan.onwheel=event=>{
+    if (event.ctrlKey || drag) return;
+    event.preventDefault();
+    const delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
+    const gap=event.timeStamp-lastWheel;
+    lastWheel=event.timeStamp;
+    if (delta && gap>150) spin(Math.sign(delta));
+  };
+  print.onpointerdown=event=>{
+    if (!event.isPrimary || event.button!==0) return;
+    dragged=false;
+    const card=event.target.closest(".stock");
+    if (!card) return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    card.setPointerCapture(event.pointerId);
+  };
+  fan.onpointermove=event=>{
+    if (!event.isPrimary || flight.length) return;
+    const stock=current();
+    if (drag) {
+      const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+      if (Math.hypot(dx,dy)>6) dragged=true;
+      if (dragged && Math.abs(dx)>Math.abs(dy)) {
+        if (movingEffects()) {
+          const pull=Math.max(-1,Math.min(1,dx/stock.offsetWidth));
+          stock.style.translate=pull*28+"% 0";
+          stock.style.rotate=pull*9+"deg";
+        }
+        return;
+      }
+    }
+    if (!movingEffects() || !stock.contains(event.target)) return;
+    const rect=stock.getBoundingClientRect();
+    const offset=value=>Math.min(.5,Math.max(-.5,value-.5));
+    const x=offset((event.clientX-rect.left)/rect.width), y=offset((event.clientY-rect.top)/rect.height);
+    stock.style.setProperty("--rx",-y*13+"deg");
+    stock.style.setProperty("--ry",x*15+"deg");
+    stock.style.setProperty("--light",50+75*x+"%");
+    stock.style.setProperty("--light-y",50+75*y+"%");
+  };
+  fan.onpointerout=event=>{
+    if (!drag && !current().contains(event.relatedTarget)) current().removeAttribute("style");
+  };
+  fan.onpointerup=fan.onpointercancel=event=>{
+    if (drag?.id!==event.pointerId) return;
+    const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
+    drag=null;
+    current().removeAttribute("style");
+    if (event.type==="pointerup" && Math.abs(dx)>Math.max(32,Math.abs(dy))) {
+      dragged=true;
+      spin(dx<0?1:-1);
+    }
+  };
+  print.onclose=()=>{
+    if (print.open) return;
+    drag=null;
+    stopFan();
+    for (const front of fan.querySelectorAll(".stock-front")) front.replaceChildren();
+  };
+
   viewer.onclick = ()=>viewer.close();
   viewer.onclose = ()=>artwork.replaceChildren();
   panel.addEventListener("click",event=>{
     const btn = event.target.closest("button");
     if (!btn) return;
     const data = btn.dataset;
+    if (data.viewPrint!==undefined) return openPrint();
     if (data.viewArt!==undefined) {
       viewer.setAttribute("aria-label",`${R.catalog[selected].name} level ${level} artwork`);
       artwork.innerHTML=cardArt({id:selected,level});
@@ -16239,7 +16809,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c,{deferArt:true})}</button>`).join("")}</div>`);
   }
   const builderPanel=$("#builder");
-  const builder = createDeckBuilder({get,put,levelPanels,cardArt,play:deck=>intro(deck),
+  const builder = createDeckBuilder({get,put,levelPanels,cardArt,icon,emblems,movingEffects,play:deck=>intro(deck),
     close:()=>builderTransition("Closing deck builder",()=>builderPanel.close())});
   function openBuilder() {
     if (busy) return;
