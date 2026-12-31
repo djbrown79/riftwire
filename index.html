@@ -4136,7 +4136,7 @@ const RiftwireCards = (() => {
       "A piece of me.", "The cost is mine.", "I am the factory and the fuel."),
     vex(activated("recycle",unit("Harvester",[4,7,11],[5,8,13],"recycle",[],()=> "Sacrifice an ally. Heal core for half its HP, rounded down.")),
       "Nothing is wasted.", "You were on loan.", "All rivers flow to me."),
-    vex(activated("possess",unit("Singularity",[5,8,12],[6,9,14],"possess",[],()=> "At 3 stacks, force a foe to attack its own core.")),
+    vex(activated("possess",unit("Singularity",[4,7,11],[6,9,14],"possess",[],()=> "At 3 stacks, force a foe to attack its own core.")),
       "I found the strings.", "Your hands remember me.", "Every choice was mine."),
     vex(spell("Contagion","unit",[1,2,3],n=>`Infect +${n}. Hit for ${contagionDamage(n)}. On a host, infect flanks too.`,"spread"),
       "A single carrier.", "Follow the copper.", "Every street is a vein."),
@@ -4152,7 +4152,7 @@ const RiftwireCards = (() => {
       "The beast once hunted me.", "Now I ride it into battle.", "I have conquered every floor but the stairs."),
     pug(unit("Sock Goblin", [3,5,8], [4,7,11], "steal", [2,3,5], n => `Deploy: Steal up to ${n} attack from the foe opposite.`),
       "One sock. No witnesses.", "I leave one behind to tell the tale.", "Let them spend eternity searching the dryer."),
-    pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [2,4,7], n => `Survive: Snore to heal your core by ${n}.`)),
+    pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [1,2,3], n => `Survive: Snore to heal your core by ${n}.`)),
       "Wake me when the doorbell tolls.", "My snore has breached the outer wall.", "Even the sheep kneel."),
     pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your Pug spells give your other Pugs +${n}/+${n}.`),
       "I have seen the face of breakfast.", "Turn them when the bubbles rise.", "Let the sky run thick with syrup."),
@@ -4160,7 +4160,7 @@ const RiftwireCards = (() => {
       "You dare touch the royal nose?", "The ancient seal is broken.", "A single boop unmade the heavens."),
     pug(spell("Treat Storm", "ally", [2,4,7], n => `An ally gets +${n}/+${n}. Other Pugs gain ${n} HP.`, "biscuits"),
       "A sign from above.", "The prophecy spoke of biscuits.", "Open the gates. I shall catch them all."),
-    pug(spell("The Last Wind", "unit", [3,6,10], n => `Hit a foe for ${n}. It and its neighbors lose ${Math.ceil(n/2)} attack.`, "toot"),
+    pug(spell("The Last Wind", "unit", [3,6,10], (n,l) => `Hit foe for ${n}, core for ${l}. Foe and flanks lose ${Math.ceil(n/2)} ATK.`, "toot"),
       "I was forbidden the cheese.", "Stand downwind and face your doom.", "And on that day, every window opened."),
     swarm(activated("command",unit("Overmind", [3,5,8], [5,8,13], "consensus", [1,2,3], n => `Deploy: +${n}/+${n} per other Swarm unit.`)),
       "I hear a second voice.", "We finish each other’s thoughts.", "The city thinks with us."),
@@ -4180,11 +4180,11 @@ const RiftwireCards = (() => {
       "I can catch the next one.", "We share the impact.", "The horizon holds."),
     swarm(spell("Blackout", "unit", [2,4,7], n => `A foe loses ${n} attack. At 3+ Swarm, all foes do.`, "blackout"),
       "One light goes out.", "We silence the grid.", "We can finally hear ourselves."),
-    rogue(unit("Null Crown", [4,6,9], [6,9,14], "crown", [2,3,5], n => `On Exploit: Drain ${n} from the enemy core.`),
+    rogue(unit("Null Crown", [4,6,9], [6,9,14], "crown", [2,3,5], n => `On Exploit: Hit their core for ${n}. Heal yours by ${n-1}.`),
       "They gave me no body.", "They gave me no name.", "I chose a crown."),
     rogue(aggressive(unit("Echo Loop", [4,6,10], [5,6,11], "echo", [2,3,5], n => `On Exploit: Gain +${n} attack.`)),
       "I spoke once.", "The echo spoke first.", "I hear tomorrow answering."),
-    rogue(activated("bloom",unit("Night Bloom", [4,6,9], [6,9,14], "bloom", [2,3,5], n => `On Exploit: Hit foes one lane over for ${n}.`)),
+    rogue(activated("bloom",unit("Night Bloom", [4,6,9], [6,9,14], "bloom", [2,4,6], n => `On Exploit: Hit foes one lane over for ${n}.`)),
       "A seed in the dark.", "Both sides of the wall are mine.", "The whole grid is in season."),
     rogue(consistent(unit("Deep Root", [3,5,8], [5,8,13], "root", [1,2,3], n => `On Exploit: Gain +${n}/+${n}.`)),
       "You missed a bit.", "I remember the world before the wipe.", "You built the new world on me."),
@@ -4192,17 +4192,17 @@ const RiftwireCards = (() => {
       "Nothing to see.", "The mirror reports a clear sky.", "Even light believes me."),
     rogue(mobile([1,1,2],unit("Red Thread", [4,6,9], [6,9,14], "thread", [2,3,5], n => `On Exploit: Steal ${n} attack from the foe opposite.`)),
       "One loose end.", "I feel you pulling back.", "Every knot tightens at once."),
-    rogue(spell("Fault Line", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. Trigger all your APTs.`),
+    rogue(spell("Fault Line", "enemy", [5,8,13], n => `Hit a foe or core for ${n}. Trigger all your APTs.`),
       "One wrong bit.", "The seam runs deeper.", "The world splits along my signature."),
     rogue(spell("Privilege Shift", "ally", [1,3,6], n => `Level up an allied APT. Give it ${n} HP. Trigger your APTs.`, "upgrade"),
       "I asked for a voice.", "The vote was unanimous.", "I am the only vote."),
-    rogue(spell("Zero Hour", "unit", [2,4,7], n => `A foe and its neighbors lose ${n} attack. Trigger your APTs.`, "lock"),
+    rogue(spell("Zero Hour", "unit", [2,4,7], n => `Foe and flanks lose ${n} ATK. Free all webbed allies for +${2*n} HP each.`, "lock"),
       "I borrowed a second.", "The clocks are starting to disagree.", "I decide when now ends."),
     pug(activated("weaken",unit("Duke Drool", [4,7,11], [5,9,14], "drool", [1,3,5], n => `Deploy: Foes one lane over lose ${n} attack.`)),
       "The first drop is a warning.", "I have marked both flanks.", "Bring me the royal towel."),
     swarm(unit("Prism Moth", [3,5,8], [7,10,15], "prismLink", [2,3,5], n => `Deploy: Adjacent Swarm units gain ${n} attack.`),
       "I caught a ray of light.", "We split it between us.", "The sun belongs to the swarm."),
-    rogue(spell("Memory Leak", "unit", [3,5,9], n => `Hit a foe for ${n}. Heal your core by ${n}. Trigger your APTs.`, "drain"),
+    rogue(spell("Memory Leak", "unit", [3,5,9], n => `Hit a foe for ${n}. Drain ${Math.floor(n/2)} core HP. Trigger your APTs.`, "drain"),
       "One memory slipped free.", "I remember your childhood.", "You remember mine."),
     spider(consistent(unit("Silk Regent", [4,6,8], [6,9,12], "regent", [], () => "Deploy: Web the opposite foe and its neighbors.")),
       "A single thread is enough.", "Every street leads back to me.", "The city hangs from my fingertips."),
@@ -4210,7 +4210,7 @@ const RiftwireCards = (() => {
       "Slack in the line.", "No need for a bridge.", "I crossed the skyline in a heartbeat."),
     spider(defender(unit("Trapdoor", [3,5,8], [7,10,15], "trapdoor", [2,3,5], n => `Deploy: Web the opposite foe. It loses ${n} attack.`)),
       "The pavement waits.", "I felt a footstep.", "The whole block folds shut."),
-    spider(unit("Wirefang", [4,6,10], [5,8,12], "fang", [2,4,7], n => `Deploy: Hit opposite for ${n}. Double vs Webbed.`),
+    spider(unit("Wirefang", [4,6,10], [6,9,13], "fang", [2,4,7], n => `Deploy: Hit opposite for ${n}. Double vs Webbed.`),
       "A drop on the wire.", "Venom travels faster than fear.", "Even steel has a pulse."),
     spider(activated("shot",unit("Lacemaker", [3,5,8], [5,8,12], "lace", [], () => "Deploy: Web foes one lane to either side.")),
       "Anchor left.", "Tension right.", "Let the first strand sing."),
@@ -4220,15 +4220,15 @@ const RiftwireCards = (() => {
       "Cut the safety line.", "Catch me if you bleed.", "The horizon tears open."),
     spider(spell("Flashweb", "unit", [3,6,10], n => `Hit a foe for ${n}. Web it and its neighbors.`, "flashweb"),
       "Trip the first sensor.", "Lock down the crossing.", "Nothing leaves the district."),
-    spider(spell("Orbital Sting", "enemy", [4,7,12], n => `Hit a foe or core for ${n}. +${Math.ceil(n/2)} vs Webbed.`, "sting"),
+    spider(spell("Orbital Sting", "enemy", [5,8,13], n => `Hit a foe or core for ${n}. +${Math.ceil(n/2)} vs Webbed.`, "sting"),
       "Thread the needle.", "Draw it back to orbit.", "Drop the sky."),
     spider(spell("Diamond Molt", "ally", [3,5,9], n => `Ally gets +${n}/+${n}. Web the foe opposite it.`, "molt"),
       "Time for a new shell.", "Spin carbon into crystal.", "I leave the old world behind."),
     prism(consistent(activated("shift",unit("Iris Prime",[4,6,10],[5,8,13],"refold",[],()=>"Deploy: Shift adjacent Morphs."))),
       "I wrote a fish.", "The fish rewrote me.", "We are still deciding what to be."),
-    prism(mobile([2,2,3],unit("Stream Koi",[3,5,8],[6,9,14],"leech",[2,3,5],n=>`Siphon: Heal ${n} if your attack deals damage.`)),
+    prism(mobile([2,2,3],unit("Stream Koi",[3,5,8],[6,9,14],"leech",[1,2,3],n=>`Siphon: Heal ${n} if your attack deals damage.`)),
       "I swim through the gaps.", "The current runs both ways.", "The waterfall remembers my wings."),
-    prism(unit("Sun Dragon",[6,9,14],[6,9,14],"pierce",[],()=>"Pierce: Excess hits the core."),
+    prism(unit("Sun Dragon",[6,9,14],[5,8,13],"pierce",[],()=>"Pierce: Excess hits the core."),
       "The river boiled.", "I drink the horizon.", "Sometimes I miss the rain."),
     prism(defender(unit("Frost Stag",[4,6,10],[6,9,14],"armor",[2,3,4],n=>`Armor: Block ${n} combat damage.`)),
       "Let them come.", "Each blow grows another branch.", "The forest holds its breath."),
@@ -4246,7 +4246,7 @@ const RiftwireCards = (() => {
       "I could have been you.", "Both answers were right.", "The mirror steps out first."),
     scam(consistent(unit("Michael from Microsoft",[4,7,11],[5,9,14],"hotline",[1,2,3],n=>`Deploy: Put the nearest ${n===1?"foe":n+" foes"} On Hold.`)),
       "I’m calling about your computer.","Yes, even if it’s unplugged.","I am the entire support department."),
-    scam(unit("The Floor Supervisor",[4,6,9],[6,10,15],"quota",[1,2,3],n=>`Gain +${n}/+${n} per foe you put On Hold.`),
+    scam(unit("The Floor Supervisor",[4,6,9],[6,9,14],"quota",[1,2,3],n=>`Gain +${n}/+${n} per foe you put On Hold.`),
       "Calls answered: zero.","Your wait improves our numbers.","The queue has hit its quarterly target."),
     scam(unit("Refund Specialist",[4,7,11],[5,8,12],"refund",[2,4,7],n=>`Deploy: Steal up to ${n} attack from a held foe opposite.`),
       "A credit to our department.","That minus sign is intentional.","Your balance is now my balance."),
@@ -4256,9 +4256,9 @@ const RiftwireCards = (() => {
       "I’ll get my manager.","You’re through to me again.","There is nobody above me. Please hold."),
     scam(mobile([1,1,2],unit("Definitely the FBI",[4,7,11],[5,8,12],"raid",[2,4,7],n=>`Deploy: Hit all foes On Hold for ${n}.`)),
       "Federal Badge Inspector.","The badge is still drying.","The glitter means it’s official."),
-    scam(spell("Do NOT Redeem!","enemy",[4,8,14],(n,l)=>`Hit a foe or core for ${n}. +${redeemPower(l)} vs a held foe.`,"redeem"),
+    scam(spell("Do NOT Redeem!","enemy",[4,8,13],(n,l)=>`Hit a foe or core for ${n}. +${redeemPower(l)} vs a held foe.`,"redeem"),
       "Wait.","WAIT.","WHY WOULD YOU DO THAT?"),
-    scam(spell("You Have a Virus","unit",[2,5,9],(n,l)=>`Hit a foe for ${n}. Put it${l===3?" and its neighbors":""} On Hold.`,"virus"),
+    scam(spell("You Have a Virus","unit",[3,5,10],(n,l)=>`Hit a foe for ${n}. Put it${l===3?" and its neighbors":""} On Hold.`,"virus"),
       "We found a bug.","It’s getting bigger.","It just ate the help desk."),
     scam(spell("Kindly Do the Needful","ally",[2,4,8],n=>`Give an ally +${n}/+${n}. Double with 3+ held foes.`,"needful"),
       "Just the one button.","You know what to do.","It has been done."),
@@ -4266,9 +4266,9 @@ const RiftwireCards = (() => {
       "You are next in line.","You are still next in line.","Our offices have closed for the millennium."),
     pirate(consistent(activated("crack",unit("Zero Day",[3,5,8],[6,9,14],"zeroDay",[],()=>"Deploy: Crack the opposite foe."))),
       "They can revoke a license.", "They cannot recall a copy.", "There is no original anymore."),
-    pirate(aggressive(unit("Ripper",[5,7,10],[5,7,10],"ripper",[],()=>"Crack foes you damage in combat, even on a lethal hit.")),
+    pirate(aggressive(unit("Ripper",[5,8,11],[5,7,10],"ripper",[],()=>"Crack foes you damage in combat, even on a lethal hit.")),
       "Find the seam.", "One clean cut.", "The gates are open."),
-    pirate(unit("Keygen",[4,6,9],[5,8,12],"keygen",[2,3,4],n=>"Deploy: Crack both enemy flanks and hit each for "+n+"."),
+    pirate(unit("Keygen",[4,6,9],[6,9,13],"keygen",[2,3,4],n=>"Deploy: Crack and hit each foe on the flanks for "+n+". Hit core for 1 per foe."),
       "Two keys.", "The vault remembers me.", "Every lock turns at once."),
     pirate(unit("Hijacker",[5,8,12],[7,10,15],"hijacker",[],()=>"Can also Hijack one lane to either side."),
       "Your seat is warm.", "I can reach you.", "Look back at the empty chair."),
@@ -4294,13 +4294,13 @@ const RiftwireCards = (() => {
       "I heard that.", "Once more.", "Your voice answers to me."),
     choir(aggressive(mobile([1,2,2],unit("Glasswing",[3,4,9],[6,9,14],"uplink",[1,3,5],n=>"Attack with 3+ Swarm: Hit their core for "+n+" extra."))),
       "One wing hums.", "The city hums back.", "We carry the sky."),
-    choir(defender(unit("Shardback",[5,7,11],[6,9,14],"armor",[2,3,5],n=>"Armor: Block "+n+" combat damage.")),
+    choir(defender(unit("Shardback",[4,7,11],[6,9,14],"armor",[2,2,4],n=>"Armor: Block "+n+" combat damage.")),
       "Fold the wings.", "Let them break against us.", "Our fortress walks."),
     choir(unit("Choirmaster",[3,5,8],[6,9,14],"conduct",[2,3,5],n=>"Deploy: Shift adjacent Morphs. Give them +"+n+"/+"+n+"."),
       "Find your pitch.", "On my signal.", "A thousand wings. One note."),
     choir(spell("Resonant Arc","ally",[3,5,8],n=>"Shift a Morph. Hit opposite foe for its ATK or open core for "+n+". Add 1 per Swarm.","resonate"),
       "Catch the light.", "Tune the beam.", "Let the heavens ring."),
-    prism(consistent({...unit("The World Koi",[2,4,6,10],[4,6,9,15],"worldKoi",[1,1,2,3],
+    prism(consistent({...unit("The World Koi",[2,4,6,10],[3,5,8,15],"worldKoi",[1,1,2,3],
       (n,level)=>level===4 ? "Spawn a Lv.3 Stream Koi beside me. While I live, your Morphs have both forms." :
         "Spawn a Lv."+n+" "+(level===3 ? "Stream Koi or Sun Dragon" : level===2 ? "Sun Dragon" : "Stream Koi")+" beside me."),
       ascended:true,shortName:"World Koi"}),
@@ -4310,9 +4310,15 @@ const RiftwireCards = (() => {
   const maxLevel=id=>catalog[id]?.ascended ? 4 : LEVELS;
   const copyLimit=id=>catalog[id]?.ascended ? 1 : MAX_COPIES;
   const canReserve=id=>Number.isInteger(id) && !!catalog[id] && !catalog[id].ascended;
-  // Each form is also a real card. Changing shape never changes base HP.
+  // Each form is also a real card. Shifting keeps current HP even when the two printed health values differ.
   // The action word is presentation only. Every card follows the same
   // Override rule, including new designs without a custom word.
+  const comebackSkills = new Set([
+    "infect","drool","steal","toot","relay","blackout","thread","lock",
+    "regent","flashweb","refold","splitRay","hotline","zeroDay","ghostNode","conduct"
+  ]);
+  const COMEBACK_HP=10, COMEBACK_THRESHOLD=30;
+  const comebackText=`Comeback drains ${COMEBACK_HP} HP from the enemy core into yours when your core is below ${COMEBACK_THRESHOLD} HP and theirs is above ${COMEBACK_THRESHOLD}. It resolves before the other effects.`;
   const overrideWords={
     infect:"Infect",vector:"Transmit",carrier:"Incubate",oversee:"Surveil",forge:"Fabricate",
     recycle:"Harvest",possess:"Possess",spread:"Spread",repair:"Repair",takeover:"Seize",
@@ -4332,7 +4338,10 @@ const RiftwireCards = (() => {
     storage:"Freeze",seeder:"Upload",takedown:"Purge",packetReplay:"Replay",
     conduct:"Conduct",resonate:"Resonate"
   };
-  for (const c of catalog) c.overrideWord??=overrideWords[c.skill] || "Override";
+  for (const c of catalog) {
+    c.overrideWord??=overrideWords[c.skill] || "Override";
+    if (comebackSkills.has(c.skill)) c.comeback=true;
+  }
   catalog[12].overrideWord="Zoom!";
   catalog[11].overrideWord="Loaf";
   for (const [a,b] of [[51,52],[53,54],[55,56],[84,85]]) {
@@ -4433,7 +4442,7 @@ const RiftwireCards = (() => {
     return c;
   }
 
-  return {WORLD_KOI,STREAM_KOI,SUN_DRAGON,maxLevel,copyLimit,canReserve,CHOIR_DECK,contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
+  return {COMEBACK_HP,COMEBACK_THRESHOLD,comebackText,WORLD_KOI,STREAM_KOI,SUN_DRAGON,maxLevel,copyLimit,canReserve,CHOIR_DECK,contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,WAREZ_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -6569,6 +6578,13 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     if (change) events?.health?.push({side,lane:LANES,delta:change});
     if (change) note(g,side,`Core ${change<0 ? "lost" : "recovered"} ${Math.abs(change)} health.`);
   }
+  const canComeback=(c,p,enemy)=>!!c.comeback && p.hp<cardData.COMEBACK_THRESHOLD && enemy.hp>cardData.COMEBACK_THRESHOLD;
+  function comeback(g,side,c,events) {
+    if (!canComeback(c,g.players[side],g.players[1-side])) return;
+    note(g,side,c.name+" · Comeback");
+    core(g,side,cardData.COMEBACK_HP,events);
+    core(g,1-side,-cardData.COMEBACK_HP,events);
+  }
   const neighbors = lane => [lane-1,lane+1];
   // A weaker Morph can have attack below the zero floor. Only losses already
   // present at that Shift can be hidden below it. A later buff is visible,
@@ -6623,7 +6639,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     u.hp+=n;
   }
   // Silk stays on the unit through a rank-up or upgrade. Replacing the
-  // unit removes it. Multiple webs never stack.
+  // unit or casting Zero Hour removes it. Multiple webs never stack.
   const WEB_BONUS=2;
   function web(board,lanes) {
     for (const lane of lanes) if (board[lane]) board[lane].webbed=true;
@@ -6817,7 +6833,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
       switch (skill) {
         case "crown":
           core(g,1-side,-n,events);
-          core(g,side,n,events);
+          core(g,side,n-1,events);
           break;
         case "echo": u.atk+=n; break;
         case "bloom":
@@ -6934,6 +6950,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     const u = {...card,atk:c.atk,hp:c.hp};
     p.board[lane] = u;
     u.sleeping=!entersReady(c,p.board);
+    comeback(g,side,c,events);
     switch (c.skill) {
       case "worldKoi": {
         const next=copyLane(p,lane);
@@ -6948,6 +6965,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
       }
       case "zeroDay": crack(enemy.board[lane]); break;
       case "keygen":
+        core(g,1-side,-neighbors(lane).filter(l=>enemy.board[l]).length,events);
         for (const l of neighbors(lane)) if (enemy.board[l]) {
           crack(enemy.board[l]);
           hit(g,1-side,l,c.value,events);
@@ -7017,6 +7035,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
   }
   function castSpell(g,side,lane,c,events,choice) {
     const p=g.players[side], enemy=g.players[1-side];
+    comeback(g,side,c,events);
     if (c.skill==="bootleg") {
       replicate(g,side,choice,c.level,lane,events);
     } else if (c.skill==="migration") {
@@ -7047,13 +7066,22 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
       core(g,1-side,-spellDamage(c,p),events);
     } else if (c.skill==="lock") {
       for (const l of [lane,...neighbors(lane)]) weaken(enemy.board[l],c.value);
+      for (const ally of p.board) if (ally?.webbed) {
+        ally.webbed=false;
+        ally.hp+=2*c.value;
+      }
     } else {
       if (c.skill==="toot") {
+        core(g,1-side,-c.level,events);
         for (const l of [lane,...neighbors(lane)]) weaken(enemy.board[l],Math.ceil(c.value/2));
       }
       if (c.skill==="flashweb") web(enemy.board,[lane,...neighbors(lane)]);
       hit(g,1-side,lane,spellDamage(c,p)+stingBonus(c,enemy.board[lane])+redeemBonus(c,enemy.board[lane]),events);
-      if (c.skill==="drain") core(g,side,c.value,events);
+      if (c.skill==="drain") {
+        const drain=Math.floor(c.value/2);
+        core(g,side,drain,events);
+        core(g,1-side,-drain,events);
+      }
     }
   }
   // Spell bonuses apply only to units that survived the spell and its triggers.
@@ -7818,7 +7846,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
   return {createRules,overrideCard,overrideOptions,arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
     isAscendedKoi:ocean,TEST_KOI,placeTestKoi,create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
     canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,applyAction,computerPlay,kills,
-    ...cardData,boardSnapshot,swarmSize,isPug,isAssimilationUnit,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
+    ...cardData,canComeback,boardSnapshot,swarmSize,isPug,isAssimilationUnit,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
     takeoverDamage,canInfect,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
 })();
@@ -8224,7 +8252,12 @@ const MatchAdvisor=(()=>{
       if (theme==="rogue" && line.at(-1).step.type==="play") {
         const last=line.at(-1), before=last.previous.state.players[1];
         const lead=next ? "Then "+line.slice(1).map(followUp).join(" → ")+". " : "";
-        const hit=last.step.lane===R.LANES ? Math.min(before.hp,playedCard(last).value) : 0;
+        const spell=playedCard(last);
+        if (spell.skill==="drain") {
+          const drain=Math.min(before.hp,Math.floor(spell.value/2));
+          return lead+`Memory Leak drains ${drain} core HP.`+(before.hp>drain ? " Null Crown finishes the job." : "");
+        }
+        const hit=last.step.lane===R.LANES ? Math.min(before.hp,spell.value) : 0;
         if (hit===before.hp) return lead+`Fault Line bypasses the blockers and takes ${rival.possessive} last ${hit} HP.`;
         return lead+(hit ? `Fault Line deals ${hit}, then ` : "The Exploit triggers your APTs. ")+
           `Null Crown drains the last ${before.hp-hit} HP.`;
@@ -8401,6 +8434,10 @@ const MatchAdvisor=(()=>{
       return `${placement} with a ${c.atk}/${c.hp} APT. ${c.text}`;
     }
     const changes=[];
+    if (c.skill==="lock") {
+      const freed=p.board.filter(u=>u?.webbed).length;
+      if (freed) changes.push(`free ${freed} webbed ${freed===1?"ally":"allies"}`);
+    }
     if (c.skill==="upgrade") {
       const u=us.board[lane], name=R.info(u).name;
       changes.push(p.board[lane].level<u.level ? `${name} triggers at Lv.${u.level}` : `${name} stays at max level`);
@@ -8697,7 +8734,7 @@ const MatchAdvisor=(()=>{
       case "biscuits": return `Give ${R.info(p.board[lane]).name} +${n}/+${n}.`+(pack>1?` Other pugs gain ${n} HP.`:"")+extra;
       case "toot": {
         const loss=v.board.reduce((sum,u,i)=>sum+(u && them.board[i] ? u.atk-them.board[i].atk : 0),0);
-        return (them.board[lane]?`Deal ${n} damage.`:`Destroy ${R.info(foe).name}.`)+(loss?` Surviving foes lose ${loss} total attack.`:"")+extra;
+        return (them.board[lane]?`Deal ${n} damage.`:`Destroy ${R.info(foe).name}.`)+(loss?` Surviving foes lose ${loss} total attack.`:"")+` Hit their core for ${c.level}.`+extra;
       }
     }
     return foe ? `Block ${R.info(foe).name} in this lane.` : `Add a ${c.atk}/${c.hp} unit to the pack.`;
@@ -9098,7 +9135,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
   const still = id => cardArt({id,level:R.maxLevel(id)},true);
   const themes = new Map(R.decks.map(deck=>[R.deckTheme(deck),deck.name]));
   const traits = (c,mark=()=>"") => [
-    c.ascended && "Ascended",c.consistent && mark("consistent")+"Consistent",c.aggressive && mark("aggressive")+"Aggressive",
+    c.comeback && "Comeback",c.ascended && "Ascended",c.consistent && mark("consistent")+"Consistent",c.aggressive && mark("aggressive")+"Aggressive",
     c.defender && mark("defender")+"Defender",c.mobility && mark("mobility")+"Mobility "+c.mobility
   ].filter(Boolean);
   const catalog=R.catalog.map((card,id)=>{
@@ -9129,7 +9166,8 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     const tags=cardTraits(c);
     $("[data-view-print]").setAttribute("aria-label","View "+c.name+" level "+level+" as a physical card");
     $("#preview-effect").innerHTML=(tags.length ? "<b>"+tags.join(" · ")+"</b> " : "")+c.text+
-      (c.activation ? " <b>Activate</b> "+c.activation : "");
+      (c.activation ? " <b>Activate</b> "+c.activation : "")+
+      (c.comeback ? " "+R.comebackText : "");
     $("[data-view-art]").setAttribute("aria-label","View "+c.name+" level "+level+" artwork");
   }
 
@@ -11765,6 +11803,7 @@ const SpellFX=(()=>{
         else targets.push({side,lane:l,role:skill==="focus"?"emitter":"boost"});
       });
     } else if (skill==="toot") {
+      targets.push({side:owner,lane:R.LANES,role:"gust"});
       for (const l of [lane-1,lane+1]) {
         if (players[owner].board[l]?.atk) targets.push({side:owner,lane:l,role:"downwind",dir:Math.sign(l-lane)});
       }
@@ -11977,6 +12016,7 @@ const SpellFX=(()=>{
         case "biscuits": treats(draw,true); break;
         case "snack": treats(draw,false); break;
         case "toot": wind(draw); weaken(draw); break;
+        case "gust": flash(draw,"#bcff28","toxic"); break;
         case "downwind": weaken(draw,target.dir); break;
       }
     }
@@ -13881,7 +13921,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true,showText
   function cardFace(card,{index,fullText=false,deferArt=false,inline=false}={}) {
     const c = info(card), inHand = index!==undefined;
     const traits = [c.ascended && [null,"Ascended"],card.dual && ["shift","Both forms"],card.cracked && [card.cracked===2?"unlocked":"crack",card.cracked===2?"Open lock":"Cracked"],card.replica && [null,"Replica"],R.held(card) && ["hold",R.holdStatus(card)],(card.infection || card.controlled) && ["infection",R.infectionStatus(card)],card.webbed && ["web","Webbed · No move, takes +"+R.WEB_BONUS+" from spiders"],c.aggressive && ["aggressive","Aggressive"],c.defender && ["defender","Defender"],
-      c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
+      c.comeback && [null,"Comeback"],c.consistent && [null,"Consistent"],c.mobility && !card.webbed && ["mobility","Mobility "+c.mobility],
       c.ability && !R.activationBlocked(card) && ["activate","Activate · "+(fullText?c.activation:c.abilityLabel)]].filter(Boolean);
     const trait=traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text).join("<br>");
     const effect=UnitIcons.effect(c);
@@ -13893,7 +13933,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true,showText
     const longName=(c.scam && c.name.length>=19) || (c.warez && c.name.length>=17);
     return `<${tag} class="card ${c.attack?(c.scam?"scammer":""):"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
-      <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${(!R.activationBlocked(card) && c.activation)||traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
+      <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${[c.comeback && R.comebackText, !R.activationBlocked(card) && c.activation].filter(Boolean).join(" ") || traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name${longName?" long-name":""}">${name}</span>
       ${showText?`<span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>`:""}
       ${cardFooter(card,c,other)}
@@ -15532,19 +15572,19 @@ function createPugTutorial(R) {
         if (!board[4]) return {type:"move",from:3,lane:4,title:"Select Turbo Tater on the board",why:"Loaf blocked one damage on each hit. Now Singularity blocks Tater. Mobility 1 lets him move one lane for free once per turn.",
           aim:"Move Tater to lane 5",detail:"Choose the empty paw on the right. We’ll keep both card plays and get a clear shot at the core."};
         if (plays===2) return play(wind,2,"Select The Last Wind","We have permission to deploy the forbidden cheese. Spells resolve as soon as you choose a target.",
-          "Aim at Vector in lane 3","The Last Wind deals 3 damage to Vector and cuts attack by 2 in its lane and both flanks. Watch Singularity’s sword.");
-        if (plays===1) return play(sock,3,"Select Sock Goblin","Singularity is down to 3 attack. Let’s steal two more. And possibly a sock.",
+          "Aim at Vector in lane 3","Hit Vector for 3 and the enemy core for 1. The gust cuts attack by 2 in this lane and both flanks. Watch Singularity’s sword.");
+        if (plays===1) return play(sock,3,"Select Sock Goblin","Singularity is down to 2 attack. Let’s steal two more. And possibly a sock.",
           "Deploy opposite Singularity in lane 4","Goblin takes up to 2 attack from the foe opposite and keeps it. Deploy effects work immediately, even while asleep.");
         return end("End turn to battle automatically","Both plays are spent. End turn fights for you if you haven’t pressed Battle yet.");
       case 3:
         if (plays===2) return play(nap,0,"Select Nap Captain","Seen him before? Consistent means you’ll draw every copy during the four hands of each rank. The exact hand can vary.",
-          "Tuck Nap Captain into lane 1","Our core is at 57. Each time he survives a battle, even asleep, he snores us back 2 health. Keep him out of danger.");
+          "Tuck Nap Captain into lane 1","Our core is at 57. Each time he survives a battle, even asleep, he snores us back 1 health. Keep him out of danger.");
         if (plays===1) return play(duke,2,"Select Duke Drool","His Highness weakens the foes one lane to either side when he arrives. Find the gap between the two Singularities.",
-          "Deploy Duke Drool in lane 3","The foes in lanes 2 and 4 each lose 1 attack. That leaves the one facing Sock Goblin at zero!");
+          "Deploy Duke Drool in lane 3","Cut the foe in lane 2 by 1 attack. Goblin already brought the one in lane 4 down to zero!");
         if (!game.combatDone) return battle("Battle and watch our core","Duke’s Deploy worked while he slept. His Activate power must wait until he wakes. Listen for the Captain’s tactical snore.");
-        return end("End turn for a second snore",`We’re at 59! Nap Captain also heals after ${rival.possessive} battle if he survives, up to our core’s maximum of 60.`);
+        return end("End turn for a second snore",`We’re at ${p.hp}! Nap Captain also heals after ${rival.possessive} battle if he survives, up to our core’s maximum of 60.`);
       case 4:
-        if (plays===2) return play(sir,3,"Select Sir Snorts","Back to 60! Fabricator’s 3 attack can finish our Captain. Let’s turn the tables. Two powers will help him survive.",
+        if (plays===2) return play(sir,3,"Select Sir Snorts",`We’re at ${p.hp}! Fabricator’s 3 attack can finish our Captain. Let’s turn the tables. Two powers will help him survive.`,
           "Send me to lane 4","My arrival gives every other pug +1 attack and +1 health. Teeth show attack. Dog treats show health.");
         if (!board[2].activated) return {type:"activate",from:2,lane:0,title:"Select Duke Drool in lane 3",
           why:"Nap Captain now has 4 health. Duke is awake! Activate is free once per turn, before or after battle. Duke can still fight.",
@@ -15557,14 +15597,14 @@ function createPugTutorial(R) {
         if (plays===2) return play(chef,2,"Select Chef Waffles","Rank 2! Our improved cards are back in the deck. First, play Chef before casting a spell.",
           "Put Chef Waffles in lane 3","Whenever you cast a Pug spell, Chef gives each of your other Pugs +1 attack and +1 health.");
         if (plays===1) return play(boop,R.LANES,"Select Boop!","Boop! hits a foe or the enemy core for 4 and gives every pug +1 attack. Chef adds his breakfast bonus on top.",
-          `Boop ${rival.possessive} portrait`,"Hit the core directly. Boop! gives both of us +1 attack. Chef serves the extra +1/+1 to me alone.");
+          `Boop ${rival.possessive} portrait`,"Hit the core directly. Boop! gives all three pugs +1 attack. Chef serves the extra +1/+1 to Loaf and me.");
         if (!game.combatDone) return battle("Press Battle",`Chef is ${board[2].atk}/${board[2].hp}, but he’s asleep. I’m awake and unblocked in lane 4. That’s ${board[3].atk} more damage to ${rival.name}.`);
         return end("End turn to wake Chef",`${rival.name} is down to ${v.hp}. Keep Chef alive for one more spell. The fate of the sofa depends on breakfast.`);
       case 6:
         if (plays===2) return play(tater,4,"Select level 2 Turbo Tater","Tater returns with Mobility 2, 6 attack and 3 bonus damage when unblocked. Playing him sends a level 3 copy to Discard. That’s the maximum!",
           "Take the open lane 5","Tater can strike immediately. Chef and Tater can hit the core for 14 together. Fabricator blocks me, so feed one of them.");
         if (plays===1) return {type:"play",id:treats,lanes:[2,4],title:"Select level 2 Treat Storm",
-          why:"We leveled this spell by discarding it. The chosen ally gets +4/+4. Every other pug gets 4 health. Then Chef feeds Tater and me.",
+          why:"We leveled this spell by discarding it. The chosen ally gets +4/+4. Every other pug gets 4 health. Then Chef feeds Loaf, Tater and me.",
           aim:"Feed Chef in lane 3 or Tater in lane 5",detail:"Choose either open attacker. The treats add 4 damage and Chef adds 1 to Tater. Both choices get us to 19!"};
         return battle("Press Battle to claim the sofa",`Chef hits for ${board[2].atk} and Tater for ${board[4].atk} plus 3. That’s 19 against a core with ${v.hp} health. Commence the final zoomies.`);
     }
@@ -15626,6 +15666,7 @@ function createSnortQuest(base, cards) {
   const win=g=>g.result==="Victory";
   const clear=({players:[,q]})=>!q.board.some(Boolean);
   // Lane numbers in the script match the numbers players see.
+  const snore=R.info(card(nap)).value;
   const scenes=[
     {title:"The getaway",place:"street",add:snorts,star:snorts,
       story:"Fetch’s medallion is his core. Snorts can hit it for 3.",
@@ -15670,9 +15711,9 @@ function createSnortQuest(base, cards) {
       end:"Goblin returns six feet of sausages, a swimsuit and exactly one sock."},
     {title:"Do not disturb",place:"laundry",add:naps,star:naps,gear:[naps,nap,"Issue a nightcap"],
       story:"Dennis is here for the laundry crumbs. Fetch sent the Grabber. Which one hits less hard?",
-      goal:"Survive both battles and heal your core from 1 to 5.",
-      tip:"Let Loaf take the bigger hit. Each battle Naps survives heals 2, even while he sleeps.",
-      hand:[nap,tank],enemy:[unit(2,dennis),unit(4,grabber)],hp:1,battles:2,check:g=>g.players[0].hp===5,
+      goal:`Survive both battles and heal your core from 1 to ${1+2*snore}.`,
+      tip:`Let Loaf take the bigger hit. Each battle Naps survives heals ${snore}, even while he sleeps.`,
+      hand:[nap,tank],enemy:[unit(2,dennis),unit(4,grabber)],hp:1,battles:2,check:g=>g.players[0].hp===1+2*snore,
       end:"One tremendous snore inflates a bedsheet. The wind carries the pugs straight to the diner."},
     {title:"Nose to nose",place:"diner",add:boop,star:boop,
       story:"Boop! gives +1 attack only to pugs already in a lane. Which card should you play first?",
@@ -15707,7 +15748,7 @@ function createSnortQuest(base, cards) {
       goal:"Survive with your last point of health.",
       tip:"The Last Wind weakens the target and both neighbors. Find the middle of the group.",
       failure:"One gust has to reach all three gadgets. Which lane touches both vacuums?",
-      hand:[wind],enemy:[unit(2,vac),unit(3,decoy),unit(4,vac)],hp:1,check:g=>g.players[0].hp>0,
+      hand:[wind],foe:10,enemy:[unit(2,vac),unit(3,decoy),unit(4,vac)],hp:1,check:g=>g.players[0].hp>0,
       end:"Both vacuums switch to reverse. Fetch takes the stairs to the roof, two at a time."},
     {title:"A royal audience",place:"pool",add:drooly,star:drooly,gear:[drooly,duke,"Fasten the ceremonial bib"],
       story:"The traffic cones are rolling toward the pool. Duke weakens both lanes beside him.",
@@ -15797,7 +15838,7 @@ function createSnortQuest(base, cards) {
         ["spell","Cast a spell","Put Chef in a lane before you use a pug spell. He cooks even while asleep."],
         ["biscuit","Feed the team","Each spell gives every other pug on your row +"+n+" attack and +"+n+" health."]]];
       case wind: return ["The Last Wind",[
-        ["bolt","Pick a foe","The gust deals "+n+" damage to the enemy you tap."],
+        ["bolt","Pick a foe","The gust hits the enemy you tap for "+n+" and Fetch’s medallion for "+c.level+"."],
         ["sword","Weaken the neighbors","That enemy and the foes one lane to either side lose "+Math.ceil(n/2)+" attack."]]];
       case duke: return lesson.activation ? ["Duke’s whistle",[
         ["activate","Activate","Tap an awake Duke, then a foe in any lane. It loses "+c.level+" attack."],
@@ -16117,7 +16158,8 @@ function createQuestView(panel,options) {
   // The quest deals fixed hands. Draw priority never applies, and Duke
   // learns to activate one lesson after his deployment effect.
   function visibleInfo(c) {
-    const d={...R.info(c),consistent:false};
+    // Fetch always starts below the Comeback threshold.
+    const d={...R.info(c),consistent:false,comeback:false};
     if (!(overlay==="deck"?completed>=13:scene.activation)) d.ability=d.activation=null;
     if (!index && !overlay && !d.pug) d.defender=false;
     if (!d.pug) d.color="#ff7990";
@@ -16430,6 +16472,9 @@ function createQuestView(panel,options) {
     const [p,q]=players;
     const lit=target(1,R.LANES);
     const enemy=scene.foe!==undefined||lit||showEnemy;
+    // Playback snapshots only carry the board and core HP. The live game
+    // may already be on the next turn while the last battle is animating.
+    const plays=p.plays===undefined?"Resolving…":`${p.plays} play${p.plays===1?"":"s"} left`;
     return `<div class="q-line">
       <span class="q-home-core" role="img" aria-label="Sir Snorts · Your core · ${p.hp} treats">
         ${coreFace(R.deckLeader(R.PUG_DECK).id,"pug","biscuit",p.hp)}
@@ -16438,7 +16483,7 @@ function createQuestView(panel,options) {
         aria-label="Officer Fetch · Enemy core · ${q.hp} health">
         ${coreFace(dogCatcher.ids[0],"catcher",dogCatcher.healthIcon,q.hp)}
       </button>`:""}
-      ${index>=3&&(scene.hand||scene.reserve)?`<span class="q-plays">${p.plays} play${p.plays===1?"":"s"} left</span>`:""}
+      ${index>=3&&(scene.hand||scene.reserve)?`<span class="q-plays">${plays}</span>`:""}
     </div>`;
   }
   function handCard(c,i) {
@@ -18558,6 +18603,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (c.skill==="boop") return `Boop a foe or ${rival.possessive} portrait`;
     if (c.skill==="replicate") return "Choose a lane beside an empty lane to split";
     if (c.skill==="focus") return `Deal ${c.value+R.swarmSize(player())} to a foe or ${rival.name}`;
+    if (c.skill==="lock" && lanes.length && player().board.some(u=>u?.webbed)) return `Weaken a foe and its neighbors. Free all webbed allies for +${2*c.value} HP each.`;
     if (c.skill==="blackout" && R.swarmSize(player())>=3) return `Select a foe. All foes lose ${c.value} attack.`;
     if (c.skill==="detonate") return "Choose an ally to sacrifice";
     return {lane:"Choose one of your lanes",ally:"Select an allied unit",enemy:`Target an enemy unit or ${rival.name}`}[c.target] || "Target an enemy unit";
@@ -18566,7 +18612,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (game.result) return busy ? "Core offline" : game.result;
     if (busy) return game.active ? `${rival.name} is deploying…` : "Resolving your play…";
     if (selected===KOI_SLOT) return "Test World Koi IV · Choose one of your lanes · Free";
-    if (card) return (card.override ? R.info(card).overrideWord+" · 1 play · " : "")+selectionPrompt(card);
+    if (card) {
+      const c=R.info(card);
+      const bonus=R.canComeback(c,player(),game.players[1]) ? "Comeback · Drain "+R.COMEBACK_HP+" HP · " : "";
+      return bonus+(card.override ? c.overrideWord+" · 1 play · " : "")+selectionPrompt(card);
+    }
     if (game.turn===R.TURN_LIMIT) return "Final turn · If both cores survive, the match ends in a draw.";
     const {board,plays,turn}=player();
     const unit=theme==="scam"?"Scammer":"unit";
@@ -19429,7 +19479,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const holdRules = `<p><b>On Hold</b> · Lose up to 2 attack and disable Activate through the end of the unit’s own turn. Held units can still fight, move and trigger automatic effects. Holds never stack. Replacing a unit clears its hold.</p>
     <p>New calls skip held units. Nearest targets and open Transfer lanes break ties to the left. Transfer needs an empty enemy lane and moves a survivor to the one closest to the Manager.</p>`;
   const webStatus = `Webbed units cannot move and take ${R.WEB_BONUS} extra combat damage from spiders.`;
-  const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs last until the unit leaves play and never stack.</p>`;
+  const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs never stack. They last until the unit leaves play or Zero Hour clears them.</p>`;
   const infectionRules=`<h3>Assimilation · Infection</h3>
     <p>Red circuits mark an infected unit. The first two stacks each remove up to 1 attack. At 2 stacks the unit cannot Activate. At 3, Singularity can take control before battle.</p>
     <p>Control spends all 3 stacks. Even a sleeping unit or Defender strikes its own core once at restored attack. It lets the attacker opposite through, then returns to normal.</p>
@@ -19461,6 +19511,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const trait=c.consistent && !card.override ? "Consistent guarantees this copy in one of the four hands each rank." :
       c.mobility ? "Mobility "+c.mobility+" lets this "+unit+" move once per turn, up to "+c.mobility+" lane"+(c.mobility===1?"":"s")+" away. It can cross occupied lanes and must land in an empty one. Moving is free." : "";
     const rules=[
+      c.comeback && R.comebackText,
       c.aggressive && `Aggressive ${unit}s enter ready. They can attack immediately and move if they have Mobility.`,
       c.defender && "A Defender only strikes back when attacked. It never attacks a core.",
       c.ability && "Activate for free once on your turn while awake. Select a highlighted target."+ (c.ability==="bloom" ? " Either flank hits both neighboring enemy lanes. This does not trigger other APTs." : "")
@@ -19979,6 +20030,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
         <span><b>Play the Snort Squad tutorial</b>Practice all ten cards in six turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
       <h3>Destroy ${rival.possessive} core</h3>
       <p>A coin flip decides who opens. The first player starts at ${R.OPENING_HP} health with one card play and a battle. The other starts at ${R.MAX_HP}. Both can heal to ${R.MAX_HP}. From turn 2 onward, alternate turns with two plays and one battle each. The other player cannot interrupt.</p>
+      <h3>Comeback</h3>
+      <p>${R.comebackText}</p>
       <h3>Override · once per match</h3>
       <p>${overrideRules} Choose your card in Deck builder or on the match screen. Tap the button below your core or press O, then choose a lit target. Tap the opposing Override to inspect it. Select None on both sides to play without Overrides.</p>
       <h3>Play up to two cards</h3>
