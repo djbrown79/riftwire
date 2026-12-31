@@ -10,6 +10,8 @@
 @font-face{font-family:Orbitron;src:url(media/fonts/orbitron-latin-900-normal.woff2?v=c2b23c0548a687c7);font-weight:900}
 :root{
   --city:url(media/city.webp?v=2e4f0d1ed0103780);
+  --chorus-ice:radial-gradient(ellipse 65% 70% at 47% 57%,#fff 10%,#e1f6ff 40%,#a5dcef 74%,#7abedc 100%);
+  --chorus-violet:radial-gradient(ellipse 64% 70% at 48% 55%,#fff 10%,#eaf5ff 38%,#c3cdfd 73%,#9986e5 100%);
   color-scheme:dark;
   --cyan:#38f6ff;--pink:#ff406e;--muted:#a4b3ca;--white:#f4f8ff;--gold:#ffbc50;
   --cut:polygon(0 0,calc(100% - 1.3rem) 0,100% 1.3rem,100% 100%,1.3rem 100%,0 calc(100% - 1.3rem));
@@ -208,9 +210,6 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .grid-i{background-image:url(media/grid-i.webp?v=91036359f6e628dc)}
 .grid-j{background-image:url(media/grid-j.webp?v=f155a0c1b51229fb)}
 .grid-k{background-image:url(media/grid-k.webp?v=5ef78e6f6aab02f2)}
-.grid-l{background-image:url(media/grid-l.webp?v=76b9fb30963e6888)}
-.grid-m{background-image:url(media/grid-m.webp?v=1116b4bf4175944d)}
-.grid-n{background-image:url(media/grid-n.webp?v=eb405153cb2ab1d0)}
 .grid-o{background-image:url(media/grid-o.webp?v=99f143570a4ea47a)}
 .grid-p{background-image:url(media/grid-p.webp?v=ae7de9833ad5d3d5)}
 .grid-q{background-image:url(media/grid-q.webp?v=63dd17577cdbd8ce)}
@@ -276,16 +275,39 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-split-ray{background:url(media/split-ray-still.webp?v=2dc67484be406523) center/cover}
 .art.grid-glass-cache{background:url(media/glass-cache-still.webp?v=5f2cd6bff4c9d074) center/cover}
 .art.grid-mirror-fork{background:url(media/mirror-fork-still.webp?v=2ba3a23b89e46ba9) center/cover}
-.art.grid-overmind{background:url(media/overmind-still.webp?v=cc3c38384fa35b2d) center/cover}
-.art.grid-twin-mote{background:url(media/twin-mote-still.webp?v=8c7bdd42c8a3538e) center/cover}
-.art.grid-relay-wasp{background:url(media/relay-wasp-still.webp?v=a992fca7ab306b29) center/cover}
-.art.grid-bulwark{background:url(media/bulwark-still.webp?v=7f601b66e42c821f) center/cover}
-.art.grid-reclaimer{background:url(media/reclaimer-still.webp?v=fac699eb9727523f) center/cover}
-.art.grid-ghostwing{background:url(media/ghostwing-still.webp?v=631a4107b11d8f4f) center/cover}
-.art.grid-focus-fire{background:url(media/focus-fire-still.webp?v=87676df5dd03c4f5) center/cover}
-.art.grid-mesh-shield{background:url(media/mesh-shield-still.webp?v=b78ed29827bcde03) center/cover}
-.art.grid-blackout{background:url(media/blackout-still.webp?v=61a00fddfa08cc69) center/cover}
-.art.grid-prism-moth{background:url(media/prism-moth-still.webp?v=99639adc1c7529b3) center/cover}
+.art.chorus-ink{background:white center/cover no-repeat;isolation:isolate}
+.chorus-ink:not([data-tier="1"]):after{content:"";position:absolute;inset:0;background:var(--chorus-ice);mix-blend-mode:multiply}
+.chorus-ink[data-tier="3"]:after{background:var(--chorus-violet)}
+.art.grid-overmind-1{background-image:url(media/overmind-1.webp?v=dfa46f20c3866582)}
+.art.grid-twin-mote-1{background-image:url(media/twin-mote-1.webp?v=1098f61f1d02eed0)}
+.art.grid-relay-wasp-1{background-image:url(media/relay-wasp-1.webp?v=fa64990e20124f24);--print-size:80%}
+.art.grid-bulwark-1{background-image:url(media/bulwark-1.webp?v=261c46334fe32cb5);--print-size:94%;--print-top:5%}
+.art.grid-reclaimer-1{background-image:url(media/reclaimer-1.webp?v=7768b62b5d4c65c7);--print-size:91%}
+.art.grid-ghostwing-1{background-image:url(media/ghostwing-1.webp?v=26155cef0971407f);--print-size:94%;--print-top:3%}
+.art.grid-prism-moth-1{background-image:url(media/prism-moth-1.webp?v=47fd1a2c6051fb30);--print-size:93%;--print-top:1%}
+.art.grid-focus-fire-1{background-image:url(media/focus-fire-1.webp?v=1797c5346b5ee2ff);--print-size:82%;--print-top:3%}
+.art.grid-mesh-shield-1{background-image:url(media/mesh-shield-1.webp?v=3f15a46245aaeae5);--print-top:-5.3%}
+.art.grid-blackout-1{background-image:url(media/blackout-1.webp?v=a58b41010e500de1);--print-size:77%;--print-top:4.6%}
+.art.grid-overmind-2{background-image:url(media/overmind-2.webp?v=7925c9d8339bc1b6);--print-size:90%;--print-top:10.5%}
+.art.grid-twin-mote-2{background-image:url(media/twin-mote-2.webp?v=d247d95fc9c409e4);--print-size:80%;--print-top:5.5%}
+.art.grid-relay-wasp-2{background-image:url(media/relay-wasp-2.webp?v=ea88fcbf56a6b2e0);--print-size:79%;--print-top:3%}
+.art.grid-bulwark-2{background-image:url(media/bulwark-2.webp?v=8cce09a973d04002);--print-size:84%;--print-top:5%}
+.art.grid-reclaimer-2{background-image:url(media/reclaimer-2.webp?v=0b5605014210fb48);--print-size:79%;--print-top:4%}
+.art.grid-ghostwing-2{background-image:url(media/ghostwing-2.webp?v=43e4f275cd6947f8);--print-size:91%;--print-top:2%}
+.art.grid-prism-moth-2{background-image:url(media/prism-moth-2.webp?v=e7bd1f9bc2ce1f5c);--print-size:79%;--print-top:5%}
+.art.grid-focus-fire-2{background-image:url(media/focus-fire-2.webp?v=d2674770732e542c);--print-size:82%;--print-top:3%}
+.art.grid-mesh-shield-2{background-image:url(media/mesh-shield-2.webp?v=b1bf063358e9bf94);--print-top:-6%}
+.art.grid-blackout-2{background-image:url(media/blackout-2.webp?v=a615a63a59d869ce);--print-size:81%;--print-top:2%}
+.art.grid-overmind-3{background-image:url(media/overmind-3.webp?v=8743b366dc9b5114);--print-size:86%;--print-top:7.5%}
+.art.grid-twin-mote-3{background-image:url(media/twin-mote-3.webp?v=3588348b5f7ba154);--print-size:79%;--print-top:4.5%}
+.art.grid-relay-wasp-3{background-image:url(media/relay-wasp-3.webp?v=0406c39cd1422583);--print-size:80%;--print-top:3%}
+.art.grid-bulwark-3{background-image:url(media/bulwark-3.webp?v=d7eeeae4fcb9446d);--print-size:81%;--print-top:4.8%}
+.art.grid-reclaimer-3{background-image:url(media/reclaimer-3.webp?v=fe7b849240b566a2);--print-size:79%;--print-top:4%}
+.art.grid-ghostwing-3{background-image:url(media/ghostwing-3.webp?v=ed66e7a0c2b5c08d);--print-size:85%;--print-top:7%}
+.art.grid-prism-moth-3{background-image:url(media/prism-moth-3.webp?v=1fea3b93609c59e2);--print-size:83%;--print-top:15.5%}
+.art.grid-focus-fire-3{background-image:url(media/focus-fire-3.webp?v=19ce916593f86ea3);--print-size:84%;--print-top:3%}
+.art.grid-mesh-shield-3{background-image:url(media/mesh-shield-3.webp?v=8c192ff2ef3195df);--print-top:-6%}
+.art.grid-blackout-3{background-image:url(media/blackout-3.webp?v=d84be1f1acfaf943);--print-size:81%;--print-top:1%}
 .art.grid-null-crown{background:url(media/null-crown-still.webp?v=3a74e6ff79081aa8) center/cover}
 .card-loop,.card-loop canvas{display:block;width:100%;height:100%}
 .card-fx,.card-fx svg{position:absolute;inset:0;pointer-events:none}
@@ -394,6 +416,8 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card:before{inset:.18rem;background:#0c1120}
 .card-art{width:100%;height:11.95rem;overflow:hidden;position:relative;clip-path:var(--cut);flex:none;border-bottom:1px solid var(--color)}
 .card .art{top:-.65rem}
+/* Fit the complete ink drawings inside the shorter hand and preview windows. */
+.card .art.chorus-ink{top:0;height:100%;background-size:contain}
 /* Keep the duck and goggles in frame. Lift low faces above the trait badges. */
 .card [data-skill="rally"] .art,.card .grid-turbo-tater{top:0}
 .card [data-skill="armor"]:has(+ .l1) .art,.card [data-skill="drool"] .grid-r{top:-2.2rem}
@@ -1245,7 +1269,8 @@ nav [data-action="quit"]:hover{color:white}
 .contender .art{width:min(120%,165cqh);top:var(--focus,30%);left:50%;
   translate:-50% calc(-1 * var(--focus,30%));mask-image:linear-gradient(90deg,transparent,#000 23% 75%,transparent)}
 /* Keep the eyes above the title when the scene is cropped to a wide screen. */
-#intro [data-scene="10"],#intro [data-scene="19"]{--focus:2%}
+#intro [data-scene="10"]{--focus:2%}
+#intro .grid-overmind-3{--focus:44%}
 #intro [data-scene="0"]{--focus:16%}
 #intro [data-scene="60"],#intro [data-scene="86"]{--focus:21%}
 #intro [data-scene="40"],#intro [data-scene="50"]{--focus:27%}
@@ -1854,6 +1879,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #reader .card-art{display:contents}
 #reader .card-art:after{display:none}
 #reader .art{top:0;left:0;width:var(--art);z-index:0}
+#reader .art.chorus-ink{height:var(--art)}
 #reader .card .name{margin:0;order:-1;font-size:calc(var(--read) + 3px);white-space:normal}
 #reader .trait,#reader .text{margin:0;padding:0;position:static;clip-path:none;background:none;
   font-size:var(--read);line-height:1.17;color:#edf4ff}
@@ -2396,6 +2422,15 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-art{position:absolute;inset:0 0 auto;height:93cqw;overflow:hidden;z-index:-1;
   mask-image:linear-gradient(#000 82%,transparent)}
 .stock-art .art{z-index:0}
+.stock-art:has(.chorus-ink){background:white;isolation:isolate}
+.stock-art .chorus-ink{width:var(--print-size,100%);top:var(--print-top,0%);left:calc((100% - var(--print-size,100%))/2)}
+/* The paper tint fills the frame independently of the drawing's size. */
+.stock-art:has(.chorus-ink[data-tier="2"]){background:var(--chorus-ice)}
+.stock-art:has(.chorus-ink[data-tier="3"]){background:var(--chorus-violet)}
+.stock-art .chorus-ink:not([data-tier="1"]){mix-blend-mode:multiply}
+.stock-art .chorus-ink:after{display:none}
+.stock-art .grid-prism-moth-3{aspect-ratio:83/65.6;background-size:100% 100%}
+.stock-art .grid-blackout-3{mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
 .stock-art:after{content:"";position:absolute;inset:0;z-index:2;
   background:linear-gradient(#020518eb,#050716b8 12%,transparent 27%,transparent 77%,#08091a88);
   border-radius:4.6cqw 4.6cqw 0 0;
@@ -3650,16 +3685,6 @@ dialog#snort-quest{
   <video id="split-ray-iii" data-src="media/split-ray.mp4?v=6613f3135d75c32b" hidden muted loop playsinline preload="none"></video>
   <video id="glass-cache-iii" data-src="media/glass-cache.mp4?v=07bead479b1f8cf9" hidden muted loop playsinline preload="none"></video>
   <video id="mirror-fork-iii" data-src="media/mirror-fork.mp4?v=c3cfe8d39ee5bb33" hidden muted loop playsinline preload="none"></video>
-  <video id="overmind-swarm" data-src="media/overmind.mp4?v=ed0a5cc29988224c" hidden muted loop playsinline preload="none"></video>
-  <video id="twin-mote" data-src="media/twin-mote.mp4?v=0a778b4f318fc727" hidden muted loop playsinline preload="none"></video>
-  <video id="relay-wasp" data-src="media/relay-wasp.mp4?v=e166691bd2cbbd48" hidden muted loop playsinline preload="none"></video>
-  <video id="bulwark-aegis" data-src="media/bulwark.mp4?v=4e44e09fecf8d7cf" hidden muted loop playsinline preload="none"></video>
-  <video id="reclaimer-web" data-src="media/reclaimer.mp4?v=406faa99e075e5ef" hidden muted loop playsinline preload="none"></video>
-  <video id="ghostwing-eclipse" data-src="media/ghostwing.mp4?v=254d06e98e04f126" hidden muted loop playsinline preload="none"></video>
-  <video id="focus-fire" data-src="media/focus-fire.mp4?v=c148d82d01b30ff1" hidden muted loop playsinline preload="none"></video>
-  <video id="mesh-shield" data-src="media/mesh-shield.mp4?v=ab5bf65940a14c8b" hidden muted loop playsinline preload="none"></video>
-  <video id="blackout-vortex" data-src="media/blackout.mp4?v=54fe8087a617080a" hidden muted loop playsinline preload="none"></video>
-  <video id="prism-moth" data-src="media/prism-moth.mp4?v=c27489c5d6998a60" hidden muted loop playsinline preload="none"></video>
   <video id="null-crown" data-src="media/null-crown.mp4?v=afc72dd55bf4f93f" hidden muted loop playsinline preload="none"></video>
   <video id="zero-day-iii" data-src="media/zero-day.mp4?v=76afe7998ef3397d" hidden muted loop playsinline preload="none"></video>
   <video id="ripper-iii" data-src="media/ripper.mp4?v=9d59f731f0e7170e" hidden muted loop playsinline preload="none"></video>
@@ -9238,11 +9263,13 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
   // Reuse the game's shared loops without rebuilding the foil or moving the fan.
   animatedArt.checked=get("print-art")===true;
   function syncPrintArt() {
-    animatedArt.disabled=!movingEffects();
-    animatedArt.parentElement.title=animatedArt.disabled ? "Unavailable in reduced motion mode" :
+    const scenes=fan.querySelectorAll("[data-scene]");
+    animatedArt.disabled=!scenes.length || !movingEffects();
+    animatedArt.parentElement.title=!scenes.length ? "This card has static artwork" :
+      animatedArt.disabled ? "Unavailable in reduced motion mode" :
       "Animate the artwork on level III and IV cards";
     const enabled=animatedArt.checked && !animatedArt.disabled;
-    for (const art of fan.querySelectorAll("[data-scene]")) setArt(art,enabled && !art.closest(".turned"));
+    for (const art of scenes) setArt(art,enabled && !art.closest(".turned"));
   }
   animatedArt.onchange=()=>{
     put("print-art",animatedArt.checked);
@@ -9756,26 +9783,6 @@ function pugEffects({loop}) {
   };
 }
 if (typeof module!=="undefined") module.exports=pugEffects;
-
-</script>
-<script>
-"use strict";
-
-function chorusEffects({loop}) {
-  return {
-    Overmind:loop("overmind-swarm"),
-    "Twin Mote":loop("twin-mote"),
-    "Relay Wasp":loop("relay-wasp"),
-    Bulwark:loop("bulwark-aegis"),
-    Reclaimer:loop("reclaimer-web"),
-    Ghostwing:loop("ghostwing-eclipse"),
-    "Focus Fire":loop("focus-fire"),
-    "Mesh Shield":loop("mesh-shield"),
-    Blackout:loop("blackout-vortex"),
-    "Prism Moth":loop("prism-moth")
-  };
-}
-if (typeof module!=="undefined") module.exports=chorusEffects;
 
 </script>
 <script>
@@ -13773,10 +13780,8 @@ function blackGraft(stacks,slot) {
   </svg>`;
 }
 
-// Hands, evolution details, the builder and both preview surfaces use
-// the same artwork and face. Only hand cards are interactive buttons.
-function createCardView(icon,loopsEnabled) {
-  const R=Riftwire;
+// Static galleries can use the same artwork without loading the game or effects.
+function createCardPaintings(R) {
   // Indexed by catalog id. The first frame of each level 3 video doubles
   // as its still when animations are disabled or playback is unavailable.
   const loopSheets=[
@@ -13797,7 +13802,10 @@ function createCardView(icon,loopsEnabled) {
     "you-have-a-virus","kindly-do-the-needful","your-call-is-very-important-to-us",
     ...R.catalog.filter(c=>c.warez || c.choir || c.ascended).map(c=>c.name.toLowerCase().replaceAll(" ","-"))
   ];
-  function art(id,tier,layers,deferArt) {
+  // Use the original Chorus roster, since Prism Choir also has Swarm cards.
+  const chorus=new Set(R.decks[R.SWARM_DECK].ids);
+  function art(id,tier,layers="",deferArt=false) {
+    if (chorus.has(id)) return `<span class="art chorus-ink grid-${loopSheets[id]}-${tier}" data-tier="${tier}"></span>`;
     if (id===R.WORLD_KOI && tier<3) return `<span class="art world-koi koi-${tier}"></span>`;
     // Sheet v ends after a single row. Prism starts on a new sheet.
     const row=id>=70 ? id-70 : id>=60 ? id-60 : id-10+(id>=50?2:0);
@@ -13811,10 +13819,17 @@ function createCardView(icon,loopsEnabled) {
     const grid=R.catalog[id].warez?' data-pixels="96"':"";
     return `<span class="art grid-${sheet}"${grid} style="--x:${x*50}%;--y:${y*50}%"${pending?` data-scene="${id}" data-tier="${tier}"`:""}>${pending?"":layers}</span>`;
   }
+  return {art,loopSheets};
+}
+
+// Hands, evolution details, the builder and both preview surfaces use
+// the same artwork and face. Only hand cards are interactive buttons.
+function createCardView(icon,loopsEnabled) {
+  const R=Riftwire;
+  const {art,loopSheets}=createCardPaintings(R);
   const effects = {
     ...assimilationEffects(cardLayers("vex")),
     ...pugEffects(cardLayers("pug")),
-    ...chorusEffects(cardLayers("chorus")),
     ...rogueEffects(cardLayers("rogue")),
     ...spiderEffects(cardLayers("spider")),
     ...prismEffects(cardLayers("prism")),
@@ -19729,7 +19744,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     panel.querySelector("strong").textContent=deck.name;
     panel.querySelector(".leader").innerHTML=`${icon(emblems[leader.theme])} ${away?"Opponent":"You"} <span>${escapeText(leader.name)}</span>`;
     const portrait=$(away ? ".contender.rival" : ".contender.player");
-    if (portrait.firstElementChild?.dataset.scene!==String(leader.id)) portrait.innerHTML=deckArt(deck);
+    if (portrait.dataset.leader!==String(leader.id)) {
+      portrait.dataset.leader=leader.id;
+      portrait.innerHTML=deckArt(deck);
+    }
   }
   function updateTactics() {
     const max=R.maxDifficulty(setup.deck,setup.opponentDeck);
