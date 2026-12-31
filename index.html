@@ -1630,6 +1630,28 @@ nav [data-action="quit"]:hover{color:white}
   background:linear-gradient(90deg,transparent,var(--burst),white);z-index:2}
 .core-ember:nth-child(3n){height:4px;clip-path:polygon(0 50%,76% 0,100% 54%,76% 100%)}
 
+/* Pug finisher. The face and air jet turn together as the core deflates. */
+.balloon-flight{position:absolute;inset:0;z-index:5;pointer-events:none}
+.air-puff{position:absolute;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:#fff9de;opacity:0}
+.air-puff:before,.air-puff:after{content:"";position:absolute;border-radius:50%;background:inherit}
+.air-puff:before{inset:25% 60% 12% -30%}
+.air-puff:after{inset:12% -27% 31% 64%}
+.core-balloon{position:absolute;z-index:1;filter:drop-shadow(0 5px 5px #11102e88)}
+.core-balloon .medallion,.balloon-face{display:block;position:absolute;inset:0}
+.balloon-face{isolation:isolate;overflow:hidden;background:#180f26;border:2px solid #ffdd82;border-radius:50%;animation:inflate-face 170ms ease-out}
+.balloon-face:after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(ellipse 15% 7% at 33% 14%,#fff9,transparent),
+    radial-gradient(ellipse at 45% 42%,transparent 50%,#18063575 67%,#ffe7a999 72%)}
+.air-jet{position:absolute;left:41%;top:91%;width:18%;height:27%;transform-origin:50% 0;animation:jet-flap 78ms ease-in-out infinite alternate}
+.air-jet:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ad431a,#ffb335 30%,#fff3ac 60%,#c15114);
+  clip-path:polygon(0 0,100% 0,68% 55%,100% 91%,86% 100%,8% 95%,0 85%,35% 55%)}
+.air-jet:after,.air-jet i,.air-jet b{content:"";position:absolute;left:42%;top:101%;width:18%;height:220%;transform-origin:top;
+  background:linear-gradient(#fff,#fffbe4a8,transparent);clip-path:polygon(50% 0,100% 24%,55% 100%,0 32%)}
+.air-jet:after{rotate:16deg;height:140%}
+.air-jet b{rotate:-18deg;height:165%}
+@keyframes inflate-face{from{border-radius:6%}}
+@keyframes jet-flap{from{transform:rotate(-15deg) scaleY(.85)}to{transform:rotate(16deg) scaleY(1.12)}}
+
 /* Keep the hand's space while the battlefield shows its empty slots. */
 #hand[inert],#hand-label:has(+ #hand[inert]){visibility:hidden}
 #effects .lost-back{--glow:var(--pink)}
@@ -2726,6 +2748,7 @@ dialog#snort-quest{
 .q-table{min-width:0}
 .q-table .offline .medallion,.q-table .row[inert] .piece,.q-table .q-hand[inert]{visibility:hidden}
 #snort-quest:has(.q-effects) .q-table{pointer-events:none}
+#snort-quest:has(.q-effects) .q-runner .q-info{visibility:hidden}
 .q-effects .q-pick .card{width:100%;height:100%}
 .q-lanes{--gap:clamp(4px,1vw,12px);--cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .q-lanes .row,.q-lanes .lane-rail{gap:var(--gap)}
@@ -2773,10 +2796,21 @@ dialog#snort-quest{
   body:not(.quick) .q-core.q-lit .medallion{animation:q-aim .8s ease-in-out infinite alternate}
   @keyframes q-aim{to{filter:brightness(1.24) drop-shadow(0 0 5px var(--cyan))}}
 }
-.q-hand{justify-content:center;gap:9px;align-items:center;margin-top:16px;height:max(19.5rem,126px)}
+/* Keep room for the rules even with a six-card hand on a phone. */
+.q-cards{position:relative;margin-top:16px;min-width:0}
+#snort-quest .q-cards button.q-scroll{position:absolute;top:50%;transform:translateY(-50%);z-index:2;border:2px solid #ffedba;border-radius:50%;width:30px;height:34px;padding:0;background:#102043;color:#ffedba;font:700 26px/1 Arial,sans-serif}
+.q-scroll:first-child{left:-8px}
+.q-scroll:last-child{right:-8px}
+.q-hand{justify-content:safe center;gap:9px;scroll-padding-inline:23px;height:max(24rem,200px);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+#snort-quest .q-hand .q-pick{height:calc(100% - 14px);min-width:128px}
+#snort-quest :is(.q-hand,.q-effects) .card-art{flex:1;min-height:0;aspect-ratio:auto}
+#snort-quest .card .text{font-size:14px;line-height:1.16;margin:0 8px 6px}
+#snort-quest :is(.q-table,.q-effects) .card .text{font-size:clamp(12px,1.55rem,16px);margin:0 6px 4px}
+#snort-quest .q-large .card .text{font-size:clamp(14px,2dvh,19px);margin:0 5% 3%}
+.q-hand .card:not(.spell) .kind{display:none}
 #snort-quest .q-pick{position:relative;min-width:0;color:var(--white);flex:0 1 160px;transition:transform .15s}
-#snort-quest .q-pick.selected,.q-runner .card{transform:translateY(-6px);filter:brightness(1.12) drop-shadow(0 0 6px #65ffffa1)}
-#snort-quest .q-pick:enabled:hover{transform:translateY(-6px);filter:brightness(1.16)}
+#snort-quest .q-pick.selected{transform:translateY(-6px);filter:brightness(1.12) drop-shadow(0 0 6px #65ffffa1)}
+@media(hover:hover){#snort-quest .q-pick:enabled:not(.selected):hover{filter:brightness(1.1)}}
 #snort-quest .q-pick:disabled{opacity:.72}
 #snort-quest .q-pick small{position:absolute;top:0;right:0;z-index:1;padding:3px 6px;background:#102043;font-size:11px}
 #snort-quest .card{width:100%;height:100%;padding:2px;color:var(--white);font:500 15px/1.2 Barlow,sans-serif}
@@ -2788,9 +2822,6 @@ dialog#snort-quest{
 #snort-quest .card .kind{font-size:11px;height:32px}
 #snort-quest .level{font-size:13px;padding:4px 7px 5px 4px}
 #snort-quest .level svg{width:1em;height:1em}
-.q-hand:has(>:nth-child(4)) .trait,
-.q-hand:has(>:nth-child(4)) .card:not(.spell) .kind{display:none}
-#snort-quest .q-hand:has(>:nth-child(4)) .name{font-size:14px;margin:4px}
 #snort-quest .q-pick.q-readable{width:100%;flex:auto}
 .q-pair{width:clamp(220px,min(27vw,40dvh),350px)}
 .q-pair,.q-large{rotate:-4deg;filter:drop-shadow(0 15px 18px #24142280) drop-shadow(0 3px 2px #30100777)}
@@ -2888,7 +2919,9 @@ dialog#snort-quest{
   background:#09192de0;border:1px solid #ffdc9266;box-shadow:0 6px 18px #1b121959}
 .q-hand,.q-runner{filter:drop-shadow(0 4px 6px #22152c88)}
 .q-chase .slot:disabled{pointer-events:none}
-.q-runner{margin:26px auto 0;width:clamp(136px,20vh,166px)}
+.q-runner{position:relative;margin:26px auto 0;width:clamp(136px,20vh,166px)}
+.q-runner .q-pick{display:block;width:100%}
+#snort-quest .q-runner button.q-info{position:absolute;right:-9px;top:-9px;z-index:2;width:30px;height:30px;padding:0;border:2px solid #ffedba;border-radius:50%;background:#102043;color:#fff4d6;font:italic bold 19px Georgia,serif}
 #snort-quest .q-runner .card{height:auto}
 .q-content:has(.q-ending){width:100%;padding:0;flex:1;display:flex}
 .q-ending{width:100%;text-align:center;display:flex;flex-direction:column;justify-content:end}
@@ -2949,7 +2982,12 @@ dialog#snort-quest{
   #snort-quest .q-help button{padding:7px;width:100%}
   .q-story .q-square{display:none}
   .q-tip,.q-cue{font-size:15px}
-  .q-hand{gap:5px;margin-top:9px;height:212px}
+  .q-cards{margin-top:9px}
+  .q-hand{gap:5px;height:212px}
+  #snort-quest .q-hand .q-pick{min-width:140px}
+  #snort-quest .q-hand .card .name{font-size:14px;margin:4px}
+  #snort-quest .q-hand .card :is(.kind,.unit-stats){height:25px}
+  #snort-quest .q-hand .card .trait{font-size:11px}
   .q-bar{margin-top:9px}
   #snort-quest .q-guide-actions .q-main{padding:10px 16px}
   .q-lanes .row{height:clamp(85px,24vw,125px)}
@@ -2964,16 +3002,9 @@ dialog#snort-quest{
   .q-lanes .unit-badge{font-size:11px;padding:1px;gap:0}
   .q-lanes .unit-badge .unit-icon{width:12px;height:12px}
   .q-lanes .unit-badges{gap:1px}
-  #snort-quest .q-hand:has(>:nth-child(4)) .card-art{aspect-ratio:1}
-  #snort-quest .q-hand:has(>:nth-child(4)) .art{top:0}
-  #snort-quest .q-hand:has(>:nth-child(4)) .name{font-size:12px;margin:3px 1px;text-align:center}
-  #snort-quest .q-hand:has(>:nth-child(4)) .unit-stats{padding:0 2px;height:23px}
   #snort-quest .q-pick small{font-size:9px;letter-spacing:0;padding:2px}
   .q-chase .q-lanes:before{inset:-6px}
   .q-board .q-lanes .row{height:clamp(81px,10dvh,104px)}
-  #snort-quest .q-hand:has(>:nth-child(6)) .card-art{aspect-ratio:1.55}
-  #snort-quest .q-hand:has(>:nth-child(6)) .card-art .art{top:-20%}
-  #snort-quest .q-hand:has(>:nth-child(6)) .kind{height:23px}
   .q-line{--core-size:clamp(72px,10dvh,92px);font-size:14px;gap:18px;margin-bottom:12px}
   .q-plays{max-width:calc(50% - var(--core-size) - 16px)}
   .q-board .q-line{padding-top:3px}
@@ -2993,7 +3024,6 @@ dialog#snort-quest{
   #snort-quest .q-large :is(.card .kind,.card .trait,.level){font-size:14px}
   .q-notes{width:min(98%,450px);line-height:1.22}
   .q-guide:has(.q-card-burst){padding-bottom:0}
-  .q-board .q-hand .q-pick{max-width:18dvh}
   .q-guide:has([data-skill="rush"]) .q-large{width:min(55vw,24dvh)}
   #snort-quest .q-card-burst{font-size:clamp(16px,2.25dvh,19px)}
   #snort-quest .q-notes h2{font-size:28px;margin:2px 0 6px}
@@ -3010,8 +3040,6 @@ dialog#snort-quest{
   .q-chase{padding:0}
   #snort-quest .q-chase h2{min-height:2lh;display:grid;align-items:center}
   #snort-quest .q-chase p{font-size:16px;min-height:calc(2lh + 12px);display:grid;align-items:center}
-  .q-hand:has(>:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));align-items:stretch;max-width:250px;margin-inline:auto}
-  #snort-quest .q-hand:has(>:nth-child(6)) .card-art{flex:1;min-height:0}
 }
 @media(min-width:761px) and (max-height:790px){
   .q-content{padding-block:15px 22px}
@@ -3042,17 +3070,15 @@ dialog#snort-quest{
   .q-top{padding-block:5px}
   .q-board .q-line{--core-size:70px}
   .q-lanes .row{height:82px}
-  #snort-quest .q-hand .q-pick{flex-basis:124px}
-  .q-hand:has(>:nth-child(6)){max-width:240px}
-  #snort-quest .q-hand .name{font-size:13px;margin:3px auto}
+  #snort-quest .q-hand .card .name{font-size:13px;margin:3px 4px}
   #snort-quest .q-hand .card :is(.kind,.unit-stats){height:24px}
   .q-board .q-lanes .row{height:76px}
   .q-board .q-line{margin-bottom:7px}
   .q-board{gap:14px}
-  .q-board .q-hand{margin-top:7px;height:195px}
+  .q-board .q-cards{margin-top:7px}
+  .q-board .q-hand{height:195px}
   .q-board .q-story{padding:13px 8px 6px;gap:3px}
   .q-board .q-bar{margin-top:6px}
-  .q-board .q-hand .card-art{aspect-ratio:1.15}
   .q-story strong{font-size:15px}
   #snort-quest .q-mission h2{font-size:17px}
   .q-mission{gap:4px}
@@ -3089,11 +3115,7 @@ dialog#snort-quest{
   .q-board .q-line,.q-chase .q-line{--core-size:56px}
   #snort-quest :is(button.q-core,.q-home-core){font-size:14px}
   .q-lanes .row{height:72px}
-  .q-runner{width:105px;margin-top:14px}
-  .q-hand .trait,.q-hand .card:not(.spell) .kind{display:none}
-  #snort-quest .q-hand .q-pick{flex-basis:94px}
-  .q-hand:has(>:nth-child(6)){gap:3px}
-  .q-board .q-hand .card-art{aspect-ratio:1.4}
+  .q-runner{width:128px;margin-top:14px}
   .q-content:has(.q-board){padding-block:2px 6px}
   #snort-quest .q-top button{padding-block:6px}
   .q-board{gap:10px}
@@ -3103,8 +3125,6 @@ dialog#snort-quest{
   #snort-quest .q-bar button{padding-block:7px}
   .q-board .q-line{margin-bottom:5px}
   #snort-quest .q-help button{font-size:12px;padding:6px}
-  #snort-quest .q-hand:has(>:nth-child(6)) .name{font-size:11px;margin-block:2px}
-  #snort-quest .q-hand:has(>:nth-child(6)) .card-art{aspect-ratio:1.75}
   .q-plays{font-size:12px}
 }
 @media(max-width:760px) and (max-height:619px){
@@ -3114,11 +3134,12 @@ dialog#snort-quest{
   .q-board .q-help{grid-row:1/3}
   .q-board .q-line{--core-size:50px}
   .q-board .q-hand{height:158px}
-  .q-hand:has(>:nth-child(6)){max-width:212px}
-  #snort-quest .q-hand:has(>:nth-child(6)) .card-art{aspect-ratio:2}
+  .q-chase .q-lanes .row{height:54px}
+  #snort-quest .q-runner .card .name{font-size:14px;margin:4px}
+  #snort-quest .q-runner .unit-stats{height:24px}
   #snort-quest .q-chase h2{font-size:19px}
   #snort-quest .q-chase p{font-size:14px;margin:4px auto 10px}
-  .q-runner{width:98px}
+  #snort-quest .q-runner .card-art{aspect-ratio:1.8}
 }
 @media(max-width:760px),(max-height:560px){
   .q-story:has(.q-tip) :is(.q-cue,strong){display:none}
@@ -3170,13 +3191,14 @@ dialog#snort-quest{
   .q-lanes .unit-badge .unit-icon{width:1.7rem;height:1.7rem}
   .q-lanes .unit-stats{padding:.25rem 8% .5rem}
   #snort-quest :is(.q-table,.q-effects) .stat{font-size:max(14px,2.1rem)}
-  .q-hand{gap:1rem;margin-top:2rem}
-  .q-runner{width:16rem;margin:2.85rem auto 0}
-  .q-runner .q-readable{display:block}
+  .q-cards{margin-top:2rem}
+  .q-hand{gap:1rem}
+  .q-runner{width:max(132px,16rem);margin:2.4rem auto 0}
+  #snort-quest .q-runner .card-art{aspect-ratio:1.6}
+  #snort-quest .q-hand:has(>:nth-child(4)) .card .name{font-size:max(13px,1.6rem);margin:.45rem .6rem}
   #snort-quest .q-hand .q-pick{flex-basis:16.5rem}
   #snort-quest .q-hand .q-pick small{font-size:max(9px,1.2rem)}
   #snort-quest :is(.q-table,.q-effects) .card .name{font-size:max(13px,1.9rem);margin:.55rem .7rem}
-  #snort-quest .q-hand:has(>:nth-child(4)) .name{font-size:max(12px,1.65rem);margin:.4rem}
   #snort-quest :is(.q-table,.q-effects) .card :is(.unit-stats,.kind){height:3.6rem;padding:0 .8rem}
   #snort-quest :is(.q-table,.q-effects) .card .kind{font-size:max(10px,1.25rem)}
   #snort-quest :is(.q-table,.q-effects) :is(.card .trait,.level){font-size:max(10px,1.38rem);padding:.3rem .55rem}
@@ -3210,12 +3232,16 @@ dialog#snort-quest{
   .q-board .q-lanes .row{height:clamp(76px,18dvh,100px)}
   .q-board .q-lanes .lane-rail{height:20px}
   .q-board .q-lanes:before{inset:-4px -6px}
-  .q-board .q-hand{gap:4px;margin-top:4px;height:105px}
-  #snort-quest .q-hand .q-pick{flex-basis:90px}
-  #snort-quest .q-hand .card .name{font-size:12px;margin:2px}
-  #snort-quest .q-hand .card :is(.unit-stats,.kind){height:22px;padding:0 3px}
-  #snort-quest .q-hand .card-art{aspect-ratio:1.6}
-  .q-hand .trait,.q-hand .card:not(.spell) .kind{display:none}
+  .q-board .q-cards{margin-top:4px}
+  .q-board .q-hand{gap:4px;height:105px}
+  #snort-quest .q-hand .q-pick{flex:0 0 222px;height:calc(100% - 8px)}
+  #snort-quest .q-hand .selected{transform:translateY(-3px)}
+  #snort-quest :is(.q-hand,.q-effects) .card{display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr 22px}
+  #snort-quest :is(.q-hand,.q-effects) .card-art{grid-area:1/1/3/2;height:100%}
+  #snort-quest .q-hand .card .name{font-size:13px;margin:3px 5px}
+  #snort-quest :is(.q-hand,.q-effects) .card .text{grid-row:2/4;font-size:12px}
+  #snort-quest .q-hand .card .trait{font-size:10px;padding:2px}
+  #snort-quest .q-hand .card :is(.unit-stats,.kind){grid-area:3/1;height:22px;padding:0 3px}
   .q-lanes .unit-badge span,.q-lanes .piece:has(.unit-badges) .name{display:none}
   .q-board .q-table{display:grid;grid-template-columns:minmax(0,1fr) 80px;grid-template-rows:auto 109px auto;gap:9px 14px;align-items:center}
   .q-board .q-line{grid-area:1/2/3/3;flex-direction:column-reverse;gap:16px;height:100%;justify-content:space-evenly;margin:0}
@@ -3247,8 +3273,6 @@ dialog#snort-quest{
   .q-board .q-line{--core-size:52px}
   .q-board .q-lanes .row{height:clamp(54px,18dvh,80px)}
   .q-board .q-hand{display:flex;align-items:center;max-width:none;margin-inline:0;height:87px}
-  #snort-quest .q-board .q-hand .card-art{flex:none;aspect-ratio:2}
-  #snort-quest .q-board .q-hand .name{font-size:11px;line-height:1.05;margin:2px 0}
   #snort-quest .q-board .q-hand .stat{font-size:12px}
   .q-board .q-bar{margin:0}
 }
@@ -3268,7 +3292,7 @@ dialog#snort-quest{
   #snort-quest .q-runner .card .name{font-size:14px;margin:4px}
   #snort-quest .q-runner .card .unit-stats{padding-inline:4px;height:25px}
   #snort-quest .q-runner .stat{font-size:14px}
-  .q-runner .trait,.q-runner .kind{display:none}
+  .q-runner .kind{display:none}
   .q-chase .piece .name{font-size:12px}
 }
 </style>
@@ -12497,7 +12521,96 @@ function knockoutFlight({x,y,w,h,index,fromCore},{width,height}) {
   });
   return {frames,duration:seconds*1000};
 }
-if (typeof module!=="undefined") module.exports={knockoutFlight};
+
+// A punctured core kicks free, loops across the board and runs out of
+// air on its way over the top edge. Mirror the route for right-hand cores.
+function balloonFlight({x,y,w,h},{width,height}) {
+  const size=Math.max(w,h), dir=x<width/2?1:-1;
+  const start=dir===1?x:width-x;
+  const points=[
+    [start,y],[start+size*.34,Math.max(h*.62,y-h*.69)],
+    [width*.54,height*.33],[width*.81,height*.59],
+    [width*.68,height*.77],[width*.43,height*.52],
+    [width*.64,height*.29],[width*.79,height*.44],
+    [width*.55,height*.62],[width*.21,height*.52],
+    [width*.31,height*.21],[width*.56,-size*1.6]
+  ];
+  // Sample a smooth spline. The nozzle points back along the tangent,
+  // even through a complete turn, with a little flutter from the jet.
+  const frames=[],puffs=[],steps=12,total=(points.length-1)*steps;
+  let angle=0;
+  for (let i=0;i<=total;i++) {
+    const t=i/total, k=Math.min(Math.floor(i/steps),points.length-2);
+    const u=i/steps-k;
+    const at=n=>points[Math.max(0,Math.min(points.length-1,k+n))];
+    const a=at(-1),b=at(0),c=at(1),d=at(2);
+    const position=[],velocity=[];
+    for (let j=0;j<2;j++) {
+      const m=(c[j]-a[j])/2,n=(d[j]-b[j])/2;
+      const v=c[j]-b[j],p=3*v-2*m-n,q=m+n-2*v;
+      position.push(b[j]+u*(m+u*(p+u*q)));
+      velocity.push(m+u*(2*p+3*q*u));
+    }
+    const dx=dir*(position[0]-start),dy=position[1]-y;
+    const turn=Math.atan2(dir*velocity[0],-velocity[1])-angle;
+    angle+=Math.atan2(Math.sin(turn),Math.cos(turn));
+    const kick=Math.min(1,t*12), flutter=Math.sin(t*98)*kick;
+    const twist=angle*kick+.14*flutter;
+    const scale=1+kick*.22-.7*t*t;
+    const stretch=.11*flutter-.24*Math.sin(Math.PI*Math.min(1,t*16));
+    const sx=scale*(1-stretch),sy=scale*(1+stretch)*(1+kick*(w/h-1));
+    frames.push({transform:`translate(${dx}px,${dy}px) rotate(${twist}rad) scale(${sx},${sy})`});
+    if (i%4===0 && t>.05 && t<.91) {
+      const jet=h*sy*.86;
+      puffs.push({x:x+dx-jet*Math.sin(twist),y:y+dy+jet*Math.cos(twist),size:w*scale*(i%8?.15:.23),t});
+    }
+  }
+  return {frames,puffs,duration:2350};
+}
+
+function releaseCore(layer,target,deflate) {
+  const {x,y,w,h,el}=target;
+  const {frames,puffs,duration}=balloonFlight(target,layer.getBoundingClientRect());
+  const effect=document.createElement("div");
+  effect.className="balloon-flight";
+  effect.setAttribute("aria-hidden","true");
+  const balloon=document.createElement("div");
+  balloon.className="core-balloon";
+  balloon.style.cssText=`left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px`;
+  balloon.innerHTML='<span class="air-jet"><i></i><b></b></span>';
+  const face=document.createElement("span");
+  if (el.classList.contains("medallion")) {
+    // Keep the actual quest frame and its unique SVG paint definitions.
+    face.className="medallion";
+    face.append(...el.childNodes);
+  } else {
+    face.className="balloon-face";
+    const art=el.querySelector(".art"),still=art.cloneNode(false);
+    const style=getComputedStyle(art);
+    still.style.scale=style.scale;
+    // Ease the cropped portrait out to its square illustration as it inflates.
+    still.animate([{width:style.width,height:style.height,left:style.left,top:style.top},
+      {width:"100%",height:"100%",left:"0px",top:"0px"}],{duration:190,easing:"ease-out",fill:"forwards"});
+    face.append(still);
+  }
+  balloon.append(face);
+  effect.append(balloon);
+  layer.append(effect);
+  for (const puff of puffs) {
+    const cloud=document.createElement("span");
+    cloud.className="air-puff";
+    cloud.style.cssText=`left:${puff.x}px;top:${puff.y}px;width:${puff.size}px`;
+    effect.append(cloud);
+    cloud.animate([{transform:"scale(.25)",opacity:.9},{transform:"scale(1.4) translateY(-35%)",opacity:0}],
+      {duration:320,delay:puff.t*duration,easing:"ease-out",fill:"forwards"});
+  }
+  const flight=balloon.animate(frames,{duration,fill:"forwards"});
+  const sound=deflate(duration);
+  flight.onfinish=()=>effect.remove();
+  flight.oncancel=()=>{sound?.stop();effect.remove();};
+  return flight;
+}
+if (typeof module!=="undefined") module.exports={knockoutFlight,balloonFlight};
 
 // Use the fixed effects layer so the falling cards never grow the page.
 // The hidden hand contributes only its size and the opponent's card back.
@@ -13095,7 +13208,7 @@ async function animateCombat(players,impacts,active,cell,layer,sound,mobile,sign
     const style=!hit.attacking ? "guard" : c.rogue ? "data" : heavy.has(c.skill) ? "smash" :
       ranged.has(c.skill) || c.swarm ? "shot" : c.pug || c.skill==="pierce" ? "claw" : "blade";
     const f={...hit,...combatBounds(cell(side,lane)),style,dir:side?1:-1,
-      color:side?"#ff406e":"#38f6ff",accent:c.color||"#ff7990",name:c.name};
+      color:side?"#ff406e":"#38f6ff",accent:c.color||"#ff7990",name:c.name,pug:c.pug};
     const dest=cell(hit.ownCore ? side : 1-side,hit.core ? rules.LANES : lane);
     f.target=combatBounds(hit.core ? dest.querySelector(".portrait,.medallion") : dest);
     return prepareStrike(f);
@@ -15347,7 +15460,7 @@ function showStatChange(layer,{x,y},hp,atk,delay=0) {
 }
 
 // Capture outgoing cards before rendering their replacements.
-function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout,drawSlots,
+function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,beep,crush,deflate,effectSound,getKnockout,drawSlots,
   rules,layer=document.querySelector("#effects"),lanes=side=>document.getElementById(side ? "foe" : "home"),
   hand=document.querySelector("#hand"),board}) {
 
@@ -15370,12 +15483,15 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     drawSlots?.(side);
     if (!side && hand) hand.inert=true;
   }
-  function breakCore(side,target) {
+  function breakCore(side,target,pug) {
     (target.el.closest(".profile") || target.el.parentElement).classList.add("offline");
     // Both effects start on the impact frame, before the attacker recovers.
     knockOut(target,side);
-    finalHit=shatterCore(layer,target,side,mobile,board);
-    crush();
+    if (pug) finalHit=releaseCore(layer,target,deflate);
+    else {
+      finalHit=shatterCore(layer,target,side,mobile,board);
+      crush();
+    }
   }
   const rect=el=>el.getBoundingClientRect();
   const midpoint=r=>({x:r.left+r.width/2,y:r.top+r.height/2});
@@ -15532,7 +15648,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       fold.oncancel=fold.onfinish=()=>half.remove();
     }
   }
-  function changes(players,{before,health,arrived},playedSide,playedLane) {
+  function changes(players,{before,health,arrived},playedSide,playedLane,source) {
     if (!enabled()) return;
     // Keep damage and recovery separate even when the net change is zero.
     // Group consecutive changes of the same sign on each target.
@@ -15559,7 +15675,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       const prev=before[i];
       // Replayed strikes already advanced the snapshot at contact. This
       // catches spells, deployments, activations and post-combat effects.
-      if (prev.hp>0 && !p.hp) breakCore(i,combatBounds(aim(i,Riftwire.LANES)));
+      if (prev.hp>0 && !p.hp) breakCore(i,combatBounds(aim(i,Riftwire.LANES)),source?.pug);
       collect(i,Riftwire.LANES,p.hp-prev.hp);
       if (lanes(i).inert) return;
       const transfer=health.find(e=>e.side===i && e.transferTo!==undefined);
@@ -15602,7 +15718,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
     const controller=new AbortController();
     combat=controller;
     function onHit(strike) {
-      if (strike.core && strike.lethal) breakCore(strike.ownCore ? strike.side : 1-strike.side,strike.target);
+      if (strike.core && strike.lethal) breakCore(strike.ownCore ? strike.side : 1-strike.side,strike.target,strike.pug);
       for (const effect of UnitFX.contact(before,strike,rules)) unitEffect(effect,strike);
       for (const {side,lane,unit,hp,atk} of replayStrike(before,strike)) {
         showStats(side,lane,unit);
@@ -16469,7 +16585,7 @@ function createCardView(icon,loopsEnabled) {
 
 // Quest prototypes share the normal frame, traits, stats and board pieces,
 // but use their own catalog and paintings.
-function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true,showText=true}={}) {
+function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
   const level = card => showLevel(card) ? `<span class="level l${card.level}" title="Level ${card.level}">${icon("upgrade")}${card.level}</span>` : "";
   const stat = (v,hp,base,pug=false,symbol=UnitIcons.statSymbol(hp,pug)) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}" aria-label="${v} ${hp?"health":"attack"}">${icon(symbol)}${v}</span>`;
   function stats(card,c) {
@@ -16500,7 +16616,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true,showText
       ${inHand?`data-card="${index}"`:""}>
       <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${[c.comeback && R.comebackText, !R.activationBlocked(card) && c.activation].filter(Boolean).join(" ") || traits.map(t=>t[1]).join(" · ")}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name${longName?" long-name":""}">${name}</span>
-      ${showText?`<span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>`:""}
+      ${c.text||shift?`<span class="text">${effect?UnitIcons.glyph(effect):""}${c.text}${shift}</span>`:""}
       ${cardFooter(card,c,other)}
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
     </${tag}>`;
@@ -18235,20 +18351,20 @@ function createSnortQuest(base, cards) {
   const scenes=[
     {title:"The getaway",place:"street",add:snorts,star:snorts,
       story:"Fetch’s medallion is his core. Snorts can hit it for 3.",
-      goal:"Tap a paw in an open lane for Snorts.",
+      goal:"Tap Snorts, then a paw in an open lane.",
       lesson:"An open lane lets Snorts hit the enemy core for 3.",
       tip:"A gate stops him. In a clear lane, he hits the enemy core.",
       hand:[snorts],enemy:[unit(2,gate),unit(4,gate)],foe:3,rounds:2,check:win,
       end:"Dennis the gull takes off. Snorts hangs on to the last sausage. Officer Fetch sees a flying pug and gets his net."},
     {title:"Hold the door",place:"street",add:loaf,star:loaf,
-      story:"Tap the paw below the net. Loaf will take the hit for you.",
+      story:"Tap Loaf, then the paw below the net. He’ll take the hit for you.",
       goal:"Block the net. Protect all 4 treats.",
       lesson:"Even asleep, Loaf blocks Scoop and hits back for 3.",
       tip:"Put Loaf opposite the net. Even asleep, he hits back.",
       hand:[loaf],enemy:[unit(4,scoop)],hp:4,check:g=>g.players[0].hp===4,
       end:"The dog catcher checks his net. One pink sock. Loaf hasn’t moved since Tuesday."},
     {title:"Double toasted",place:"street",star:loaf,gear:[loaf,tank,"Fit the bakery’s spare crust"],
-      story:"The van hits for 4. Loaf’s crust takes 1 off each hit.",
+      story:"Tap Loaf Tank, then choose a paw. His crust blocks 1 damage per hit.",
       goal:"Stop the Pup Van and keep Loaf alive for two battles.",
       lesson:"Armor blocked 1 damage per hit. Loaf held on with 2 health.",
       tip:"Defenders only hit back. Thick Crust absorbs 1 per hit. Two hits of 4 will cost Loaf 6 health.",
@@ -18386,7 +18502,8 @@ function createSnortQuest(base, cards) {
         ["bite","Steal attack","The foe opposite loses up to "+n+" attack. Goblin adds that much to his own bite."]]];
       case nap: return ["Healing snores",[
         ["survive","Survive","If Naps is still in his lane after a battle, he snores."],
-        ["biscuit","Heal your core","Each snore restores "+n+" health to your core, even when Naps is asleep."]]];
+        ["biscuit","Heal your core","Each snore restores "+n+" health to your core, even when Naps is asleep."],
+        ["pile","Consistent","In a regular match, Naps gets draw priority. Quest hands are fixed."]]];
       case boop: return ["Boop!",[
         ["bolt","Spell","A spell works immediately. It doesn’t take up a lane."],
         [dogCatcher.healthIcon,n+" damage","Tap Boop!, then tap a foe or Fetch’s medallion."],
@@ -18499,7 +18616,7 @@ if (typeof module!=="undefined") module.exports=createSnortQuest;
 // The quest dialog sits above the match. Keep its effects and coordinates in
 // the dialog while reusing the match's card, combat and damage animations.
 function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
-  const {movingEffects,mobile,sounds,swish,smack,beep,crush,cardTone,castSound,impactSound,gainSound}=options;
+  const {movingEffects,mobile,sounds,swish,smack,beep,crush,deflate,cardTone,castSound,impactSound,gainSound}=options;
   let current;
   function stop() {
     if (!current) return;
@@ -18517,7 +18634,7 @@ function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
     // Shake the impact effects on a finishing hit while the lanes stay anchored.
     const motion=battleMotion({cell,lanes:rows,board:layer,layer,rules:R,
       hand:panel.querySelector(".q-hand"),getKnockout:side=>({side,count:0}),
-      enabled:()=>enabled,mobile,showStats,crush});
+      enabled:()=>enabled,mobile,showStats,crush,deflate});
     current={layer,motion};
     const alive=()=>panel.open && layer.isConnected;
     async function wait(ms) {
@@ -18608,7 +18725,7 @@ function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
         await wait(motion.unitEffect(UnitFX.activation(source,0,from,lane,R),cue));
       } else if (c.attack) {
         if (enabled) {
-          const face=panel.querySelector(".q-runner .card,.q-pick.selected .card");
+          const face=panel.querySelector(".q-pick.selected .card");
           face.style.visibility="hidden";
           const display=before.map(R.boardSnapshot);
           old.arrived={...players[0].board[lane],atk:c.atk,hp:c.hp};
@@ -18641,7 +18758,7 @@ function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
       paint(display);
       if (type==="override") overrideFX.play(layer,cell(0,R.LANES),"pug");
       motion.triggers(effects,old,players);
-      motion.changes(players,old,0,old.arrived?lane:undefined);
+      motion.changes(players,old,0,old.arrived?lane:undefined,c);
       if (fallen.length) {
         await wait(480);
         motion.departures(players,{actor:0,source,fallen});
@@ -18720,27 +18837,23 @@ function createQuestView(panel,options) {
     const image=data.origin?"origin-"+data.origin:data.defender?"q-gate":"q-gull";
     return `<span class="art q-picture ${image}"></span>`;
   }
-  // The quest deals fixed hands. Draw priority never applies, and Duke
-  // learns to activate one lesson after his deployment effect.
   function visibleInfo(c) {
     // Fetch always starts below the Comeback threshold.
-    const d={...R.info(c),consistent:false,comeback:false};
-    if (!(overlay==="deck"?completed>=13:scene.activation)) d.ability=d.activation=null;
-    if (!index && !overlay && !d.pug) d.defender=false;
+    const d={...R.info(c),comeback:false};
     if (!d.pug) d.color="#ff7990";
     return d;
   }
   const {cardFace,piece,stats}=createCardFaces(R,icon,art,{
-    info:visibleInfo,showText:false,
+    info:visibleInfo,
     showLevel:c=>(overlay==="deck"?completed>=15:scene.levels) && R.info(c).skill!=="plain"
   });
   function rules(c) {
-    const d=visibleInfo(c);
-    return [d.defender&&"Defender",d.aggressive&&"Aggressive",d.mobility&&"Mobility "+d.mobility,
+    const d=R.info(c);
+    return [d.defender&&"Defender",d.aggressive&&"Aggressive",d.consistent&&"Consistent",d.mobility&&"Mobility "+d.mobility,
       !d.origin&&d.text,d.activation&&"Activate · "+d.activation].filter(Boolean).join(" · ");
   }
   function readable(id) {
-    return `<button class="q-pick q-readable" data-q="read-${id}" aria-label="Explain ${info(id).name}">${cardFace(card(id),{inline:true})}</button>`;
+    return `<button class="q-pick q-readable" data-q="read-${id}" aria-label="Explain ${info(id).name}">${cardFace(card(id),{inline:true,fullText:true})}</button>`;
   }
   function cardGuide() {
     const c=reading||focusedCard(),d=visibleInfo(c);
@@ -18754,7 +18867,7 @@ function createQuestView(panel,options) {
     const symbol=key=>["mobility","survive","spell","armor","defender","aggressive","rush","activate"].includes(key)?
       UnitIcons.glyph(key):icon(key);
     return `<div class="q-guide">
-      <div class="q-large">${cardFace(c)}${burst?`<small class="q-card-burst">${label}</small>`:""}</div>
+      <div class="q-large">${cardFace(c,{fullText:true})}${burst?`<small class="q-card-burst">${label}</small>`:""}</div>
       <div class="q-notes q-ticket">
         ${burst?"":`<small>${label}</small>`}
         <h2>${heading}</h2>
@@ -18890,28 +19003,28 @@ function createQuestView(panel,options) {
       </div>${closeButton}
     </div>`;
   }
-  // For the first three encounters there's a single card to place. Let the
-  // player pick the lane directly, then resolve the fixed exchanges for them.
+  // The chase uses the same card and target selection as the later puzzles.
+  // Only the battles after placement are automatic.
   function chase() {
     const [p]=g.players;
     return `<div class="q-chase">
       <h2>${scene.goal}</h2>
-      <p role="status">${notice||scene.story}</p>
+      <p role="status">${details||notice||scene.story}</p>
       <div class="q-table">
-        ${cores()} ${lanes(true)}
-        <div class="q-runner">${readable(p.hand[0].id)}</div>
+        ${cores()} ${lanes()}
+        <div class="q-runner">${handCard(p.hand[0],0)}
+          <button class="q-info" data-q="read" aria-label="Card guide" title="Card guide">i</button>
+        </div>
       </div>
     </div>`;
   }
-  // Lanes in the opening chase double as guide buttons. Locate them by
-  // position so the same playback works before and after targeting unlocks.
   const rows=side=>panel.querySelector(side?".q-lanes .enemy":".q-lanes .friendly");
   const cell=(side,lane)=>lane===R.LANES?panel.querySelector(side?".q-core":".q-home-core"):rows(side).children[lane];
   const playback=questMotion(panel,R,options,{
     cell,rows,
     paint(players,showEnemy) {
       panel.querySelector(".q-line").outerHTML=cores(players,showEnemy);
-      panel.querySelector(".q-lanes").outerHTML=lanes(index<3,players);
+      panel.querySelector(".q-lanes").outerHTML=lanes(players);
     },
     showStats(side,lane,u) {
       const el=cell(side,lane);
@@ -18988,7 +19101,9 @@ function createQuestView(panel,options) {
     }
     selection={action,type,i,side,lanes,c};
     const d=visibleInfo(c);
-    if (type==="hand" || type==="reserve") {
+    if (index<3) {
+      details=["Tap a glowing paw in a lane without a gate.","Tap the glowing paw below the net.","Tap the glowing paw below the van."][index];
+    } else if (type==="hand" || type==="reserve") {
       details=scene.pack&&p.turn===4?"Discard "+d.name+" to level it up. You have one play left.":
         !lanes.length?"No target yet. Play a pug first.":
         d.attack?label+"Choose a glowing paw for "+d.name+".":
@@ -18998,15 +19113,17 @@ function createQuestView(panel,options) {
       details=lanes.length?label+(side?"Tap a highlighted foe.":"Tap a glowing paw."):
         c.sleeping?d.name+" is asleep but can still bite back.":
         d.name+" has "+c.atk+" attack and "+c.hp+" health.";
+      const text=rules(c);
+      if (text) details+=" "+text;
     }
   }
   function target(side,i) {
     return selection?.side===side && selection.lanes.includes(i);
   }
-  function row(side,auto,players) {
+  function row(side,players) {
     const slots=players[side].board.map((c,i)=>{
-      const action=auto&&side&&c?"read-"+c.id:(auto&&!side?"run-":side?"foe-":"ally-")+i;
-      const lit=auto?!side:target(side,i);
+      const action=index<3&&side&&c?"read-"+c.id:(side?"foe-":"ally-")+i;
+      const lit=target(side,i);
       const d=c&&visibleInfo(c);
       const mobile=c&&!side&&d.mobility&&R.moveTargets(g,0,i).length;
       const usable=c&&!side&&d.ability&&R.activateTargets(g,0,i).length;
@@ -19016,17 +19133,17 @@ function createQuestView(panel,options) {
         usable&&"usable",c?.sleeping&&"sleeping",selection?.action===action&&"moving"].filter(Boolean).join(" ");
       const label=[side?"Enemy":"Your","lane "+(i+1),d?.name,status,
         c&&index>0&&`${c.atk} attack ${c.hp} health`,
-        auto&&!side&&(players[1].board[i]?info(players[1].board[i].id).name:"Open")].filter(Boolean).join(" ");
+        index<3&&!side&&(players[1].board[i]?info(players[1].board[i].id).name:"Open")].filter(Boolean).join(" ");
       const face=c?piece(c,d,badge,status,i):'<span class="slot-frame"></span>'+icon(side?"cross":"paw");
       return `<button class="${classes}" aria-label="${label}" data-q="${action}"
         ${lit||c?"":"disabled"}>${face}</button>`;
     }).join("");
     return `<div class="row ${side?"enemy":"friendly"}">${slots}</div>`;
   }
-  function lanes(auto=false,players=g.players) {
+  function lanes(players=g.players) {
     const numbers=Array.from({length:R.LANES},(_,i)=>`<b>${i+1}</b>`).join("");
-    return `<div class="q-lanes${!index?" q-opening":""}">${row(1,auto,players)}
-      <div class="lane-rail" aria-hidden="true">${numbers}</div>${row(0,auto,players)}</div>`;
+    return `<div class="q-lanes${!index?" q-opening":""}">${row(1,players)}
+      <div class="lane-rail" aria-hidden="true">${numbers}</div>${row(0,players)}</div>`;
   }
   function coreFace(portrait,frame,symbol,hp) {
     return `<span class="medallion"><span class="override-art">${art(card(portrait))}</span>
@@ -19053,9 +19170,9 @@ function createQuestView(panel,options) {
   }
   function handCard(c,i) {
     const key=c.override?"reserve":"hand-"+i;
-    const face=cardFace(c,{inline:true});
-    return button(key,(c.override?"<small>Override</small>":"")+face,
-      "q-pick"+(key===selection?.action?" selected":""),!g.players[0].plays);
+    const selected=key===selection?.action;
+    return `<button data-q="${key}" class="q-pick${selected?" selected":""}" aria-pressed="${selected}" ${g.players[0].plays?"":"disabled"}>
+      ${c.override?"<small>Override</small>":""}${cardFace(c,{inline:true,fullText:true})}</button>`;
   }
   function playfield() {
     const p=g.players[0];
@@ -19074,7 +19191,11 @@ function createQuestView(panel,options) {
       <div class="q-help">${button("read","Card guide")}${setback?"":button("hint",showHint?"Hide hint":"Hint")}</div></div>
       <div class="q-table">
         ${cores()}${lanes()}
-        <div class="q-hand">${p.hand.map(handCard).join("")}${reserve?handCard(reserve):""}</div>
+        <div class="q-cards">
+          <button data-q="prevCards" class="q-scroll" aria-label="Previous cards" hidden>‹</button>
+          <div class="q-hand">${p.hand.map(handCard).join("")}${reserve?handCard(reserve):""}</div>
+          <button data-q="moreCards" class="q-scroll" aria-label="More cards" hidden>›</button>
+        </div>
         <div class="q-bar">${button("retry","Reset")}${button("undo","Undo","",!history.length)}
         ${ready?button("discard","Discard to Lv. 2","q-main"):button("battle",pack?"End turn":scene.battles===2?"Battle twice":"Battle","q-main")}</div>
       </div></div>`;
@@ -19085,7 +19206,15 @@ function createQuestView(panel,options) {
     const p=g.players[0];
     return p.board.find(c=>c?.id===id)||p.hand.find(c=>c.id===id)||card(id);
   }
+  function handArrows() {
+    const hand=panel.querySelector(".q-hand");
+    if (!hand) return;
+    hand.previousElementSibling.hidden=hand.scrollLeft<=1;
+    hand.nextElementSibling.hidden=hand.scrollLeft+hand.clientWidth>=hand.scrollWidth-1;
+  }
+  window.addEventListener("resize",handArrows);
   function render() {
+    const handLeft=panel.querySelector(".q-hand")?.scrollLeft;
     panel.dataset.place=scene.place;
     if (!overlay && stage==="cover") panel.innerHTML=cover();
     else {
@@ -19096,6 +19225,13 @@ function createQuestView(panel,options) {
       else if (stage==="play" || stage==="setback") content=playfield();
       else content=feature();
       panel.innerHTML=(top()||closeButton)+`<div class="q-content">${content}</div>`;
+    }
+    const hand=panel.querySelector(".q-hand");
+    if (hand) {
+      hand.onscroll=handArrows;
+      hand.scrollLeft=handLeft||0;
+      hand.querySelector(".selected")?.scrollIntoView({block:"nearest",inline:"nearest"});
+      handArrows();
     }
     panel.scrollTop=0;
   }
@@ -19137,11 +19273,11 @@ function createQuestView(panel,options) {
       render();
       return playback.deal();
     } else {
-      const source=index<3?before.players[0].hand[0]:selection.c;
+      const source=selection.c;
       const c=R.info(source);
       const effects=[],health=[];
       if (!R.applyAction(g,action,effects,health)) return;
-      selection=null;
+      selection=details=null;
       if (!await playback.action(action,source,before.players,g.players,effects,health)) return;
       if (index<3) {
         const frames=[];
@@ -19149,7 +19285,7 @@ function createQuestView(panel,options) {
         if (!await playback.battle(frames,g.players)) return;
         if (!scene.check(g)) {
           g=before;
-          notice=index?"Right past Loaf! Put him below the "+(index===1?"net":"van")+".":"Bonk! Snorts needs a path without a gate.";
+          notice=index?"Tap "+c.name+" again, then the paw below the "+(index===1?"net":"van")+".":"Bonk! Tap Snorts again, then pick a lane without a gate.";
           return render();
         }
       }
@@ -19175,9 +19311,13 @@ function createQuestView(panel,options) {
     if (type==="quests") return questMap();
     if (type==="heist") return enterHeist();
     if (panel.querySelector(".q-effects")) return;
+    if (type==="prevCards" || type==="moreCards") {
+      const hand=panel.querySelector(".q-hand");
+      const step=Math.max(hand.firstElementChild.offsetWidth,hand.clientWidth*.75);
+      return hand.scrollBy({left:type==="prevCards"?-step:step,behavior:options.movingEffects()?"smooth":"instant"});
+    }
     if (type!=="hint") showHint=false;
     if (type==="chase") {stage="play";return render();}
-    if (type==="run") return apply({type:"play",index:0,lane:i});
     if (type==="go") return begin(i);
     if (type==="next") return begin(index+1);
     if (type==="practice") {panel.close();return practice();}
@@ -20743,6 +20883,32 @@ function phoneControls({onLayout,canBrowse,browse}) {
     osc.connect(gain).connect(context.destination);
     osc.start(at); osc.stop(at+.12);
   }
+  // Air whistling through a loose rubber neck. Sweep the pitch with
+  // the bends of the flight and flutter the opening as pressure drops.
+  function deflate(ms) {
+    if (!audio()) return;
+    const source=context.createBufferSource(),rate=context.sampleRate;
+    const buffer=context.createBuffer(1,Math.round(rate*ms/1000),rate);
+    const data=buffer.getChannelData(0);
+    const bends=[180,710,430,270,640,380,760,510,250,310,590,125];
+    const cycle=Math.PI*2;
+    let phase=0,flutter=0,air=0;
+    for (let i=0;i<data.length;i++) {
+      const t=i/data.length,k=t*(bends.length-1),j=Math.floor(k),u=k-j;
+      const pitch=bends[j]+(bends[j+1]-bends[j])*u*u*(3-2*u);
+      flutter+=cycle*(31-18*t+5*Math.sin(35*t))/rate;
+      const opening=.65+.35*Math.sin(flutter);
+      phase+=cycle*pitch*(1+.11*Math.sin(flutter)+.045*Math.sin(131*t))/rate;
+      const squeak=Math.sin(phase)+.36*Math.sin(2*phase)+.18*Math.sin(3*phase);
+      air+=.46*(Math.random()*2-1-air);
+      const pressure=Math.min(1,i/(rate*.009),(1-t)*6)*(1-.36*t);
+      data[i]=pressure*(.115*opening*squeak+(.08+.19*Math.exp(-t*32))*air);
+    }
+    source.buffer=buffer;
+    source.connect(context.destination);
+    source.start();
+    return source;
+  }
   // The core breaks with a deep boom, splitting stone and settling rubble.
   // Set its volume after compression to preserve the balance of those layers.
   function crush() {
@@ -21104,7 +21270,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const questSounds=createPugSounds(audio);
   const quest=createQuestView(questPanel,{
     icon,cardArt,get,put,practice:()=>intro(R.PUG_DECK),movingEffects,mobile,matchMusic,
-    beep,crush,cardTone,gainSound,swish,smack,sounds:questSounds,
+    beep,crush,deflate,cardTone,gainSound,swish,smack,sounds:questSounds,
     discardFace,questBack:()=>cardBack("paw",true),
     prepareSounds() {
       const ctx=audio();
@@ -21429,7 +21595,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (game.result==="Defeat") return {side:0};
     return null;
   }
-  const motion=battleMotion({cell,cardFace:castFace,cardArt,enabled:movingEffects,mobile,syncArt,showStats,beep,crush,effectSound,getKnockout,drawSlots});
+  const motion=battleMotion({cell,cardFace:castFace,cardArt,enabled:movingEffects,mobile,syncArt,showStats,beep,crush,deflate,effectSound,getKnockout,drawSlots});
   const opening=createOpening($("#opening"),beep);
   reduced.addEventListener("change",()=>{
     motion.reset();
@@ -21480,7 +21646,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function deploy(side,lane,card,old) {
     const c=R.info(card);
-    motion.changes(game.players,old,side,c.attack ? lane : undefined);
+    motion.changes(game.players,old,side,c.attack ? lane : undefined,c);
     const gained=gainSound(old);
     if (movingEffects() && !c.attack) {
       cell(targetSide(side,c),lane).classList.add("zapped");
