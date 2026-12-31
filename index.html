@@ -279,7 +279,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .chorus-ink:not([data-tier="1"]):after{content:"";position:absolute;inset:0;background:var(--chorus-ice);mix-blend-mode:multiply}
 .chorus-ink[data-tier="3"]:after{background:var(--chorus-violet)}
 .art.grid-overmind-1{background-image:url(media/overmind-1.webp?v=dfa46f20c3866582)}
-.art.grid-twin-mote-1{background-image:url(media/twin-mote-1.webp?v=1098f61f1d02eed0)}
+.art.grid-twin-mote-1{background-image:url(media/twin-mote-1.webp?v=b3643fdb886d18ce);--print-size:78%;--print-top:7%}
 .art.grid-relay-wasp-1{background-image:url(media/relay-wasp-1.webp?v=fa64990e20124f24);--print-size:80%}
 .art.grid-bulwark-1{background-image:url(media/bulwark-1.webp?v=f1428ea28e087be2);--print-size:94%;--print-top:5%}
 .art.grid-reclaimer-1{background-image:url(media/reclaimer-1.webp?v=7768b62b5d4c65c7);--print-size:91%}
@@ -289,7 +289,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-mesh-shield-1{background-image:url(media/mesh-shield-1.webp?v=3f15a46245aaeae5);--print-top:-5.3%}
 .art.grid-blackout-1{background-image:url(media/blackout-1.webp?v=a58b41010e500de1);--print-size:77%;--print-top:4.6%}
 .art.grid-overmind-2{background-image:url(media/overmind-2.webp?v=7925c9d8339bc1b6);--print-size:90%;--print-top:10.5%}
-.art.grid-twin-mote-2{background-image:url(media/twin-mote-2.webp?v=d247d95fc9c409e4);--print-size:80%;--print-top:5.5%}
+.art.grid-twin-mote-2{background-image:url(media/twin-mote-2.webp?v=ae1d4308af872783);--print-size:106%;--print-top:-4%}
 .art.grid-relay-wasp-2{background-image:url(media/relay-wasp-2.webp?v=ea88fcbf56a6b2e0);--print-size:79%;--print-top:3%}
 .art.grid-bulwark-2{background-image:url(media/bulwark-2.webp?v=31610f5b61f1cedf);background-size:120% auto;background-position:10% top}
 .art.grid-reclaimer-2{background-image:url(media/reclaimer-2.webp?v=0b5605014210fb48);--print-size:79%;--print-top:4%}
@@ -299,7 +299,9 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-mesh-shield-2{background-image:url(media/mesh-shield-2.webp?v=b1bf063358e9bf94);--print-top:-6%}
 .art.grid-blackout-2{background-image:url(media/blackout-2.webp?v=a615a63a59d869ce);--print-size:81%;--print-top:2%}
 .art.grid-overmind-3{background-image:url(media/overmind-3.webp?v=8743b366dc9b5114);--print-size:86%;--print-top:7.5%}
-.art.grid-twin-mote-3{background-image:url(media/twin-mote-3.webp?v=3588348b5f7ba154);--print-size:79%;--print-top:4.5%}
+.art.grid-twin-mote-3{background-image:url(media/twin-mote-3.webp?v=a089193a81ca11b8);background-position:20% center}
+/* Scale the sphere inside the amber ring between the other two hulls. */
+:is(.piece,#triptych) .art.grid-twin-mote-2{background-size:132%;background-position:68% 30%}
 .art.grid-relay-wasp-3{background-image:url(media/relay-wasp-3.webp?v=0406c39cd1422583);--print-size:80%;--print-top:3%}
 .art.grid-bulwark-3{background-image:url(media/bulwark-3.webp?v=b798e4ba10146e26);background-position:44% center}
 .art.grid-reclaimer-3{background-image:url(media/reclaimer-3.webp?v=fe7b849240b566a2);--print-size:79%;--print-top:4%}
@@ -422,6 +424,8 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card .art{top:-.65rem}
 /* Fit the complete ink drawings inside the shorter hand and preview windows. */
 .card .art.chorus-ink{top:0;height:100%;background-size:contain}
+.card .art.grid-twin-mote-2{background-size:auto 132%;background-position:60% 30%}
+.card .art.grid-twin-mote-3{background-size:cover;background-position:20% 35%}
 .card .art.grid-bulwark-2{background-size:110% auto;background-position:10% center}
 .card .art.grid-bulwark-3{background-size:cover}
 /* Keep the duck and goggles in frame. Lift low faces above the trait badges. */
@@ -2246,6 +2250,7 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
   background:none;border:0;cursor:zoom-out}
 #art-viewer::backdrop{background:#030715;backdrop-filter:none}
 #art-viewer .art{position:relative;z-index:0}
+#art-viewer .grid-twin-mote-3{aspect-ratio:1390/1132}
 #art-viewer button{display:grid;place-items:center;background:#070b18e6;border:1px solid #a4b3ca88;border-radius:6px;
   position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));
   width:44px;height:44px;font-size:21px}
@@ -2457,6 +2462,17 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-art:has(.chorus-ink[data-tier="3"]){background:var(--chorus-violet)}
 .stock-art .chorus-ink:not([data-tier="1"]){mix-blend-mode:multiply}
 .stock-art .chorus-ink:after{display:none}
+/* Crop the rings at the type line. Bank the pair clear of the level badge. */
+.stock-art:has(.grid-twin-mote-2,.grid-twin-mote-3){height:81.4cqw;mask-image:none}
+.stock-art .art.grid-twin-mote-2{left:-7.5%;rotate:11deg}
+.stock-art .grid-twin-mote-3{height:100%}
+/* Reinforce fine lines at print size without darkening the white armor.
+   Overlay keeps the moving foil from bleaching the ink. */
+.stock-art .grid-twin-mote-3:before{
+  content:"";position:absolute;inset:0;background:inherit;
+  mix-blend-mode:multiply;filter:contrast(1.32);opacity:.88}
+.stock-art:has(.grid-twin-mote-3) .foil-spectrum{mix-blend-mode:overlay;opacity:.55}
+.stock-art:has(.grid-twin-mote-3) .foil-glints{opacity:.55}
 .stock-art .grid-bulwark-3{height:87cqw;mask-image:linear-gradient(#000 91%,transparent)}
 .stock-art .grid-prism-moth-3{aspect-ratio:83/65.6;background-size:100% 100%}
 .stock-art .grid-blackout-3{mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
