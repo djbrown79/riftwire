@@ -2354,7 +2354,8 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 
 /* A 2.5 × 3.5 inch trading card. Size all the print in card widths. */
 #card-viewer{
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.92' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
+  /* 48px tiled paper grain, precomputed so opening the fan needs no SVG noise filter. */
+  --grain:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwAgMAAAAqbBEUAAAADFBMVEUAAAAAAAD////////F8ns1AAAABHRSTlMIAgIISU5wqwAAAntJREFUeJwBcAKP/QBCLFMStDlcMJNQSUAAHMDZz6lMyklyIPfoAKT78HgXQoka/MrSmgBJmmAW1un3/lYb5qgAp4ijDC1BkVYnLeVrADcqHo2RD4W1gLyjWwA4i7O3MOFovGiil04AXc2ee5uInsIcV9OYAPZKpsPyY0lHIXj05gCKVxJ+auv5wcWp/BIAMZDpiRBxUl+xTyNJAA4WbIgP9WSolgcIRAC+OdI9/n9+OjHLzm8ArmK86t91nvAWIxcvAJFJ48DcveNICuXduwBzvup29sOEyOpapCYAL5duhiCYSrJMwYSRADeMsamHzotcZJf6rgDuCHmNB8sR5OUWm/oAFkv76vmujSjVxvRoAARU/2HnAV4tnCtNWACgbX/W2NXkYbbTEhMAZWV5MDsHoWzhXRExAOK1t6KWw9VroDvdlwB1O7r1k4tr0XA9+P0APiohgBVTTVcSMpsgAIdqG6dKdI6huzREEgATldYmD5PrgwxQUVEAKSP0gwi6lh8twFqWADKaa1Y9L1w5cNQYfgBKyWteIeCEcjs++IYAJ1Ile1xmBWNCdb35ACMgjw648OmlPkLCyQBSgX5a/JsCV6jFu3IA+wS/3rYQRbMpfh9aAM1V9swdZm6oxyF5YgCzsm0Sl6G/pwJDY3oAIbk3kJ5GAgtlNN+KACqkJID58SLIOIJL9QDTN4oigtP8UGcFOIEAZ/biMQt/ONa+asl6ALhmnK/6i15jEp5sTwCeZcsawMlmWfqSHgAAHPCKD0YueGUoOXoeAPrUHuLbsKb8irFHOgC8IU/RZKLG0ssCUvUAQmiBsr9mxv/O5rgdAIoKb12UcBayOW33haF9HFDhjidGAAAAAElFTkSuQmCC);
   --brass:#f0ce94;
   width:100vw;height:100dvh;max-width:none;max-height:none;min-width:0;border:0;
   background:radial-gradient(ellipse at 39% 25%,#393c40 0%,#1c1e24 47%,#090b11 93%);
@@ -2363,7 +2364,7 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 #card-viewer::backdrop{background:#090b11;backdrop-filter:none}
 #card-viewer:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:var(--grain),repeating-linear-gradient(55deg,#0003 0 1px,transparent 1px 3px);
-  mix-blend-mode:overlay;opacity:.65}
+  opacity:.55}
 #card-viewer button{display:grid;place-items:center;width:42px;height:42px;border-radius:7px}
 #card-viewer button:enabled:hover{background:#ffffff19;color:white}
 #card-viewer button:disabled{opacity:.32}
@@ -2401,13 +2402,16 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   z-index:1;
   transform:translate(calc(var(--side) * var(--spread)),var(--lift)) rotate(calc(var(--side) * var(--angle))) scale(var(--side-scale))}
 .stock[data-slot="2"]{transform:translate(0,var(--back-lift)) rotate(0deg) scale(var(--back-scale))}
-.stock:not([data-slot="0"]) .stock-tilt{filter:brightness(.84)}
+/* Dim the wings with a wash instead of filtering each moving card. Keep
+   the two-sided 3D stack only on the center or a back turning face up. */
+.stock-front:after{content:"";position:absolute;inset:0;background:#000;opacity:0;z-index:3;pointer-events:none}
+.stock:not([data-slot="0"]) .stock-front:after{opacity:.16}
 @media(hover:hover){
-  .stock:not([data-slot="0"]):hover .stock-tilt{filter:brightness(1)}
+  .stock:not([data-slot="0"]):hover .stock-front:after{opacity:0}
 }
-.stock-tilt,.stock-flip,.stock-front,.stock-back{position:absolute;inset:0;transform-style:preserve-3d;border-radius:4.6cqw}
-/* Keep the wings flat once the departing card has finished turning. */
-.print-fan:not(.spinning) .stock:not([data-slot="0"]) :is(.stock-tilt,.stock-flip){transform-style:flat}
+.stock-tilt,.stock-flip,.stock-front,.stock-back{position:absolute;inset:0;border-radius:4.6cqw}
+.print-fan:not(.spinning) .stock[data-slot="0"] :is(.stock-tilt,.stock-flip),
+.stock.returning :is(.stock-tilt,.stock-flip){transform-style:preserve-3d}
 .stock-flip{
   box-shadow:0 .25cqw .08cqw #a99d89,0 .48cqw .1cqw #605444,0 .63cqw .1cqw #332b26,
     .6cqw 1.2cqw 1cqw #0009,1.8cqw 4.8cqw 6cqw #0009,4cqw 6cqw 14cqw #0006}
@@ -2419,20 +2423,14 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   color:#fff5de;background:#11131a}
 .stock-rim,.stock-back:before{content:"";position:absolute;inset:2.4cqw;
   border:.28cqw solid transparent;border-radius:2.65cqw;z-index:-1}
-/* Slide the two highlights over stationary paper grain. The ellipse reaches
-   the farthest corner, so its width follows the farther horizontal edge. */
-.stock-finish,.stock-finish i,.stock-finish i:before,.stock-finish i:after{
-  position:absolute;inset:0;pointer-events:none}
-.stock-finish{background:var(--grain);mix-blend-mode:soft-light;opacity:.84;overflow:hidden}
-.stock-finish i:before{
-  content:"";width:180%;
-  background:linear-gradient(110deg,transparent 25%,#ecd4a80a 38%,#fff2dc13 44%,transparent 61%);
-  transform:translateX(calc(var(--light,.25) * -80% / 1.8))}
-.stock-finish i:after{
-  content:"";background:radial-gradient(ellipse at 50% -6%,#ffffed60,transparent 57%);
-  --center:var(--light,.2);
-  transform:translateX(calc((var(--center) - .5) * 100%)) scaleX(calc(2 * max(var(--center),1 - var(--center))))}
-.stock-finish i[style]:before,.stock-finish i[style]:after{will-change:transform}
+/* The grain stays on the paper. A single transparent highlight slides
+   over the lettering, rim and illustration without blending the whole face. */
+.stock-finish,.stock-finish i{position:absolute;inset:0;pointer-events:none}
+.stock-finish{background:var(--grain);overflow:hidden;z-index:2}
+.stock-finish i{
+  width:165%;transform:translateX(-28%);
+  background:linear-gradient(110deg,transparent 25%,#ecd4a808 38%,#fff2dc10 44%,transparent 61%),
+    radial-gradient(ellipse at 50% -6%,#ffffed22,transparent 51%)}
 /* Full-bleed level art meets the faction landscape under the type line.
    Preserve the square sprite cells to avoid showing adjacent cards. */
 .stock-front{padding:4.4cqw;display:grid;grid-template-rows:77cqw 9.5cqw 1fr 10cqw;
@@ -2460,6 +2458,7 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-art{position:absolute;inset:0 0 auto;height:93cqw;overflow:hidden;z-index:-1;
   mask-image:linear-gradient(#000 82%,transparent)}
 .stock-art .art{z-index:0}
+.stock-art .card-loop video{display:block;width:100%;height:100%;object-fit:fill}
 .stock-art:has(.chorus-ink){background:white;isolation:isolate}
 .stock-art .chorus-ink{width:var(--print-size,100%);top:var(--print-top,0%);left:calc((100% - var(--print-size,100%))/2)}
 /* The paper tint fills the frame independently of the drawing's size. */
@@ -2539,7 +2538,7 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   --brass:#c8eeff;
   touch-action:pinch-zoom}
 .holo .stock-heading h3,.holo .stock-footer span{
-  color:transparent;background:var(--foil) calc(var(--light,.33) * 100%) 50% / 175% 100%;
+  color:transparent;background:var(--foil) 33% 50% / 175% 100%;
   background-clip:text;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 .3cqw .25cqw #000)}
 .holo .stock-heading span{box-shadow:inset 0 0 0 .45cqw #18172d,inset 0 0 0 .7cqw #fff,
   inset 0 0 0 1.1cqw #373450,0 0 0 .21cqw #c5ecff}
@@ -2551,15 +2550,15 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   --metal:var(--foil)}
 .ascended .stock-rim{
   inset:1.1cqw;border-width:1.5cqw;border-radius:3.6cqw;
-  background-position:calc(var(--light,.5) * 100%) calc(var(--light-y,.5) * 100%);background-size:165% 135%}
+  background-position:center;background-size:165% 135%}
 /* Level IV simulates a virtual image behind a flat foil surface.
    Keep the fine grating still. Only its broad interference bands travel,
    so the highlights change smoothly even at phone resolutions. */
 /* Fade only the illustration into the arena. One continuous foil layer
    sits underneath the type line, translucent rules panel and footer. */
 .ascended .stock-art{inset:0;height:auto;mask-image:none}
-.ascended .stock-image:before{
-  content:"";position:absolute;inset:0;
+.ascended .stock-image{
+  position:absolute;inset:0;
   background:var(--print-arena) center bottom/auto 48% no-repeat #10121c}
 .ascended .stock-art .art{mask-image:linear-gradient(#000 77%,transparent 97%)}
 .ascended .stock-art:after{
@@ -2571,20 +2570,13 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
     repeating-radial-gradient(circle at -45cqw 110cqw,#000 0,#0008 .23cqw,#000 .49cqw);
   mask-composite:intersect}
 .ascended .foil-spectrum i{
-  inset:-32cqw;
+  inset:-24cqw;
   background:repeating-radial-gradient(circle at -13cqw 142cqw,
     #010013 0,#331684 6cqw,#0086ec 9cqw,#36fff9 11cqw,#b7ffac 12.5cqw,
     #fff9bf 13cqw,#ff9e38 14.5cqw,#f120a0 17cqw,#300853 21cqw,#010013 31cqw)}
 .ascended .foil-glints{opacity:.72}
 @media(prefers-reduced-motion:no-preference){
-  /* Tilt shifts the image and the reflected spectrum in opposite directions.
-     Overscan hides the edges even at the steepest tilt. */
-  body:not(.quick) .ascended .stock-image:before,
-  body:not(.quick) .ascended .stock-art .art{
-    transform:translate(calc(-8cqw * sin(var(--ry,0deg))),calc(8cqw * sin(var(--rx,0deg)))) scale(1.026);
-    transition:transform .18s ease-out}
-  body:not(.quick) .ascended .foil-spectrum i{
-    transform:translate(calc(74cqw * sin(var(--ry,0deg))),calc(-68cqw * sin(var(--rx,0deg))))}
+  body:not(.quick) .ascended .stock-image{transform:scale(1.026)}
 }
 .ascended .stock-heading span{
   box-shadow:0 0 0 .24cqw #fff2b1,inset 0 0 0 .38cqw #61330d,
@@ -2601,13 +2593,12 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .ascended .print-traits{color:#563615}
 .ascended .stock-paper em{color:#46344b}
 .foil-spectrum,.foil-glints{position:absolute;inset:0;z-index:1;pointer-events:none}
-.foil-spectrum i,.foil-glints i{
-  position:absolute;inset:0 -80%;
-  /* Keep the combined tilt and idle sweep within the foil's overscan. */
-  --sweep:calc((var(--light,.5) - .5) * -30% + (var(--light-y,.5) - .5) * -15%);
-  transform:translateX(var(--sweep));transition:transform .18s ease-out}
+.foil-glints i{position:absolute;inset:0}
+/* Allow for the combined idle sweep and maximum tilt. The embossed
+   glints stay on the surface while the spectrum travels underneath. */
+.foil-spectrum i{position:absolute;inset:0 -36%}
 .foil-spectrum{
-  mix-blend-mode:color-dodge;opacity:.64;
+  mix-blend-mode:screen;opacity:.52;
   mask-image:radial-gradient(ellipse at 50% 42%,#0003 8%,#0009 39%,#000 72%),
     repeating-linear-gradient(115deg,#000 0 1px,#000b 1px 3px);
   mask-composite:intersect}
@@ -2624,10 +2615,9 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   background:repeating-linear-gradient(128deg,#010119 0,#105cad 5cqw,#3bffef 10cqw,#fffbd4 14cqw,
     #ff9cee 18cqw,#6321c4 23cqw,#07051b 29cqw,#010119 43cqw)}
 @media(prefers-reduced-motion:no-preference){
-  body:not(.quick) .print-fan:not(.spinning) .stock[data-slot="0"]:not(.turned) :is(.foil-spectrum,.foil-glints) i{
+  body:not(.quick) .print-fan:not(.spinning) .stock[data-slot="0"]:not(.turned) .foil-spectrum i{
     animation:foil-shine 5.5s ease-in-out infinite alternate}
-  .foil-glints i{--direction:-1}
-  @keyframes foil-shine{from{translate:0}to{translate:calc(13% * var(--direction,1))}}
+  @keyframes foil-shine{from{translate:0}to{translate:9%}}
 }
 .stock-back{transform:rotateY(180deg);color:var(--brass);visibility:hidden}
 .turned .stock-back{visibility:visible}
@@ -2638,13 +2628,14 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-back span{position:absolute;left:0;right:0;text-align:center;top:13.5%;font-size:6cqw;letter-spacing:.14em}
 .stock-back span+span{top:auto;bottom:13.5%;transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference){
-  body:not(.quick) .stock-tilt{transition:transform .18s ease-out,filter .3s ease-out}
-  body:not(.quick) .stock:not(.turned) .stock-back{transition:visibility 0s .55s}
-  body:not(.quick) .stock-flip{transition:transform .55s cubic-bezier(.22,.7,.27,1)}
+  body:not(.quick) :is(.stock-tilt,.stock-finish i,.foil-spectrum i,.ascended .stock-image){transition:transform .11s ease-out}
+  body:not(.quick) .stock-front:after{transition:opacity .22s ease-out}
+  body:not(.quick) .stock:not(.turned) .stock-back{transition:visibility 0s .37s}
+  body:not(.quick) .stock-flip{transition:transform .37s cubic-bezier(.22,.7,.27,1)}
   /* Face the departing card forward before it passes behind the new one. */
-  body:not(.quick) .stock:not([data-slot="0"]) .stock-flip{transition-duration:.26s}
+  body:not(.quick) .stock:not([data-slot="0"]) .stock-flip{transition-duration:.18s}
   body:not(.quick) .stock{transition:translate .16s ease-out,rotate .16s ease-out}
-  body:not(.quick) #card-viewer[open] .print-fan{animation:lift-card .28s ease-out}
+  body:not(.quick) #card-viewer[open] .print-fan{animation:lift-card .18s ease-out}
   @keyframes lift-card{from{opacity:0;transform:translateY(2%) scale(.96)}}
 }
 /* On narrow screens expose the upper portion of each illustration,
@@ -4073,7 +4064,7 @@ dialog#snort-quest{
           <div class="stock-flip">
             <article class="stock-front"></article>
             <div class="stock-back" aria-hidden="true">
-              <svg viewBox="-125 -175 250 350"><use href="#stock-engraving"/></svg>
+              <svg viewBox="-125 -175 250 350"><use/></svg>
               <span>RIFTWIRE</span><span>RIFTWIRE</span>
               <div class="stock-finish"><i></i></div>
             </div>
@@ -14817,25 +14808,26 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     syncPrintArt();
   };
 
-  // Only the exposed face needs pointer updates. Scope the variables to
-  // moving layers so the paper, icons and foil masks can stay painted.
+  // Move already-painted layers. Changing gradient positions would repaint
+  // the masked rim, lettering and paper on every pointer sample.
   let surface, tiltFrame, pointer;
   function resetTilt() {
     cancelAnimationFrame(tiltFrame);
     tiltFrame=pointer=null;
     if (!surface) return;
-    const {stock,tilt,reflections,parallax}=surface;
-    for (const el of [stock,tilt,...reflections,...parallax]) el.removeAttribute("style");
+    for (const el of Object.values(surface)) el?.removeAttribute("style");
   }
 
   function turnOver(back) {
     resetTilt();
     const stock=current(), front=stock.querySelector(".stock-front");
     const face=back ? stock.querySelector(".stock-back") : front;
+    if (back) prepareBack(face);
     surface={
       stock,tilt:stock.querySelector(".stock-tilt"),
-      reflections:face.querySelectorAll(".stock-finish i,.holo .stock-heading h3,.holo .stock-footer span,.ascended .stock-rim,.foil-glints i,.foil-spectrum i"),
-      parallax:face.querySelectorAll(".ascended .stock-image,.ascended .foil-spectrum i")
+      shine:face.querySelector(".stock-finish i"),
+      spectrum:face.querySelector(".foil-spectrum i"),
+      depth:face.querySelector(".ascended .stock-image")
     };
     stock.classList.toggle("turned",back);
     flip.setAttribute("aria-pressed",back);
@@ -14923,6 +14915,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
   function stopFan() {
     for (const animation of flight) animation.cancel();
     fan.classList.remove("spinning");
+    fan.querySelector(".returning")?.classList.remove("returning");
     flight=[];
     queuedLevel=undefined;
   }
@@ -14946,6 +14939,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     for (const card of fan.children) {
       const rank=Number(card.dataset.rank), slot=slotAt(rank,level);
       card.dataset.slot=slot;
+      card.classList.toggle("returning",!!layout && card.classList.contains("turned"));
       card.classList.remove("turned");
       card.setAttribute("aria-hidden",slot!==0);
       if (layout) {
@@ -14953,8 +14947,8 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
         const via=midway ? slotAt(rank,midway) : slot;
         const frames=fanFrames(previous,via,layout);
         if (midway) frames.push(...fanFrames(via,slot,layout).slice(1));
-        const duration=layout.upright ? 620 : 540;
-        flight.push(card.animate(frames,{duration:midway ? duration*1.5 : duration}));
+        const duration=layout.upright ? 410 : 370;
+        flight.push(card.animate(frames,{duration:midway ? duration*1.4 : duration}));
       }
     }
     turnOver(false);
@@ -14978,7 +14972,8 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     }
     if (next===level) return turnOver(false);
     const previous=level;
-    showLevel(next);
+    // The covered triptych only needs the final selection when we return.
+    level=next;
     positionFan(previous);
   }
 
@@ -15007,8 +15002,12 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     positionFan();
   }
 
-  function openPrint() {
-    if (!fan.childElementCount) {
+  // Defer the engraving until a back will actually be visible. Linking
+  // every SVG on open would instantiate dozens of paths for each rank.
+  function prepareBack(face) {
+    const stamp=face.querySelector("use");
+    if (stamp.hasAttribute("href")) return;
+    if (!document.getElementById("stock-engraving")) {
       // Fine interlaced lines around the foil stamp on the reverse.
       const repeat=(n,shape)=>Array.from({length:n},(_,i)=>
         `<g transform="rotate(${i*360/n})">${shape}</g>`).join("");
@@ -15027,6 +15026,10 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
         <use href="#mark" x="-33" y="-29" width="66" height="58" stroke="none" style="--mark-fill:url(#foil-ink)"/>
       </g>`);
     }
+    stamp.setAttribute("href","#stock-engraving");
+  }
+
+  function openPrint() {
     printCards();
     print.showModal();
   }
@@ -15095,15 +15098,15 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     const rect=stock.getBoundingClientRect();
     const offset=value=>Math.min(.5,Math.max(-.5,value-.5));
     const x=offset((event.clientX-rect.left)/rect.width), y=offset((event.clientY-rect.top)/rect.height);
-    const rx=-y*13+"deg", ry=x*15+"deg";
-    surface.tilt.style.transform=`rotateX(${rx}) rotateY(${ry})`;
-    for (const el of surface.reflections) {
-      el.style.setProperty("--light",.5+.75*x);
-      el.style.setProperty("--light-y",.5+.75*y);
-    }
-    for (const el of surface.parallax) {
-      el.style.setProperty("--rx",rx);
-      el.style.setProperty("--ry",ry);
+    surface.tilt.style.transform=`rotateX(${-y*13}deg) rotateY(${x*15}deg)`;
+    surface.shine.style.transform=`translateX(${x*31-19}%)`;
+    if (surface.depth) {
+      // At these shallow angles the print shifts by about one percent.
+      // The reflected bands travel ten times farther in the opposite direction.
+      surface.depth.style.transform=`translate(${-2.1*x}%,${-1.3*y}%) scale(1.026)`;
+      surface.spectrum.style.transform=`translate(${13*x}%,${8*y}%)`;
+    } else if (surface.spectrum) {
+      surface.spectrum.style.transform=`translateX(${-15*x-7.5*y}%)`;
     }
   }
   fan.onpointerout=event=>{
@@ -15126,6 +15129,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     resetTilt();
     surface=null;
     for (const front of fan.querySelectorAll(".stock-front")) front.replaceChildren();
+    showLevel(level);
   };
 
   viewer.onclick = ()=>viewer.close();
@@ -19207,7 +19211,11 @@ if (typeof module!=="undefined") module.exports=UnitIcons;
 // remains visible until the first frame, or if playback is unavailable.
 function defineCardLoop(video) {
   if (!video.requestVideoFrameCallback) return;
-  const visible=new Map();
+  // The physical viewer exposes one large face. Let the browser present
+  // the decoder's frames directly there. Board copies and pixel art still
+  // need the shared canvas and its exact downsampling.
+  const visible=new Map(), bank=video.parentNode;
+  let direct;
   // A single large reduction from video can alias fine details in the artwork.
   // Share a half-size pass for small cards, keeping full detail for previews.
   let half, scaled=false, retire, frameId;
@@ -19232,14 +19240,22 @@ function defineCardLoop(video) {
     frameId=video.requestVideoFrameCallback(frame);
   }
   function remove(el) {
-    if (!visible.delete(el)) return;
-    sizes.unobserve(el);
-    el.firstElementChild?.remove();
-    if (visible.size) return;
+    if (el===direct) {
+      direct=null;
+      video.hidden=true;
+      video.style.removeProperty("opacity");
+      bank.appendChild(video);
+    } else {
+      if (!visible.delete(el)) return;
+      sizes.unobserve(el);
+      el.firstElementChild?.remove();
+      if (visible.size) return;
+      video.cancelVideoFrameCallback(frameId);
+      scaled=false;
+      half=null;
+    }
+    if (direct || visible.size) return;
     video.pause();
-    video.cancelVideoFrameCallback(frameId);
-    scaled=false;
-    half=null;
     // Brief exits are common while resolving a play or scrolling the
     // collection. Keep the decoder warm, then release its buffered frames.
     retire=setTimeout(()=>{
@@ -19254,11 +19270,8 @@ function defineCardLoop(video) {
       // Warez encodes four video pixels per sprite pixel. Reconstruct the
       // native grid once, then let the same CSS scale both canvas and still.
       const grid=Number(target.closest("[data-pixels]")?.dataset.pixels);
-      // A printed card nearly fills the phone. Cap just its moving image
-      // at 2x, leaving type, foil, stills and pixel art at native resolution.
-      const density=target.closest(".stock-image") ? Math.min(devicePixelRatio,2) : devicePixelRatio;
-      ctx.canvas.width=grid || Math.round(contentRect.width*density);
-      ctx.canvas.height=grid || Math.round(contentRect.height*density);
+      ctx.canvas.width=grid || Math.round(contentRect.width*devicePixelRatio);
+      ctx.canvas.height=grid || Math.round(contentRect.height*devicePixelRatio);
       if (grid) ctx.imageSmoothingEnabled=false;
       else ctx.imageSmoothingQuality="high";
       if (video.readyState>=video.HAVE_CURRENT_DATA) draw(ctx);
@@ -19270,11 +19283,19 @@ function defineCardLoop(video) {
         remove(target);
         continue;
       }
-      if (!visible.size) {
-        clearTimeout(retire);
-        if (!video.hasAttribute("src")) video.src=video.dataset.src;
-        frameId=video.requestVideoFrameCallback(frame);
+      clearTimeout(retire);
+      if (!video.hasAttribute("src")) video.src=video.dataset.src;
+      if (target.closest(".stock-image") && !target.closest("[data-pixels]")) {
+        direct=target;
+        video.style.opacity=0;
+        target.appendChild(video);
+        video.hidden=false;
+        video.play().then(()=>{
+          if (direct===target) video.style.removeProperty("opacity");
+        }).catch(()=>{}); // Leave the still exposed when autoplay is blocked.
+        continue;
       }
+      if (!visible.size) frameId=video.requestVideoFrameCallback(frame);
       const canvas=target.firstElementChild || target.appendChild(document.createElement("canvas"));
       visible.set(target,canvas.getContext("2d"));
       sizes.observe(target);
@@ -19884,8 +19905,8 @@ const overrideFX=(()=>{
   function rand(n){const x=Math.sin(n*113.3+53.77)*41571.923;return x-Math.floor(x)}
   const point=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
   function path(pts){
-    c.beginPath();c.moveTo(...pts[0]);
-    for(let i=1;i<pts.length;i++)c.lineTo(...pts[i]);
+    c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);
   }
   function line(pts,col,w=1,a=1){
     if(a<=0)return;
@@ -19900,7 +19921,7 @@ const overrideFX=(()=>{
   }
   const lights=new Map();
   function glow(x,y,r,col,a=1,ry=r){
-    if(r<.1||a<=0||ry<.1)return;
+    if(r<.1||a<1/255||ry<.1)return;
     if(!lights.has(col)){
       const img=document.createElement("canvas");img.width=img.height=128;
       const g=img.getContext("2d"),grad=g.createRadialGradient(64,64,0,64,64,64);
@@ -19982,12 +20003,54 @@ const overrideFX=(()=>{
     });
     return {main,threads,sparks,start,source,sink,big,echo:big ? .061+rnd()*.037 : 0};
   });
-  function surge(front){
+  // A bolt follows the same path through the initial strike and its echo.
+  // Rasterize just its bounds once, with separate heat and white flash tiles
+  // so the red channel can linger after the current dies away.
+  function chargeBolt({main,threads}){
+    const points=main.concat(...threads.map(([,branch])=>branch));
+    const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+    const x=Math.floor(Math.min(...xs))-16,y=Math.floor(Math.min(...ys))-16;
+    const w=Math.ceil(Math.max(...xs))-x+16,h=Math.ceil(Math.max(...ys))-y+16;
+    const tile=document.createElement("canvas");
+    tile.width=4*w;tile.height=2*h;
+    const target=c;
+    c=tile.getContext("2d");
+    c.setTransform(2,0,0,2,-2*x,-2*y);
+    c.lineJoin=c.lineCap="round";
+    c.globalCompositeOperation="lighter";
+    for(const [,branch,width] of threads){
+      const fade=c.createLinearGradient(...branch[0],...branch.at(-1));
+      fade.addColorStop(0,"#fff4ff");fade.addColorStop(.5,"#ffb9de");fade.addColorStop(1,"#ff324900");
+      line(branch,"#ff0a39",width*2,.24);
+      line(branch,fade,width,.65);
+      c.translate(w,0);
+      line(branch,fade,width,.55);
+      c.translate(-w,0);
+    }
+    let gap=0;
+    for(let j=1;j<main.length;j++){
+      gap+=Math.hypot(main[j][0]-main[j-1][0],main[j][1]-main[j-1][1]);
+      if(gap<3)continue;
+      glow(...main[j],15,"#ff002c",.21);
+      glow(...main[j],6,"#ff0e40",.31);
+      gap=0;
+    }
+    line(main,"#ff123b",4,.28);
+    line(main,"#ff486a",2.1,.67);
+    c.translate(w,0);
+    line(main,"#ffcaef",1.36,.72);
+    line(main,"#efffff",.86,1);
+    c=target;
+    return {tile,x,y,w,h};
+  }
+  function surge(front,{mobile}){
     if(!front)return;
     for(const bolt of strikes){
-      const {main,threads,sparks,source,sink,start,echo,big}=bolt;
+      const {main,sparks,source,start,echo,big}=bolt;
       const age=elapsed-start;
       if(age<-.055||age>.49)continue;
+      // Charge on approach, including when a late frame skips the wind-up.
+      if(age<.24)bolt.channel??=chargeBolt(bolt);
       if(age<0){
         glow(...source,14,"#ff0d30",power*(1+age/.055));
         continue;
@@ -19997,29 +20060,19 @@ const overrideFX=(()=>{
       const burn=power*pulse,heat=power*Math.exp(-age/.122)*(1-smooth((age-.16)/.08));
       if(age<.24){
         const reach=clamp(age/.019),count=Math.ceil(reach*(main.length-1))+1;
-        const path=main.slice(0,count);
         const bright=reach<1 ? .29*burn : burn;
-        for(const [at,branch,w] of threads){
-          if(at>reach)continue;
-          const end=branch.at(-1);
-          const fade=c.createLinearGradient(...branch[0],...end);
-          fade.addColorStop(0,"#fff4ff");fade.addColorStop(.5,"#ffb9de");fade.addColorStop(1,"#ff324900");
-          line(branch,"#ff0a39",w*2,.24*heat);
-          line(branch,fade,w,clamp(heat*.65+bright));
+        if(reach<1){
+          // Only the short-lived leader has a changing silhouette.
+          const leader=main.slice(0,count);
+          beam(leader,"#ff123b",1.15,heat);
+        }else{
+          const {tile,x,y,w,h}=bolt.channel;
+          c.globalAlpha=heat;
+          c.drawImage(tile,0,0,2*w,2*h,x,y,w,h);
+          c.globalAlpha=clamp(bright*2.6);
+          c.drawImage(tile,2*w,0,2*w,2*h,x,y,w,h);
         }
-        let gap=0;
-        for(let j=1;j<path.length;j++){
-          gap+=Math.hypot(path[j][0]-path[j-1][0],path[j][1]-path[j-1][1]);
-          if(gap<3)continue;
-          glow(...path[j],15,"#ff002c",heat*.21);
-          glow(...path[j],6,"#ff0e40",heat*.31);
-          gap=0;
-        }
-        line(path,"#ff123b",4,heat*.28);
-        line(path,"#ff486a",2.1,heat*.67);
-        line(path,"#ffcaef",1.36,bright*1.44);
-        line(path,"#efffff",.86,bright*3.1);
-        for(const pin of [source,path.at(-1)]){
+        for(const pin of [source,main[count-1]]){
           glow(...pin,big?30:20,"#ff0932",heat*.97);
           glow(...pin,14,"#ff536c",bright*1.6);
           glow(...pin,6.5,"#fffde2",heat+bright);
@@ -20027,8 +20080,8 @@ const overrideFX=(()=>{
         }
       }
       // Hot ejecta retain their trajectory as the conductor cools.
-      for(const spark of sparks){
-        const {origin,vx,vy,delay,life,width,drag}=spark;
+      for(const {origin,vx,vy,delay,life,width,drag} of sparks){
+        if(mobile && width<.49)continue;
         const a=age-.016-delay;
         if(a<0||a>=life)continue;
         const u=a/life,fade=power*(1-u*u);
@@ -20037,10 +20090,10 @@ const overrideFX=(()=>{
           return [origin[0]+vx*distance,origin[1]+vy*distance+225*dt*dt];
         };
         const head=pos(a),tail=pos(Math.max(0,a-.019));
-        line([tail,head],"#ff1439",width*2.6,.36*fade);
+        if(!mobile)line([tail,head],"#ff1439",width*2.6,.36*fade);
         line([tail,head],u<.36?"#ffe2ae":"#ff6534",width,fade);
         glow(...head,width*3.7,"#ff3613",.64*fade);
-        glow(...head,width*1.32,"#fff8ca",fade);
+        if(!mobile)glow(...head,width*1.32,"#fff8ca",fade);
       }
     }
   }
@@ -20361,7 +20414,7 @@ const overrideFX=(()=>{
       const sag=[Math.sin(a)*slack,slack*.87];
       const flash=Math.exp(-(((elapsed-.69-lag)/.105)**2));
       const alpha=power*spread*(1-cut);
-      if(spread>0){
+      if(alpha>0){
         const end=blend(pin,tip,1.18);
         const fade=c.createLinearGradient(...pin,...end);
         fade.addColorStop(0,"#ffa87f");fade.addColorStop(.52,"#ffe8d8");
@@ -20383,7 +20436,7 @@ const overrideFX=(()=>{
     for(let i=0;i<strands.length;i++){
       const {a,lag,split}=strands[i],next=(i+1)%strands.length;
       for(let k=0;k<=6;k++){
-        if(mobile && (k===1 || k===4))continue;
+        if(mobile && k%2===1)continue;
         const seed=i*41+k,from=nodes[i][k],to=nodes[next][k];
         const lead=clamp((elapsed-.365-lag-.038*k-.046*Math.cos(a*3))*10);
         const tear=ease((elapsed-split+.012*k)/.19);
@@ -20468,7 +20521,7 @@ const overrideFX=(()=>{
     c.restore();
   }
   function silk(front,{mobile}){
-    if(!front)orbWeb(mobile);
+    if(!front && elapsed>.295 && elapsed<1.58)orbWeb(mobile);
     for(const leg of legs){
       const {i,side,release,lag}=leg;
       const age=elapsed-.24-lag;
@@ -20600,7 +20653,7 @@ const overrideFX=(()=>{
       flare(tip[0],tip[1],3+7*glint,"#e1faff",alpha*(.38+glint));
     }
   }
-  function crystalFan(side,elapsed,t,power){
+  function crystalFan(side,elapsed,t,power,mobile=false){
     c.save();c.scale(side,1);
     const release=smooth((elapsed-.33)/.32),fold=smooth((elapsed-1.025)/.37);
     const bloom=release*(1-fold);
@@ -20631,7 +20684,7 @@ const overrideFX=(()=>{
       const light=bell(elapsed-.64-lag*2,.086)+bell(elapsed-1.18-lag,.064);
       const contact=point((i-4)*.35,48);
       glow(...contact,25,spectrumColors[i],power*light*.57);
-      if(i%2===1){
+      if(!mobile && i%2===1){
         const yaw=angle+(i<4 ? .16 : -.18)*open;
         crystal(x+2,y,length*.71,w*.57,yaw,roll*-.79,pitch-.18,hue+31,power*open*.96);
       }
@@ -20809,7 +20862,7 @@ const overrideFX=(()=>{
     const launch=bell(elapsed-.362,.092),fold=bell(elapsed-1.289,.077);
     const spread=ease((elapsed-.375)/.435)*(1-smooth((elapsed-1.02)/.34));
     if(!front){
-      for(const side of [-1,1])crystalFan(side,elapsed,t,power);
+      for(const side of [-1,1])crystalFan(side,elapsed,t,power,mobile);
       for(let j=0;j<2;j++){
         const h=elapsed-(j===0 ? .36 : 1.18),v=clamp(h/.37);
         if(v<=0||v>=1)continue;
@@ -21080,7 +21133,7 @@ const overrideFX=(()=>{
       if(!fireSurfaces.has(mobile))fireSurfaces.set(mobile,makeFire(mobile));
       scene.fire=fireSurfaces.get(mobile);
     }
-    let request,size=0,x,y,lastTick=-1;
+    let request,size=0,x,y,lastPaint=-Infinity;
     const start=performance.now();
     function stop(){
       cancelAnimationFrame(request);
@@ -21094,12 +21147,13 @@ const overrideFX=(()=>{
       if(seconds>=1.6 || document.hidden || !group.isConnected || !anchor.isConnected)return stop();
       // A 120 Hz display needn't paint both canvases 120 times a second.
       // Use elapsed time so missed frames never extend the 1.6 s burst.
-      const tick=Math.floor(seconds*60);
-      if(mobile && tick<=lastTick){
+      // Allow timestamp jitter at 60 Hz. Bucketing by the absolute clock
+      // can drop a frame even when successive callbacks are 16.6 ms apart.
+      if(mobile && now-lastPaint<15){
         request=requestAnimationFrame(frame);
         return;
       }
-      lastTick=tick;
+      lastPaint=now;
       const rect=anchor.getBoundingClientRect();
       if(!rect.width)return stop();
       // On a horizontal phone/tablet control the emblem starts right at
