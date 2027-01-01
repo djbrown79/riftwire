@@ -312,8 +312,10 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-blackout-3{background-image:url(media/blackout-3.webp?v=d84be1f1acfaf943);--print-size:81%;--print-top:1%}
 .art.grid-null-crown{background:url(media/null-crown-still.webp?v=3a74e6ff79081aa8) center/cover}
 .card-loop,.card-loop canvas{display:block;width:100%;height:100%}
-/* Match each Blender camera to the ink painting's cover crop. */
-:is(.grid-bulwark-3,.grid-twin-mote-3) .card-fx{container-type:size}
+/* Match each Blender camera to the ink painting's crop. */
+:is(.grid-bulwark-3,.grid-twin-mote-3,.grid-relay-wasp-3) .card-fx{container-type:size}
+.grid-relay-wasp-3 .card-loop{position:absolute;width:min(100cqw,100cqh);height:auto;aspect-ratio:1;
+  left:50%;top:50%;transform:translate(-50%,-50%)}
 .grid-twin-mote-3 .card-loop{position:absolute;width:max(100%,122.891566cqh);height:max(100%,81.37255cqw);
   left:20%;top:50%;transform:translate(-20%,-50%)}
 .card .grid-twin-mote-3 .card-loop{top:35%;transform:translate(-20%,-35%)}
@@ -2467,6 +2469,8 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-art .chorus-ink:not([data-tier="1"]){mix-blend-mode:multiply}
 .stock-art .chorus-ink:after{display:none}
 .stock-art .art.grid-relay-wasp-2{left:.85%;rotate:-1.05deg}
+/* Leave room for the front claw at the bottom of the hover. */
+.stock-art .grid-relay-wasp-3:has(.card-loop){--print-size:99%;--print-top:-10.2cqw}
 /* Crop the rings at the type line. Bank the pair clear of the level badge. */
 .stock-art:has(.grid-twin-mote-2,.grid-twin-mote-3){height:81.4cqw;mask-image:none}
 .stock-art .art.grid-twin-mote-2{left:-7.5%;rotate:11deg}
@@ -3713,6 +3717,7 @@ dialog#snort-quest{
   <video id="treat-storm-iii" data-src="media/treat-storm.mp4?v=dbdadebf4c4e09bc" hidden muted loop playsinline preload="none"></video>
   <video id="the-last-wind-iii" data-src="media/the-last-wind.mp4?v=dbc8d648af729f83" hidden muted loop playsinline preload="none"></video>
   <video id="twin-mote-gyro" data-src="media/twin-mote-3.mp4?v=e81b88a58e1de124" hidden muted loop playsinline preload="none"></video>
+  <video id="relay-wasp-wave" data-src="media/relay-wasp-3.mp4?v=9a251e98ef0c36c2" hidden muted loop playsinline preload="none"></video>
   <video id="bulwark-aegis" data-src="media/bulwark-3.mp4?v=8e34edcbcea479cc" hidden muted loop playsinline preload="none"></video>
   <video id="duke-drool-iii" data-src="media/duke-drool.mp4?v=b01427896f218f7b" hidden muted loop playsinline preload="none"></video>
   <video id="echo-loop-iii" data-src="media/echo-loop.mp4?v=1c53a1ee474be068" hidden muted loop playsinline preload="none"></video>
@@ -15345,6 +15350,7 @@ if (typeof module!=="undefined") module.exports=pugEffects;
 function chorusEffects({loop}) {
   return {
     "Twin Mote":loop("twin-mote-gyro"),
+    "Relay Wasp":loop("relay-wasp-wave"),
     Bulwark:loop("bulwark-aegis")
   };
 }
