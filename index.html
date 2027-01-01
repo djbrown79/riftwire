@@ -12372,11 +12372,21 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     return true;
   }
   const entersReady=(c,board)=>c.aggressive || (c.alternate!==undefined && catalog[c.alternate].aggressive && board.some(ocean));
+  // Resolve one-time stat bonuses before placing the unit. A hand preview
+  // assumes room for the card, so at most four other drones can count.
+  function unitForDeployment(p,lane,card) {
+    const c=info(card), unit={...card,atk:c.atk,hp:c.hp};
+    if (c.skill==="consensus") {
+      const others=swarmSize(p)-(isSwarm(p.board[lane]) ? 1 : 0);
+      boost(unit,c.value*Math.min(others,LANES-1));
+    }
+    return unit;
+  }
   function deployUnit(g,side,lane,card,c,events,choice) {
     const p=g.players[side], enemy=g.players[1-side], ally=p.board[lane];
     if (ally) note(g,side,`${info(ally).name} replaced.`);
     // A unit replacing the World Koi cannot inherit its outgoing aura.
-    const u = {...card,atk:c.atk,hp:c.hp};
+    const u=unitForDeployment(p,lane,card);
     p.board[lane] = u;
     u.sleeping=!entersReady(c,p.board);
     comeback(g,side,c,events);
@@ -12437,7 +12447,6 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
         }
         break;
       }
-      case "consensus": boost(u,c.value*(swarmSize(p)-1)); break;
       case "relay": hit(g,1-side,lane,c.value*(swarmSize(p)>=3?2:1),events); break;
       case "rally":
         for (const other of p.board) if (isPug(other) && other!==u) boost(other,c.value);
@@ -12565,10 +12574,20 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     return true;
   }
   const powerOf=(c,skill)=>c?.skill===skill ? c.value : c?.other?.skill===skill ? c.other.value : 0;
-  function attackPower(unit,defender) {
-    const a = info(unit);
-    const bonus=a.spider && defender.webbed ? WEB_BONUS : 0;
-    return unit.atk+bonus+(a.skill==="commission" && held(defender) ? a.value : 0)+powerOf(a,"duel");
+  const infectedCount=p=>p.board.filter(u=>u?.infection).length;
+  // Attack before armor or separate core damage. Without a lane, only
+  // board-wide modifiers are known (e.g. when previewing a card in hand).
+  function attackPower(players,side,lane,unit=players[side].board[lane],hosts) {
+    if (!unit) return 0;
+    const c=info(unit), foe=players[1-side], defender=foe.board[lane];
+    let attack=unit.atk??c.atk;
+    if (unit.controlled) return attack;
+    if (c.skill==="oversee") attack+=(hosts??infectedCount(foe))*c.value;
+    if (c.skill==="ghostNode") attack+=(players[side].archive?.length||0)*c.value;
+    if (!defender || defender.controlled) return attack;
+    if (c.spider && defender.webbed) attack+=WEB_BONUS;
+    if (c.skill==="commission" && held(defender)) attack+=c.value;
+    return attack+powerOf(c,"duel");
   }
   const canAttack = u => !!u && !u.sleeping && !info(u).defender;
   function combat(g,impacts,effects,health) {
@@ -12579,7 +12598,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     note(g,2,"Combat");
     const healing = [0,0], events = {deaths:[],effects};
     // All lanes attack together, even if another lane loses the third drone.
-    const hosts=g.players.map(p=>p.board.filter(u=>u?.infection).length);
+    const hosts=g.players.map(infectedCount);
     const linked = g.players.map(p=>swarmSize(p)>=3);
     for (let l=0;l<LANES;l++) {
       const units = g.players.map(p=>p.board[l]);
@@ -12588,13 +12607,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
       // Snapshot both attacks before removing either unit or applying triggers.
       // A commandeered unit bypasses its own line. Its temporary ally also has an open lane.
       const redirected=units.some(u=>u?.controlled);
-      const power=units.map((u,i)=>{
-        if (!u) return 0;
-        const c=info(u);
-        const bonus=c.skill==="oversee" ? hosts[1-i]*c.value :
-          c.skill==="ghostNode" ? (g.players[i].archive?.length||0)*c.value : 0;
-        return bonus+(!redirected && units[1-i] ? attackPower(u,units[1-i]) : u.atk);
-      });
+      const power=units.map((u,i)=>attackPower(g.players,i,l,u,hosts[1-i]));
       // Both blows in a controlled lane hit the same core. Cap them in
       // replay order, with the commandeered unit striking second.
       const order=units[0]?.controlled ? [1,0] : [0,1];
@@ -12604,7 +12617,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
         const c=info(u), target=redirected ? null : units[1-i], attacking=canAttack(u);
         if (u.controlled) {
           delete u.controlled;
-          const damage=Math.min(g.players[i].hp,u.atk);
+          const damage=Math.min(g.players[i].hp,power[i]);
           core(g,i,-damage);
           impacts?.push({side:i,lane:l,attacking:true,damage:0,coreDamage:damage,redirected:true,ownCore:true});
           continue;
@@ -13342,7 +13355,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
   }
   const rules={createRules,overrideCard,overrideOptions,arcDamage,formation,upgradeValue,choirVsPugs,warezPlan,usesWarez,effectiveCard,playChoices,pirate,hijackTargets,hijack,nanoValue,
     isAscendedKoi:ocean,TEST_KOI,placeTestKoi,create,deal,validSave,opening,player,vexOpponent,rankOf,play,targets,move,moveTargets,activate,activateTargets,
-    canAttack,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,plannerView,applyAction,computerPlay,kills,
+    canAttack,attackPower,unitForDeployment,canDiscard,discardToLevel,combat,endTurn,computerMoves,computerPlan,plannerView,applyAction,computerPlay,kills,
     ...cardData,canComeback,boardSnapshot,swarmSize,isPug,isAssimilationUnit,isSwarm,isApt,isExploit,isMorph,shifted,copyLane,difficulties,specialistFor,maxDifficulty,
     held,heldCount,holdStatus,holdTargets,transferLane,releaseHolds,redeemBonus,needfulBonus,activationBlocked,
     takeoverDamage,canInfect,infectionStatus,WEB_BONUS,doubleShiftText,MAX_HP,OPENING_HP,PLAYS,LANES,TURN_LIMIT,turnInRank};
@@ -18629,7 +18642,7 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
       if (strike.core && strike.lethal) breakCore(strike.ownCore ? strike.side : 1-strike.side,strike.target,strike.pug);
       for (const effect of UnitFX.contact(before,strike,rules)) unitEffect(effect,strike);
       for (const {side,lane,unit,hp,atk} of replayStrike(before,strike)) {
-        showStats(side,lane,unit);
+        showStats(side,lane,unit,before);
         floatNumber(side,lane,side===strike.side && !strike.core ? strike : strike.target,hp,atk,true);
       }
     }
@@ -19473,6 +19486,14 @@ function createCardView(icon,loopsEnabled) {
   const cardArt = (card,deferArt=false) => art(card.id,card.level,
     card.level>=R.LEVELS ? sceneFor(card.id,card.level) : "",deferArt);
   const deckArt = deck => cardArt({id:R.deckLeader(deck).id,level:R.LEVELS},true);
+  // Once deployed, current HP includes bonuses and damage, even at zero.
+  // Preview deployment only for fresh cards, then layer on combat attack.
+  function combatCard(players,side,lane,card=players[side].board[lane]) {
+    if (!card || !R.catalog[card.id].attack) return card;
+    const unit=card.hp===undefined ? R.unitForDeployment(players[side],lane,card) : card;
+    const atk=R.attackPower(players,side,lane,unit);
+    return atk===unit.atk ? unit : {...unit,atk};
+  }
   // Mount animation layers only while a deferred painting is visible.
   function setArt(el,active) {
     if (!el || !!el.firstElementChild===active) return;
@@ -19490,7 +19511,7 @@ function createCardView(icon,loopsEnabled) {
       for (const el of container.querySelectorAll("[data-scene]")) observer.observe(el);
     };
   }
-  return {cardArt,deckArt,watchArt,setArt,...createCardFaces(R,icon,cardArt)};
+  return {cardArt,deckArt,combatCard,watchArt,setArt,...createCardFaces(R,icon,cardArt)};
 }
 
 // Quest prototypes share the normal frame, traits, stats and board pieces,
@@ -19562,7 +19583,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
 
   function evolution(card) {
     return Array.from({length:R.maxLevel(card.id)},(_,i)=>{
-      const copy={id:card.id,level:i+1}, c=R.info(copy);
+      const copy=card.level===i+1 ? card : {id:card.id,level:i+1}, c=R.info(copy);
       const ability=c.ability ? `<div class="ability-text"><b>Activate</b> · ${c.activation}</div>` : "";
       const quip=c.quip ? `<div class="quip ${c.spider?"thread":c.rogue?"fragment":c.swarm?"signal":""}">${c.quip}</div>` : "";
       return `<div class="${copy.level===card.level?"current":""}"><h3>LEVEL ${copy.level}</h3>${cardFace(copy)}${ability}${quip}</div>`;
@@ -23975,7 +23996,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return vexSounds.power(e.key,e.level,e.hit,e.targets.length,cue) ||
       chorusSounds.power(e.key,e.level,e.hit,e.targets.length,e.linked,cue);
   }
-  const {cardArt,deckArt,level,stat,stats,cardFace,fullCard,piece,evolution,levelPanels,watchArt,setArt}=createCardView(icon,loopsEnabled);
+  const {cardArt,deckArt,combatCard,level,stat,stats,cardFace,fullCard,piece,evolution,levelPanels,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
   dialog.addEventListener("close",()=>{
     if (dialog.open) return;
@@ -23985,10 +24006,19 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const watchReader=watchArt($("#reader"));
   const watchPicker=watchArt($("#intro"),el=>movingEffects() &&
     (idleArt || !!el.closest('.deck-tile[aria-pressed="true"],.contender')));
+  // Resolve by instance, since two copies can face different blockers.
+  function previewCard(card,{form=card,owner=0}={}) {
+    if (card.override && !card.spent) return combatCard(game.players,owner,undefined,form);
+    for (const [side,p] of game.players.entries()) {
+      const lane=p.board.indexOf(card);
+      if (lane>=0) return combatCard(game.players,side,lane,form);
+    }
+    return player().hand.includes(card) ? combatCard(game.players,0,undefined,form) : form;
+  }
   const hideUnitPreview=bindUnitPreview($(".board"),$("#unit-preview"),slot=>{
     if (busy || dialog.open || builderPanel.open) return;
     const {side,lane}=slot.dataset;
-    return fullCard(game.players[side].board[lane]);
+    return fullCard(combatCard(game.players,side,lane));
   });
   const warezRules=`<p>Warez units are <b>Pirates</b>. Warez spells are <b>HACKs</b>.</p>
     <p><b>Crack</b> marks a foe. Collect its design if it dies in combat. Its lock opens at the start of your next turn. Replacement clears the mark.</p>
@@ -24043,7 +24073,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (id==null || busy) return;
     const p=game.players[side], card=R.overrideCard(p);
     if (!card) return inspect({id,level:Math.min(R.LEVELS,Math.ceil(p.overrideTurn/R.TURNS_PER_RANK)),override:true,spent:true});
-    if (read || side || game.result || !p.plays) return inspect(card);
+    if (read || side || game.result || !p.plays) return inspect(card,side);
     select(OVERRIDE,drag);
   }
   function drawProfile(p,i) {
@@ -24092,22 +24122,30 @@ function phoneControls({onLayout,canBrowse,browse}) {
     el.innerHTML=html;
     painted.set(el,html);
   }
-  // A play removes one card without changing the other copies. Preserve
-  // their video canvases and just renumber the buttons after the gap.
+  // Preserve video canvases when a play removes a card or changes a
+  // stat bonus on a card still in hand.
   let dealtHand, shownCards=[];
-  function drawHand(hand,cards) {
+  function drawHand(hand,cards,display) {
+    const faces=cards.map(card=>combatCard(display,0,undefined,card));
     // A reshuffle can immediately deal the same objects in a different order.
     if (cards!==dealtHand) {
-      hand.innerHTML=cards.map((card,index)=>cardFace(card,{index,deferArt:true})).join("");
+      hand.innerHTML=faces.map((card,index)=>cardFace(card,{index,deferArt:true})).join("");
       dealtHand=cards;
     } else {
-      if (shownCards.length===cards.length) return;
       for (let i=shownCards.length-1;i>=0;i--) {
-        if (!cards.includes(shownCards[i])) hand.children[i].remove();
+        if (!cards.includes(shownCards[i].card)) {
+          hand.children[i].remove();
+          shownCards.splice(i,1);
+        }
       }
-      cards.forEach((_,i)=>hand.children[i].dataset.card=i);
+      faces.forEach((face,i)=>{
+        const button=hand.children[i];
+        button.dataset.card=i;
+        if (face.atk!==shownCards[i].atk || face.hp!==shownCards[i].hp)
+          button.querySelector(".unit-stats").outerHTML=stats(face,R.info(face));
+      });
     }
-    shownCards=cards.slice();
+    shownCards=cards.map((card,i)=>({card,atk:faces[i].atk,hp:faces[i].hp}));
   }
   const shiftReady=`Shift again this turn for ${R.doubleShiftText}.`;
   function slotLabel(side,lane,card,c) {
@@ -24116,7 +24154,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   // Replace only the readout. Remounting a piece would interrupt its recoil
   // and the artwork animation before the next strike.
-  function showStats(side,lane,unit) {
+  function showStats(side,lane,unit,display) {
     const slot=cell(side,lane);
     if (lane===R.LANES) {
       slot.querySelector(".stat").outerHTML=stat(unit.hp,true,undefined,(side?opponentTheme:theme)==="pug");
@@ -24124,6 +24162,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       slot.querySelector(".meter b").style.width=unit.hp/R.MAX_HP*100+"%";
       return;
     }
+    unit=combatCard(display,side,lane,unit);
     const c=R.info(unit);
     slot.querySelector(".unit-stats").outerHTML=stats(unit,c);
     slot.setAttribute("aria-label",slotLabel(side,lane,unit,c));
@@ -24132,13 +24171,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const koiAuras=$("#match").getElementsByClassName("koi-aura");
   const koiFrame=`<canvas class="koi-aura" aria-hidden="true" width="${mobile?248:372}" height="${mobile?312:468}"></canvas>`;
-  function drawSlots(side,fallen,board=game.players[side].board) {
+  function drawSlots(side,fallen,display=game.players) {
     const row=$(side?"#foe":"#home");
-    board.forEach((card,lane)=>{
+    display[side].board.forEach((card,lane)=>{
       // Knocked-out units stay in the match snapshot, but their lanes
       // remain empty through the impact, result and later redraws.
       if (row.inert) card=null;
       else card??=fallen?.find(e=>e.side===side && e.lane===lane)?.defeated;
+      if (card) card=combatCard(display,side,lane,card);
       let slot=row.children[lane];
       if (!slot) {
         slot=document.createElement("button");
@@ -24337,7 +24377,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (phone.matches) {
       const face=card && !hint && !tutorial;
       paint($("#reader"),face ?
-        `<button data-action="inspect" title="Inspect all levels">${cardFace(card,{fullText:true,deferArt:true})}</button>` : "");
+        `<button data-action="inspect" title="Inspect all levels">${cardFace(previewCard(card),{fullText:true,deferArt:true})}</button>` : "");
       $("#reader").hidden=!face;
       watchReader();
       $("#hand-label").textContent=busy || game.result ? "Your hand" : tutorial ? "Training" :
@@ -24361,8 +24401,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     hideUnitPreview();
     drawProfile(display[1],1);
     drawProfile(display[0],0);
-    drawSlots(1,fallen,display[1].board);
-    drawSlots(0,fallen,display[0].board);
+    drawSlots(1,fallen,display);
+    drawSlots(0,fallen,display);
     if (selection()) updateTargets();
   }
   function syncArt() {
@@ -24458,7 +24498,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
         ${finished?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>
         ${finished?(tutorial?"Results":"New match"):busy?"Resolving":"End turn"} ${icon("next")}</button>`;
     const hand=$("#hand");
-    drawHand(hand,p.hand);
+    drawHand(hand,p.hand,display);
     hand.classList.toggle("spent",!p.plays || busy);
     for (const el of hand.children) {
       el.style.visibility="";
@@ -24610,11 +24650,15 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   // Keep each distinct source lane once, even when an effect hits several
   // targets. Multiple simultaneous triggers share the same reading time.
-  function enemySources(effects) {
+  function enemySources(effects,display=game.players) {
     if (fast) return [];
     const lanes=new Map();
     for (const e of effects) if (!e.harvest && e.side===1) lanes.set(e.lane,e);
-    return [...lanes.values()].sort((a,b)=>a.lane-b.lane);
+    return [...lanes.values()].sort((a,b)=>a.lane-b.lane).map(e=>{
+      const unit=display[e.side].board[e.lane];
+      return unit?.id===e.card.id && unit.level===e.card.level ?
+        {...e,card:combatCard(display,e.side,e.lane)} : e;
+    });
   }
   async function showTriggers(sources,token) {
     if (!sources.length || token!==generation) return;
@@ -24680,17 +24724,26 @@ function phoneControls({onLayout,canBrowse,browse}) {
       button.focus();
     }
   }
+  // A theft or replica can change the Archive, the opposing unit and
+  // even the owner of the bonus. Show the result in its destination lane.
+  function previewChoice(lane,choice,destination) {
+    const trial=structuredClone(game);
+    const type=selected<0 ? "hijack" : selected===OVERRIDE ? "override" : "play";
+    R.applyAction(trial,{type,index:selected,from:choice,lane,choice});
+    return combatCard(trial.players,0,destination);
+  }
   function chooseDesign(lane) {
     const koi=selection().id===R.WORLD_KOI;
     const level=koi ? 2 : selection().level;
     const options=koi ? R.playChoices(game,0,selected) : player().archive;
-    const message=koi ? "Spawn a level 2 Morph in lane "+(R.copyLane(player(),lane)+1)+" beside The World Koi." :
+    const destination=koi ? R.copyLane(player(),lane) : lane;
+    const message=koi ? "Spawn a level 2 Morph in lane "+(destination+1)+" beside The World Koi." :
       "Choose a fresh level "+level+" copy. Your Archive stays intact.";
     show("replicate",koi?"Choose a companion":"Replicate in lane "+(lane+1),
       `<p>${message}</p><div class="warez-options">${options.map(id=>{
-        const c=R.info({id,level});
+        const c=R.info({id,level}), copy=previewChoice(lane,id,destination);
         return `<button data-action="replicate" data-choice="${id}" data-slot="${lane}">${cardArtMini(id,level)}
-          <span><strong>${c.name} · ${c.atk}/${c.hp}</strong><br>${c.mobility ? "Mobility "+c.mobility+" · " : ""}${c.text}</span></button>`;
+          <span><strong>${c.name} · ${copy.atk}/${copy.hp}</strong><br>${c.mobility ? "Mobility "+c.mobility+" · " : ""}${c.text}</span></button>`;
       }).join("")}</div>`);
     markHintChoice(lane);
   }
@@ -24698,12 +24751,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const unit=game.players[1].board[lane], list=remote ? (selected===OVERRIDE ? R.overrideOptions(game,0).choices : R.playChoices(game,0,selected)) : hijackers(lane);
     const ids=player().archive||[];
     const lost=ids.length===3 && !ids.includes(unit.id) ? " Replaces "+R.catalog[ids[0]].name+" in the Archive." : "";
-    const hp=unit.hp+(remote?R.info(R.effectiveCard(game,0,selection())).value:0);
-    show("hijack","Hijack "+R.info(unit).name+"?",`<p>Spend one play. The stolen unit enters asleep at ${unit.atk}/${hp} in the sacrificed Pirate’s lane. Save its design.${lost}</p>
+    show("hijack","Hijack "+R.info(unit).name+"?",`<p>Spend one play. The stolen unit enters asleep in the sacrificed Pirate’s lane. Save its design.${lost}</p>
       <div class="warez-options">${list.map(from=>{
-        const u=player().board[from];
+        const u=combatCard(game.players,0,from), stolen=previewChoice(lane,from,from);
         return `<button data-action="${remote?"migrate":"hijack"}" data-slot="${lane}" data-choice="${from}">${cardArtMini(u.id,u.level)}
-          <span>Lane ${from+1} · Sacrifice <strong>${R.info(u).name}</strong> · ${u.atk}/${u.hp}</span></button>`;
+          <span>Lane ${from+1} · Sacrifice <strong>${R.info(u).name}</strong> · ${u.atk}/${u.hp}<br>Stolen unit · ${stolen.atk}/${stolen.hp}</span></button>`;
       }).join("")}</div><button class="quiet" data-action="viewVictim" data-slot="${lane}">Inspect target</button>`);
     markHintChoice(lane);
   }
@@ -24796,7 +24848,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   async function preview(action,token,cue) {
     if (action.type==="move" && !fast) {
       const unit=game.players[1].board[action.from], c=R.info(unit);
-      motion.present([unit],"MOVES","LANES",(action.from+1)+" → "+(action.to+1));
+      motion.present([previewCard(unit)],"MOVES","LANES",(action.from+1)+" → "+(action.to+1));
       message(c.name+" moves with Mobility "+c.mobility);
       await wait(650);
       return;
@@ -24804,7 +24856,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (action.type==="hijack") {
       const victim=player().board[action.lane];
       if (!fast) {
-        motion.present([victim],"HIJACK","LANE "+(action.lane+1),R.info(victim).name);
+        motion.present([previewCard(victim)],"HIJACK","LANE "+(action.lane+1),R.info(victim).name);
         message(rival.name+" steals "+R.info(victim).name);
         await wait(850);
       }
@@ -24817,7 +24869,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const c=R.info(source);
     if (!ability && c.attack) {
       if (!fast) {
-        motion.present([source],reserve?c.overrideWord.toUpperCase():"DEPLOYS","LANE "+(action.lane+1),c.name);
+        motion.present([combatCard(game.players,1,action.lane,source)],reserve?c.overrideWord.toUpperCase():"DEPLOYS","LANE "+(action.lane+1),c.name);
         message(`${rival.name} deploys `+c.name+(action.lesson?"":" · "+c.text),action.lesson);
         await wait(1050);
       }
@@ -24830,7 +24882,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const verb=reserve ? "Override · "+R.info(action.card).overrideWord+" · " : rival.name+" casts ";
     message(ability ? c.name+" activates → "+target : verb+c.name+" → "+target,action.lesson);
     if (fast) return;
-    const fire=ability ? motion.revealAbility(source,action.from,side,lane,name)
+    const fire=ability ? motion.revealAbility(previewCard(source),action.from,side,lane,name)
                        : motion.revealSpell(source,c,side,lane,name,game.players,reserve ? R.info(action.card).overrideWord.toUpperCase() : undefined);
     await wait(1250);
     if (token!==generation || fast) return;
@@ -24933,7 +24985,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // Resolve once, then show the exchange on the still-intact board.
     const old=snapshot(), impacts=[], effects=[];
     R.combat(game,impacts,effects,old.health);
-    const sources=enemySources(effects);
+    const sources=enemySources(effects,old.before);
     const previews=showTriggers(sources,token);
     const animated=movingEffects() && impacts.length>0;
     if (animated) await motion.fight(old.before,impacts,game.active,strikeSounds);
@@ -25130,7 +25182,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const threatRules = "<p>APTs are Advanced Persistent Threats. Each Exploit spell resolves first, then triggers every friendly APT in play from left to right. Other spells leave them idle.</p>";
   function otherForm(card) {
     if (!R.isMorph(card)) return "";
-    const other=card.atk===undefined ? {id:R.info(card).alternate,level:card.level} : R.shifted(card);
+    const other=card.atk===undefined ? {id:R.info(card).alternate,level:card.level} : previewCard(card,{form:R.shifted(card)});
     const c=R.info(other);
     const details=[`${other.atk??c.atk}/${other.hp??c.hp}`,card.shifts===1 && `Includes Double Shift ${R.doubleShiftText}`,
       c.aggressive && "Aggressive",c.defender && "Defender",
@@ -25139,11 +25191,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <span class="thumb">${cardArt(other,true)}</span><span>${UnitIcons.glyph("shift")} Shifts into <b>${c.name}</b><br>
       ${details.join(" · ")}</span>${icon("next")}</button>`;
   }
-  function inspect(card) {
+  function inspect(card,owner=0) {
     const c=R.info(card);
+    const face=previewCard(card,{owner});
     const unit=c.warez?"Pirate":c.scam?"Scammer":"unit";
     const upgrade=R.isApt(card) ? " Privilege Shift can level up this APT independently of the card in your deck." : "";
-    const details=card.atk===undefined ? "" : `<p>In play with ${card.atk} attack and ${card.hp} health.${upgrade}</p>`;
+    const details=card.atk===undefined ? "" : `<p>In play with ${face.atk} attack and ${face.hp} health.${upgrade}</p>`;
     const status=card.sleeping ? `Summoning sickness. This ${unit} can defend but cannot initiate combat, move or activate until its owner’s next turn.` :
       R.held(card) && c.ability ? `On Hold disables Activate until this ${unit}’s turn ends.` :
       card.activated ? "Already activated this turn." :
@@ -25161,7 +25214,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const notes=[status,trait,rules].filter(Boolean).map(text=>`<p>${text}</p>`).join("");
     const back=["draw","discard"].includes(from) ? `<button class="quiet" data-action="${from}">Back to pile</button>` : "";
     const extra=card.override ? `<p><b>Override · ${c.overrideWord}${card.spent?" · Spent":""}</b> · ${card.unavailable || overrideRules}</p>` : "";
-    show("inspect",c.name,`${extra}<div class="evolve">${evolution(card)}</div>
+    show("inspect",c.name,`${extra}<div class="evolve">${evolution(face)}</div>
       ${c.warez||card.cracked?warezRules:""}${card.replica?"<p>Replica · A fresh unit from the Archive.</p>":""}
       ${card.infection||card.controlled?`<p>${R.infectionStatus(card)}</p>`:""}${c.vex||card.infection||card.controlled?infectionRules:""}${c.ascended || card.dual ? "<p><b>The World Koi</b> spawns to the right, then tries the left. At level 4, your Morphs use the higher attack and both abilities while the Koi lives. Each strikes once. Shifting still changes the form they keep.</p>" : ""}${otherForm(card)}${notes}${c.scam||R.held(card)?holdRules:""}${c.prism?shiftRules:""}${c.rogue?threatRules:""}${c.spider || card.webbed ? webRules : ""}${details}${card.override?"":`<p>Play or discard this card for one play to evolve it. End-turn discards stay unchanged. Level ${R.maxLevel(card.id)} is the maximum.</p>`}${back}`);
     if (phone.matches) {
@@ -25805,7 +25858,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!selection()) return lane===R.LANES ? showCore(side) : u && inspect(u);
     if (!el.classList.contains("target")) return message("Choose a highlighted target");
     if (friendly() && u && R.info(selection()).target==="lane") {
-      show("confirm","Replace unit?",`<p>Remove ${R.info(u).name} from lane ${lane+1} and deploy ${R.info(selection()).name}? This will not trigger death effects.</p><button class="primary" data-action="confirm" data-replace="${lane}">Replace</button><button class="quiet" data-action="close">Cancel</button>`);
+      const card=selection();
+      const face=combatCard(game.players,0,lane,card);
+      const change=face.hp!==previewCard(card).hp ? ` at ${face.atk}/${face.hp}` : "";
+      show("confirm","Replace unit?",`<p>Remove ${R.info(u).name} from lane ${lane+1} and deploy ${R.info(card).name}${change}? This will not trigger death effects.</p><button class="primary" data-action="confirm" data-replace="${lane}">Replace</button><button class="quiet" data-action="close">Cancel</button>`);
     } else {
       const skill=R.info(R.effectiveCard(game,0,selection())).skill;
       if (skill==="migration") return choosePirate(lane,true);
