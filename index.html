@@ -1060,7 +1060,6 @@ body[data-turn="opponent"]::after{opacity:1}
   mask-image:linear-gradient(transparent,#000 9% 91%,transparent),linear-gradient(90deg,transparent,#000 7% 93%,transparent);
   mask-composite:intersect}
 .override.firing .medallion{opacity:0}
-.override.firing>:not(.medallion){opacity:var(--label-opacity,1)}
 .override.used .override-art{filter:brightness(.44)}
 .medallion .spent-check{inset:27%;width:46%;height:46%;stroke:#f4f8ff;stroke-width:4;filter:drop-shadow(0 .2rem .3rem #000)}
 .override:enabled:not(.used):is(:hover,:focus-visible) .medallion,.override.selected .medallion{filter:brightness(1.15) drop-shadow(0 0 .45rem var(--accent))}
@@ -19891,7 +19890,13 @@ if (typeof module!=="undefined") module.exports=overrideFrame;
 
 // One burst per successful play. The artwork stays in the DOM between two
 // transparent passes, so custom cards and their level-specific stills work too.
-const overrideFX=(()=>{
+const overrideFX=(function createOverrideFX(inWorker=false){
+  function surface(width,height){
+    if(inWorker)return new OffscreenCanvas(width,height);
+    const canvas=document.createElement("canvas");
+    canvas.width=width;canvas.height=height;
+    return canvas;
+  }
   const effects={
     vex:    ["#ff304f","#ff98a3",surge],    // Neural Surge
     pug:    ["#ff9a24","#ffd27e",blaze],    // Royal Blaze
@@ -19930,7 +19935,7 @@ const overrideFX=(()=>{
   function glow(x,y,r,col,a=1,ry=r){
     if(r<.1||a<1/255||ry<.1)return;
     if(!lights.has(col)){
-      const img=document.createElement("canvas");img.width=img.height=128;
+      const img=surface(128,128);
       const g=img.getContext("2d"),grad=g.createRadialGradient(64,64,0,64,64,64);
       for(const [v,h] of [[0,"ff"],[.12,"ca"],[.37,"63"],[.7,"19"],[1,"00"]])grad.addColorStop(v,col+h);
       g.fillStyle=grad;g.fillRect(0,0,128,128);lights.set(col,img);
@@ -19946,8 +19951,7 @@ const overrideFX=(()=>{
   // Rasterize repeated details at the largest supported canvas density.
   // Each texture is shared by both players, using local coordinates.
   function texture(width,height,paint){
-    const image=document.createElement("canvas");
-    image.width=2*width;image.height=2*height;
+    const image=surface(2*width,2*height);
     const target=c;
     try{
       c=image.getContext("2d");
@@ -20032,8 +20036,7 @@ const overrideFX=(()=>{
     const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
     const x=Math.floor(Math.min(...xs))-16,y=Math.floor(Math.min(...ys))-16;
     const w=Math.ceil(Math.max(...xs))-x+16,h=Math.ceil(Math.max(...ys))-y+16;
-    const tile=document.createElement("canvas");
-    tile.width=4*w;tile.height=2*h;
+    const tile=surface(4*w,2*h);
     const target=c;
     c=tile.getContext("2d");
     c.setTransform(2,0,0,2,-2*x,-2*y);
@@ -20136,14 +20139,16 @@ const overrideFX=(()=>{
       try {frames=await createImageBitmap(image);}
       catch {} // Fall back to drawing the decoded image directly.
     }
-    if(assets===royal)assets.flames=frames;
+    if(assets===royal){
+      assets.flames=frames;
+      sendFlames();
+    }
     else frames.close?.();
   }
 
   // All 47 rays turn together. Draw the fan once and rotate it as a unit.
   function sunburst(){
-    const canvas=document.createElement("canvas");
-    canvas.width=canvas.height=680;
+    const canvas=surface(680,680);
     const ctx=canvas.getContext("2d");
     ctx.setTransform(2,0,0,2,340,340);
     ctx.globalCompositeOperation="lighter";
@@ -20218,8 +20223,7 @@ const overrideFX=(()=>{
   // A glint crosses less than ten pixels on each leaf. Sample it every
   // half pixel, then reuse the two leaf shapes on both growing branches.
   function laurelLeaves(){
-    const canvas=document.createElement("canvas");
-    canvas.width=21*56;canvas.height=2*28;
+    const canvas=surface(21*56,2*28);
     const ctx=canvas.getContext("2d");
     ctx.lineJoin=ctx.lineCap="round";
     for(const row of [0,1]){
@@ -20335,20 +20339,33 @@ const overrideFX=(()=>{
       star(...point(a,50+ease(t*1.4)*61),6,ink,power);
     }
   }
-  function breach(front,scene){
-    const {slices}=scene;
-    const blue="#3ef6ff",tick=Math.floor(t*17);
+  // Use the same tear coordinates for the DOM portrait and its neon edges.
+  const tears=Array.from({length:17},(_,tick)=>Array.from({length:7},(_,i)=>{
+    const z=tick*71+i*8,y=rand(z)*94-47,h=1+rand(z+7)*7;
+    return {y,h,dx:(rand(z+9)-.5)*52};
+  }));
+  function tearPortrait(scene,seconds){
+    const {phase,strength}=pose(breach,seconds);
+    if(!strength)return;
+    const row=tears[Math.floor(phase*17)];
+    if(scene.row===row && scene.alpha===strength)return;
+    for(let i=0;i<scene.slices.length;i++){
+      const {y,h,dx}=row[i],style=scene.slices[i].style;
+      if(scene.row!==row)style.clipPath=`inset(${(55+y)*100/110}% 0 ${(55-y-h)*100/110}% 0)`;
+      style.transform=`translateX(${dx*strength*100/110}%)`;
+      style.opacity=.96*strength;
+    }
+    scene.row=row;
+    scene.alpha=strength;
+  }
+  function breach(front,{mobile}){
+    const blue="#3ef6ff";
     if(front){
-      for(let i=0;i<slices.length;i++){
-        const z=tick*71+i*8,y=rand(z)*94-47,h=1+rand(z+7)*7,dx=(rand(z+9)-.5)*52*power;
-        // Tear strips from the current portrait and metalwork together.
-        const style=slices[i].style;
-        if(scene.stripTick!==tick)style.clipPath=`inset(${(55+y)*100/110}% 0 ${(55-y-h)*100/110}% 0)`;
-        style.transform=`translateX(${dx*100/110}%)`;
-        style.opacity=.96*power;
-        line([[dx-51,y],[dx+51,y]],i%2?blue:ink,.9,.84*power);
+      const row=tears[Math.floor(t*17)];
+      for(let i=0;i<(mobile?3:7);i++){
+        const {y,dx}=row[i],x=dx*power;
+        line([[x-51,y],[x+51,y]],i%2?blue:ink,.9,.84*power);
       }
-      scene.stripTick=tick;
       return;
     }
     for(let i=0;i<62;i++){
@@ -21227,12 +21244,116 @@ const overrideFX=(()=>{
     c=null;
   }
 
+  const durationMS=1600;
+  // Leave room for timestamp jitter at 60 Hz. On a 120 Hz phone skip
+  // every other paint, without slowing down the burst or its wind-up.
+  const paintDue=(mobile,now,last)=>!mobile || now-last>=15;
+
+  // The worker draws the same frames as the fallback. It owns both layers
+  // for a whole burst, so painting doesn't wait on board layout or card plays.
+  function runWorker(){
+    const playing=new Map();
+    self.onmessage=({data})=>{
+      if(data.flames){
+        royal={flames:data.flames};
+        return;
+      }
+      const {id,theme,mobile,start}=data;
+      if(data.stop){
+        if(playing.has(id))cancelAnimationFrame(playing.get(id));
+        playing.delete(id);
+        return;
+      }
+      const scene={theme,mobile,back:data.back.getContext("2d"),front:data.front.getContext("2d")};
+      // Documents and dedicated workers have different clock origins.
+      const origin=start-performance.timeOrigin;
+      let last=-Infinity;
+      function paint(now){
+        const seconds=Math.max(0,now-origin)/1000;
+        if(now-origin>=durationMS){
+          playing.delete(id);
+          return;
+        }
+        if(paintDue(mobile,now,last)){
+          draw(scene,seconds);
+          last=now;
+        }
+        playing.set(id,requestAnimationFrame(paint));
+      }
+      paint(performance.now());
+    };
+    if(typeof requestAnimationFrame==="function" && new OffscreenCanvas(1,1).getContext("2d")){
+      requestAnimationFrame(()=>self.postMessage("ready"));
+    }else self.postMessage("unsupported");
+  }
+  if(inWorker)return runWorker();
+
+  // undefined before the first probe, null after a failure until reset.
+  let worker,ready=false,sequence=0;
+  function shutdown(){
+    worker?.terminate();
+    worker=null;
+    ready=false;
+  }
+  function sendFlames(){
+    if(!ready || !royal?.flames || typeof ImageBitmap!=="function" || !(royal.flames instanceof ImageBitmap))return;
+    // Transfer the decoded sheet once per match. Keep the original image
+    // for an in-progress fallback or a browser that loses the worker.
+    const flames=royal.flames;
+    try{
+      worker.postMessage({flames},[flames]);
+      royal.sent=true;
+      royal.flames=document.getElementById("royal-blaze");
+    }catch{} // A non-transferable image can still play on the board.
+  }
+  function prepare(theme){
+    // A Blob keeps the script self-contained for the single-file release.
+    // Probe the worker before spending either medallion.
+    if(worker===undefined && typeof Worker==="function" &&
+      typeof OffscreenCanvas==="function" && HTMLCanvasElement.prototype.transferControlToOffscreen){
+      let url;
+      try{
+        const source='"use strict";('+createOverrideFX.toString()+')(true);';
+        url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+        const thread=worker=new Worker(url,{name:"Riftwire Overrides"});
+        thread.onmessage=({data})=>{
+          if(worker!==thread)return;
+          if(data!=="ready")return shutdown();
+          ready=true;
+          sendFlames();
+        };
+        thread.onerror=()=>{if(worker===thread)shutdown()};
+      }catch{shutdown()}
+      finally{if(url)URL.revokeObjectURL(url)}
+    }
+    if(theme==="pug" && !royal)return prepareBlaze();
+  }
+
+  // Drive the label and horizontal lift on the same timeline as the face.
+  // Changing an inherited property on the button repaints its entire SVG.
+  function liftMotion(group,button,anchor,dx,start){
+    if(!dx)return [];
+    const offsets=[0,250/durationMS,1260/durationMS,1];
+    const timing={duration:durationMS};
+    const frames=(prop,from,to)=>[from,to,to,from].map((value,i)=>({
+      [prop]:value,offset:offsets[i],easing:"cubic-bezier(.333,0,.667,1)"
+    }));
+    const animations=[group.animate(frames("translate","0px",dx+"px"),timing)];
+    for(const label of button.children){
+      if(label!==anchor)animations.push(label.animate(frames("opacity",1,0),timing));
+    }
+    for(const a of animations)a.startTime=start;
+    return animations;
+  }
+
   const active=new Set();
   function reset(){
     stopKoi();
     for(const stop of active)stop();
     royal?.flames?.close?.();
     royal=null;
+    shutdown();
+    worker=undefined;
   }
   function play(layer,button,theme,mobile=false){
     const anchor=button.querySelector(".medallion");
@@ -21245,16 +21366,14 @@ const overrideFX=(()=>{
     const group=document.createElement("div");
     group.className="override-fx";
     group.dataset.theme=theme;
-    const back=document.createElement("canvas").getContext("2d");
-    const front=document.createElement("canvas").getContext("2d");
-    if(!back || !front)return;
+    let back=document.createElement("canvas"),front=document.createElement("canvas");
     // Reuse the live frame's gradient IDs without duplicating them.
     const face=anchor.cloneNode(true);
     face.querySelector("defs").remove();
     const check=face.querySelector(".spent-check");
     const art=face.querySelector(".override-art");
     const slices=[];
-    group.append(back.canvas,face);
+    group.append(back,face);
     if(theme==="rogue"){
       for(let i=0;i<(mobile?3:7);i++){
         const strip=face.cloneNode(true);
@@ -21264,67 +21383,97 @@ const overrideFX=(()=>{
         group.append(strip);
       }
     }
-    group.append(front.canvas);
+    group.append(front);
     layer.append(group);
     button.classList.add("firing");
-    const scene={theme,back,front,slices,mobile};
-    if(theme==="pug")prepareBlaze();
-    let request,size=0,x,y,lastPaint=-Infinity;
+    if(theme==="pug" && !royal)prepareBlaze();
+    const scene={theme,slices,mobile};
+    const id=++sequence;
+    let request,x,y,lift=[],dx,lastPaint=-Infinity;
+    let renderer,size=initial.width;
+    group.style.width=size+"px";
+    function renderLocally(){
+      // Transferred canvases cannot regain a local context.
+      if(renderer){
+        const a=document.createElement("canvas"),b=document.createElement("canvas");
+        back.replaceWith(a);front.replaceWith(b);
+        back=a;front=b;
+        renderer=null;
+      }
+      sizeLayers();
+      scene.back=back.getContext("2d");
+      scene.front=front.getContext("2d");
+      return scene.back && scene.front;
+    }
     const start=performance.now();
     const animations=animateFace(face,art,check,effects[theme][2],start);
     function stop(){
       cancelAnimationFrame(request);
-      for(const animation of animations)animation.cancel();
+      if(renderer && renderer===worker)renderer.postMessage({id,stop:true});
+      for(const animation of [...animations,...lift])animation.cancel();
       active.delete(stop);
       button.classList.remove("firing");
-      button.style.removeProperty("--label-opacity");
       group.remove();
     }
+    function sizeLayers(){
+      // Keep the DOM portrait native and bound the two translucent buffers.
+      const density=mobile ? Math.min(1,Math.min(2,devicePixelRatio)*size/110)
+        : Math.min(2,devicePixelRatio*size/110);
+      for(const canvas of [back,front]){
+        canvas.width=Math.round(300*density);
+        canvas.height=Math.round(208*density);
+      }
+    }
+    function launch(){
+      if(ready && (theme!=="pug" || royal.sent)){
+        sizeLayers();
+        renderer=worker;
+        try{
+          const a=back.transferControlToOffscreen(),b=front.transferControlToOffscreen();
+          renderer.postMessage({id,theme,mobile,back:a,front:b,start:performance.timeOrigin+start},[a,b]);
+          return true;
+        }catch{shutdown()}
+      }
+      return renderLocally();
+    }
     function frame(now,rect,panel){
-      const seconds=(now-start)/1000;
-      if(seconds>=1.6 || document.hidden || !group.isConnected || !anchor.isConnected)return stop();
-      // A 120 Hz display needn't paint both canvases 120 times a second.
-      // Use elapsed time so missed frames never extend the 1.6 s burst.
-      // Allow timestamp jitter at 60 Hz. Bucketing by the absolute clock
-      // can drop a frame even when successive callbacks are 16.6 ms apart.
-      if(mobile && now-lastPaint<15){
+      const seconds=Math.max(0,now-start)/1000;
+      if(now-start>=durationMS || document.hidden || !group.isConnected || !anchor.isConnected)return stop();
+      if(!paintDue(mobile,now,lastPaint)){
         request=requestAnimationFrame(frame);
         return;
       }
       lastPaint=now;
       rect??=anchor.getBoundingClientRect();
       if(!rect.width)return stop();
-      // On a horizontal phone/tablet control the emblem starts right at
-      // the screen edge. Give both wings room while the label recedes.
       panel??=button.getBoundingClientRect();
-      const horizontal=panel.width>2*rect.width;
-      const lift=horizontal ? smooth(seconds/.25)*(1-smooth((seconds-1.26)/.34)) : 0;
-      const left=rect.left+lift*(panel.left+(panel.width-rect.width)/2-rect.left);
+      // Make room for both wings on horizontal phone and tablet controls.
+      const offset=check && panel.width>2*rect.width ? panel.left+(panel.width-rect.width)/2-rect.left : 0;
+      if(dx!==offset){
+        for(const a of lift)a.cancel();
+        dx=offset;
+        lift=liftMotion(group,button,anchor,dx,start);
+      }
+      if(x!==rect.left || y!==rect.top){
+        x=rect.left;y=rect.top;
+        group.style.transform=`translate(${x}px,${y}px)`;
+      }
       if(size!==rect.width){
         size=rect.width;
         group.style.width=size+"px";
-        // Keep the DOM portrait native and bound the two translucent
-        // buffers to 2x the emblem's CSS size and one pixel per design unit.
-        const density=mobile ? Math.min(1,Math.min(2,devicePixelRatio)*size/110)
-          : Math.min(2,devicePixelRatio*size/110);
-        for(const ctx of [back,front]){
-          ctx.canvas.width=Math.round(300*density);
-          ctx.canvas.height=Math.round(208*density);
-        }
+        // A transferred buffer follows CSS sizing for the rest of the burst.
+        if(!renderer)sizeLayers();
       }
-      if(x!==left || y!==rect.top){
-        x=left;
-        y=rect.top;
-        group.style.transform=`translate(${x}px,${y}px)`;
-        button.style.setProperty("--label-opacity",1-lift);
-      }
-      draw(scene,seconds);
+      if(renderer && renderer!==worker && !renderLocally())return stop();
+      if(slices.length)tearPortrait(scene,seconds);
+      if(!renderer)draw(scene,seconds);
       request=requestAnimationFrame(frame);
     }
+    if(!launch())return stop();
     active.add(stop);
     frame(start,initial,control);
   }
-  return {play,reset,syncKoi,koiStrike,prepareBlaze};
+  return {play,reset,syncKoi,koiStrike,prepare};
 })();
 
 </script>
@@ -22355,7 +22504,7 @@ function createQuestView(panel,options) {
   function playfield() {
     const p=g.players[0];
     const reserve=R.overrideCard(p);
-    if (reserve && options.movingEffects()) overrideFX.prepareBlaze();
+    if (reserve && options.movingEffects()) overrideFX.prepare("pug");
     const pack=scene.pack&&p.turn===4;
     const ready=pack&&p.plays&&selection?.type==="hand";
     const setback=stage==="setback";
@@ -24305,7 +24454,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // Shared cards follow the deck being played. An unthemed custom
     // deck borrows the reserved card's own frame.
     const frame=(side ? opponentTheme : theme) || R.deckTheme({ids:[id]});
-    if (frame==="pug" && !spent && movingEffects()) overrideFX.prepareBlaze();
+    if (!spent && movingEffects()) overrideFX.prepare(frame);
     const name=c.shortName || c.name;
     paint(button,`<span class="medallion">
         <span class="override-art">${cardArt({id,level},true)}</span>
@@ -24822,7 +24971,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   // the action is about to destroy a unit or finish a core.
   function snapshot(act) {
     const before=game.players.map(R.boardSnapshot);
-    return {before,health:[],cue:act && {lethal:R.kills(game,act)}};
+    return {before,health:[],cue:act && {lethal:RECORDED_SOUNDS && R.kills(game,act)}};
   }
   // Land the new unit first. Keep the other lanes and core at their old
   // values until its deployment effect reaches them.
@@ -25397,7 +25546,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
   battleMusic.volume(volume/100);
   nextTrack();
   score.addEventListener("ended",nextTrack);
-  questPanel.addEventListener("close",matchMusic);
+  questPanel.addEventListener("close",()=>{
+    if (!game) overrideFX.reset();
+    matchMusic();
+  });
   document.addEventListener("pointerup",startMusic,{once:true});
   document.addEventListener("click",startMusic,{once:true});
   document.addEventListener("keydown",startMusic,{once:true});
