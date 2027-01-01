@@ -3682,6 +3682,7 @@ dialog#snort-quest{
     </span>
     <span class="splash-skip">Skip <svg class="solid"><use href="#next"/></svg></span>
   </button>
+  <img id="royal-blaze" hidden alt="" decoding="async" data-src="media/royal-blaze.webp?v=b926106ee208439f">
   <video id="patient-zero-iii" data-src="media/patient-zero.mp4?v=5c25a8e89e10eed0" hidden muted loop playsinline preload="none"></video>
   <video id="vector-iii" data-src="media/vector.mp4?v=399b3e3112176a98" hidden muted loop playsinline preload="none"></video>
   <video id="carrier-iii" data-src="media/carrier.mp4?v=fad84e4321f5fba7" hidden muted loop playsinline preload="none"></video>
@@ -19936,6 +19937,20 @@ const overrideFX=(()=>{
     poly([[0,-1],[.13,-.13],[.83,0],[.13,.13],[0,1],[-.13,.13],[-.83,0],[-.13,-.13]],"#ffffff",a);
     c.restore();
   }
+  // Rasterize repeated details at the largest supported canvas density.
+  // Each texture is shared by both players, using local coordinates.
+  function texture(width,height,paint){
+    const image=document.createElement("canvas");
+    image.width=2*width;image.height=2*height;
+    const target=c;
+    try{
+      c=image.getContext("2d");
+      c.scale(2,2);
+      c.lineJoin=c.lineCap="round";
+      paint();
+    }finally{c=target}
+    return image;
+  }
   function beam(pts,col,w=1,a=1){
     line(pts,col,w*7,a*.12);line(pts,col,w*3,a*.38);line(pts,"#f1ffff",w,a);
   }
@@ -20097,94 +20112,48 @@ const overrideFX=(()=>{
       }
     }
   }
-  // Tile the turbulence in a smaller field on phones. Precompute the
-  // interpolation weights once per octave instead of once per pixel.
-  function makeFire(mobile){
-    const size=mobile?256:512,mask=size-1;
-    const grid=new Float32Array(size*size);
-    let step=64,amp=1;
-    function warm(){
-      if(step<2)return;
-      const n=size/step,values=new Float32Array(n*n);
-      for(let i=0;i<values.length;i++)values[i]=rand(43*step+i)*2-1;
-      const weights=Array.from({length:step},(_,i)=>smooth(i/step));
-      for(let j=0;j<size;j++){
-        const y=Math.floor(j/step),fy=weights[j%step],a=y*n,b=(y+1)%n*n;
-        for(let x=0;x<n;x++){
-          const next=(x+1)%n;
-          const l=values[a+x]+(values[b+x]-values[a+x])*fy;
-          const r=values[a+next]+(values[b+next]-values[a+next])*fy;
-          const start=j*size+x*step;
-          for(let k=0;k<step;k++)grid[start+k]+=(l+(r-l)*weights[k])*amp;
-        }
-      }
-      step>>=1;
-      amp*=.54;
+  // Load the lossless fire frames only for a playable Royal Blaze. The
+  // crown, rays and embers can start even if the network is still catching up.
+  let royal;
+  async function prepareBlaze(){
+    if(royal)return;
+    const assets=royal={};
+    const image=document.getElementById("royal-blaze");
+    if(!image.src || (image.complete && !image.naturalWidth))image.src=image.dataset.src;
+    // Decoding alone can still leave the first canvas draw paying for a
+    // full-sheet conversion. Prepare the bitmap before the burst instead.
+    try {await image.decode();}
+    catch {return;} // Keep the other layers if the fire asset is unavailable.
+    if(assets!==royal)return;
+    let frames=image;
+    if(typeof createImageBitmap==="function"){
+      try {frames=await createImageBitmap(image);}
+      catch {} // Fall back to drawing the decoded image directly.
     }
-    function noise(x,y){
-      const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;
-      const x0=i&mask,x1=(i+1)&mask,y0=(j&mask)*size,y1=((j+1)&mask)*size;
-      const l=grid[y0+x0]+u*(grid[y0+x1]-grid[y0+x0]);
-      return l+v*(grid[y1+x0]+u*(grid[y1+x1]-grid[y1+x0])-l);
-    }
-    const heat=[[0,0,0,0],[64,8,3,50],[141,18,1,122],[236,45,2,195],[255,94,3,236],
-      [255,144,8,250],[255,195,29,255],[255,230,96,255],[255,251,179,255],[255,255,238,255]];
-    const ramp=new Uint8ClampedArray(256*4);
-    for(let i=0;i<256;i++){
-      const u=i*(heat.length-1)/256,j=Math.floor(u);
-      for(let k=0;k<4;k++)ramp[4*i+k]=heat[j][k]+(heat[j+1][k]-heat[j][k])*(u-j);
-    }
-    const surface=document.createElement("canvas");
-    const W=surface.width=mobile?140:224,H=surface.height=mobile?102:164;
-    const g=surface.getContext("2d"),frame=g.createImageData(W,H);
-    const colors=new Uint32Array(ramp.buffer),pixels=new Uint32Array(frame.data.buffer);
-    function paint(time){
-      // A slow frame can skip part of the wind-up.
-      while(step>=2)warm();
-      const light=ease((time-.24)/.36),cool=smooth((time-.96)/.54);
-      const rise=203*time,base=67-73*cool,top=48-140*light-12*cool;
-      const pressure=.9*light-.72*cool;
-      pixels.fill(0);
-      for(let j=0;j<H;j++){
-        const y=j*(164/H)-96;
-        if(y<top-5||y>base+17)continue;
-        const height=clamp((base-y)/(base-top+.001));
-        const tail=smooth((y-top)/25);
-        const lift=y+rise;
-        for(let i=0;i<W;i++){
-          const x=i*(224/W)-112,ax=Math.abs(x);
-          if(x*x+y*y<1300||ax>108)continue;
-          const side=x<0?-1:1;
-          const wind=noise(x*1.95+time*17,lift*1.33);
-          const eddy=noise(x*1.26+195,lift*1.73+time*50);
-          const plumeX=x+wind*(6+height*12)+eddy*5;
-          const plumeY=lift+eddy*14;
-          const flow=noise(plumeX*3.3,plumeY*1.55+96);
-          const wisps=noise(plumeX*6.7+flow*13,plumeY*3.12+wind*16);
-          const n=flow*.56+wind*.23+wisps*.21;
-          const center=48+height*22+side*wind*6-21*smooth((y-4)/48);
-          const spread=26+12*pressure-12*height;
-          const fuel=1-Math.abs(plumeX*side-center)/spread;
-          const bed=1-Math.abs(y-40+.003*x*x)/29-ax/101;
-          const rim=1-Math.abs(Math.sqrt(x*x+y*y)-47)/18;
-          const density=Math.max(fuel*.79+.18-height*.69,bed*.86,rim*.78-.17*height);
-          const foot=smooth((base-y-.0028*x*x+7*eddy+8*flow)/18);
-          const flame=density+n*.61+eddy*.12+pressure*.12-.13;
-          const veil=.23*Math.max(0,1-7*Math.abs(flame-.17))*clamp(density+.4);
-          const flicker=.27*Math.max(0,1-4*Math.abs(wisps+flow*.3))*clamp(.48+flame);
-          const heat=(flame+veil+flicker-.038)*foot*tail*clamp((108-ax)*.07);
-          if(heat>0)pixels[j*W+i]=colors[Math.min(255,heat*270)|0];
-        }
-      }
-      g.putImageData(frame,0,0);
-      return surface;
-    }
-    return {warm,paint};
+    if(assets===royal)assets.flames=frames;
+    else frames.close?.();
   }
-  const fireSurfaces=new Map();
-  function gilt(x0,y0,x1,y1,phase){
-    const grad=c.createLinearGradient(x0,y0,x1,y1);
-    const gleam=.47+.2*Math.sin(phase);
+
+  // All 47 rays turn together. Draw the fan once and rotate it as a unit.
+  function sunburst(){
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=680;
+    const ctx=canvas.getContext("2d");
+    ctx.setTransform(2,0,0,2,340,340);
+    ctx.globalCompositeOperation="lighter";
+    for(let i=0;i<47;i++){
+      const a=tau*i/47,r=97+rand(i+61)*73,w=.008+.041*rand(i+6);
+      const grad=ctx.createLinearGradient(0,0,...point(a,r));
+      grad.addColorStop(0,"#ffee98");grad.addColorStop(.45,"#ffb931");grad.addColorStop(1,"#e5590000");
+      ctx.fillStyle=grad;
+      ctx.globalAlpha=.08+.26*rand(i*37);
+      ctx.beginPath();ctx.moveTo(0,0);
+      ctx.lineTo(...point(a-w,r));ctx.lineTo(...point(a+w,r));ctx.fill();
+    }
+    return canvas;
+  }
+  function gilt(ctx,x0,y0,x1,y1,gleam){
+    const grad=ctx.createLinearGradient(x0,y0,x1,y1);
     for(const [f,col] of [[0,"#70300b"],[.13,"#ffc358"],[gleam-.1,"#ffdc71"],[gleam,"#fffddd"],
       [gleam+.09,"#ffbf32"],[.82,"#aa4907"],[.96,"#ffdd83"],[1,"#7c310a"]])grad.addColorStop(f,col);
     return grad;
@@ -20195,7 +20164,7 @@ const overrideFX=(()=>{
     if(show<.01)return;
     const shine=bell(elapsed-.82,.11),sweep=clamp((elapsed-.65)/.46);
     c.save();c.translate(0,-43-3*show-2.4*bell(elapsed-.68,.095));c.scale(.38+.62*show,.32+.68*show);
-    const a=power*ease(show),gold=gilt(-36,0,36,0,elapsed*9);
+    const a=power*ease(show),gold=gilt(c,-36,0,36,0,.47+.2*Math.sin(elapsed*9));
     glow(0,-14,57,"#ff9f14",a*.65,31);
     c.globalCompositeOperation="source-over";
     const outline=[[-26,4],[-36,-22],[-19,-13],[-18,-30],[-8,-19],[0,-39],[8,-19],[18,-30],[19,-13],[36,-22],[26,4]];
@@ -20240,6 +20209,28 @@ const overrideFX=(()=>{
     flare(0,-39,10,"#ffce5b",a*(shine+.14));
     c.restore();
   }
+  // A glint crosses less than ten pixels on each leaf. Sample it every
+  // half pixel, then reuse the two leaf shapes on both growing branches.
+  function laurelLeaves(){
+    const canvas=document.createElement("canvas");
+    canvas.width=21*56;canvas.height=2*28;
+    const ctx=canvas.getContext("2d");
+    ctx.lineJoin=ctx.lineCap="round";
+    for(const row of [0,1]){
+      const L=row?24:19,w=row?4:3.2;
+      for(let i=0;i<=20;i++){
+        ctx.setTransform(2,0,0,2,56*i+4,28*row+14);
+        ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(6,-w*1.5,L-8,-w,L,-1.6);
+        ctx.bezierCurveTo(L-6,w*.33,L*.35,w*1.64,0,0);ctx.closePath();
+        ctx.fillStyle=gilt(ctx,0,0,L,0,.27+.02*i);ctx.strokeStyle="#652505";ctx.lineWidth=1.35;ctx.stroke();ctx.fill();
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.45,.9,L,-1.6);ctx.quadraticCurveTo(7,7,0,0);
+        ctx.fillStyle="#7c2d08bf";ctx.fill();
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.5,.84,L,-1.6);
+        ctx.strokeStyle="#fff4af";ctx.lineWidth=.69;ctx.stroke();
+      }
+    }
+    return canvas;
+  }
   function laurel(side){
     const growth=smooth((elapsed-.31)/.51)*(1-smooth((elapsed-1.08)/.33));
     if(growth<=0)return;
@@ -20247,22 +20238,17 @@ const overrideFX=(()=>{
     const pos=f=>[7+84*Math.sin(f*1.64),52+10*Math.sin(f*3.65)-64*f*f];
     const coords=Array.from({length:37},(_,i)=>pos(growth*i/36));
     c.globalCompositeOperation="source-over";
-    const metal=gilt(0,47,95,-8,elapsed*6);
+    const metal=gilt(c,0,47,95,-8,.47+.2*Math.sin(elapsed*6));
     line(coords,"#4e1b08",3.2,power);line(coords,metal,1.86,power);
     for(let j=0;j<9;j++){
       const f=.078+j*.108,g=ease((growth-f)/.13);
       if(g<=0)continue;
       const [x,y]=pos(f),[xx,yy]=pos(f+.01),angle=Math.atan2(yy-y,xx-x);
+      const k=(1-.25*f)*g,glint=Math.round(10+10*Math.sin(9*elapsed-6*f));
+      c.globalAlpha=power*ease(g);
       for(const sign of [-1,1]){
-        const k=(1-.25*f)*g;
-        const a=power*ease(g),L=sign>0?24:19,w=sign>0?4:3.2;
         c.save();c.translate(x,y);c.rotate(angle+sign*(.74-.22*f)*g);c.scale(k,k);
-        c.beginPath();c.moveTo(0,0);c.bezierCurveTo(6,-w*1.5,L-8,-w,L,-1.6);
-        c.bezierCurveTo(L-6,w*.33,L*.35,w*1.64,0,0);c.closePath();
-        c.fillStyle=gilt(0,0,L,0,9*elapsed-6*f);c.strokeStyle="#652505";c.lineWidth=1.35;c.globalAlpha=a;c.stroke();c.fill();
-        c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.45,.9,L,-1.6);c.quadraticCurveTo(7,7,0,0);
-        c.fillStyle="#7c2d08";c.globalAlpha=.75*a;c.fill();
-        filament([0,0],[L,-1.6],[0,.82],0,1,"#fff4af",.69,a);
+        c.drawImage(royal.leaves??=laurelLeaves(),glint*56,sign>0?28:0,56,28,-2,-7,28,14);
         c.restore();
       }
     }
@@ -20272,20 +20258,24 @@ const overrideFX=(()=>{
     flare(...pos(h),9,"#fff9ae",Math.sin(h*Math.PI)*power);
     c.restore();
   }
-  function blaze(front,{mobile,fire}){
+  function blaze(front,{mobile}){
     const stage=elapsed-.24;
     if(!front){
-      const burst=bell(elapsed-.8,.28);
-      for(let i=0;i<47;i++){
-        const a=tau*i/47+.09*tau*t,r=97+rand(i+61)*73,w=.008+.041*rand(i+6);
-        const grad=c.createLinearGradient(0,0,...point(a,r));
-        grad.addColorStop(0,"#ffee98");grad.addColorStop(.45,"#ffb931");grad.addColorStop(1,"#e5590000");
-        poly([[0,0],point(a-w,r),point(a+w,r)],grad,power*burst*(.08+.26*rand(i*37)));
-      }
+      c.save();
+      c.rotate(.09*tau*t);
+      c.globalAlpha=power*bell(elapsed-.8,.28);
+      c.drawImage(royal.rays??=sunburst(),-170,-170,340,340);
+      c.restore();
       for(const side of [-1,1])glow(side*53,-7,88,"#ff4305",power*.65,95);
-      const image=fire.paint(elapsed);
-      c.save();c.globalAlpha=power;c.globalCompositeOperation="source-over";
-      c.drawImage(image,-112,-96,224,164);c.restore();
+      // scripts/render-royal-blaze.js packs 9 × 9 frames starting at 0.25 s.
+      // Seek by elapsed time so missed frames never delay the impact or fade.
+      const {flames}=royal;
+      if(flames){
+        const frame=Math.min(80,Math.max(0,Math.round(elapsed*60)-15));
+        c.save();c.globalAlpha=power;c.globalCompositeOperation="source-over";
+        c.drawImage(flames,frame%9*224,Math.floor(frame/9)*164,224,164,-112,-96,224,164);
+        c.restore();
+      }
       return;
     }
     for(let i=0;i<(mobile?86:137);i++){
@@ -20295,6 +20285,7 @@ const overrideFX=(()=>{
       const velocity=76+rand(680+i)*120;
       const x=side*(37+31*rand(i+30)+(21+rand(i*9)*63)*(1-Math.exp(-age*3)))+6*Math.sin(phase+age*9);
       const y=47-rand(i*16)*57-velocity*age-44*age*age;
+      if(y < -116 || Math.abs(x)>158)continue;
       const heat=power*Math.sin(Math.PI*f)**.6;
       const r=.46+rand(i+37)**4*1.16;
       glow(x,y,r*4,"#ff4a02",heat*.75);
@@ -20306,18 +20297,31 @@ const overrideFX=(()=>{
     glow(0,42,20,"#ffae11",power*.35);
     flare(0,52,7,"#ffcf45",power*bell(elapsed-.53,.12));
   }
-  function hive(front){
-    if(front)return;
+  function hiveGrid(){
+    const cells=[];
     for(let q=-6;q<=6;q++)for(let r=-5;r<=5;r++){
       const x=18*q,y=20.78*(r+q/2),d=Math.hypot(x,y);
-      if(d<41||d>130)continue;
-      const u=(t-(d-40)*.004-rand(q*13+r)*.11)*1.6;
+      if(d<41||d>130||Math.abs(y)>116)continue;
+      const hex=Array.from({length:7},(_,i)=>[x+Math.cos(i*tau/6)*11.5,y+Math.sin(i*tau/6)*11.5]);
+      cells.push({x,y,hex,start:(d-40)*.004+rand(q*13+r)*.11,opacity:.1+rand(q*17+r)*.32,lit:(q+r)%3===0});
+    }
+    return cells;
+  }
+  let hiveCells;
+  function hive(front){
+    if(front)return;
+    hiveCells??=hiveGrid();
+    for(const {x,y,hex,start,opacity,lit} of hiveCells){
+      const u=(t-start)*1.6;
       if(u<=0||u>1)continue;
-      const shine=Math.sin(u*Math.PI)*power,rad=11.5*ease(u*6);
-      const hex=Array.from({length:7},(_,i)=>[x+Math.cos(i*tau/6)*rad,y+Math.sin(i*tau/6)*rad]);
-      poly(hex,ink,shine*(.1+rand(q*17+r)*.32));line(hex,ink,1.2,shine*.9);
-      line(hex.slice(1,4),"#defff9",1.3,shine*Math.max(0,1-u*2));
-      if((q+r)%3===0){glow(x,y,16,ink,shine*.55);glow(x,y,3,"#ffffff",shine)}
+      const shine=Math.sin(u*Math.PI)*power;
+      // Only the first sixth of a cell's life changes its geometry.
+      const growth=ease(u*6);
+      const points=growth===1?hex:hex.map(([a,b])=>[x+(a-x)*growth,y+(b-y)*growth]);
+      poly(points,ink,shine*opacity);
+      c.globalAlpha=shine*.9;c.strokeStyle=ink;c.lineWidth=1.2;c.stroke();
+      if(u<.5)line(points.slice(1,4),"#defff9",1.3,shine*(1-u*2));
+      if(lit){glow(x,y,16,ink,shine*.55);glow(x,y,3,"#ffffff",shine)}
     }
     for(let i=0;i<6;i++){
       const a=(i+.5)*tau/6;
@@ -20325,18 +20329,20 @@ const overrideFX=(()=>{
       star(...point(a,50+ease(t*1.4)*61),6,ink,power);
     }
   }
-  function breach(front,{slices}){
+  function breach(front,scene){
+    const {slices}=scene;
     const blue="#3ef6ff",tick=Math.floor(t*17);
     if(front){
       for(let i=0;i<slices.length;i++){
         const z=tick*71+i*8,y=rand(z)*94-47,h=1+rand(z+7)*7,dx=(rand(z+9)-.5)*52*power;
         // Tear strips from the current portrait and metalwork together.
         const style=slices[i].style;
-        style.clipPath=`inset(${(55+y)*100/110}% 0 ${(55-y-h)*100/110}% 0)`;
+        if(scene.stripTick!==tick)style.clipPath=`inset(${(55+y)*100/110}% 0 ${(55-y-h)*100/110}% 0)`;
         style.transform=`translateX(${dx*100/110}%)`;
         style.opacity=.96*power;
         line([[dx-51,y],[dx+51,y]],i%2?blue:ink,.9,.84*power);
       }
+      scene.stripTick=tick;
       return;
     }
     for(let i=0;i<62;i++){
@@ -20384,6 +20390,12 @@ const overrideFX=(()=>{
   }
   function filament(a,b,sag,start,end,col,width,opacity){
     if(end<=start||opacity<=.008)return;
+    if(start===0 && end===1){
+      c.beginPath();c.moveTo(a[0],a[1]);
+      c.quadraticCurveTo((a[0]+b[0])*.5+2*sag[0],(a[1]+b[1])*.5+2*sag[1],b[0],b[1]);
+      c.globalAlpha=clamp(opacity);c.lineWidth=width;c.strokeStyle=col;c.stroke();
+      return;
+    }
     const from=silkCurve(a,b,sag,start),to=silkCurve(a,b,sag,end);
     const bend=silkCurve(a,b,sag,(end+start)/2);
     c.beginPath();c.moveTo(...from);
@@ -20426,17 +20438,16 @@ const overrideFX=(()=>{
         glow(...tip,11,"#ff5b27",alpha*flash*.48);
       }
       const row=[];
-      for(let k=0;k<=6;k++){
+      for(let k=0;k<=6;k+=mobile?2:1){
         const f=clamp((k+.58+(rand(42*i+k)-.5)*.44)/6.58);
-        row.push(silkCurve(pin,tip,sag,f));
+        row[k]=silkCurve(pin,tip,sag,f);
       }
       nodes.push(row);
     }
     // Fine capture spiral between stronger, irregularly spaced support lines.
     for(let i=0;i<strands.length;i++){
       const {a,lag,split}=strands[i],next=(i+1)%strands.length;
-      for(let k=0;k<=6;k++){
-        if(mobile && k%2===1)continue;
+      for(let k=0;k<=6;k+=mobile?2:1){
         const seed=i*41+k,from=nodes[i][k],to=nodes[next][k];
         const lead=clamp((elapsed-.365-lag-.038*k-.046*Math.cos(a*3))*10);
         const tear=ease((elapsed-split+.012*k)/.19);
@@ -20488,26 +20499,36 @@ const overrideFX=(()=>{
     }
     return p;
   }
-  function chitin(p,q,j,shine,alpha){
-    const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),w=[5.8,4.8,3.5,2.2][j];
-    c.save();c.translate(...p);c.rotate(Math.atan2(dy,dx));
+  // Each of the four leg segments has fixed markings. Stretch its shell
+  // along the projected bone, keeping the joint round and the glint mobile.
+  const shells=[];
+  function shellTexture(j,w){
+    const L=40;
+    c.translate(1,14);
     const shell=c.createLinearGradient(0,-w,0,w);
     for(const [f,col] of [[0,"#ffcd9b"],[.09,"#dd734c"],[.24,"#7b243d"],[.45,"#35182f"],[.62,"#120d20"],[.92,"#50182a"],[1,"#ff4d29"]])shell.addColorStop(f,col);
     const tip=j===3;
     const shape=[[0,-.64*w],[L*.18,-w],[L*.4,-w*.92],[L*.8,-w*.57],[L,tip?0:-w*.62],[L,tip?0:w*.55],[L*.74,w*.39],[L*.3,w*.87],[0,w*.56]];
-    poly(shape,shell,alpha);
-    line(shape.slice(0,5),"#ffe6be",.64,alpha*.92);
-    line(shape.slice(5),"#fc533a",.64,alpha*.94);
-    poly([[2,-w*.42],[L*.32,-w*.83],[L*.83,-w*.39],[L*.42,-w*.24]],"#ff9059",alpha*.56);
-    poly([[L*.08,0],[L*.68,-.28*w],[L*.27,.4*w]],"#130d1f",alpha);
+    poly(shape,shell);
+    line(shape.slice(0,5),"#ffe6be",.64,0.92);
+    line(shape.slice(5),"#fc533a",.64,0.94);
+    poly([[2,-w*.42],[L*.32,-w*.83],[L*.83,-w*.39],[L*.42,-w*.24]],"#ff9059",0.56);
+    poly([[L*.08,0],[L*.68,-.28*w],[L*.27,.4*w]],"#130d1f");
     if(!tip){
-      poly([[L*.18,-w*.6],[L*.06,-w*2.1],[L*.36,-w*.68]],"#592038",alpha);
-      line([[L*.06,-w*2.1],[L*.36,-w*.68]],"#ffaa75",.61,alpha);
+      poly([[L*.18,-w*.6],[L*.06,-w*2.1],[L*.36,-w*.68]],"#592038");
+      line([[L*.06,-w*2.1],[L*.36,-w*.68]],"#ffaa75",.61);
       for(let k=0;k<5;k++){
         const x=L*(.29+.095*k),h=1.2+rand(31*j+k)*2.4;
-        line([[x,w*.58],[x-1.6,w*.58+h]],"#ffa371",.34,alpha*.7);
+        line([[x,w*.58],[x-1.6,w*.58+h]],"#ffa371",.34,0.7);
       }
     }
+  }
+  function chitin(p,q,j,shine,alpha){
+    const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),w=[5.8,4.8,3.5,2.2][j];
+    c.save();c.translate(...p);c.rotate(Math.atan2(dy,dx));
+    const shell=shells[j]??=texture(42,24,()=>shellTexture(j,w));
+    c.globalAlpha=alpha;
+    c.drawImage(shell,-L/40,-14,L*1.05,24);
     c.beginPath();c.arc(0,0,w*.78,0,tau);
     c.fillStyle="#190c20";c.globalAlpha=alpha;c.fill();
     c.lineWidth=.72;c.strokeStyle="#ff9555";c.stroke();
@@ -20520,13 +20541,18 @@ const overrideFX=(()=>{
     }
     c.restore();
   }
-  function silk(front,{mobile}){
-    if(!front && elapsed>.295 && elapsed<1.58)orbWeb(mobile);
-    for(const leg of legs){
+  function silk(front,scene){
+    const {mobile}=scene;
+    if(!front){
+      scene.poses=legs.map(leg=>clawPose(leg));
+      if(elapsed>.295 && elapsed<1.58)orbWeb(mobile);
+    }
+    for(const [index,leg] of legs.entries()){
       const {i,side,release,lag}=leg;
       const age=elapsed-.24-lag;
       if(age<=0)continue;
-      const p=clawPose(leg),tip=p[4],after=elapsed-release;
+      // Front threads must meet the tip drawn in the rear pass.
+      const p=scene.poses[index],tip=p[4],after=elapsed-release;
       const alpha=power*smooth(age/.22)*(1-smooth((after-.075)/.23));
       if(!alpha)continue;
       c.save();c.scale(side,1);
@@ -20594,6 +20620,20 @@ const overrideFX=(()=>{
     glow(x,y,s*3.8,tint,strength*.74,s*.105);
     star(x,y,s,tint,strength);
   }
+  // Reuse the 96%-saturated facet colors instead of parsing thousands
+  // of fractional HSL strings on every frame.
+  const facets=[];
+  function facetColor(hue,light){
+    const h=(Math.round(hue)+360)%360,l=Math.min(100,Math.round(light));
+    const key=l*360+h;
+    if(facets[key])return facets[key];
+    const a=.96*Math.min(l,100-l);
+    const channel=n=>{
+      const k=(n+h/30)%12;
+      return Math.round(2.55*(l-a*Math.max(-1,Math.min(k-3,9-k,1))));
+    };
+    return facets[key]="#"+(0x1000000+channel(0)*65536+channel(8)*256+channel(4)).toString(16).slice(1);
+  }
   // Project a double-ended hexagonal crystal. Face normals change both the
   // reflected spectrum and the highlights as each cut rolls into the light.
   function crystal(x,y,length,width,angle,roll,pitch,hue,alpha,small=false){
@@ -20606,16 +20646,19 @@ const overrideFX=(()=>{
       return [x+(dx*ca-u*sa)*k,y+(dx*sa+u*ca)*k,z];
     }
     const tip=vertex(length,0,0),base=vertex(0,0,0),count=small?4:6;
-    const ring=Array.from({length:count},(_,i)=>vertex(length*(small ? .47 : .66),width,roll+i*tau/count));
+    const ring=[];
+    for(let i=0;i<count;i++)ring.push(vertex(length*(small ? .47 : .66),width,roll+i*tau/count));
     const faces=[];
     for(let i=0;i<count;i++){
       const p=ring[i],q=ring[(i+1)%count];
       for(const end of [tip,base]){
         const a=end===tip?p:q,b=end===tip?q:p;
-        const u=a.map((v,j)=>v-end[j]),v=b.map((w,j)=>w-end[j]);
-        const nx=u[1]*v[2]-u[2]*v[1],ny=u[2]*v[0]-u[0]*v[2],nz=u[0]*v[1]-u[1]*v[0];
+        const ux=a[0]-end[0],uy=a[1]-end[1],vx=b[0]-end[0],vy=b[1]-end[1];
+        const nz=ux*vy-uy*vx;
         if(nz<=0)continue;
-        const norm=Math.hypot(nx,ny,nz);
+        const uz=a[2]-end[2],vz=b[2]-end[2];
+        const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz;
+        const norm=Math.sqrt(nx*nx+ny*ny+nz*nz);
         const spec=Math.max(0,(-nx*.36-ny*.52+nz*.774)/norm);
         const shimmer=spec**18,edge=(1-nz/norm)**2;
         const tone=hue+33*ny/norm+23*nx/norm+(end===tip?23:-12);
@@ -20630,12 +20673,12 @@ const overrideFX=(()=>{
       const mid=blend(a,b,.5);
       const lum=26+31*light+22*edge+34*shimmer;
       const grad=c.createLinearGradient(end[0],end[1],...mid);
-      const shade=(off,value)=>"hsl("+(tone+off)+" 96% "+Math.min(100,value)+"%)";
+      const shade=(off,value)=>facetColor(tone+off,value);
       grad.addColorStop(0,shade(18,end===tip?94:lum*.69));
       grad.addColorStop(.42,shade(-6,lum+12));
       grad.addColorStop(.81,shade(-27,lum));
       grad.addColorStop(1,shade(16,lum+27));
-      const tri=[end.slice(0,2),a.slice(0,2),b.slice(0,2)];
+      const tri=[end,a,b];
       poly(tri,grad,.92*alpha);
       if(!small){
         const split=blend(a,b,.24+.45*light);
@@ -20649,7 +20692,7 @@ const overrideFX=(()=>{
     c.restore();
     if(!small){
       const hueColor="hsl("+hue+" 100% 72%)";
-      line([tip.slice(0,2),blend(tip,base,.64)],hueColor,.48,alpha*.54);
+      line([tip,blend(tip,base,.64)],hueColor,.48,alpha*.54);
       flare(tip[0],tip[1],3+7*glint,"#e1faff",alpha*(.38+glint));
     }
   }
@@ -20887,9 +20930,8 @@ const overrideFX=(()=>{
       const spin=rand(seed)*tau+t*(i%2?7:-6);
       const alpha=power*amount;
       glow(x,y,12,color,.32*alpha);
-      // At phone scale the free chips are only a few pixels wide. Leave
-      // the full rotating facets on the two fans and flash two faces per chip.
-      if(mobile){
+      // Very small chips need only two faces to catch the light.
+      if(mobile || len<12){
         c.save();c.translate(x,y);c.rotate(a+spin*.25);
         const width=len*(.13+.1*Math.cos(spin));
         poly([[0,0],[len*.5,-width],[len,0]],color,alpha);
@@ -20948,6 +20990,22 @@ const overrideFX=(()=>{
       flare(0,entering?-49:49,14,"#ffdeff",intensity);
     }
   }
+  // Rasterize the two currency faces once. Tumbling text otherwise needs
+  // a new glyph raster at each projection angle and scale.
+  function currency(note){
+    return texture(32,22,()=>{
+      c.translate(16,11);
+      if(note){
+        c.fillStyle="#4cd699";c.fillRect(-14,-8,28,16);c.strokeStyle="#184b30";c.lineWidth=1.3;c.strokeRect(-12,-6,24,12);
+        c.fillStyle="#174930";c.beginPath();c.arc(0,0,6,0,tau);c.fill();c.fillStyle="#cdffae";
+      }else{
+        c.fillStyle="#ffad1a";c.beginPath();c.arc(0,0,9,0,tau);c.fill();
+        arc(8,"#fff4a4",1.6);arc(6,"#c56802",.9);c.fillStyle="#763a0b";
+      }
+      c.font="bold 13px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText("$",0,.6);
+    });
+  }
+  let bill,coin;
   // Coins tumble edge-on and fall away past the headset.
   function cash(front){
     if(!front){
@@ -20965,28 +21023,37 @@ const overrideFX=(()=>{
       if(size<=0)continue;
       c.save();c.translate(x,y);c.rotate(side*(i+u*3.5));c.scale(size*(.14+.86*Math.abs(Math.cos(9*u+i))),size);
       glow(0,0,21,"#ffaf24",.68);c.globalCompositeOperation="source-over";c.globalAlpha=1;
-      if(i%3===1){
-        c.fillStyle="#4cd699";c.fillRect(-14,-8,28,16);c.strokeStyle="#184b30";c.lineWidth=1.3;c.strokeRect(-12,-6,24,12);
-        c.fillStyle="#174930";c.beginPath();c.arc(0,0,6,0,tau);c.fill();c.fillStyle="#cdffae";
-      }else{
-        c.fillStyle="#ffad1a";c.beginPath();c.arc(0,0,9,0,tau);c.fill();
-        arc(8,"#fff4a4",1.6);arc(6,"#c56802",.9);c.fillStyle="#763a0b";
-      }
-      c.font="bold 13px Arial";c.textAlign="center";c.textBaseline="middle";c.fillText("$",0,.6);
+      const image=i%3===1 ? (bill??=currency(true)) : (coin??=currency(false));
+      c.drawImage(image,-16,-11,32,22);
       c.restore();
     }
     if(front)spokes(37,"#fff195",t);
   }
+  // Build the binary trails without triggering canvas font loading.
+  // Each column can wrap around the screen at its own offset.
+  let trails;
+  function binaryTrails(){
+    return texture(23*8,72,()=>{
+      for(let j=0;j<23;j++)for(let m=0;m<6;m++){
+        const x=j*8,y=62-12*m;
+        c.globalAlpha=(1-m/6)*.85;
+        c.fillStyle=m===0?"#eeffd7":j%3?"#a2ff39":"#c581ff";
+        if(rand(j*7+m)>.5){
+          c.fillRect(x+3,y,2,9);c.fillRect(x+1,y+1,2,2);c.fillRect(x+1,y+7,6,2);
+        }else{
+          c.fillRect(x+2,y,4,2);c.fillRect(x+2,y+7,4,2);
+          c.fillRect(x+1,y+1,2,7);c.fillRect(x+5,y+1,2,7);
+        }
+      }
+    });
+  }
   function pixels(front){
     if(!front){
+      trails??=binaryTrails();
+      c.globalAlpha=power;
       for(let j=0;j<23;j++){
         const x=(j-11)*11,y=-108+((t*151+rand(j)*194)%205);
-        for(let m=0;m<6;m++){
-          const yy=y-m*12;
-          c.globalAlpha=power*(1-m/6)*.85;
-          c.fillStyle=m===0?"#eeffd7":j%3?ink:"#c581ff";
-          c.font="bold 12px monospace";c.fillText(rand(j*7+m)>.5?"1":"0",x,yy);
-        }
+        c.drawImage(trails,j*16,0,16,144,x,y-71,8,72);
       }
     }
     for(let i=0;i<81;i++){
@@ -20999,21 +21066,49 @@ const overrideFX=(()=>{
       c.fillStyle="#ffffff";c.fillRect(x,y,w*.62,1);
     }
   }
+  // The choir's 42 beams share three color ramps. Stretch each narrow
+  // wedge independently, preserving its own reach, rotation and pulse.
+  function choirLights(){
+    const colors=["#fff3a3","#b380ff","#8ce5ff"];
+    const beams=colors.map(color=>texture(176,40,()=>{
+      const fade=c.createLinearGradient(0,0,174,0);
+      fade.addColorStop(0,"#ffffff");fade.addColorStop(.36,color);fade.addColorStop(1,color+"00");
+      poly([[0,20],[174,1],[174,39]],fade);
+    }));
+    const glint=texture(44,44,()=>{
+      c.globalCompositeOperation="lighter";
+      star(22,22,13,"#bfd9ff");
+    });
+    const rays=Array.from({length:42},(_,i)=>{
+      const spread=.008+rand(i+1)**2*.095,r=75+rand(i)*99;
+      return {beam:beams[i%4===0?0:i%2?1:2],length:r*Math.cos(spread)*176/174,half:r*Math.sin(spread)*20/19};
+    });
+    const stars=Array.from({length:28},(_,i)=>{
+      const [x,y]=point(tau*rand(i),46+rand(i+29)*64);
+      return {x,y,size:(3+rand(i+1)*10)*22/13};
+    });
+    return {rays,stars,glint};
+  }
+  let choir;
   function chorus(front){
+    choir??=choirLights();
+    const {rays,stars,glint}=choir;
     if(front){
-      for(let i=0;i<28;i++){
-        const [x,y]=point(tau*rand(i),46+rand(i+29)*64);
-        star(x,y-t*23,(3+rand(i+1)*10)*power,"#bfd9ff",power*(.5+.5*Math.sin(15*t+i)));
+      for(let i=0;i<stars.length;i++){
+        const {x,y,size}=stars[i],s=size*power;
+        c.globalAlpha=power*(.5+.5*Math.sin(15*t+i));
+        c.drawImage(glint,x-s,y-t*23-s,2*s,2*s);
       }
       return;
     }
-    for(let i=0;i<42;i++){
-      const a=i*tau/42+.38*t,spread=.008+rand(i+1)**2*.095,r=75+rand(i)*99;
-      const col=i%4===0?"#fff3a3":i%2?"#b380ff":"#8ce5ff";
-      const fade=c.createLinearGradient(0,0,...point(a,r));
-      fade.addColorStop(0,"#ffffff");fade.addColorStop(.36,col);fade.addColorStop(1,col+"00");
-      poly([[0,0],point(a-spread,r),point(a+spread,r)],fade,power*(.48+.35*Math.cos(i+5*t)));
+    c.save();c.rotate(.38*t);
+    for(let i=0;i<rays.length;i++){
+      const {beam,length,half}=rays[i];
+      c.globalAlpha=power*(.48+.35*Math.cos(i+5*t));
+      c.drawImage(beam,0,-half,length,2*half);
+      c.rotate(tau/rays.length);
     }
+    c.restore();
     c.save();c.scale(1,.21);c.translate(0,(-51-21*ease(t*2))/.21);
     arc(52,"#ffe69c",10,power*.46);arc(52,"#fffcdf",4,power);arc(58,"#b7ebff",1.7,power);
     c.restore();glow(0,-66,78,"#fff9d2",power,8);
@@ -21037,22 +21132,63 @@ const overrideFX=(()=>{
     c.globalCompositeOperation="lighter";
   }
 
+  // Sample the same pose for the composited portrait and the canvas
+  // embellishments. A dropped canvas frame won't stall the portrait.
+  function pose(fx,seconds){
+    const phase=clamp((seconds-.24)/1.36);
+    const strength=smooth(phase/.13)*(1-smooth((phase-.57)/.43));
+    const wind=smooth(seconds/.22)*(1-smooth((seconds-.22)/.12));
+    const impact=bell(seconds-.395,.12);
+    const anchored=fx===surge || fx===silk || fx===spectrum || fx===blaze;
+    const scale=anchored ? 1-.06*wind : 1-.1*wind+.16*impact+.036*strength+.025*Math.sin(phase*17)*strength;
+    const angle=fx===cash ? Math.sin(35*phase)*.105*strength : 0;
+    const offset=fx===breach ? Math.round(Math.sin(81*phase)*strength*3) : 0;
+    return {phase,strength,wind,impact,anchored,scale,angle,offset};
+  }
+  const motions=new Map();
+  function portraitMotion(fx){
+    // The four stationary frames settle after the same 350 ms wind-up.
+    // Only the tumbling coins and glitch have extra rotation or movement.
+    const anchored=pose(fx,0).anchored;
+    const key=anchored?"anchored":fx===cash||fx===breach?fx:"pulse";
+    if(motions.has(key))return motions.get(key);
+    const steps=anchored?21:96;
+    const transform=Array.from({length:steps+1},(_,i)=>{
+      const {scale,angle,offset}=pose(fx,i/60);
+      let value=`scale(${scale.toFixed(4)})`;
+      if(fx===cash)value+=` rotate(${angle.toFixed(4)}rad)`;
+      if(fx===breach)value+=` translateX(${offset*100/110}%)`;
+      return value;
+    });
+    const motion={transform,duration:steps*1000/60};
+    motions.set(key,motion);
+    return motion;
+  }
+  function animateFace(face,art,check,fx,start){
+    const {transform,duration}=portraitMotion(fx);
+    const animations=[face.animate({transform},duration)];
+    const fade={duration:360,delay:1230,easing:"cubic-bezier(.333,0,.667,1)",fill:"forwards"};
+    animations.push(face.animate({filter:["grayscale(0)","grayscale(1)"]},fade),
+      art.animate({filter:["brightness(1)","brightness(.44)"]},fade));
+    if(check){
+      check.style.opacity=0;
+      animations.push(check.animate({opacity:[0,1],transform:["scale(1)","scale(1.15)","scale(1)"]},fade));
+    }
+    for(const animation of animations)animation.startTime=start;
+    return animations;
+  }
+
   function draw(scene,seconds){
-    const {theme,back,front,face,art,check}=scene;
+    const {theme,back,front}=scene;
     const [color,highlight,fx]=effects[theme];
     ink=color;
     hot=highlight;
     elapsed=seconds;
-    t=clamp((elapsed-.24)/1.36);
-    power=smooth(t/.13)*(1-smooth((t-.57)/.43));
+    const {phase,strength,wind,impact,anchored,scale,angle,offset}=pose(fx,seconds);
+    t=phase;
+    power=strength;
     const spent=smooth((elapsed-1.23)/.36);
-    const wind=smooth(elapsed/.22)*(1-smooth((elapsed-.22)/.12));
-    const impact=bell(elapsed-.395,.12);
-    const anchored=fx===surge || fx===silk || fx===spectrum || fx===blaze;
-    const scale=anchored ? 1-.06*wind : 1-.1*wind+.16*impact+.036*power+.025*Math.sin(t*17)*power;
 
-    // Spread the six noise octaves over the wind-up, before ignition.
-    if(scene.fire && seconds>0 && seconds<.24)scene.fire.warm();
     pass(back);
     glow(0,0,96,ink,(1-spent)*(.36+power*.56));
     if(wind>0){
@@ -21065,16 +21201,6 @@ const overrideFX=(()=>{
       c.restore();
       glow(0,0,85,hot,power*.77);
     }
-
-    const angle=fx===cash ? Math.sin(35*t)*.105*power : 0;
-    const offset=fx===breach ? Math.round(Math.sin(81*t)*power*3) : 0;
-    face.style.transform=`scale(${scale}) rotate(${angle}rad) translateX(${offset*100/110}%)`;
-    if(spent){
-      face.style.filter=`grayscale(${spent})`;
-      art.style.filter=`brightness(${1-.56*spent})`;
-    }
-    if(check)check.style.opacity=spent;
-    if(check)check.style.transform=`scale(${1+.15*Math.sin(spent*Math.PI)})`;
 
     pass(front);
     if(power>0){
@@ -21099,10 +21225,17 @@ const overrideFX=(()=>{
   function reset(){
     stopKoi();
     for(const stop of active)stop();
+    royal?.flames?.close?.();
+    royal=null;
   }
   function play(layer,button,theme,mobile=false){
     const anchor=button.querySelector(".medallion");
-    if(!effects[theme] || document.hidden || !anchor?.offsetWidth)return;
+    if(!effects[theme] || document.hidden || !anchor)return;
+    // Read both boxes before inserting the overlay. Avoid forcing a second
+    // layout between the play and the board update in the same frame.
+    const initial=anchor.getBoundingClientRect();
+    if(!initial.width)return;
+    const control=button.getBoundingClientRect();
     const group=document.createElement("div");
     group.className="override-fx";
     group.dataset.theme=theme;
@@ -21128,21 +21261,20 @@ const overrideFX=(()=>{
     group.append(front.canvas);
     layer.append(group);
     button.classList.add("firing");
-    const scene={theme,back,front,face,art,check,slices,mobile};
-    if(theme==="pug"){
-      if(!fireSurfaces.has(mobile))fireSurfaces.set(mobile,makeFire(mobile));
-      scene.fire=fireSurfaces.get(mobile);
-    }
+    const scene={theme,back,front,slices,mobile};
+    if(theme==="pug")prepareBlaze();
     let request,size=0,x,y,lastPaint=-Infinity;
     const start=performance.now();
+    const animations=animateFace(face,art,check,effects[theme][2],start);
     function stop(){
       cancelAnimationFrame(request);
+      for(const animation of animations)animation.cancel();
       active.delete(stop);
       button.classList.remove("firing");
       button.style.removeProperty("--label-opacity");
       group.remove();
     }
-    function frame(now){
+    function frame(now,rect,panel){
       const seconds=(now-start)/1000;
       if(seconds>=1.6 || document.hidden || !group.isConnected || !anchor.isConnected)return stop();
       // A 120 Hz display needn't paint both canvases 120 times a second.
@@ -21154,11 +21286,11 @@ const overrideFX=(()=>{
         return;
       }
       lastPaint=now;
-      const rect=anchor.getBoundingClientRect();
+      rect??=anchor.getBoundingClientRect();
       if(!rect.width)return stop();
       // On a horizontal phone/tablet control the emblem starts right at
       // the screen edge. Give both wings room while the label recedes.
-      const panel=button.getBoundingClientRect();
+      panel??=button.getBoundingClientRect();
       const horizontal=panel.width>2*rect.width;
       const lift=horizontal ? smooth(seconds/.25)*(1-smooth((seconds-1.26)/.34)) : 0;
       const left=rect.left+lift*(panel.left+(panel.width-rect.width)/2-rect.left);
@@ -21184,9 +21316,9 @@ const overrideFX=(()=>{
       request=requestAnimationFrame(frame);
     }
     active.add(stop);
-    frame(start);
+    frame(start,initial,control);
   }
-  return {play,reset,syncKoi,koiStrike};
+  return {play,reset,syncKoi,koiStrike,prepareBlaze};
 })();
 
 </script>
@@ -22217,6 +22349,7 @@ function createQuestView(panel,options) {
   function playfield() {
     const p=g.players[0];
     const reserve=R.overrideCard(p);
+    if (reserve && options.movingEffects()) overrideFX.prepareBlaze();
     const pack=scene.pack&&p.turn===4;
     const ready=pack&&p.plays&&selection?.type==="hand";
     const setback=stage==="setback";
@@ -24166,6 +24299,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // Shared cards follow the deck being played. An unthemed custom
     // deck borrows the reserved card's own frame.
     const frame=(side ? opponentTheme : theme) || R.deckTheme({ids:[id]});
+    if (frame==="pug" && !spent && movingEffects()) overrideFX.prepareBlaze();
     const name=c.shortName || c.name;
     paint(button,`<span class="medallion">
         <span class="override-art">${cardArt({id,level},true)}</span>
