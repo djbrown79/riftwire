@@ -2347,6 +2347,7 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 </style>
   <style>/* The opaque viewer covers the builder. Keep its selection in sync without
    animating the panel widths or blurring the screen behind both dialogs. */
+body:has(#card-viewer[open]) #builder{visibility:hidden}
 body:has(#card-viewer[open]) #builder::backdrop{backdrop-filter:none}
 body:has(#card-viewer[open]) #triptych button{transition:none}
 body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
@@ -2405,7 +2406,8 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   .stock:not([data-slot="0"]):hover .stock-tilt{filter:brightness(1)}
 }
 .stock-tilt,.stock-flip,.stock-front,.stock-back{position:absolute;inset:0;transform-style:preserve-3d;border-radius:4.6cqw}
-.stock-tilt{transform:rotateX(0deg) rotateY(0deg)}
+/* Keep the wings flat once the departing card has finished turning. */
+.print-fan:not(.spinning) .stock:not([data-slot="0"]) :is(.stock-tilt,.stock-flip){transform-style:flat}
 .stock-flip{
   box-shadow:0 .25cqw .08cqw #a99d89,0 .48cqw .1cqw #605444,0 .63cqw .1cqw #332b26,
     .6cqw 1.2cqw 1cqw #0009,1.8cqw 4.8cqw 6cqw #0009,4cqw 6cqw 14cqw #0006}
@@ -2622,13 +2624,13 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   background:repeating-linear-gradient(128deg,#010119 0,#105cad 5cqw,#3bffef 10cqw,#fffbd4 14cqw,
     #ff9cee 18cqw,#6321c4 23cqw,#07051b 29cqw,#010119 43cqw)}
 @media(prefers-reduced-motion:no-preference){
-  body:not(.quick) .foil-spectrum i,body:not(.quick) .foil-glints i{
+  body:not(.quick) .print-fan:not(.spinning) .stock[data-slot="0"]:not(.turned) :is(.foil-spectrum,.foil-glints) i{
     animation:foil-shine 5.5s ease-in-out infinite alternate}
-  body:not(.quick) .foil-glints i{animation-direction:alternate-reverse}
-  body:not(.quick) .turned :is(.foil-spectrum,.foil-glints) i{animation-play-state:paused}
-  @keyframes foil-shine{from{translate:-5%}to{translate:13%}}
+  .foil-glints i{--direction:-1}
+  @keyframes foil-shine{from{translate:0}to{translate:calc(13% * var(--direction,1))}}
 }
-.stock-back{transform:rotateY(180deg);color:var(--brass)}
+.stock-back{transform:rotateY(180deg);color:var(--brass);visibility:hidden}
+.turned .stock-back{visibility:visible}
 .stock-back:before{
   box-shadow:0 0 0 .55cqw #11131a,0 0 0 .67cqw #dfc58791;
   background:repeating-linear-gradient(45deg,#171e2b 0 .35cqw,#111926 .35cqw .9cqw) padding-box,var(--metal) border-box}
@@ -2637,6 +2639,7 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-back span+span{top:auto;bottom:13.5%;transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference){
   body:not(.quick) .stock-tilt{transition:transform .18s ease-out,filter .3s ease-out}
+  body:not(.quick) .stock:not(.turned) .stock-back{transition:visibility 0s .55s}
   body:not(.quick) .stock-flip{transition:transform .55s cubic-bezier(.22,.7,.27,1)}
   /* Face the departing card forward before it passes behind the new one. */
   body:not(.quick) .stock:not([data-slot="0"]) .stock-flip{transition-duration:.26s}
@@ -14803,9 +14806,11 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     animatedArt.disabled=!scenes.length || !movingEffects();
     animatedArt.parentElement.title=!scenes.length ? "This card has static artwork" :
       animatedArt.disabled ? "Unavailable in reduced motion mode" :
-      "Animate the artwork on level III and IV cards";
-    const enabled=animatedArt.checked && !animatedArt.disabled;
-    for (const art of scenes) setArt(art,enabled && !art.closest(".turned"));
+      "Animate the selected level III or IV artwork";
+    // The other levels stay mounted for the fan. Keep their stills, and
+    // wait for the last queued exchange before starting another decoder.
+    const enabled=animatedArt.checked && !animatedArt.disabled && !flight.length;
+    for (const art of scenes) setArt(art,enabled && !!art.closest('.stock[data-slot="0"]:not(.turned)'));
   }
   animatedArt.onchange=()=>{
     put("print-art",animatedArt.checked);
@@ -14814,8 +14819,10 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
 
   // Only the exposed face needs pointer updates. Scope the variables to
   // moving layers so the paper, icons and foil masks can stay painted.
-  let surface;
+  let surface, tiltFrame, pointer;
   function resetTilt() {
+    cancelAnimationFrame(tiltFrame);
+    tiltFrame=pointer=null;
     if (!surface) return;
     const {stock,tilt,reflections,parallax}=surface;
     for (const el of [stock,tilt,...reflections,...parallax]) el.removeAttribute("style");
@@ -14958,6 +14965,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
         const next=queuedLevel;
         stopFan();
         if (next && next!==level) selectRank(next);
+        else syncPrintArt();
       };
     }
   }
@@ -15060,25 +15068,30 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     dragged=false;
     const card=event.target.closest(".stock");
     if (!card) return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,width:current().offsetWidth};
     card.setPointerCapture(event.pointerId);
   };
   fan.onpointermove=event=>{
-    if (!event.isPrimary || flight.length) return;
-    const stock=current();
-    if (drag) {
+    if (!event.isPrimary || flight.length || !surface) return;
+    if (drag && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6) dragged=true;
+    if (!movingEffects() || (!drag && !surface.stock.contains(event.target))) return;
+    // Touch and high-polling mice can deliver several samples per frame.
+    pointer=event;
+    tiltFrame??=requestAnimationFrame(updateTilt);
+  };
+  function updateTilt() {
+    const event=pointer, stock=surface.stock;
+    tiltFrame=pointer=null;
+    if (drag && dragged) {
       const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
-      if (Math.hypot(dx,dy)>6) dragged=true;
-      if (dragged && Math.abs(dx)>Math.abs(dy)) {
-        if (movingEffects()) {
-          const pull=Math.max(-1,Math.min(1,dx/stock.offsetWidth));
-          stock.style.translate=pull*28+"% 0";
-          stock.style.rotate=pull*9+"deg";
-        }
+      if (Math.abs(dx)>Math.abs(dy)) {
+        const pull=Math.max(-1,Math.min(1,dx/drag.width));
+        stock.style.translate=pull*28+"% 0";
+        stock.style.rotate=pull*9+"deg";
         return;
       }
     }
-    if (!movingEffects() || !stock.contains(event.target)) return;
+    if (!stock.contains(event.target)) return;
     const rect=stock.getBoundingClientRect();
     const offset=value=>Math.min(.5,Math.max(-.5,value-.5));
     const x=offset((event.clientX-rect.left)/rect.width), y=offset((event.clientY-rect.top)/rect.height);
@@ -15092,9 +15105,9 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
       el.style.setProperty("--rx",rx);
       el.style.setProperty("--ry",ry);
     }
-  };
+  }
   fan.onpointerout=event=>{
-    if (!drag && !current().contains(event.relatedTarget)) resetTilt();
+    if (!drag && surface?.stock.contains(event.target) && !surface.stock.contains(event.relatedTarget)) resetTilt();
   };
   fan.onpointerup=fan.onpointercancel=event=>{
     if (drag?.id!==event.pointerId) return;
@@ -19241,8 +19254,11 @@ function defineCardLoop(video) {
       // Warez encodes four video pixels per sprite pixel. Reconstruct the
       // native grid once, then let the same CSS scale both canvas and still.
       const grid=Number(target.closest("[data-pixels]")?.dataset.pixels);
-      ctx.canvas.width=grid || Math.round(contentRect.width*devicePixelRatio);
-      ctx.canvas.height=grid || Math.round(contentRect.height*devicePixelRatio);
+      // A printed card nearly fills the phone. Cap just its moving image
+      // at 2x, leaving type, foil, stills and pixel art at native resolution.
+      const density=target.closest(".stock-image") ? Math.min(devicePixelRatio,2) : devicePixelRatio;
+      ctx.canvas.width=grid || Math.round(contentRect.width*density);
+      ctx.canvas.height=grid || Math.round(contentRect.height*density);
       if (grid) ctx.imageSmoothingEnabled=false;
       else ctx.imageSmoothingQuality="high";
       if (video.readyState>=video.HAVE_CURRENT_DATA) draw(ctx);
@@ -20028,25 +20044,33 @@ const overrideFX=(()=>{
       }
     }
   }
-  // A seamless turbulence field shared by the two plumes. Sample it in
-  // rising, sheared layers at one sample per design unit.
-  function makeFire(){
-    const grid=new Float32Array(512*512);
-    for(let step=64,amp=1;step>=2;step>>=1,amp*=.54){
-      const n=512/step,values=Float32Array.from({length:n*n},(_,i)=>rand(43*step+i)*2-1);
-      for(let j=0;j<512;j++){
-        const y=Math.floor(j/step),fy=smooth(j/step-y),a=y*n,b=(y+1)%n*n;
-        for(let i=0;i<512;i++){
-          const x=Math.floor(i/step),x1=(x+1)%n,fx=smooth(i/step-x);
+  // Tile the turbulence in a smaller field on phones. Precompute the
+  // interpolation weights once per octave instead of once per pixel.
+  function makeFire(mobile){
+    const size=mobile?256:512,mask=size-1;
+    const grid=new Float32Array(size*size);
+    let step=64,amp=1;
+    function warm(){
+      if(step<2)return;
+      const n=size/step,values=new Float32Array(n*n);
+      for(let i=0;i<values.length;i++)values[i]=rand(43*step+i)*2-1;
+      const weights=Array.from({length:step},(_,i)=>smooth(i/step));
+      for(let j=0;j<size;j++){
+        const y=Math.floor(j/step),fy=weights[j%step],a=y*n,b=(y+1)%n*n;
+        for(let x=0;x<n;x++){
+          const next=(x+1)%n;
           const l=values[a+x]+(values[b+x]-values[a+x])*fy;
-          const r=values[a+x1]+(values[b+x1]-values[a+x1])*fy;
-          grid[j*512+i]+=(l+(r-l)*fx)*amp;
+          const r=values[a+next]+(values[b+next]-values[a+next])*fy;
+          const start=j*size+x*step;
+          for(let k=0;k<step;k++)grid[start+k]+=(l+(r-l)*weights[k])*amp;
         }
       }
+      step>>=1;
+      amp*=.54;
     }
     function noise(x,y){
       const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;
-      const x0=i&511,x1=(i+1)&511,y0=(j&511)*512,y1=((j+1)&511)*512;
+      const x0=i&mask,x1=(i+1)&mask,y0=(j&mask)*size,y1=((j+1)&mask)*size;
       const l=grid[y0+x0]+u*(grid[y0+x1]-grid[y0+x0]);
       return l+v*(grid[y1+x0]+u*(grid[y1+x1]-grid[y1+x0])-l);
     }
@@ -20057,22 +20081,25 @@ const overrideFX=(()=>{
       const u=i*(heat.length-1)/256,j=Math.floor(u);
       for(let k=0;k<4;k++)ramp[4*i+k]=heat[j][k]+(heat[j+1][k]-heat[j][k])*(u-j);
     }
-    const surface=document.createElement("canvas"),W=surface.width=224,H=surface.height=164;
+    const surface=document.createElement("canvas");
+    const W=surface.width=mobile?140:224,H=surface.height=mobile?102:164;
     const g=surface.getContext("2d"),frame=g.createImageData(W,H);
     const colors=new Uint32Array(ramp.buffer),pixels=new Uint32Array(frame.data.buffer);
-    return function paintFire(time){
+    function paint(time){
+      // A slow frame can skip part of the wind-up.
+      while(step>=2)warm();
       const light=ease((time-.24)/.36),cool=smooth((time-.96)/.54);
       const rise=203*time,base=67-73*cool,top=48-140*light-12*cool;
       const pressure=.9*light-.72*cool;
       pixels.fill(0);
       for(let j=0;j<H;j++){
-        const y=j-96;
+        const y=j*(164/H)-96;
         if(y<top-5||y>base+17)continue;
         const height=clamp((base-y)/(base-top+.001));
         const tail=smooth((y-top)/25);
         const lift=y+rise;
         for(let i=0;i<W;i++){
-          const x=i-112,ax=Math.abs(x);
+          const x=i*(224/W)-112,ax=Math.abs(x);
           if(x*x+y*y<1300||ax>108)continue;
           const side=x<0?-1:1;
           const wind=noise(x*1.95+time*17,lift*1.33);
@@ -20098,9 +20125,10 @@ const overrideFX=(()=>{
       }
       g.putImageData(frame,0,0);
       return surface;
-    };
+    }
+    return {warm,paint};
   }
-  let fireSurface;
+  const fireSurfaces=new Map();
   function gilt(x0,y0,x1,y1,phase){
     const grad=c.createLinearGradient(x0,y0,x1,y1);
     const gleam=.47+.2*Math.sin(phase);
@@ -20191,7 +20219,7 @@ const overrideFX=(()=>{
     flare(...pos(h),9,"#fff9ae",Math.sin(h*Math.PI)*power);
     c.restore();
   }
-  function blaze(front){
+  function blaze(front,{mobile,fire}){
     const stage=elapsed-.24;
     if(!front){
       const burst=bell(elapsed-.8,.28);
@@ -20202,13 +20230,12 @@ const overrideFX=(()=>{
         poly([[0,0],point(a-w,r),point(a+w,r)],grad,power*burst*(.08+.26*rand(i*37)));
       }
       for(const side of [-1,1])glow(side*53,-7,88,"#ff4305",power*.65,95);
-      fireSurface??=makeFire();
-      const image=fireSurface(elapsed);
+      const image=fire.paint(elapsed);
       c.save();c.globalAlpha=power;c.globalCompositeOperation="source-over";
       c.drawImage(image,-112,-96,224,164);c.restore();
       return;
     }
-    for(let i=0;i<137;i++){
+    for(let i=0;i<(mobile?86:137);i++){
       const age=stage-.82*rand(150+i),life=.31+.69*rand(i*19);
       if(age<=0||age>life)continue;
       const f=age/life,side=i%2?1:-1,phase=rand(i+129)*tau;
@@ -20245,10 +20272,10 @@ const overrideFX=(()=>{
       star(...point(a,50+ease(t*1.4)*61),6,ink,power);
     }
   }
-  function breach(front,slices){
+  function breach(front,{slices}){
     const blue="#3ef6ff",tick=Math.floor(t*17);
     if(front){
-      for(let i=0;i<7;i++){
+      for(let i=0;i<slices.length;i++){
         const z=tick*71+i*8,y=rand(z)*94-47,h=1+rand(z+7)*7,dx=(rand(z+9)-.5)*52*power;
         // Tear strips from the current portrait and metalwork together.
         const style=slices[i].style;
@@ -20320,7 +20347,7 @@ const overrideFX=(()=>{
     if(light>.35)lens(x,y,.57*r,light*power);
     c.restore();
   }
-  function orbWeb(){
+  function orbWeb(mobile){
     const nodes=[];
     const tension=smooth((elapsed-.71)/.24);
     for(const [i,strand] of strands.entries()){
@@ -20356,6 +20383,7 @@ const overrideFX=(()=>{
     for(let i=0;i<strands.length;i++){
       const {a,lag,split}=strands[i],next=(i+1)%strands.length;
       for(let k=0;k<=6;k++){
+        if(mobile && (k===1 || k===4))continue;
         const seed=i*41+k,from=nodes[i][k],to=nodes[next][k];
         const lead=clamp((elapsed-.365-lag-.038*k-.046*Math.cos(a*3))*10);
         const tear=ease((elapsed-split+.012*k)/.19);
@@ -20374,7 +20402,7 @@ const overrideFX=(()=>{
           filament(from,to,[sag[0]-tear*7,sag[1]+tear*8],middle+(1-middle)*tear,1,tint,weight,opacity);
         }else{
           filament(from,to,sag,0,lead,tint,weight,opacity);
-          if(rand(seed+13)>.64)filament(from,to,[sag[0]*1.37,sag[1]*1.63],0,lead,"#ffe5ce",.28,opacity*.62);
+          if(!mobile && rand(seed+13)>.64)filament(from,to,[sag[0]*1.37,sag[1]*1.63],0,lead,"#ffe5ce",.28,opacity*.62);
           if(lead>.95&&rand(seed+101)>.66){
             const bead=silkCurve(from,to,sag,middle);
             dew(bead,.61+rand(seed+105)**3*1.02,shine);
@@ -20439,8 +20467,8 @@ const overrideFX=(()=>{
     }
     c.restore();
   }
-  function silk(front){
-    if(!front)orbWeb();
+  function silk(front,{mobile}){
+    if(!front)orbWeb(mobile);
     for(const leg of legs){
       const {i,side,release,lag}=leg;
       const age=elapsed-.24-lag;
@@ -20777,7 +20805,7 @@ const overrideFX=(()=>{
     return {frame,remove(){wings.remove();trail.remove();}};
   }
 
-  function spectrum(front){
+  function spectrum(front,{mobile}){
     const launch=bell(elapsed-.362,.092),fold=bell(elapsed-1.289,.077);
     const spread=ease((elapsed-.375)/.435)*(1-smooth((elapsed-1.02)/.34));
     if(!front){
@@ -20806,7 +20834,15 @@ const overrideFX=(()=>{
       const spin=rand(seed)*tau+t*(i%2?7:-6);
       const alpha=power*amount;
       glow(x,y,12,color,.32*alpha);
-      crystal(x,y,len,.22*len,a+spin*.25,spin,.61*Math.sin(spin),i*47,alpha,true);
+      // At phone scale the free chips are only a few pixels wide. Leave
+      // the full rotating facets on the two fans and flash two faces per chip.
+      if(mobile){
+        c.save();c.translate(x,y);c.rotate(a+spin*.25);
+        const width=len*(.13+.1*Math.cos(spin));
+        poly([[0,0],[len*.5,-width],[len,0]],color,alpha);
+        poly([[0,0],[len*.5,width],[len,0]],"#ffffff",alpha*(.6+.4*Math.sin(spin)));
+        c.restore();
+      }else crystal(x,y,len,.22*len,a+spin*.25,spin,.61*Math.sin(spin),i*47,alpha,true);
       if(i%4===0)star(x,y,5+rand(seed+8)*4,color,alpha*bell(elapsed-.63-delay*2,.12));
     }
     if(!front)return;
@@ -20949,7 +20985,7 @@ const overrideFX=(()=>{
   }
 
   function draw(scene,seconds){
-    const {theme,back,front,face,art,check,slices}=scene;
+    const {theme,back,front,face,art,check}=scene;
     const [color,highlight,fx]=effects[theme];
     ink=color;
     hot=highlight;
@@ -20962,6 +20998,8 @@ const overrideFX=(()=>{
     const anchored=fx===surge || fx===silk || fx===spectrum || fx===blaze;
     const scale=anchored ? 1-.06*wind : 1-.1*wind+.16*impact+.036*power+.025*Math.sin(t*17)*power;
 
+    // Spread the six noise octaves over the wind-up, before ignition.
+    if(scene.fire && seconds>0 && seconds<.24)scene.fire.warm();
     pass(back);
     glow(0,0,96,ink,(1-spent)*(.36+power*.56));
     if(wind>0){
@@ -20970,7 +21008,7 @@ const overrideFX=(()=>{
     }
     if(power>0){
       c.save();
-      fx(false);
+      fx(false,scene);
       c.restore();
       glow(0,0,85,hot,power*.77);
     }
@@ -20978,8 +21016,10 @@ const overrideFX=(()=>{
     const angle=fx===cash ? Math.sin(35*t)*.105*power : 0;
     const offset=fx===breach ? Math.round(Math.sin(81*t)*power*3) : 0;
     face.style.transform=`scale(${scale}) rotate(${angle}rad) translateX(${offset*100/110}%)`;
-    face.style.filter=`grayscale(${spent})`;
-    art.style.filter=`brightness(${1-.56*spent})`;
+    if(spent){
+      face.style.filter=`grayscale(${spent})`;
+      art.style.filter=`brightness(${1-.56*spent})`;
+    }
     if(check)check.style.opacity=spent;
     if(check)check.style.transform=`scale(${1+.15*Math.sin(spent*Math.PI)})`;
 
@@ -20996,7 +21036,7 @@ const overrideFX=(()=>{
         arc(46,hot,1.6,power*.88,a-.52,a);
         star(...point(a,46),9,hot,power);
       }
-      fx(true,slices);
+      fx(true,scene);
       c.restore();
     }
     c=null;
@@ -21007,7 +21047,7 @@ const overrideFX=(()=>{
     stopKoi();
     for(const stop of active)stop();
   }
-  function play(layer,button,theme){
+  function play(layer,button,theme,mobile=false){
     const anchor=button.querySelector(".medallion");
     if(!effects[theme] || document.hidden || !anchor?.offsetWidth)return;
     const group=document.createElement("div");
@@ -21024,7 +21064,7 @@ const overrideFX=(()=>{
     const slices=[];
     group.append(back.canvas,face);
     if(theme==="rogue"){
-      for(let i=0;i<7;i++){
+      for(let i=0;i<(mobile?3:7);i++){
         const strip=face.cloneNode(true);
         strip.querySelector(".spent-check").remove();
         strip.style.opacity=0;
@@ -21035,8 +21075,12 @@ const overrideFX=(()=>{
     group.append(front.canvas);
     layer.append(group);
     button.classList.add("firing");
-    const scene={theme,back,front,face,art,check,slices};
-    let request,size=0,x,y;
+    const scene={theme,back,front,face,art,check,slices,mobile};
+    if(theme==="pug"){
+      if(!fireSurfaces.has(mobile))fireSurfaces.set(mobile,makeFire(mobile));
+      scene.fire=fireSurfaces.get(mobile);
+    }
+    let request,size=0,x,y,lastTick=-1;
     const start=performance.now();
     function stop(){
       cancelAnimationFrame(request);
@@ -21048,6 +21092,14 @@ const overrideFX=(()=>{
     function frame(now){
       const seconds=(now-start)/1000;
       if(seconds>=1.6 || document.hidden || !group.isConnected || !anchor.isConnected)return stop();
+      // A 120 Hz display needn't paint both canvases 120 times a second.
+      // Use elapsed time so missed frames never extend the 1.6 s burst.
+      const tick=Math.floor(seconds*60);
+      if(mobile && tick<=lastTick){
+        request=requestAnimationFrame(frame);
+        return;
+      }
+      lastTick=tick;
       const rect=anchor.getBoundingClientRect();
       if(!rect.width)return stop();
       // On a horizontal phone/tablet control the emblem starts right at
@@ -21059,7 +21111,10 @@ const overrideFX=(()=>{
       if(size!==rect.width){
         size=rect.width;
         group.style.width=size+"px";
-        const density=Math.min(2,devicePixelRatio*size/110);
+        // Keep the DOM portrait native and bound the two translucent
+        // buffers to 2x the emblem's CSS size and one pixel per design unit.
+        const density=mobile ? Math.min(1,Math.min(2,devicePixelRatio)*size/110)
+          : Math.min(2,devicePixelRatio*size/110);
         for(const ctx of [back,front]){
           ctx.canvas.width=Math.round(300*density);
           ctx.canvas.height=Math.round(208*density);
@@ -21687,7 +21742,7 @@ function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
       const display=players.map(R.boardSnapshot);
       for (const h of fallen) display[h.side].board[h.lane]=h.defeated;
       paint(display);
-      if (type==="override") overrideFX.play(layer,cell(0,R.LANES),"pug");
+      if (type==="override") overrideFX.play(layer,cell(0,R.LANES),"pug",mobile);
       motion.triggers(effects,old,players);
       motion.changes(players,old,0,old.arrived?lane:undefined,c);
       if (fallen.length) {
@@ -24796,7 +24851,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (action.type==="override" && movingEffects()) {
       const button=$(`.override[data-owner="${side}"]`);
       const frame=drawOverride(button,side);
-      overrideFX.play($("#effects"),button,frame);
+      overrideFX.play($("#effects"),button,frame,mobile);
     }
     return true;
   }
