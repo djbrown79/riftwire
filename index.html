@@ -491,7 +491,9 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .slot.target.usable .condition{visibility:hidden}
 .slot.moving .piece{box-shadow:inset 0 0 1.8rem var(--cyan)}
 .slot.moving{transform:translateY(-.5rem);filter:drop-shadow(0 0 .8rem #38f6ffbb)}
-.card .level{top:.18rem;left:.18rem;padding:.55rem 1rem .65rem .6rem}
+.card-rank{position:absolute;top:.18rem;left:.18rem;z-index:1;display:flex;flex-direction:column;align-items:flex-start}
+.card-rank .level,.card-rank .buff-slots{position:static}
+.card .level{padding:.55rem 1rem .65rem .6rem}
 .short-name{display:none}
 .card .long-name{white-space:normal;font-size:1.55rem;line-height:1.06;text-wrap:balance}
 .piece .name.long-name{font-size:1.26rem}
@@ -1893,8 +1895,8 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match .unit-badges:has(:nth-child(3)) .unit-icon{width:12px}
 :is(#match,.unit-death) .level,#effects>.card .level{font-size:13px;gap:0;padding:3px 4px 3px 2px}
 :is(#match,.unit-death) .level svg,#effects>.card .level svg{width:12px;height:12px}
-:is(#match,.unit-death) .buff-slots{top:18px;gap:2px;padding:2px 6px 3px 3px}
-:is(#match,.unit-death) .buff-slots i{width:6px;height:5px}
+:is(#match,.unit-death) .buff-slots,.card-rank .buff-slots{top:18px;gap:2px;padding:2px 6px 3px 3px}
+:is(#match,.unit-death) .buff-slots i,.card-rank .buff-slots i{width:6px;height:5px}
 #match .piece .host-count,#match .piece .warez-lock{top:max(29px,28%)}
 #match .condition{top:1px;right:1px}
 #match .condition,#effects>.sleep-badge{font-size:13px;padding:3px}
@@ -1978,7 +1980,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #reader .card .unit-stats,#reader .kind{left:0;right:auto;width:var(--art);height:25px;top:calc(var(--art) - 25px);
   background:#060b18ee;padding:2px 6px;font-size:14px}
 #reader .card:not(.spell) .kind{display:none}
-#reader .card .level{top:0;left:0}
+#reader .card-rank{top:0;left:0}
 /* Reserve the target instructions and buttons first. Drop the duplicate
    illustration when there isn't space to read a multi-ability card. */
 @container (max-height:210px){
@@ -1987,7 +1989,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 }
 @container (max-height:180px) or (max-width:320px){
   #reader .card{padding:4px 7px;gap:1px;min-height:0}
-  #reader .card :is(.art,.unit-stats,.kind,.level){display:none}
+  #reader .card :is(.art,.unit-stats,.kind,.card-rank){display:none}
   #reader .card .text,#reader .card .trait{font-size:14px}
   #reader .card .name{font-size:16px}
 }
@@ -2242,9 +2244,12 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 #builder #triptych .art.grid-world-koi-ocean{left:32%;transform:translate(-32%,-32%)}
 #triptych button[aria-pressed=false]:not(:hover) .art{filter:brightness(.85) saturate(.85)}
 .tier{position:absolute;top:12px;left:calc(var(--slash) + 5px);font:700 .8em var(--hud);
-  letter-spacing:.06em;text-transform:uppercase;background:#080a19e6;color:white;padding:.36em .75em;clip-path:var(--cut)}
+  display:flex;flex-direction:column;align-items:center;letter-spacing:.06em;text-transform:uppercase}
+.tier-name{background:#080a19e6;color:white;padding:.36em .75em;clip-path:var(--cut)}
+.tier .buff-slots{position:static;gap:.24em;padding:.28em .55em .32em}
+.tier .buff-slots i{width:.76em;height:.62em}
 #triptych button:first-child .tier{left:14px}
-#triptych [aria-pressed=true] .tier{background:var(--accent);color:#111321}
+#triptych [aria-pressed=true] .tier-name{background:var(--accent);color:#111321}
 .level-stats{position:absolute;inset:auto 0 12px;display:flex;align-items:center;justify-content:center;gap:1em}
 .level-stats .stat{font-size:1.36em;gap:.2em}
 .level-stats .stat svg{width:.9em;height:.9em}
@@ -2380,7 +2385,8 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
   #triptych{--slash:14px}
   #triptych button[aria-pressed=true]{flex-grow:1.24}
   #triptych button .tier,#triptych button:first-child .tier{left:50%;transform:translateX(-50%);
-    top:9px;white-space:nowrap;font-size:10px;padding:5px 7px;--cut:polygon(0 0,90% 0,100% 24%,100% 100%,10% 100%,0 76%)}
+    top:9px;white-space:nowrap;font-size:10px;--cut:polygon(0 0,90% 0,100% 24%,100% 100%,10% 100%,0 76%)}
+  .tier-name{padding:5px 7px}
   .level-stats{gap:7px;bottom:10px}
   .level-stats .stat{font-size:16px;gap:2px}
   .level-stats .stat svg{width:13px;height:13px}
@@ -2538,6 +2544,9 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   color:#18151a;font:700 4.55cqw Georgia,serif;letter-spacing:-.07em;padding-right:.28cqw;
   background:var(--metal);border-radius:50%;box-shadow:inset 0 0 0 .45cqw #20181b,inset 0 0 0 .7cqw #ffecab,
     inset 0 0 0 1.1cqw #654d36,0 0 0 .21cqw #c6a776}
+.stock-front .buff-slots{top:15cqw;left:auto;right:5.7cqw;gap:.9cqw;padding:1.1cqw 1.7cqw;
+  clip-path:polygon(0 0,100% 0,100% 100%,1.5cqw 100%)}
+.stock-front .buff-slots i{width:3.2cqw;height:2.7cqw;border-width:.35cqw}
 .stock-art{position:absolute;inset:0 0 auto;height:93cqw;overflow:hidden;z-index:-1;
   mask-image:linear-gradient(#000 82%,transparent)}
 .stock-art .art{z-index:0}
@@ -15456,7 +15465,7 @@ function fanFrames(from,to,{spread,lift,angle,scale,backScale,backLift,upright})
   });
 }
 
-function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblems, movingEffects, close, play}) {
+function createDeckBuilder({get, put, levelPanels, buffSlots, cardArt, setArt, icon, emblems, movingEffects, close, play}) {
   const R = Riftwire;
   const panel = document.querySelector("#builder");
   const $ = selector => panel.querySelector(selector);
@@ -15826,6 +15835,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
         <h3 class="${c.name.length>24?"two-lines":c.name.length>16?"compact":""}">${c.name}</h3>
         <span aria-label="Level ${level}">${level===4?"IV":"I".repeat(level)}</span>
       </div>
+      ${c.attack?buffSlots(c):""}
       <div class="stock-art">
         <span class="stock-image">${cardArt({id:selected,level},true)}</span>
         ${level>=3?'<span class="foil-spectrum"><i></i></span><span class="foil-glints"><i></i></span>':""}
@@ -20571,7 +20581,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
     const used=card.buffs||0, total=R.buffCapacity(card);
     const label=`Buff slots · ${used}/${total} used`;
     const cells=Array.from({length:total},(_,i)=>i<used?"<i class=filled></i>":"<i></i>").join("");
-    return `<span class="buff-slots${used===total?" full":""}" aria-hidden="true" title="${label}">${cells}</span>`;
+    return `<span class="buff-slots${used===total?" full":""}" role="img" aria-label="${label}" title="${label}">${cells}</span>`;
   }
   const stat = (v,hp,base,symbol) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}" aria-label="${v} ${hp?"health":"attack"}">${icon(symbol)}${v}</span>`;
   function statPair(c,card=c) {
@@ -20597,6 +20607,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
     const limit=c.limit;
     const rule=limit ? `<span class="card-limit" role="img" aria-label="${limit.text}">${UnitIcons.glyph(limit.key)}${limit.label}</span>` : "";
     const live=state ? `<span class="card-status">${UnitIcons.glyph(state)}${UnitIcons.rule(state)}</span>` : "";
+    const rank=level(card);
     const slots=showSlots && c.attack ? `<span class="buff-label">Buff slots · ${card.buffs||0}/${R.buffCapacity(card)} ${R.canBuff(card)?"used":"full"}</span>` : "";
     const trait=[...traits.map(([key,text])=>(key?UnitIcons.glyph(key):"")+text),rule,live,slots].filter(Boolean).join("<br>");
     const title=[!R.activationBlocked(card) && c.activation && (c.summary || c.activation),
@@ -20610,7 +20621,8 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
     const longName=(c.scam && c.name.length>=19) || (c.warez && c.name.length>=17);
     return `<${tag} class="card ${c.attack?(c.scam?"scammer":""):"spell"}" style="--color:${c.color}"
       ${inHand?`data-card="${index}"`:""}>
-      <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${title}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
+      <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${title}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>
+      ${rank?`<span class="card-rank">${rank}${c.attack?buffSlots(card):""}</span>`:""}
       <span class="name${longName?" long-name":""}">${name}</span>
       ${c.text||shift?`<span class="text">${effect && effect!==limit?.key?UnitIcons.glyph(effect):""}${UnitIcons.spellText(c,icon,c.summary || c.text)}${shift}</span>`:""}
       ${cardFooter(card,c,other)}
@@ -20663,9 +20675,9 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
     return levels.map(c=>{
       const {level,atk,hp}=c;
       const values=c.attack ? statPair(c) : spellSummary(c);
-      const label=c.attack ? atk+" attack, "+hp+" health" : c.text;
+      const label=c.attack ? atk+" attack, "+hp+" health, "+R.buffCapacity(c)+" buff slots" : c.text;
       return `<button data-level="${level}" aria-label="Level ${level}, ${label}">
-        ${cardArt({id,level})}<span class="tier">Level ${level}</span>
+        ${cardArt({id,level})}<span class="tier"><span class="tier-name">Level ${level}</span>${c.attack?buffSlots(c):""}</span>
         <span class="level-stats">${values}</span></button>`;
     }).join("");
   }
@@ -20678,7 +20690,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
       return `<div class="${copy.level===card.level?"current":""}"><h3>LEVEL ${copy.level}</h3>${cardFace(copy)}${ability}${quip}</div>`;
     }).join("");
   }
-  return {level,stat,stats,cardFace,fullCard,piece,ruleState,evolution,levelPanels};
+  return {level,buffSlots,stat,stats,cardFace,fullCard,piece,ruleState,evolution,levelPanels};
 }
 
 // Delegate to the board so replacing the lane buttons needs no new listeners.
@@ -26495,7 +26507,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return vexSounds.power(e.key,e.level,e.hit,e.targets.length,cue) ||
       chorusSounds.power(e.key,e.level,e.hit,e.targets.length,e.linked,cue);
   }
-  const {cardArt,deckArt,combatCard,level,stat,stats,cardFace,fullCard,piece,ruleState,evolution,levelPanels,watchArt,setArt}=createCardView(icon,loopsEnabled);
+  const {cardArt,deckArt,combatCard,level,buffSlots,stat,stats,cardFace,fullCard,piece,ruleState,evolution,levelPanels,watchArt,setArt}=createCardView(icon,loopsEnabled);
   const watchPile=watchArt($("#content"));
   dialog.addEventListener("close",()=>{
     if (dialog.open) return;
@@ -26752,7 +26764,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const cardBack = (symbol,own=false) => own && quest.back() || `<span class="back">${icon(symbol)}</span>`;
   function discardFace(card) {
     const c=R.info(card);
-    return `<span class="recycle" style="--color:${c.color}">${cardArt(card,true)}${level(card)}<span class="name">${c.shortName || c.name}</span></span>`;
+    return `<span class="recycle" style="--color:${c.color}">${cardArt(card,true)}${level(card)}${c.attack?buffSlots(card):""}<span class="name">${c.shortName || c.name}</span></span>`;
   }
   function stack(key,cards=player()[key]) {
     const top=cards.at(-1);
@@ -27874,7 +27886,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     overrideFX.syncKoi(koiAuras,movingEffects(),paused);
     pond.setPaused(paused);
   }
-  const builder = createDeckBuilder({get,put,levelPanels,cardArt,setArt,icon,emblems,movingEffects,play:deck=>intro(deck),
+  const builder = createDeckBuilder({get,put,levelPanels,buffSlots,cardArt,setArt,icon,emblems,movingEffects,play:deck=>intro(deck),
     close:()=>builderTransition("Closing deck builder",()=>builderPanel.close())});
   function openBuilder() {
     if (busy) return;
