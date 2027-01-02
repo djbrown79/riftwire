@@ -388,6 +388,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
     opacity:1;transition:opacity 1.4s .3s ease-in-out}
 }
 @keyframes pond-arrive{from{opacity:0}}
+.koi-bloom{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .koi-unit{position:relative;display:block;height:100%;isolation:isolate;z-index:1}
 /* A swing in an outside lane must not widen the mobile viewport. */
 #match:has(.koi-trail){overflow:clip}
@@ -4218,6 +4219,9 @@ dialog[data-view=witness-story] #content {padding:0;height:100%}
     <source data-deck="warez" data-mood="excited" src="media/no-original-remains-excited.mp3?v=fa236ed9cd76b85b">
     <source data-deck="warez" data-ending="victory" src="media/no-original-remains-victory.mp3?v=41a17fd7dfc7ab9d">
     <source data-deck="warez" data-ending="defeat" src="media/no-original-remains-defeat.mp3?v=aff877fb0672bcf4">
+    <source title="The Fish Wrote the Ocean" data-deck="koi" data-arrival="13.333333" data-loop-start="48.888889" data-loop-end="120.000000" data-beat="0.555556" src="media/the-fish-wrote-the-ocean.mp3?v=8bc46f0da06371dc">
+    <source data-deck="koi" data-ending="approach" data-length="4" src="media/the-fish-wrote-the-ocean-approach.mp3?v=f47880d64814103c">
+    <source data-deck="koi" data-ending="farewell" data-length="4.444444" src="media/the-fish-wrote-the-ocean-farewell.mp3?v=7e66e6d828aaadb0">
   </audio>
   <header>
     <div class="brand"><svg><use href="#mark"/></svg><span>RIFT<b>WIRE</b></span></div>
@@ -22506,7 +22510,9 @@ const overrideFX=(function createOverrideFX(inWorker=false){
 <script>
 "use strict";
 
-// One pond, shared by all ascended World Koi on either side.
+// One pond, shared by all ascended World Koi on either side. It opens as
+// bare water. form() brings in the koi, from nose to tail, and returns the
+// live shoal so that the light can find its way to them.
 function createKoiPond(match,mobile) {
   const tau=Math.PI*2, frames=36;
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -22702,6 +22708,42 @@ function createKoiPond(match,mobile) {
   ];
   let canvas,ctx,light,request,observer,source,animated,exit;
   let w,h,length,cx,cy,rail,time,last,paused=false;
+  // When the koi began to form, and what to paint over them as they do.
+  const formDelay=1.75,formTime=1.45;
+  let formed=null,veil=null,warmed=0;
+  const shoal=[];
+
+  // Half the breadth of a koi, fins aside, at a distance from its nose.
+  const breadth=d=>d>140?6+(d-140)*.32:6+16*Math.sin(d*Math.PI/140);
+  // Draw a koi from its nose as far as an edge, which catches the light.
+  function partial(pen,sprite,edge){
+    const mask=pen.createLinearGradient(edge-46,0,edge+34,0);
+    mask.addColorStop(0,"#fff");mask.addColorStop(1,"#fff0");
+    pen.globalCompositeOperation="copy";
+    pen.drawImage(sprite,0,0);
+    const shine=pen.createLinearGradient(edge-54,0,edge+8,0);
+    shine.addColorStop(0,"#ffbd5100");shine.addColorStop(1,"#fff7bf");
+    pen.globalCompositeOperation="source-atop";
+    pen.fillStyle=shine;pen.fillRect(0,0,252,144);
+    pen.globalCompositeOperation="destination-in";
+    pen.fillStyle=mask;pen.fillRect(0,0,252,144);
+    ctx.drawImage(pen.canvas,-16,-72);
+  }
+  let scratch;
+  function scratchPen(){
+    if(!scratch){
+      const surface=document.createElement("canvas");
+      surface.width=252;surface.height=144;
+      scratch=surface.getContext("2d");
+    }
+    return scratch;
+  }
+  const formation=()=>formed===null?0:clamp((time-formed-formDelay)/formTime);
+  function spriteFor(kind,frame){
+    const key=kind*frames+frame;
+    if(!sprites.has(key))sprites.set(key,paintFish(kind,frame));
+    return sprites.get(key);
+  }
 
   // A single scratch surface cuts back the live poses from tail to nose.
   // Emit from the same curved spine as the scales, without reading pixels back.
@@ -22710,19 +22752,7 @@ function createKoiPond(match,mobile) {
     const {pen,age,previous,motes}=exit;
     const delay=stagger*kind;
     const progress=clamp((age-delay)/dissolveTime);
-    const edge=252-274*progress;
-    const mask=pen.createLinearGradient(edge-46,0,edge+34,0);
-    mask.addColorStop(0,"#fff");mask.addColorStop(1,"#fff0");
-    pen.globalCompositeOperation="copy";
-    pen.drawImage(sprite,0,0);
-    // Catch the last light along the retreating edge of the scales.
-    const shine=pen.createLinearGradient(edge-54,0,edge+8,0);
-    shine.addColorStop(0,"#ffbd5100");shine.addColorStop(1,"#fff7bf");
-    pen.globalCompositeOperation="source-atop";
-    pen.fillStyle=shine;pen.fillRect(0,0,252,144);
-    pen.globalCompositeOperation="destination-in";
-    pen.fillStyle=mask;pen.fillRect(0,0,252,144);
-    ctx.drawImage(pen.canvas,-16,-72);
+    partial(pen,sprite,252-274*progress);
 
     const count=mobile?88:148;
     const first=Math.floor(count*clamp((previous-delay)/dissolveTime));
@@ -22731,8 +22761,7 @@ function createKoiPond(match,mobile) {
       const seed=i+kind*193;
       const u=(i+.5)/count;
       const d=clamp(1-u+.15*(noise(seed+13)-.5))*200;
-      const half=d>140?6+(d-140)*.32:6+16*Math.sin(d*Math.PI/140);
-      const [a,b]=poses[frame](d,half*(2*noise(seed+27)-1));
+      const [a,b]=poses[frame](d,breadth(d)*(2*noise(seed+27)-1));
       const px=x+a*cos-b*sin,py=y+a*sin+b*cos;
       if(px< -size*.3 || px>w+size*.3 || py<0 || py>h+size*.5)continue;
       motes.push({x:px/w,y:py/h,born:age,opacity,
@@ -22763,11 +22792,9 @@ function createKoiPond(match,mobile) {
   }
 
   function depart(){
-    const scratch=document.createElement("canvas");
-    scratch.width=252;scratch.height=144;
     const star=document.createElement("canvas");
     star.width=star.height=64;
-    const pen=scratch.getContext("2d"),c=star.getContext("2d");
+    const pen=scratchPen(),c=star.getContext("2d");
     if(!pen || !c)return stop();
     const glow=c.createRadialGradient(32,32,0,32,32,32);
     glow.addColorStop(0,"#fffcdf");glow.addColorStop(.22,"#ffc565ae");glow.addColorStop(1,"#ffb73b00");
@@ -22785,15 +22812,15 @@ function createKoiPond(match,mobile) {
   function swim(kind,x,y,heading,size,phase,opacity){
     if(x < -size || y < -size || x > w+size || y > h+size || opacity<=0)return;
     if(exit && exit.previous>=dissolveTime+stagger*kind)return;
-    const frame=Math.floor(phase*frames)%frames,key=kind*frames+frame;
-    if(!sprites.has(key))sprites.set(key,paintFish(kind,frame));
+    const frame=Math.floor(phase*frames)%frames,sprite=spriteFor(kind,frame);
+    const whole=formation();
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(heading+Math.PI);
     ctx.scale(size/200,size/200);
     // A few glints left in the wake, drifting apart as they dim.
     ctx.fillStyle=palettes[kind][4];
-    const wakeOpacity=exit?opacity*clamp(1-exit.age*3):opacity;
+    const wakeOpacity=opacity*whole*whole*(exit?clamp(1-exit.age*3):1);
     for(let j=0;wakeOpacity && j<12;j++){
       const u=(phase*.76+noise(j+19))%1;
       const x=110+180*u,y=(noise(j+11)-.5)*(54+44*u);
@@ -22801,8 +22828,9 @@ function createKoiPond(match,mobile) {
       ctx.fillRect(x,y,1.6+3*noise(j),1.8);
     }
     ctx.globalAlpha=opacity;
-    if(exit)evaporate(sprites.get(key),frame,kind,x,y,heading,size,opacity);
-    else ctx.drawImage(sprites.get(key),-16,-72);
+    if(exit)evaporate(sprite,frame,kind,x,y,heading,size,opacity*whole);
+    else if(whole<1 && scratchPen())partial(scratch,sprite,-22+300*whole);
+    else ctx.drawImage(sprite,-16,-72);
     ctx.restore();
   }
 
@@ -22831,22 +22859,13 @@ function createKoiPond(match,mobile) {
       const u=(t-j*.28)/2;
       if(u>0 && u<1)wake(cx,cy,length*(.28+2.8*u),.85*(1-u)**2);
     }
-    // The first shoal breaks outward from the summoning card.
-    for(let i=0;i<6;i++){
-      const age=t-i*.11;
-      if(age<0)continue;
-      const angle=i*tau/6+.35+.48*Math.sin(age*1.15);
-      const r=length*age*(1.25-.09*age);
-      const drift=Math.atan2(r*.55*Math.cos(age*1.15),length*(1.25-.18*age));
-      swim(i%3,cx+r*Math.cos(angle),cy+r*Math.sin(angle),angle+drift,
-        length*(.45+.09*(i%3)),age*.94+i,.95*clamp(age*3)*clamp(3.8-age));
-    }
   }
   function draw(t){
     ctx.clearRect(0,0,w,h);
     const fade=clamp((t-.2)/1.1);
     const banks=[(rail+h*.09)*.5,rail,h*.595,h*.835];
     const margin=length*1.28,span=w+2*margin;
+    shoal.length=0;
     currents.forEach(([dir,seconds,offset,fish],i)=>{
       const count=mobile && (i===0||i===3)?2:3;
       for(let j=0;j<count;j++){
@@ -22858,9 +22877,14 @@ function createKoiPond(match,mobile) {
         const y=banks[i]+amplitude*Math.sin(a);
         const heading=Math.atan2(tau*1.26*amplitude*Math.cos(a),dir*span);
         const beat=t*(.52+.23/scale)+i*.31+j*.63;
-        swim(kind,x,y,heading,length*scale,beat,fade*(.59+.3*scale));
+        shoal.push({kind,x,y,heading,size:length*scale,phase:beat,speed:dir*span/seconds,opacity:.59+.3*scale});
       }
     });
+    // Until they form, paint a pose or so a frame so that none is late.
+    if(formed===null){
+      const total=frames*palettes.length;
+      for(let i=0;i<2 && warmed<total;i++,warmed++)spriteFor(warmed%palettes.length,Math.floor(warmed/palettes.length));
+    }else if(formation()>0 || exit)for(const f of shoal)swim(f.kind,f.x,f.y,f.heading,f.size,f.phase,fade*f.opacity);
     ctx.save();
     ctx.globalAlpha=.14*fade;
     ctx.fillStyle=light;
@@ -22890,6 +22914,7 @@ function createKoiPond(match,mobile) {
       }
     }
     ctx.globalAlpha=1;
+    if(veil && !veil(ctx))veil=null;
     if(exit){
       starlight();
       exit.previous=exit.age;
@@ -22945,9 +22970,32 @@ function createKoiPond(match,mobile) {
     observer.disconnect();
     canvas.remove();
     canvas=ctx=light=observer=source=exit=null;
-    poses.length=0;
+    poses.length=shoal.length=0;
     w=h=0;
     sprites.clear();shapes.clear();
+    formed=veil=null;
+    warmed=0;
+  }
+  // Bring in the koi. `paint` is called with the pond's own pen after each
+  // drawing of them until it returns false. Points are in the pond's space,
+  // and its place on the page comes with the shoal.
+  function form(paint){
+    if(!canvas || formed!==null || !w)return null;
+    formed=time;
+    veil=paint??null;
+    const box=canvas.getBoundingClientRect();
+    return {left:box.left,top:box.top,width:w,height:h,koi:shoal,
+      // Where a part of a koi is now: `along` its length from the nose, 0
+      // to 1, and `across` it, -1 to 1.
+      at(koi,along,across){
+        const frame=Math.floor(koi.phase*frames)%frames;
+        spriteFor(koi.kind,frame);
+        const d=200*along,[a,b]=poses[frame](d,breadth(d)*across);
+        const k=koi.size/200,cos=Math.cos(koi.heading+Math.PI)*k,sin=Math.sin(koi.heading+Math.PI)*k;
+        return [koi.x+a*cos-b*sin,koi.y+a*sin+b*cos];
+      },
+      // Seconds from now at which that part is whole.
+      due:along=>formDelay+formTime*(22+16+200*along)/300};
   }
   function sync(slot,animate){
     if(!slot){
@@ -22969,15 +23017,245 @@ function createKoiPond(match,mobile) {
       observer=new ResizeObserver(resize);
       observer.observe(canvas);
       time=animate?0:6;
+      formed=animate?null:-Infinity;
     }
     animated=animate;
     schedule();
     if(!animate){
+      formed=-Infinity;
       time=Math.max(6,time);
       resize();
     }
   }
-  return {sync,stop,setPaused};
+  return {sync,stop,setPaused,form,
+    // Whether there is water with no koi in it yet, and for how long.
+    get waiting(){return !!canvas && !exit && formed===null;},
+    get age(){return canvas?time:0;}};
+}
+
+</script>
+<script>
+"use strict";
+
+// The light that leaves The World Koi as its music turns to the major.
+// Motes and slivers of crystal break from the edges of the card in three
+// crests and run out across the board. Most then turn and stream into the
+// pond, each to its own place on one of the swimming koi, which takes shape
+// from them. The rest drift up and go out. The colors are those in the
+// facets of the Prism Shift arena, until a mote takes on the koi's own.
+function createKoiBloom(layer,mobile) {
+  const tau=Math.PI*2, duration=4.2;
+  const colors=["#ff8f78","#ffb58a","#ffd98a","#9ff5cf","#86dcff","#a9b0ff","#d9a2ff","#ff9fce"];
+  // Pearl and the marking of each of the pond's three koi.
+  const scales=[["#fff3df","#ff6a3a"],["#fff0a8","#ffae2c"],["#dff6ff","#8b9cff"]];
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
+  const noise=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+  let canvas,ctx,request;
+
+  // One soft light and one glowing sliver in each color.
+  function sprite(color,shard) {
+    const image=document.createElement("canvas");
+    image.width=image.height=64;
+    const c=image.getContext("2d");
+    const glow=c.createRadialGradient(32,32,0,32,32,32);
+    glow.addColorStop(0,shard ? color+"70" : "#ffffff");
+    glow.addColorStop(.09,shard ? color+"60" : "#fffaf2");
+    glow.addColorStop(.2,color+(shard ? "48" : "e0"));
+    glow.addColorStop(.5,color+"48");
+    glow.addColorStop(1,color+"00");
+    c.fillStyle=glow;
+    c.fillRect(0,0,64,64);
+    if (shard) {
+      const facet=c.createLinearGradient(20,18,44,46);
+      facet.addColorStop(0,"#ffffff");facet.addColorStop(.45,color);facet.addColorStop(1,color+"80");
+      c.beginPath();c.moveTo(20,22);c.lineTo(46,27);c.lineTo(29,47);c.closePath();
+      c.fillStyle=facet;c.fill();
+      c.strokeStyle="#fffdf4";c.lineWidth=1.3;c.stroke();
+    }
+    return image;
+  }
+
+  function motes(card,w,h) {
+    const count=mobile ? 380 : 960, reach=Math.hypot(w,h)*.56;
+    return Array.from({length:count},(_,i)=>{
+      const crest=i%3, angle=tau*(i/count*3+noise(i)*.05);
+      const cos=Math.cos(angle),sin=Math.sin(angle);
+      // From the card's outline to its own place on the wave.
+      const edge=.94*Math.min(card.width/2/Math.max(.001,Math.abs(cos)),card.height/2/Math.max(.001,Math.abs(sin)));
+      const shard=i%7===0;
+      // Neighbors share a hue, so the spectrum turns once around the ring.
+      const hue=(Math.floor((angle/tau+crest*.12+(noise(i+9)-.5)*.1)*colors.length)%colors.length+colors.length)%colors.length;
+      return {cos,sin,edge,hue,shard,seed:i,
+        born:crest*.13+noise(i+31)*.07,
+        // Most ride the crest. The rest trail behind it.
+        travel:reach*(.86-.56*noise(i+53)**2.4-crest*.13),
+        life:2.3+1.5*noise(i+71),
+        size:(shard ? 11+12*noise(i+5) : 7+19*noise(i+5)**2)*(mobile ? .8 : 1),
+        phase:tau*noise(i+17),spin:(noise(i+23)-.5)*5};
+    });
+  }
+  // Give most motes a place on a koi that will be in view, larger koi
+  // taking more, and each mote the koi nearest to the way it is flying.
+  function assign(field,shoal,x,y) {
+    const near=shoal.koi.map(koi=>({koi,x:koi.x+koi.speed*1.6+shoal.left,y:koi.y+shoal.top}))
+      .filter(k=>k.x>shoal.left-k.koi.size*.4 && k.x<shoal.left+shoal.width+k.koi.size*.4);
+    if (!near.length) return;
+    const homing=field.filter((_,i)=>i%7!==3), area=near.reduce((a,k)=>a+k.koi.size**1.5,0);
+    for (const k of near) {
+      k.room=Math.ceil(homing.length*k.koi.size**1.5/area);
+      k.angle=Math.atan2((k.y-y)/.82,k.x-x);
+    }
+    for (const m of homing) {
+      const turn=k=>Math.abs(Math.atan2(Math.sin(k.angle-Math.atan2(m.sin,m.cos)),Math.cos(k.angle-Math.atan2(m.sin,m.cos))));
+      const open=near.filter(k=>k.room>0);
+      if (!open.length) return;
+      const choice=open.reduce((a,b)=>turn(b)<turn(a) ? b : a);
+      choice.room--;
+      const i=m.seed;
+      m.koi=choice.koi;
+      // The shoal is laid out afresh in the same order for each drawing.
+      m.index=shoal.koi.indexOf(choice.koi);
+      m.along=noise(i+101)**.85*.92;
+      m.across=2*noise(i+113)-1;
+      // Land ahead of the body, so that it is first drawn in light.
+      m.due=shoal.due(m.along)-.2-.4*noise(i+127);
+      m.tint=noise(i+131)<.42 ? 1 : 0;
+      m.bend=(noise(i+139)-.5)*150;
+    }
+  }
+
+  // Draw the motes on the board, or those that have gone under it.
+  function drawMotes(pen,t,scene,under) {
+    const {h,x,y,lights,shards,pearls,field,shoal}=scene;
+    const sunk=smooth((t-.9)/.55);
+    for (const m of field) {
+      const age=t-m.born, home=m.koi && shoal;
+      if (under && !home) continue;
+      const life=home ? m.due+.95-m.born : m.life;
+      if (age<=0 || age>=life) continue;
+      const layer=home ? (under ? sunk : 1-sunk) : 1;
+      if (layer<=0) continue;
+      const out=1-Math.exp(-2.1*age), u=age/life;
+      // The current bends each path a little, then the motes rise.
+      const sway=Math.sin(age*1.7+m.phase)*18*u;
+      const r=m.edge+m.travel*out;
+      let px=x+r*m.cos-sway*m.sin, py=y+r*m.sin*.82+sway*m.cos-h*.07*u*u;
+      const twinkle=.72+.28*Math.sin(age*9+m.phase);
+      let size=m.size*(1.25-.5*u)*(.8+.3*twinkle), alpha=clamp(age*9)*(1-u)**1.25*twinkle, landed=0;
+      if (home) {
+        // Curl in toward a koi that is itself on the move, and settle.
+        const pull=smooth((t-m.born-.18)/(m.due-m.born-.18));
+        const spot=shoal.koi[m.index];
+        if (spot) {
+          const [a,b]=shoal.at(spot,m.along,m.across);
+          const tx=a+shoal.left, ty=b+shoal.top, arc=Math.sin(Math.PI*pull)*m.bend;
+          px+=(tx-px)*pull-arc*m.sin;
+          py+=(ty-py)*pull+arc*m.cos;
+        }
+        landed=smooth((pull-.72)/.28);
+        size=m.size*(1.15-.5*pull)*(.8+.3*twinkle);
+        alpha=clamp(age*9)*twinkle*(1-smooth((t-m.due-.25)/.7));
+      }
+      if (under) {px-=shoal.left;py-=shoal.top;}
+      alpha*=layer;
+      if (m.shard && landed<1) {
+        pen.save();
+        pen.globalAlpha=alpha*(1-landed);
+        pen.translate(px,py);pen.rotate(m.phase+m.spin*out);
+        pen.scale(1,.45+.55*Math.abs(Math.cos(age*2.4+m.phase)));
+        pen.drawImage(shards[m.hue],-size,-size,2*size,2*size);
+        pen.restore();
+      } else if (landed<1) {
+        pen.globalAlpha=alpha*(1-landed);
+        pen.drawImage(lights[m.hue],px-size,py-size,2*size,2*size);
+      }
+      if (landed>0) {
+        pen.globalAlpha=alpha*landed;
+        pen.drawImage(pearls[m.koi.kind][m.tint],px-size,py-size,2*size,2*size);
+      }
+    }
+    pen.globalAlpha=1;
+  }
+
+  function draw(t,scene) {
+    const {w,h,x,y,card,reach}=scene;
+    ctx.clearRect(0,0,w,h);
+    // Light floods out from behind the card, then the crest itself.
+    const flash=clamp(t/.05)*(1-clamp(t/.9))**2;
+    if (flash>0) {
+      const r=Math.max(card.width,card.height)*(.8+1.5*t);
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,"#fff4e2");g.addColorStop(.35,"#ffb79a90");g.addColorStop(.7,"#b9a4ff40");g.addColorStop(1,"#86dcff00");
+      ctx.globalAlpha=.62*flash;
+      ctx.fillStyle=g;
+      ctx.fillRect(x-r,y-r,2*r,2*r);
+    }
+    for (let crest=0;crest<3;crest++) {
+      const age=t-crest*.13;
+      if (age<=0 || age>1.7) continue;
+      const r=card.height*.45+reach*(.84-crest*.13)*(1-Math.exp(-2.1*age));
+      const sheen=ctx.createConicGradient(crest*.75-Math.PI/2,x,y);
+      colors.forEach((color,i)=>sheen.addColorStop(i/colors.length,color));
+      sheen.addColorStop(1,colors[0]);
+      ctx.strokeStyle=sheen;
+      for (const [width,alpha] of [[92,.05],[54,.07],[24,.1]]) {
+        ctx.globalAlpha=alpha*(1-crest*.25)*(1-age/1.7)**1.6;
+        ctx.lineWidth=width*(mobile ? .7 : 1);
+        ctx.beginPath();ctx.ellipse(x,y,r,r*.82,0,0,tau);ctx.stroke();
+      }
+    }
+    drawMotes(ctx,t,scene,false);
+  }
+
+  function stop() {
+    if (!canvas) return;
+    cancelAnimationFrame(request);
+    canvas.remove();
+    canvas=ctx=null;
+  }
+  // `card` is the Koi's element. The wave stays where it broke. The koi of
+  // `pond` form from it.
+  function play(card,pond) {
+    stop();
+    const box=card.getBoundingClientRect(), w=innerWidth, h=innerHeight;
+    const surface=box.width ? document.createElement("canvas") : null;
+    ctx=surface?.getContext("2d");
+    if (!ctx) {
+      pond.form();
+      return;
+    }
+    canvas=surface;
+    canvas.className="koi-bloom";
+    const density=Math.min(devicePixelRatio,Math.sqrt((mobile ? 600000 : 2000000)/(w*h)));
+    canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
+    ctx.scale(canvas.width/w,canvas.height/h);
+    ctx.globalCompositeOperation="lighter";
+    layer.append(canvas);
+    const scene={w,h,x:box.left+box.width/2,y:box.top+box.height/2,card:box,reach:Math.hypot(w,h)*.56,
+      lights:colors.map(c=>sprite(c,false)),shards:colors.map(c=>sprite(c,true)),
+      pearls:scales.map(pair=>pair.map(c=>sprite(c,false))),field:motes(box,w,h)};
+    const start=performance.now(), mine=canvas;
+    let t=0;
+    // Motes that reach the water are drawn in the pond, behind the cards.
+    scene.shoal=pond.form(pen=>{
+      if (canvas!==mine) return false;
+      pen.save();
+      pen.globalCompositeOperation="lighter";
+      drawMotes(pen,t,scene,true);
+      pen.restore();
+      return true;
+    });
+    if (scene.shoal) assign(scene.field,scene.shoal,scene.x,scene.y);
+    function frame(now) {
+      t=Math.max(0,now-start)/1000;
+      if (t>=duration || document.hidden) return stop();
+      request=requestAnimationFrame(frame);
+      draw(t,scene);
+    }
+    request=requestAnimationFrame(frame);
+  }
+  return {play,stop};
 }
 
 </script>
@@ -24329,11 +24607,23 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
 // a desperate and an excited one. mood(name) crosses to that recording on
 // the next bar, at the same place in the music.
 //
+// A guest is another piece that takes over for a while, as when The World
+// Koi lands. enter(piece) plays its approach, {src,length}, over the end of
+// what is playing, which sinks as if under water until the guest starts on
+// a bar line. The approach breaks `length` seconds in and is joined late
+// when the bar line is nearer. Without one the guest cuts in on the beat.
+// leave() plays its farewell, {src,length}, from the guest's next beat.
+// The match's music comes in from its intro `length` seconds later, under
+// the end of the farewell. A guest needs no endings. If the match ends
+// first, the match's own ending takes over from the guest. changed() is
+// called when a guest starts or stops sounding.
+//
 // piece: {src, loopStart, loopEnd, beat, endings:{victory:src,defeat:src},
 // moods:{name:src}} with times in seconds. A bar is four beats. open() returns an AudioContext. load(src) resolves
 // to the bytes of a file. failed(piece) is called if a file cannot be used.
-function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setInterval(f,ms),cancel=clearInterval}) {
-  let context, master, level=1, wanted=false, current=null, timer;
+function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},every=(f,ms)=>setInterval(f,ms),cancel=clearInterval}) {
+  let context, master, level=1, wanted=false, current=null, guest=null, parting=null, timer;
+  const unreadable=new Set();
 
   async function buffer(src) {
     return context.decodeAudioData(await load(src));
@@ -24367,7 +24657,7 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
   // Start the next pass a few seconds before it is due.
   function schedule(run) {
     const now=context.currentTime;
-    if (run.ending || now<run.next-5) return;
+    if (run.ending || run.resting || now<run.next-5) return;
     const {loopStart,loopEnd}=run.piece, period=loopEnd-loopStart;
     // A throttled timer can miss several passes while the audio clock
     // keeps going. Starting them in the past would play them all at once.
@@ -24411,9 +24701,14 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       return;
     }
     if (run!==current || run.ending || !run.loop || run.wants!==selected || run.sound===sound) return;
+    if (run.resting) {
+      run.sound=sound;
+      return;
+    }
     schedule(run);
     const bar=run.piece.beat*4;
-    const at=run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar;
+    // The music may still be waiting for a farewell to end.
+    const at=Math.max(run.passes[0].when,run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar);
     const playing=run.passes.filter(p=>p.when<=at).at(-1), later=run.passes.filter(p=>p.when>at);
     release(run,at,.5);
     output(run,at,.5);
@@ -24433,13 +24728,104 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
       current=null;
       return failed(piece);
     }
-    run.origin=context.currentTime+.08;
-    output(run,run.origin);
-    pass(run,run.origin,0);
-    run.next=run.origin+piece.loopEnd;
+    if (guest?.sound) run.resting=true;
+    else begin(run,Math.max(context.currentTime+.08,parting?.until ?? 0),0);
     if (run.wants) change(run,run.mood);
+    watch();
+  }
+  // Sound a run from `offset` seconds into its recording.
+  function begin(run,at,offset) {
+    run.resting=false;
+    run.passes=[];
+    run.origin=at-offset;
+    output(run,at);
+    pass(run,at,offset);
+    run.next=run.origin+run.piece.loopEnd;
+  }
+  function watch() {
     cancel(timer);
-    timer=every(()=>current && current.loop && schedule(current),1000);
+    timer=every(()=>{
+      if (current?.loop) schedule(current);
+      if (guest?.sound) schedule(guest);
+      if (parting && !parting.over && context.currentTime>=parting.until) {
+        parting.over=true;
+        changed();
+      }
+    },1000);
+  }
+  // The next beat of a run, far enough ahead to schedule.
+  function nextBeat(run) {
+    const {beat}=run.piece;
+    return run.origin+Math.ceil((context.currentTime+.06-run.origin)/beat-1e-6)*beat;
+  }
+  // Close a low filter over what a run is playing, fully by a time.
+  function sink(run,until) {
+    for (const {out} of run.channels) {
+      const water=context.createBiquadFilter();
+      water.type="lowpass";
+      water.frequency.setValueAtTime(16000,context.currentTime);
+      water.frequency.exponentialRampToValueAtTime(320,until);
+      out.disconnect();
+      out.connect(water);
+      water.connect(master);
+    }
+  }
+  // Whatever is keeping the beat now. A guest on its way in is not yet.
+  function leading() {
+    if (guest?.sound && (context.currentTime>=guest.origin || !current?.loop)) return guest;
+    return parting && context.currentTime<parting.until ? parting : current;
+  }
+  async function prepareGuest(run) {
+    const {approach,farewell}=run.piece, extra=part=>part && buffer(part.src).catch(()=>null);
+    let sound, wave;
+    try {
+      [sound,wave,run.farewell]=await Promise.all([buffer(run.piece.src),extra(approach),extra(farewell)]);
+    } catch {
+      unreadable.add(run.piece.src);
+      if (run===guest) guest=null;
+      return;
+    }
+    if (run!==guest) return;
+    const playing=current?.loop && !current.ending;
+    const lead=playing || parting ? leading() : null;
+    const now=context.currentTime;
+    let at=lead ? nextBeat(lead) : now+.08;
+    if (wave) {
+      // Leave the wave at least a second and a half to rise.
+      const bar=lead && lead.piece.beat*4;
+      at=lead ? lead.origin+Math.ceil((now+1.6-lead.origin)/bar-1e-6)*bar : now+2.4;
+      const from=Math.max(now+.03,at-approach.length);
+      output(run,from,.35);
+      source(run,wave,from,approach.length-(at-from));
+    }
+    const fade=wave ? .8 : .4;
+    if (wave && parting) sink(parting,at);
+    hush(at,fade);
+    if (playing) {
+      schedule(current);
+      if (wave) sink(current,at);
+      release(current,at,fade);
+      current.resting=true;
+    }
+    run.sound=sound;
+    begin(run,at,0);
+    watch();
+    changed();
+  }
+  function hush(at,fade) {
+    if (parting) release(parting,at,fade);
+    parting=null;
+  }
+  // Silence the guest, and any farewell, at a time.
+  function dismiss(at,fade) {
+    const run=guest, heard=run?.sound || (parting && !parting.over);
+    guest=null;
+    hush(at,fade);
+    if (run?.sound) {
+      release(run,at,fade);
+      run.sound=null;
+    }
+    if (heard) changed();
   }
   function release(run,at,fade) {
     // The next mood can already be scheduled while the previous one
@@ -24471,7 +24857,7 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
     },
     play() {
       wanted=true;
-      if (!current) return;
+      if (!current && !guest) return;
       if (!context) {
         context=open();
         master=context.createGain();
@@ -24479,9 +24865,13 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
         master.connect(context.destination);
       }
       context.resume();
-      if (!current.preparing) {
+      if (current && !current.preparing) {
         current.preparing=true;
         prepare(current);
+      }
+      if (guest && !guest.preparing) {
+        guest.preparing=true;
+        prepareGuest(guest);
       }
     },
     pause() {
@@ -24494,7 +24884,34 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
         forgetRecordings(current);
       }
       current=null;
+      if (guest || parting) dismiss(context?.currentTime,context?.state==="running" ? .5 : 0);
       cancel(timer);
+    },
+    enter(piece) {
+      if (guest || current?.ending || unreadable.has(piece.src)) return;
+      guest={piece,channels:new Set()};
+      if (wanted) this.play();
+    },
+    leave() {
+      if (!guest) return;
+      if (!guest.sound) {
+        guest=null;
+        return;
+      }
+      // One that leaves during its approach still waits for the bar line.
+      const run=guest, at=Math.max(run.origin,nextBeat(run)), {farewell}=run;
+      const back=at+(farewell ? run.piece.farewell.length : 0);
+      release(run,at,farewell ? .8 : .4);
+      guest=null;
+      run.sound=run.farewell=null;
+      if (farewell) {
+        output(run,at);
+        source(run,farewell,at);
+        run.until=back;
+        parting=run;
+      }
+      if (current?.resting && current.loop) begin(current,back,0);
+      changed();
     },
     // Play the ending for "victory" or "defeat". False if no music is
     // sounding, so the caller can mark the result another way.
@@ -24504,8 +24921,8 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
         if (!run?.ending) this.stop();
         return false;
       }
-      const {beat}=run.piece;
-      const at=run.origin+Math.ceil((context.currentTime+.06-run.origin)/beat)*beat;
+      const at=nextBeat(leading());
+      dismiss(at,.4);
       release(run,at,.4);
       // The ending has its own output, so that it is not faded too.
       output(run,at);
@@ -24530,6 +24947,23 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},every=(f,ms)=>setI
     // Whether a piece is chosen and has not reached its ending.
     get looping() {
       return !!current && !current.ending;
+    },
+    // Whether a guest is sounding or still loading.
+    get invited() {
+      return !!guest;
+    },
+    // Seconds of the guest's music heard so far, by the audio clock. It
+    // stands still while the music is paused. Null without a guest.
+    get guestTime() {
+      return guest?.sound ? context.currentTime-guest.origin-(context.outputLatency || 0) : null;
+    },
+    // Seconds until a guest on its way in takes over.
+    get approaching() {
+      return guest?.sound ? Math.max(0,guest.origin-context.currentTime) : 0;
+    },
+    // Whether a guest or its farewell has the place of the match's music.
+    get visited() {
+      return !!guest?.sound || !!parting && !parting.over;
     }
   };
 }
@@ -26173,6 +26607,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const pond=createKoiPond($("#match"),mobile);
   const koiAuras=$("#match").getElementsByClassName("koi-aura");
+  const bloom=createKoiBloom($("#effects"),mobile);
   const koiFrame=`<canvas class="koi-aura" aria-hidden="true" width="${mobile?248:372}" height="${mobile?312:468}"></canvas>`;
   function drawSlots(side,fallen,display=game.players) {
     const row=$(side?"#foe":"#home");
@@ -26433,6 +26868,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (!game) return watchPicker();
     syncKoiVisibility();
     pond.sync(!game.result && koiAuras[0]?.closest(".slot"),movingEffects());
+    // At a result the music plays on until the ending takes over.
+    if (!game.result) koiMusic(koiAuras.length>0);
+    awaitArrival();
     const all=loopsEnabled();
     watchReader();
     for (const el of document.querySelectorAll("#match [data-scene]:not(#reader *)")) {
@@ -27113,21 +27551,75 @@ function phoneControls({onLayout,canBrowse,browse}) {
   // with the match. If its files cannot be read it plays as a plain track.
   const score=$("#score"), musicButton=$("#music");
   const tracks=[...score.querySelectorAll("source")];
+  const ending=(deck,kind)=>tracks.find(t=>t.dataset.deck===deck && t.dataset.ending===kind);
   const pickTrack=createPlaylist(tracks.filter(t=>!t.dataset.deck));
   const battleMusic=createBattleMusic({open:()=>new AudioContext(),failed(){
     plain=true;
     if (battleTrack) nextTrack();
+  },changed(){
+    // The playlist has no beat to hand over on. It waits and resumes.
+    if (battleMusic.visited) hushScore(battleMusic.approaching);
+    else if (!looped() && started) playMusic();
+    awaitArrival();
+    musicIcon();
   }});
-  const ending=(deck,kind)=>tracks.find(t=>t.dataset.deck===deck && t.dataset.ending===kind).src;
+  // The World Koi at level 4 brings its own music for as long as it lives.
+  const koiTrack=tracks.find(t=>t.dataset.deck==="koi");
+  const koiPiece={src:koiTrack.src,loopStart:+koiTrack.dataset.loopStart,loopEnd:+koiTrack.dataset.loopEnd,beat:+koiTrack.dataset.beat,
+    ...Object.fromEntries(["approach","farewell"].map(part=>[part,{src:ending("koi",part).src,length:+ending("koi",part).dataset.length}]))};
+  let koiSkipped=false;
+  // The pond opens as bare water. Its koi form from light that breaks from
+  // the card as the music reaches the major chord. Follow the audio clock,
+  // which waits while the music is paused. Without music they form early.
+  let arrivalTimer;
+  function awaitArrival(){
+    clearTimeout(arrivalTimer);
+    if (!pond.waiting) return;
+    const time=battleMusic.guestTime;
+    const silent=!music || koiSkipped || !battleMusic.invited || pond.age>25;
+    const left=silent ? 1.8-pond.age : time===null ? 1 : +koiTrack.dataset.arrival-time;
+    if (left>.008) {
+      arrivalTimer=setTimeout(awaitArrival,Math.min(left*1000,200));
+      return;
+    }
+    const koi=koiAuras[0]?.closest(".koi-unit");
+    if (koi && movingEffects() && !document.hidden) bloom.play(koi,pond);
+    else pond.form();
+  }
+  // Turn the playlist down before it waits, then put its volume back.
+  function hushScore(seconds){
+    if (score.paused) return;
+    const until=performance.now()+seconds*1000;
+    const fade=setInterval(()=>{
+      const left=battleMusic.visited ? (until-performance.now())/(seconds*1000) : 1;
+      if (left>0 && left<1 && !score.paused) {
+        score.volume=volume/100*left;
+        return;
+      }
+      clearInterval(fade);
+      if (battleMusic.visited) score.pause();
+      score.volume=volume/100;
+    },50);
+  }
+  function koiMusic(alive){
+    if (!alive) {
+      koiSkipped=false;
+      battleMusic.leave();
+    } else if (!koiSkipped) {
+      battleMusic.enter(koiPiece);
+      if (started) playMusic();
+    }
+  }
+  const nowPlaying=()=>battleMusic.visited ? koiTrack.title : track.title;
   let track, battleTrack=null, plain=false, started=false;
   const looped=()=>battleTrack && !plain;
   let music=get("music") ?? sound;
   let volume=Math.min(100,Math.max(1,Number(get("music-volume")) || 40));
   function musicIcon(){
     musicButton.setAttribute("aria-pressed",music);
-    musicButton.title=(music?"Pause":"Play")+" music · "+track.title;
+    musicButton.title=(music?"Pause":"Play")+" music · "+nowPlaying();
     const title=$("#track-name");
-    if (title) title.textContent=track.title;
+    if (title) title.textContent=nowPlaying();
   }
   function nextTrack(){
     track=battleTrack || pickTrack();
@@ -27137,7 +27629,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       score.pause();
       const moods=Object.fromEntries(tracks.filter(t=>t.dataset.deck===deck && t.dataset.mood).map(t=>[t.dataset.mood,t.src]));
       battleMusic.start({src:track.src,loopStart:+loopStart,loopEnd:+loopEnd,beat:+beat,moods,
-        endings:{victory:ending(deck,"victory"),defeat:ending(deck,"defeat")}});
+        endings:{victory:ending(deck,"victory").src,defeat:ending(deck,"defeat").src}});
     } else {
       battleMusic.stop();
       score.src=track.src;
@@ -27150,7 +27642,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
       started=true;
       return battleMusic.play();
     }
-    if (!score.paused) return;
+    battleMusic.play();
+    if (battleMusic.visited || !score.paused) return;
     started=true;
     score.play().catch(error=>{
       // A pause while the file is loading cancels the pending play.
@@ -27183,11 +27676,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
   // The battle music's own ending marks the result. A draw ends as a
   // defeat does. False if no ending plays.
   function endMusic(title){
-    return !!looped() && battleMusic.finish(title==="Victory" ? "victory" : "defeat");
+    if (looped()) return battleMusic.finish(title==="Victory" ? "victory" : "defeat");
+    battleMusic.leave();
+    return false;
   }
   // Skipping the battle music returns to the playlist until the next match.
   function skipTrack(){
     battleTrack=null;
+    koiSkipped=koiAuras.length>0;
     nextTrack();
   }
   function setMusic(on){
@@ -27316,7 +27812,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <label class="switch"><input type="checkbox" id="fast" ${fast?"checked":""}> Quick turns &amp; reduced motion</label>
       <label class="switch"><input type="checkbox" id="idle-art" ${idleArt?"checked":""} ${movingEffects()?"":"disabled"}> Animate idle cards</label>
       <div class="soundtrack">
-        <span id="track-name" aria-live="polite">${track.title}</span>
+        <span id="track-name" aria-live="polite">${nowPlaying()}</span>
         <button data-action="skip">Next track ${icon("next")}</button>
       </div>
       <label class="music-level">Music volume
@@ -27334,6 +27830,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     clearTimeout(timer);
     opening.reset();
     pond.stop();
+    bloom.stop();
+    koiMusic(false);
     motion.reset();
     // Leaving a tutorial can resume a finished match with one side knocked out.
     $("#foe").inert=match?.result==="Victory";
