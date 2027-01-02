@@ -411,6 +411,10 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
     opacity:1;transition:opacity 1.4s .3s ease-in-out}
 }
 @keyframes pond-arrive{from{opacity:0}}
+/* Keep the fish behind the hand and controls as the light changes. */
+.koi-night header,.koi-night #match :is(.profiles,.actions,.prompt,.tray,.lane-rail),
+.koi-night #match .slot.occupied:not(:has(.koi-unit)) .piece{filter:brightness(var(--koi-light))}
+.koi-night #match .slot.empty:not(.target){opacity:calc(.81 * var(--koi-light))}
 .koi-bloom{position:absolute;inset:0;width:100%;height:100%;z-index:2}
 .koi-unit{position:relative;display:block;height:100%;isolation:isolate;z-index:1}
 .koi-charge{position:absolute;inset:0;z-index:3;pointer-events:none;filter:drop-shadow(0 0 .65rem #c4faff)}
@@ -22871,6 +22875,24 @@ function createKoiPond(match,mobile) {
   let formed=null,veil=null,warmed=0;
   const shoal=[];
 
+  // The charge follows the music. Once the motes break, use pond time
+  // so the light waits for the tails to form, even on a slower device.
+  const relightAt=formDelay+formTime+2,relightTime=3;
+  // A small contrast lift for the fish, mostly in the water behind them.
+  const boardDim=.18,pondDim=.3;
+  let night=0;
+  function dim(value){
+    if(night===value)return;
+    night=value;
+    document.body.classList.toggle("koi-night",night>0);
+    if(night)document.body.style.setProperty("--koi-light",1-boardDim*night);
+    else document.body.style.removeProperty("--koi-light");
+  }
+  function charge(progress){
+    const u=clamp((progress-.18)/.76);
+    dim(u*u*(3-2*u));
+  }
+
   // Half the breadth of a koi, fins aside, at a distance from its nose.
   const breadth=d=>d>140?6+(d-140)*.32:6+16*Math.sin(d*Math.PI/140);
   // Draw a koi from its nose as far as an edge, which catches the light.
@@ -22950,6 +22972,7 @@ function createKoiPond(match,mobile) {
   }
 
   function depart(){
+    dim(0);
     const star=document.createElement("canvas");
     star.width=star.height=64;
     const pen=scratchPen(),c=star.getContext("2d");
@@ -23020,7 +23043,20 @@ function createKoiPond(match,mobile) {
   }
   function draw(t){
     ctx.clearRect(0,0,w,h);
+    if(night && formed!==null){
+      const u=clamp((t-formed-relightAt)/relightTime);
+      dim(1-u*u*(3-2*u));
+    }
+    // Lay darkness beneath the fish, leaving their light and the motes
+    // untouched. Let the water's reflections return with the board.
+    if(night){
+      ctx.fillStyle="#020513";
+      ctx.globalAlpha=pondDim*night;
+      ctx.fillRect(0,0,w,h);
+      ctx.globalAlpha=1;
+    }
     const fade=clamp((t-.2)/1.1);
+    const water=fade*(1-boardDim*night);
     const banks=[(rail+h*.09)*.5,rail,h*.595,h*.835];
     const margin=length*1.28,span=w+2*margin;
     shoal.length=0;
@@ -23042,9 +23078,9 @@ function createKoiPond(match,mobile) {
     if(formed===null){
       const total=frames*palettes.length;
       for(let i=0;i<2 && warmed<total;i++,warmed++)spriteFor(warmed%palettes.length,Math.floor(warmed/palettes.length));
-    }else if(formation()>0 || exit)for(const f of shoal)swim(f.kind,f.x,f.y,f.heading,f.size,f.phase,fade*f.opacity);
+    }else if(formation()>0 || exit)for(const f of shoal)swim(f.kind,f.x,f.y,f.heading,f.size,f.phase,fade*(f.opacity+(1-f.opacity)*night));
     ctx.save();
-    ctx.globalAlpha=.14*fade;
+    ctx.globalAlpha=.14*water;
     ctx.fillStyle=light;
     const size=length/146;
     ctx.scale(size,size*.85);
@@ -23058,7 +23094,7 @@ function createKoiPond(match,mobile) {
       const u=(noise(i+32)+t*(.04+.06*noise(i+13)))%1;
       const x=w*noise(i+5)+length*.08*Math.sin(i+t*.6),y=h*(1-u);
       const size=length*(.003+.011*noise(i+9));
-      ctx.globalAlpha=fade*Math.sin(u*Math.PI)*(.36+.3*Math.sin(i+t*2));
+      ctx.globalAlpha=water*Math.sin(u*Math.PI)*(.36+.3*Math.sin(i+t*2));
       const color=i%3?"#9cfbff":"#ffe49a";
       if(i%4===0){
         ctx.beginPath();ctx.arc(x,y,size*1.5,0,tau);ctx.lineWidth=.85;
@@ -23123,6 +23159,7 @@ function createKoiPond(match,mobile) {
     }
   }
   function stop(){
+    dim(0);
     if(!canvas)return;
     cancelAnimationFrame(request);
     observer.disconnect();
@@ -23141,6 +23178,7 @@ function createKoiPond(match,mobile) {
     if(!canvas || formed!==null || !w)return null;
     formed=time;
     veil=paint??null;
+    dim(paint?1:0);
     const box=canvas.getBoundingClientRect();
     return {left:box.left,top:box.top,width:w,height:h,koi:shoal,
       // Where a part of a koi is now: `along` its length from the nose, 0
@@ -23180,12 +23218,13 @@ function createKoiPond(match,mobile) {
     animated=animate;
     schedule();
     if(!animate){
+      dim(0);
       formed=-Infinity;
       time=Math.max(6,time);
       resize();
     }
   }
-  return {sync,stop,setPaused,form,
+  return {sync,stop,setPaused,form,charge,
     // Whether there is water with no koi in it yet, and for how long.
     get waiting(){return !!canvas && !exit && formed===null;},
     get age(){return canvas?time:0;}};
@@ -27872,6 +27911,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const lead=silent ? 1.4 : 3*koiPiece.beat;
     const left=silent ? 1.8-pond.age : time===null ? Infinity : +koiTrack.dataset.arrival-time;
     if (left>lead) {
+      pond.charge(0);
       bloom.clearCharge();
       arrivalTimer=setTimeout(awaitArrival,Math.min((left-lead)*1000,200));
       return;
@@ -27883,9 +27923,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
         // The silent pond clock advances in coarse ticks (up to 80 ms).
         // Leave one tick for the collision without moving the release.
         const sweep=silent ? lead-.06 : lead;
-        bloom.charge(koi,Math.min(1,(lead-left)/sweep));
+        const progress=Math.min(1,(lead-left)/sweep);
+        bloom.charge(koi,progress);
+        pond.charge(progress);
         arrivalFrame=requestAnimationFrame(awaitArrival);
       } else {
+        pond.charge(0);
         bloom.clearCharge();
         arrivalTimer=setTimeout(awaitArrival,Math.min(left*1000,200));
       }
