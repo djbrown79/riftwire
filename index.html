@@ -445,6 +445,9 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card{height:25.4rem;width:17rem;background:var(--color);padding:.2rem;display:flex;flex-direction:column;text-align:left;transition:transform .18s,filter .18s;flex:none}
 .card:before{inset:.18rem;background:#0c1120}
 .card-art{width:100%;height:11.95rem;overflow:hidden;position:relative;clip-path:var(--cut);flex:none;border-bottom:1px solid var(--color)}
+/* Reserve the stat row. Only trim the art if the rules need another line. */
+:where(#hand,#cast,.evolve,.pile-grid) .card:where(:not(.spell)){padding-bottom:4.75rem}
+:where(#hand,#cast,.evolve,.pile-grid) .card:where(:not(.spell))>.card-art{flex-shrink:1;min-height:0}
 .card .art{top:-.65rem}
 /* Fit the complete ink drawings inside the shorter hand and preview windows. */
 .card .art.chorus-ink{top:0;height:100%;background-size:contain}
@@ -4541,13 +4544,14 @@ const RiftwireCards = (() => {
   const activated = (ability,card) => ({...card,ability});
   const redeemPower=level=>[3,5,8][level-1];
   const transferDamage=level=>[1,3,5][level-1];
+  const forgeCost=level=>level===1 ? 2 : level+2;
   const abilities = {
     crack:{label:()=>"Crack",text:()=>"Crack any unmarked foe."},
     reseed:{friendly:true,label:()=>"Seed",text:n=>"Sacrifice this Pirate. Replicate your oldest design here at Lv."+n+"."},
     transfer:{label:n=>"Transfer "+transferDamage(n), text:n=>"Hit a held foe for "+transferDamage(n)+". Move it to the empty enemy lane nearest this Manager."},
     shift: {friendly:true, label:n=>"Shift +"+n+"♥", text:n=>"Shift a Morph and give it +"+n+" HP."},
     seed: {label:()=>"Infect +1",text:()=>"Add 1 infection to a foe."},
-    forge: {friendly:true,label:n=>"Forge +"+(n+1),text:n=>`Pay ${n+2} core HP. Give another Assimilation unit +${n+1}/+${n+1}.`},
+    forge: {friendly:true,label:n=>"Forge +"+(n+1),text:n=>`Pay ${forgeCost(n)} core HP. Give another Assimilation unit +${n+1}/+${n+1} and clear its Crack.`},
     recycle: {friendly:true,label:()=>"Recycle",text:()=>"Sacrifice another ally. Heal your core for half its HP, rounded down."},
     possess: {label:()=>"Control",text:()=>"Spend 3 infection. The foe fights for you this battle, hitting its own core."},
     shot: {label:n=>"Hit foe "+n, text:n=>"Hit an enemy unit for "+n+"."},
@@ -4578,7 +4582,8 @@ const RiftwireCards = (() => {
   const pirateLabels={distributor:"Distributor",bootleg:"Copy",migration:"Migration"};
   const pirate=(card,...quips)=>({...card,warez:true,shortName:pirateLabels[card.skill],quips});
   const catalog = [
-    vex(consistent(activated("seed",unit("Patient Zero",[3,6,9],[5,8,13],"infect",[1,2,2],n=>`Deploy: Infect opposite foe +${n}.`))),
+    vex(consistent(activated("seed",unit("Patient Zero",[3,6,9],[5,8,13],"infect",[1,2,2],n=>
+      `Deploy: Infect opposite foe +${n}.`))),
       "One mote is enough.", "The isolation ward is singing.", "There are no strangers left."),
     vex(aggressive(mobile([1,1,2],unit("Vector",[3,5,8],[3,6,10],"vector",[1,1,2],n=>`On combat damage to a unit, infect it +${n}.`))),
       "I fit between heartbeats.", "Every flight leaves a trace.", "Close the sky if you can."),
@@ -4606,7 +4611,7 @@ const RiftwireCards = (() => {
       "The beast once hunted me.", "Now I ride it into battle.", "I have conquered every floor but the stairs."),
     pug(unit("Sock Goblin", [3,5,8], [4,7,11], "steal", [2,3,5], n => `Deploy: Steal up to ${n} attack from the foe opposite.`),
       "One sock. No witnesses.", "I leave one behind to tell the tale.", "Let them spend eternity searching the dryer."),
-    pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [1,2,3], n => `Survive: Snore to heal your core by ${n}.`)),
+    pug(consistent(unit("Nap Captain", [3,5,9], [6,9,14], "nap", [1,2,3], n => `Survive: Heal your core by ${n}. Clear infection from self and adjacent Pugs.`)),
       "Wake me when the doorbell tolls.", "My snore has breached the outer wall.", "Even the sheep kneel."),
     pug(unit("Chef Waffles", [4,7,11], [6,9,13], "brunch", [1,2,3], n => `Your Pug spells give your other Pugs +${n}/+${n}.`),
       "I have seen the face of breakfast.", "Turn them when the bubbles rise.", "Let the sky run thick with syrup."),
@@ -4885,6 +4890,9 @@ const RiftwireCards = (() => {
     const c={...base, level:card.level, activation:ability?.text(card.level), abilityLabel:ability?.label(card.level),
       friendlyAbility:!!ability?.friendly, color:colors[card.id], value, text:base.description(value,card.level), quip:base.quips?.[i],
       atk:base.attack?.[i], hp:base.health?.[i], mobility:base.ranges?.[i] || 0};
+    if (c.skill==="infect" && card.level<3)
+      c.text+=` Against infected foes, ${c.atk}–${c.atk+1} attack counts as ${c.atk+2}.`;
+    if (base.rogue && base.attack) c.text+=" Clear 1 infection before triggering.";
     const limit=base.skill==="hijacker" || base.skill==="migration" ? limits.hijack :
       (card.level===1 || base.ascended) && limits[base.skill];
     if (limit) {
@@ -4905,7 +4913,7 @@ const RiftwireCards = (() => {
     return c;
   }
 
-  return {WORLD_KOI,STREAM_KOI,SUN_DRAGON,maxLevel,copyLimit,canReserve,CHOIR_DECK,contagionDamage,repairCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
+  return {WORLD_KOI,STREAM_KOI,SUN_DRAGON,maxLevel,copyLimit,canReserve,CHOIR_DECK,contagionDamage,repairCost,forgeCost,takeoverBacklash,catalog,decks,deckInfo,deckTheme,deckLeader,deckTypes,drawPileView,info:describe,validDeck,validDraft,
     DECK_SIZE,MAX_COPIES,HAND,TURNS_PER_RANK,MAX_CONSISTENT,NAME_LIMIT,LEVELS,VEX_DECK,PUG_DECK,SWARM_DECK,ROGUE_DECK,SPIDER_DECK,PRISM_DECK,SCAM_DECK,WAREZ_DECK,transferDamage,redeemPower};
 })();
 if (typeof module !== "undefined") module.exports = RiftwireCards;
@@ -10894,6 +10902,7 @@ function createTurnPlanner({
           choices.push({state:next,steps:[...steps,action],bonus:earned,priority,preview});
         }
         eachMove(state,1,(next,move)=>{
+          if (move.card.id===root.skipPlay) return;
           const gain=move.card.override ? -overrideCost(move.card,root) : upgrade(move.card)*upgradeWeight;
           add(next,{type:"play",...move},gain);
         });
@@ -12252,7 +12261,7 @@ function createNeuralPlanner(R,tacticalPlan) {
     return x;
   }
 
-  function legal(g){
+  function legal(g,skipPlay){
     const s=g.active,p=g.players[s],actions=[];
     if(g.combatDone)actions.push(null);else actions.push({type:'battle'});
     if(p.plays){
@@ -12261,10 +12270,12 @@ function createNeuralPlanner(R,tacticalPlan) {
         let repeated=false;
         for(let j=0;j<index;j++)if(c.id===p.hand[j].id&&c.level===p.hand[j].level){repeated=true;break}
         if(repeated)continue;
-        for(const lane of R.targets(g,s,index))for(const choice of R.playChoices(g,s,index))actions.push({type:'play',index,lane,card:c,...(choice===undefined ? {} : {choice})});
+        if(c.id!==skipPlay){
+          for(const lane of R.targets(g,s,index))for(const choice of R.playChoices(g,s,index))actions.push({type:'play',index,lane,card:c,...(choice===undefined ? {} : {choice})});
+        }
         if(R.canDiscard(g,s,index))actions.push({type:'discard',index,card:c});
       }
-      if(p.override!=null){
+      if(p.override!=null && p.override!==skipPlay){
         const {lanes,choices}=R.overrideOptions(g,s);
         for(const lane of lanes)for(const choice of choices)actions.push({type:'override',lane,...(choice===undefined ? {} : {choice})});
       }
@@ -12307,6 +12318,19 @@ function createNeuralPlanner(R,tacticalPlan) {
   }
 
   function* search(view) {
+    const steps=yield* searchTurn(view);
+    // A lone Fabricator gives these two opponents a particularly strong reply.
+    // Search again from the same hand, leaving discard-to-level available.
+    if (view.turn===1 && view.difficulty===3 && view.opponentDeck===R.VEX_DECK &&
+        (view.deck===R.SCAM_DECK || view.deck===R.CHOIR_DECK)) {
+      const play=steps.find(a=>a.type==="play" || a.type==="override");
+      const id=play?.type==="override" ? view.players[1].override : play?.card.id;
+      if (R.catalog[id]?.skill==="forge") return yield* searchTurn(view,id);
+    }
+    return steps;
+  }
+
+  function* searchTurn(view,skipPlay) {
     const z=history(view),input=root(view,z),random=sampleRandom(input);
     const budget=[4,8,40,192][view.difficulty];
     const net=network(),logits=net.policy(input),weights=new Float64Array(119);
@@ -12320,13 +12344,13 @@ function createNeuralPlanner(R,tacticalPlan) {
       for (const a of options) if ((goal-=weight(a))<=0) return a;
       return options.at(-1);
     }
-    const first=legal(view),shuffled=first.slice(),cache=new Map();
+    const first=legal(view,skipPlay),shuffled=first.slice(),cache=new Map();
     const explore=Math.max(1,Math.floor(budget*.24));
     // Sampled turns can miss a forced combination. The established search
     // contributes one legal line, without changing the model's random stream.
     const expert=view.difficulty===3 && Number.isInteger(view.deck);
     const finish=view.difficulty>=1 && view.players[0].hp<=15 && Number.isInteger(view.deck);
-    const proposal=expert || finish ? tacticalPlan(view,sampleRandom(input)) : null;
+    const proposal=expert || finish ? tacticalPlan(view,sampleRandom(input),skipPlay) : null;
     let best=-Infinity,selected=[],baseline;
     for (let i=proposal ? -1 : 0;i<budget;i++) {
       if (i%4===0) yield;
@@ -12351,7 +12375,7 @@ function createNeuralPlanner(R,tacticalPlan) {
         steps.push(action);
         if (trial.result) break;
         if (action.type==="play" || action.type==="discard") slots.splice(action.index,1);
-        const options=legal(trial);
+        const options=legal(trial,skipPlay);
         action=guided ? pick(options,slots,true) : options[Math.floor(random()*options.length)];
       }
       if (trial.result==="Defeat") return steps; // The planner always sits in seat 1.
@@ -12420,7 +12444,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
   const MAX_HP = 60;
   const OPENING_HP = 53;
   const LANES = 5;
-  const {HAND,TURNS_PER_RANK,repairCost,takeoverBacklash}=cardData;
+  const {HAND,TURNS_PER_RANK,repairCost,forgeCost,takeoverBacklash}=cardData;
   const turnInRank = p => (p.turn-1)%TURNS_PER_RANK+1;
   const rankOf = p => Math.ceil(p.turn/TURNS_PER_RANK);
   const TURN_LIMIT = 2*TURNS_PER_RANK*10;
@@ -13053,6 +13077,11 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     p.board.forEach((u,lane)=>{
       if (!isApt(u)) return;
       const {name,skill,value:n}=info(u);
+      if (u.infection) {
+        const remaining=u.infection-1;
+        purge(u);
+        if (remaining) infect(u,remaining);
+      }
       active.push(name);
       triggered(events,side,u,lane);
       switch (skill) {
@@ -13103,7 +13132,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     const {ability,friendlyAbility}=info(u);
     if (!ability || activationBlocked(u)) return [];
     if (ability==="reseed") return p.archive?.length ? [from] : [];
-    if (ability==="forge" && p.hp<=u.level+2) return [];
+    if (ability==="forge" && p.hp<=forgeCost(u.level)) return [];
     if (ability==="possess" && g.combatDone) return [];
     const board=friendlyAbility ? p.board : g.players[1-side].board;
     return laneIndices.filter(l=>{
@@ -13150,8 +13179,9 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
         enemy.board[lane].controlled=true;
         break;
       case "forge":
-        core(g,side,-n-2,events);
+        core(g,side,-forgeCost(n),events);
         boost(p.board[lane],n+1);
+        delete p.board[lane].cracked;
         // The limit follows the recipient if it moves, not the lane.
         if (n===1) p.board[lane].forgedL1=true;
         break;
@@ -13395,6 +13425,9 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     if (c.skill==="oversee") attack+=(hosts??infectedCount(foe))*c.value;
     if (c.skill==="ghostNode") attack+=(players[side].archive?.length||0)*c.value;
     if (!defender || defender.controlled) return attack;
+    // Patient Zero's infection bonus tops up to printed attack +2.
+    if (c.skill==="infect" && unit.level<3 && defender.infection && attack>=c.atk)
+      attack=Math.max(attack,c.atk+2);
     if (c.spider && defender.webbed) attack+=WEB_BONUS;
     if (c.skill==="commission" && held(defender)) attack+=c.value;
     return attack+powerOf(c,"duel");
@@ -13486,7 +13519,15 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     for (const {side,design} of events.deaths) if (design!==undefined) archive(g,1-side,design,events);
     g.players.forEach((p,side)=>p.board.forEach((u,l)=>{
       if (u && catalog[u.id].skill==="nap" && p.hp) {
-        if (p.hp<MAX_HP) triggered(events,side,u,l);
+        let cleansed=false;
+        for (const lane of [l,...neighbors(l)]) {
+          const pug=p.board[lane];
+          if (isPug(pug) && pug.infection) {
+            purge(pug);
+            cleansed=true;
+          }
+        }
+        if (cleansed || p.hp<MAX_HP) triggered(events,side,u,l);
         core(g,side,info(u).value,events);
       }
       const skill=u && catalog[u.id].skill;
@@ -14029,8 +14070,8 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
     if (g.result) return [];
     return neuralPlan(g) ?? tacticalPlan(g,random);
   }
-  function tacticalPlan(g,random) {
-    if (!g.players.some(p=>p.override!==undefined)) return planTurn(g,random);
+  function tacticalPlan(g,random,skipPlay) {
+    if (!g.players.some(p=>p.override!==undefined)) return planTurn(g,random,false,skipPlay);
     const me=g.players[g.active], foe=g.players[1-g.active];
     const hand=me.hand.slice();
     // Ordinary copies get priority when the reserve is identical. Keep the
@@ -14043,10 +14084,10 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
       replyOverride:overrideCard(foe),
       players:[{...boardSnapshot(foe),turn:foe.turn,overrideTurn:foe.overrideTurn,hand:[],discard:[],plays:0},
         {...boardSnapshot(me),turn:me.turn,hand,discard:[],plays:me.plays,observations:me.observations}]};
-    return planTurn(root,random,true).map(step=>step.card?.override ?
+    return planTurn(root,random,true,skipPlay).map(step=>step.card?.override ?
       {type:"override",lane:step.lane,choice:step.choice} : step);
   }
-  function planTurn(g,random,withOverride=false) {
+  function planTurn(g,random,withOverride=false,skipPlay) {
     // The shared action search can play every deck and stops looking for
     // replies once both players have had their final hand.
     if (g.turn>=TURN_LIMIT) return warezPlan(g,random);
@@ -14068,6 +14109,7 @@ const Riftwire = (function createRules(cardData = typeof module==="undefined" ? 
         ]};
     }
     const state=trial(), prefix=[], cards=[];
+    if (skipPlay!==undefined) state.skipPlay=skipPlay;
     // The player-side Choir planner replans after every step, just like
     // the hint button.
     if (!side && choirVsPugs(g.deck,g.opponentDeck))
@@ -15034,7 +15076,7 @@ const MatchAdvisor=(()=>{
       case "steal":
         if (foe?.atk) return `Steal ${Math.min(n,foe.atk)} attack from ${R.info(foe).name}. Sock Goblin now has ${us.board[lane].atk} attack.`;
         break;
-      case "nap": return `Heal your core by up to ${n} each time Nap Captain survives a battle.`;
+      case "nap": return `Each time Nap Captain survives, heal your core by up to ${n} and clear infection from him and adjacent Pugs.`;
       case "brunch": return c.text;
       case "drool": {
         const lanes=[lane-1,lane+1].filter(i=>v.board[i]?.atk).map(i=>i+1);
@@ -15207,7 +15249,8 @@ const MatchAdvisor=(()=>{
         return advice(title,effect+(lanes.length ? " Raise infection in "+(lanes.length===1?"lane ":"lanes ")+lanes.join(", ")+"." : ""));
       }
       if (c.skill==="infect") return advice(title,R.canInfect(foe) ?
-        `${R.info(foe).name} reaches ${them.board[lane].infection}/3 infection.` :
+        `${R.info(foe).name} reaches ${them.board[lane].infection}/3 infection.`+
+          (c.level<3 ? ` Patient Zero fights it with ${R.attackPower(next.players,0,lane)} attack.` : "") :
         `Deploy ${c.atk}/${c.hp}. Once awake, it can infect a foe in any lane.`);
       return advice(title,c.attack ? `Deploy ${c.atk}/${c.hp}. `+(c.activation||c.text) : c.text);
     }
@@ -27192,11 +27235,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const webRules = `<p><b>Web</b> · ${webStatus} They can still fight and activate. Webs never stack. They last until the unit leaves play or Zero Hour clears them.</p>`;
   const infectionRules=`<h3>Assimilation · Infection</h3>
     <p>Red circuits mark an infected unit. The first two stacks each remove up to 1 attack. At 2 stacks the unit cannot Activate. At 3, Singularity can take control before battle.</p>
+    <p>Against infected foes, <b>Patient Zero</b> treats 3–4 attack as 5 at Level 1 and 6–7 as 8 at Level 2. A surviving <b>Nap Captain</b> clears all infection from himself and adjacent Pugs.</p>
     <p>Control spends all 3 stacks. Even a sleeping unit or Defender strikes its own core once at restored attack. It lets the attacker opposite through, then returns to normal.</p>
     <p><b>Hostile Takeover</b> spends all stacks. The host hits its core at restored attack plus the spell bonus, then takes damage for each stack spent. A kill gives no healing.</p>
-    <p><b>Fabricator</b> and <b>Nano Repair</b> can reinforce only allied Assimilation units. Fabricator cannot target itself. Each unit can receive one Level 1 Forge per turn, even if it moves. Higher-level Forges stack freely. Nano Repair adds health and grants 1 attack per core HP paid. Both bonuses last while the unit stays in play.</p>
+    <p><b>Fabricator</b> and <b>Nano Repair</b> can reinforce only allied Assimilation units. Forge clears Crack from its target. Fabricator cannot target itself. Each unit can receive one Level 1 Forge per turn, even if it moves. Higher-level Forges stack freely. Nano Repair adds health and grants 1 attack per core HP paid. Both bonuses last while the unit stays in play.</p>
     <p>Destroying a host heals the opposing core by 1 HP per stack. Replacing it clears infection without healing. Core payments must leave at least 1 HP. Harvester recovers half the sacrificed ally’s HP, rounded down.</p>`;
-  const threatRules = "<p>APTs are Advanced Persistent Threats. Exploits trigger all your APTs from left to right, even while asleep. Level 1 Privilege Shift triggers them before the upgrade. All other Exploits apply their effect first.</p>";
+  const threatRules = "<p>APTs are Advanced Persistent Threats. Exploits trigger all your APTs from left to right, even while asleep. Each APT clears 1 infection from itself before its effect fires. Level 1 Privilege Shift triggers them before the upgrade. All other Exploits apply their effect first.</p>";
   function otherForm(card) {
     if (!R.isMorph(card)) return "";
     const other=card.atk===undefined ? {id:R.info(card).alternate,level:card.level} : previewCard(card,{form:R.shifted(card)});
