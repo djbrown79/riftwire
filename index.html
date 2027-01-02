@@ -76,7 +76,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .lane-rail b{position:relative;justify-self:center;display:grid;place-items:center;height:2.7rem;width:4.8rem;clip-path:polygon(0 50%,25% 0,75% 0,100% 50%,75% 100%,25% 100%);background:#445472;font:700 1.5rem var(--hud);color:#c0cde5}
 .lane-rail b:before{content:"";position:absolute;inset:1px;clip-path:inherit;background:#10192e;z-index:-1}
 /* The banner rides over the lane divider. The persistent header is the live region. */
-#turn-flash{
+#turn-flash,#rank-flash{
   position:absolute;inset:0;z-index:4;pointer-events:none;overflow:clip;
   display:grid;place-items:center;container-type:inline-size;
   font:900 clamp(15px,min(4.8vw,4.1rem),56px)/1 Orbitron,Arial,sans-serif;
@@ -284,7 +284,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-bulwark-1{background-image:url(media/bulwark-1.webp?v=f1428ea28e087be2);--print-size:94%;--print-top:5%}
 .art.grid-reclaimer-1{background-image:url(media/reclaimer-1.webp?v=7768b62b5d4c65c7);--print-size:91%}
 .art.grid-ghostwing-1{background-image:url(media/ghostwing-1.webp?v=26155cef0971407f);--print-size:94%;--print-top:3%}
-.art.grid-prism-moth-1{background-image:url(media/prism-moth-1.webp?v=47fd1a2c6051fb30);--print-size:93%;--print-top:1%}
+.art.grid-prism-moth-1{background-image:url(media/prism-moth-1.webp?v=61f5fbdc39c42c26);--print-size:93%;--print-top:1%}
 .art.grid-focus-fire-1{background-image:url(media/focus-fire-1.webp?v=1797c5346b5ee2ff);--print-size:82%;--print-top:3%}
 .art.grid-mesh-shield-1{background-image:url(media/mesh-shield-1.webp?v=3f15a46245aaeae5);--print-top:-5.3%}
 .art.grid-blackout-1{background-image:url(media/blackout-1.webp?v=a58b41010e500de1);--print-size:77%;--print-top:4.6%}
@@ -294,7 +294,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-bulwark-2{background-image:url(media/bulwark-2.webp?v=31610f5b61f1cedf);background-size:120% auto;background-position:10% top}
 .art.grid-reclaimer-2{background-image:url(media/reclaimer-2.webp?v=0b5605014210fb48);--print-size:79%;--print-top:4%}
 .art.grid-ghostwing-2{background-image:url(media/ghostwing-2.webp?v=43e4f275cd6947f8);--print-size:91%;--print-top:2%}
-.art.grid-prism-moth-2{background-image:url(media/prism-moth-2.webp?v=e7bd1f9bc2ce1f5c);--print-size:79%;--print-top:5%}
+.art.grid-prism-moth-2{background-image:url(media/prism-moth-2.webp?v=c3267774776e3ae7);--print-size:81%;--print-top:10cqw}
 .art.grid-focus-fire-2{background-image:url(media/focus-fire-2.webp?v=d2674770732e542c);--print-size:82%;--print-top:3%}
 .art.grid-mesh-shield-2{background-image:url(media/mesh-shield-2.webp?v=b1bf063358e9bf94);--print-top:-6%}
 .art.grid-blackout-2{background-image:url(media/blackout-2.webp?v=a615a63a59d869ce);--print-size:81%;--print-top:2%}
@@ -306,15 +306,15 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-bulwark-3{background-image:url(media/bulwark-3.webp?v=b798e4ba10146e26);background-position:44% center}
 .art.grid-reclaimer-3{background-image:url(media/reclaimer-3.webp?v=fe7b849240b566a2);--print-size:79%;--print-top:4%}
 .art.grid-ghostwing-3{background-image:url(media/ghostwing-3.webp?v=ed66e7a0c2b5c08d);--print-size:85%;--print-top:7%}
-.art.grid-prism-moth-3{background-image:url(media/prism-moth-3.webp?v=1fea3b93609c59e2);--print-size:83%;--print-top:15.5%}
+.art.grid-prism-moth-3{background-image:url(media/prism-moth-3.webp?v=327337b89cea7029);--print-size:74cqw;--print-top:8.65cqw;--chorus-violet:white}
 .art.grid-focus-fire-3{background-image:url(media/focus-fire-3.webp?v=19ce916593f86ea3);--print-size:84%;--print-top:3%}
 .art.grid-mesh-shield-3{background-image:url(media/mesh-shield-3.webp?v=8c192ff2ef3195df);--print-top:-6%}
 .art.grid-blackout-3{background-image:url(media/blackout-3.webp?v=d84be1f1acfaf943);--print-size:81%;--print-top:1%}
 .art.grid-null-crown{background:url(media/null-crown-still.webp?v=3a74e6ff79081aa8) center/cover}
 .card-loop,.card-loop canvas{display:block;width:100%;height:100%}
 /* Match each Blender camera to the ink painting's crop. */
-:is(.grid-bulwark-3,.grid-twin-mote-3,.grid-relay-wasp-3) .card-fx{container-type:size}
-.grid-relay-wasp-3 .card-loop{position:absolute;width:min(100cqw,100cqh);height:auto;aspect-ratio:1;
+:is(.grid-bulwark-3,.grid-twin-mote-3,.grid-relay-wasp-3,.grid-prism-moth-3) .card-fx{container-type:size}
+:is(.grid-relay-wasp-3,.grid-prism-moth-3) .card-loop{position:absolute;width:min(100cqw,100cqh);height:auto;aspect-ratio:1;
   left:50%;top:50%;transform:translate(-50%,-50%)}
 .grid-twin-mote-3 .card-loop{position:absolute;width:max(100%,122.891566cqh);height:max(100%,81.37255cqw);
   left:20%;top:50%;transform:translate(-20%,-50%)}
@@ -374,6 +374,20 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .art.grid-the-world-koi{background:url(media/the-world-koi-still.webp?v=f2e7fd5cafe30407) center/cover}
 .art.grid-world-koi-ocean{background:url(media/world-koi-ocean-still.webp?v=eeb414e4a9192306) center/cover}
 .piece:is(.dual,.ascended){box-shadow:inset 0 0 1.6rem #67fcff,inset 0 0 .4rem #ffcf65}
+/* Above the arena scenery, below the entire interactive battlefield. */
+.koi-pond{
+  position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 12% -12%,#2cd6e885,transparent 52%),
+    radial-gradient(ellipse at 94% 108%,#4a53bd94,transparent 56%),
+    linear-gradient(123deg,#031c35d9,#06263eab 46%,#060e2bdd)}
+#match:has(.koi-pond) .slot.empty:not(.target) .slot-frame{opacity:.56}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quick) .koi-pond{animation:pond-arrive .55s ease-out}
+  body:not(.quick) #match:has(.koi-pond.departing) .slot.empty:not(.target) .slot-frame{
+    opacity:1;transition:opacity 1.4s .3s ease-in-out}
+}
+@keyframes pond-arrive{from{opacity:0}}
 .koi-unit{position:relative;display:block;height:100%;isolation:isolate;z-index:1}
 /* A swing in an outside lane must not widen the mobile viewport. */
 #match:has(.koi-trail){overflow:clip}
@@ -389,6 +403,7 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .profile-name{justify-content:space-between;font:700 1.95rem var(--hud);letter-spacing:.035em;margin:.65rem 0 .55rem}
 .enemy .profile-name>span:first-child{font-size:.86em;line-height:1.05;letter-spacing:0;text-align:left}
 .profile-name .stat svg{color:var(--team)}
+.profile-name use[href="#blood-drop"],.profile-name use[href="#carapace"]{color:#ff4e70}
 .meter{height:.75rem;width:100%;transform:skew(-14deg);background:#2b3449;mask-image:repeating-linear-gradient(to right,#000 0 9%,transparent 9% 10%)}
 .meter b{display:block;background:var(--team);height:100%;transition:width .3s}
 .rank{margin-top:.9rem;font:700 1.25rem var(--hud);letter-spacing:.09em;gap:.55rem;color:#c6cfe3}
@@ -471,6 +486,10 @@ main{margin:auto;width:100%;padding:2.4rem 0 2.9rem}
 .card .long-name{white-space:normal;font-size:1.55rem;line-height:1.06;text-wrap:balance}
 .piece .name.long-name{font-size:1.26rem}
 .card .name{margin:.85rem 1rem .4rem}
+.spell-pair,.spell-stat{white-space:nowrap}
+.spell-stat{font-weight:700}
+.spell-stat svg{width:.95em;height:.95em;vertical-align:-.1em;margin-left:.12em;color:var(--gold)}
+.spell-stat[title="HP"] svg{color:#ff4e70}
 .card .text{margin:0 1rem;font-size:1.45rem;line-height:1.18;color:#cbd6e8}
 .card .unit-stats{position:absolute;bottom:0;left:.25rem;right:.25rem;height:4.2rem;border-top:1px solid #273044;padding:.15rem 1rem .35rem}
 .kind{position:absolute;bottom:0;height:4.2rem;align-self:center;justify-content:center;letter-spacing:.12em;font:700 1.1rem var(--hud);color:#9aa7bf;padding-bottom:.1rem}
@@ -792,6 +811,17 @@ body[data-turn="opponent"]::after{opacity:1}
 [data-turn="opponent"] .actions h2:before,[data-turn="opponent"] .actions h2:after{display:none}
 [data-turn="opponent"] #turn strong{white-space:nowrap;letter-spacing:0}
 [data-turn="opponent"] .turn-call{font-size:min(95%,5.15cqw)}
+/* Rank calls share the turn animation, timed to the existing shuffle. */
+#rank-flash{z-index:6}
+.rank-call strong{display:flex;flex-direction:column;align-items:center;gap:.18em;padding-block:.4em}
+.rank-call span{font-size:.8em}
+/* The chevron has less visual weight than the rank lettering. */
+.rank-call b{display:flex;align-items:center;gap:.2em;font:inherit;translate:-.22em 0}
+.rank-call svg{width:1em;height:1em;color:var(--active)}
+#rank-flash .rank-call.enemy{--beat:1040ms;font-size:min(90%,4.45cqw)}
+#rank-flash .compact{position:absolute;top:75%;translate:0 -50%;--active:var(--cyan);font-size:min(80%,5cqw)}
+.snort #rank-flash .compact{--active:var(--gold)}
+#rank-flash .compact.enemy{top:25%;--active:#ff6989}
 .turn-info,.profile{background:#04091b70;box-shadow:0 0 1.5rem .5rem #04091b70}
 .turn-info,.profile,.prompt{text-shadow:0 1px .45rem #030818,0 0 1rem #030818}
 [data-turn="you"] .profile:not(.enemy) .portrait,
@@ -1811,6 +1841,7 @@ header .brand span,body:not(.choosing) .brand span{font-size:15px}
 #match :is(.profiles,.board,.actions,.arena,.tray){width:100%;margin:0;min-width:0}
 #match .arena{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--gap) + 4px)}
 #match .profiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.questing #match .profiles{max-width:260px}
 #match .profile{
   display:grid;grid-template-columns:var(--face) 1fr;grid-template-rows:1.35fr 6px 1fr;
   width:auto;height:var(--face);column-gap:7px;align-items:center;padding-right:5px;
@@ -2077,6 +2108,23 @@ dialog:not(#builder,#art-viewer,#card-viewer,#deck-return){width:min(96vw,480px)
   #match:not([hidden]){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
     min-height:260px;max-width:none;column-gap:14px}
   #match .arena{grid-row:1/-1;gap:7px}
+  /* Both accounts fit in the hand area to the right of the captured pair. */
+  .witness-story .witness-lines {
+    display:flex;flex-direction:column;gap:6px;
+    margin:calc(var(--bar) + 6px) 52px 6px calc(var(--whisper) + 22px);
+  }
+  .witness-story .witness-lines .witness-account {
+    margin:0;width:100%;padding:7px 10px;font-size:15px;line-height:1.2;
+  }
+  .witness-story .witness-lines .witness-account:after {
+    top:50%;left:-.46em;rotate:225deg;translate:0 -50%;background:#0e333d;
+  }
+  .witness-lines .witness-account b {display:inline-flex;font-size:13px;margin:0 8px 0 0;vertical-align:middle}
+  .witness-story .witness-reveal {padding:0 12px 0 0;grid-template-columns:19% 1fr auto;gap:10px}
+  .witness-reveal .witness-verdict {padding:8px 0;font-size:clamp(17px,2.7vw,24px)}
+  .witness-reveal .witness-verdict strong {padding-bottom:5px;margin-bottom:5px;font-size:11px}
+  .witness-reveal .witness-verdict b {font-size:13px;margin-bottom:3px}
+  #content .witness-story .witness-reveal .primary {grid-column:auto;margin:0;width:auto;padding:.6em;font-size:14px}
   #match .prompt{grid-area:1/2}
   #match .tray{grid-area:2/2}
   #match .tray:has(#cast:not([hidden])){grid-row:1/-1}
@@ -2187,6 +2235,11 @@ body:has(#art-viewer[open],#card-viewer[open]) #builder .card-fx{display:none}
 .level-stats{position:absolute;inset:auto 0 12px;display:flex;align-items:center;justify-content:center;gap:1em}
 .level-stats .stat{font-size:1.36em;gap:.2em}
 .level-stats .stat svg{width:.9em;height:.9em}
+@container (max-width:160px){
+  .level-stats:has(> :nth-child(3)){gap:3cqw}
+  .level-stats:has(> :nth-child(3)) .stat{font-size:min(1.25em,11.5cqw);gap:.08em}
+  .level-stats:has(> :nth-child(3)) .stat svg{width:.96em;height:.96em}
+}
 .card-summary,.browse-card,.add-card,.tools,.tools label,.breakdown,.deck-row,.quantity,.deck-buttons,.file-actions,#play-deck{
   display:flex;align-items:center}
 .card-summary{gap:1em;padding:.78em 1.15em .95em;border-bottom:1px solid var(--edge);min-height:7.6em}
@@ -2495,10 +2548,16 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-art .grid-twin-mote-3:before{
   content:"";position:absolute;inset:0;background:inherit;
   mix-blend-mode:multiply;filter:contrast(1.32);opacity:.88}
-.stock-art:has(.grid-twin-mote-3) .foil-spectrum{mix-blend-mode:overlay;opacity:.55}
+.stock-art:has(.grid-twin-mote-3,.grid-prism-moth-3) .foil-spectrum{mix-blend-mode:overlay;opacity:.55}
 .stock-art:has(.grid-twin-mote-3) .foil-glints{opacity:.55}
 .stock-art .grid-bulwark-3{height:87cqw;mask-image:linear-gradient(#000 91%,transparent)}
-.stock-art .grid-prism-moth-3{aspect-ratio:83/65.6;background-size:100% 100%}
+/* Fade the printed rays into white paper at the edges of the illustration. */
+.stock-art:has(.art.grid-prism-moth-3){background:white;height:81.4cqw;mask-image:none}
+.stock-art .art.grid-prism-moth-3{mix-blend-mode:normal;
+  mask-image:linear-gradient(transparent,#000 3%,#000 97%,transparent),
+    linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-composite:intersect}
+.stock-art:has(.grid-prism-moth-3) .foil-glints{opacity:.42}
 .stock-art .grid-blackout-3{mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
 .stock-art:after{content:"";position:absolute;inset:0;z-index:2;
   background:linear-gradient(#020518eb,#050716b8 12%,transparent 27%,transparent 77%,#08091a88);
@@ -2537,8 +2596,8 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-paper [data-trigger="activate"] svg{background:#105249}
 .stock-paper [data-trigger="death"] svg{background:#792d3b}
 .print-stat{font-weight:700;font-variant-numeric:tabular-nums}
-.stock-paper .print-stat svg{width:.85em;height:.85em;margin-left:.07em;margin-right:0;vertical-align:-.05em;color:#743817}
-.stock-paper .print-stat[title="HP"] svg{color:#9b2139}
+.stock-paper :is(.print-stat,.spell-stat) svg{width:.85em;height:.85em;margin-left:.07em;margin-right:0;vertical-align:-.05em;color:#743817}
+.stock-paper :is(.print-stat,.spell-stat)[title="HP"] svg{color:#9b2139}
 .stock-paper em{margin-top:.5cqw;padding-top:1.2cqw;border-top:.18cqw solid #9274508a;
   font:italic 3.65cqw/1.14 Georgia,serif;color:#514133}
 .stock-footer{padding:1.25cqw 1.8cqw 0;gap:1.25cqw;color:var(--brass);text-shadow:0 .25cqw .5cqw #000}
@@ -2554,15 +2613,18 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
   --foil:linear-gradient(113deg,#b29bff,#8deaff 12%,#baffdc 22%,#ffed9b 31%,#ffabb9 40%,#ddbcff 49%,
     #89edff 59%,#fafecf 68%,#ffb3c4 80%,#beb1ff 91%,#8cfff2);
   --metal:var(--foil);
+  --reflection:hue-rotate(0deg);
   --brass:#c8eeff;
   touch-action:pinch-zoom}
 .holo .stock-heading h3,.holo .stock-footer span{
-  color:transparent;background:var(--foil) 33% 50% / 175% 100%;
-  background-clip:text;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 .3cqw .25cqw #000)}
+  color:transparent;background:var(--foil) 50% 50% / 175% 100%;
+  background-clip:text;-webkit-background-clip:text;text-shadow:none;
+  filter:drop-shadow(0 .3cqw .25cqw #000) var(--reflection)}
 .holo .stock-heading span{box-shadow:inset 0 0 0 .45cqw #18172d,inset 0 0 0 .7cqw #fff,
   inset 0 0 0 1.1cqw #373450,0 0 0 .21cqw #c5ecff}
 /* Only level IV gets the gold frame and iridescent paper. */
 .stock-front.ascended{
+  --reflection:brightness(1);
   --brass:#ffdc80;
   --foil:linear-gradient(118deg,#b76c17,#ffe6a0 10%,#fffbe2 14%,#ffcb51 20%,#b67617 30%,
     #ffe083 40%,#fffad1 46%,#efb039 49%,#9e5813 62%,#ffce53 71%,#fffcd4 79%,#e4a435 91%,#fff3c0);
@@ -2570,14 +2632,21 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .ascended .stock-rim{
   inset:1.1cqw;border-width:1.5cqw;border-radius:3.6cqw;
   background-position:center;background-size:165% 135%}
+/* The frame mask stays put. Overscan covers the full tilt and idle sweep,
+   including the outside of the rounded border. */
+@supports (mask-composite:exclude){
+  .ascended .stock-rim i{position:absolute;inset:-26cqw -34cqw;background:var(--metal)}
+}
 /* Level IV simulates a virtual image behind a flat foil surface.
    Keep the fine grating still. Only its broad interference bands travel,
    so the highlights change smoothly even at phone resolutions. */
 /* Fade only the illustration into the arena. One continuous foil layer
    sits underneath the type line, translucent rules panel and footer. */
 .ascended .stock-art{inset:0;height:auto;mask-image:none}
-.ascended .stock-image{
-  position:absolute;inset:0;
+/* Keep the landscape on a child so tilting the image moves the cached
+   print and its background together without rasterizing the scene again. */
+.ascended .stock-image,.ascended .stock-image:before{position:absolute;inset:0}
+.ascended .stock-image:before{content:"";
   background:var(--print-arena) center bottom/auto 48% no-repeat #10121c}
 .ascended .stock-art .art{mask-image:linear-gradient(#000 77%,transparent 97%)}
 .ascended .stock-art:after{
@@ -2612,12 +2681,12 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .ascended .print-traits{color:#563615}
 .ascended .stock-paper em{color:#46344b}
 .foil-spectrum,.foil-glints{position:absolute;inset:0;z-index:1;pointer-events:none}
-.foil-glints i{position:absolute;inset:0}
-/* Allow for the combined idle sweep and maximum tilt. The embossed
-   glints stay on the surface while the spectrum travels underneath. */
-.foil-spectrum i{position:absolute;inset:0 -36%}
+/* The light moves beneath the fixed embossing. There is enough extra
+   width for both the idle motion and a tilt into either far corner. */
+.foil-glints i{position:absolute;inset:0 -38%}
+.foil-spectrum i{position:absolute;inset:0 -44%}
 .foil-spectrum{
-  mix-blend-mode:screen;opacity:.52;
+  mix-blend-mode:color-dodge;opacity:.64;
   mask-image:radial-gradient(ellipse at 50% 42%,#0003 8%,#0009 39%,#000 72%),
     repeating-linear-gradient(115deg,#000 0 1px,#000b 1px 3px);
   mask-composite:intersect}
@@ -2631,12 +2700,28 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 138'%3E%3Cdefs%3E%3Cpath id='s' d='M0-10Q.6-.6 8 0Q.6.6 0 10Q-.6.6-8 0Q-.6-.6 0-10Z'/%3E%3Cpattern id='p' width='40' height='46' patternUnits='userSpaceOnUse'%3E%3Cpath opacity='.18' d='M0 0 20 11.5 0 23 20 34.5 40 23 20 11.5 40 0V23L20 34.5V46H0Z'/%3E%3Cpath opacity='.5' d='M5 8l1 2-2-1zm12 22 2 1-1 2zm13-14 2 1-2 2zm5 22 1 3-3-2z'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath fill='url(%23p)' d='M0 0h160v138H0z'/%3E%3Cuse href='%23s' transform='translate(32 30)'/%3E%3Cuse href='%23s' transform='translate(103 76) scale(.7)'/%3E%3Cuse href='%23s' transform='translate(145 16) scale(.38)'/%3E%3Cuse href='%23s' transform='translate(67 119) scale(.45)'/%3E%3Cuse href='%23s' transform='translate(12 93) scale(.32)'/%3E%3Cuse href='%23s' transform='translate(140 105) scale(.36)'/%3E%3C/svg%3E");
   mask-size:auto,37cqw auto}
 .foil-glints i{
-  background:repeating-linear-gradient(128deg,#010119 0,#105cad 5cqw,#3bffef 10cqw,#fffbd4 14cqw,
-    #ff9cee 18cqw,#6321c4 23cqw,#07051b 29cqw,#010119 43cqw)}
+  background:repeating-linear-gradient(64deg,#000 0,#153389 6cqw,#33f6ff 10cqw,#fff 13cqw,
+    #ffefad 15cqw,#ff90ef 18cqw,#42199b 22cqw,#000 30cqw,#000 43cqw)}
+/* A narrow surface reflection crosses the ink and the gold edge, even
+   on the exposed wings. Only the center runs the two diffraction layers. */
+.holo .stock-finish i{left:20%;width:60%;background:none;transform:none}
+.holo .stock-finish i:before{
+  content:"";position:absolute;inset:0;transform:skewX(-21deg);
+  background:linear-gradient(90deg,transparent,#83bdff12 29%,#99ffef29 42%,#fffceb40 50%,
+    #ffdfb526 56%,#ff9cf717 69%,transparent)}
 @media(prefers-reduced-motion:no-preference){
+  /* Start midway through each sweep, aligned with the still card. */
+  body:not(.quick) .print-fan:not(.spinning) .stock:not(.turned) .holo .stock-finish i{
+    animation:foil-reflection 4.8s ease-in-out -2.4s infinite alternate}
   body:not(.quick) .print-fan:not(.spinning) .stock[data-slot="0"]:not(.turned) .foil-spectrum i{
-    animation:foil-shine 5.5s ease-in-out infinite alternate}
-  @keyframes foil-shine{from{translate:0}to{translate:9%}}
+    animation:foil-shine 4.8s ease-in-out -2.4s infinite alternate}
+  body:not(.quick) .print-fan:not(.spinning) .stock[data-slot="0"]:not(.turned) .foil-glints i{
+    animation:foil-shine 4.8s ease-in-out -2.4s infinite alternate-reverse}
+  body:not(.quick) .print-fan:not(.spinning) .stock[data-slot="0"]:not(.turned) .ascended .stock-rim i{
+    animation:gold-reflection 4.8s ease-in-out -2.4s infinite alternate}
+  @keyframes gold-reflection{from{translate:4% 2%}to{translate:-4% -2%}}
+  @keyframes foil-shine{from{translate:8%}to{translate:-8%}}
+  @keyframes foil-reflection{from{translate:-88%}to{translate:88%}}
 }
 .stock-back{transform:rotateY(180deg);color:var(--brass);visibility:hidden}
 .turned .stock-back{visibility:visible}
@@ -2647,7 +2732,10 @@ body:has(#card-viewer[open]) .rift svg{animation-play-state:paused}
 .stock-back span{position:absolute;left:0;right:0;text-align:center;top:13.5%;font-size:6cqw;letter-spacing:.14em}
 .stock-back span+span{top:auto;bottom:13.5%;transform:rotate(180deg)}
 @media(prefers-reduced-motion:no-preference){
-  body:not(.quick) :is(.stock-tilt,.stock-finish i,.foil-spectrum i,.ascended .stock-image){transition:transform .11s ease-out}
+  body:not(.quick) :is(.stock-tilt,.stock-finish i,.foil-spectrum i,.foil-glints i,.ascended .stock-rim i,.ascended .stock-image){transition:transform .11s ease-out}
+  body:not(.quick) .holo :is(.stock-heading h3,.stock-footer span){transition:filter .11s ease-out}
+  body:not(.quick) .ascended :is(.stock-heading h3,.stock-footer span){
+    transition:filter .11s ease-out,background-position .11s ease-out}
   body:not(.quick) .stock-front:after{transition:opacity .22s ease-out}
   body:not(.quick) .stock:not(.turned) .stock-back{transition:visibility 0s .37s}
   body:not(.quick) .stock-flip{transition:transform .37s cubic-bezier(.22,.7,.27,1)}
@@ -3450,7 +3538,6 @@ dialog#snort-quest{
   .quest-route li {--size:min(12vw,21cqh)}
   .quest-route li:first-child {--size:min(17vw,29cqh)}
   .route-label {white-space:normal;width:25vw;left:68%;font-size:min(3.25vw,5.3cqh);padding:.34em;text-align:center}
-  .route-swarm .route-label {width:19vw;left:50%}
   .route-pug {background-position:34% center}
   .route-swarm {background-position:68% center}
 }
@@ -3513,6 +3600,262 @@ dialog#snort-quest{
   45%{scale:.86;opacity:1}
   74%{scale:1.1}
   to{scale:1;opacity:1}
+}
+
+/* Keep each puzzle ring round even when the trail changes aspect ratio. */
+.route-swarm h3 span {
+  font-size:.56em;letter-spacing:0;border-left:1px solid var(--metal);padding-left:.7em;
+}
+.route-swarm li.route-boss {--size:min(8.5vw,22cqh);left:var(--x);top:var(--y)}
+.route-swarm .route-boss:first-child {--size:min(11vw,25cqh)}
+.route-swarm ol.puzzle-ring {
+  --diameter:min(23vw,46cqh);
+  inset:50% auto auto 50%;transform:translate(-50%,-50%);
+  width:var(--diameter);height:var(--diameter);border-radius:50%;
+  background:radial-gradient(circle closest-side,#061a1a00 66%,#021415b3 97%,#02141500);
+  outline:2px solid #8af6d5;box-shadow:0 0 0 5px #031518c9,inset 0 0 0 3px #031518c9;
+  pointer-events:none;
+}
+.puzzle-ring li {pointer-events:auto}
+.puzzle-ring li:first-child {--size:min(7vw,15cqh)}
+.puzzle-ring li.route-puzzle {
+  --size:min(4vw,9.5cqh);color:#accfc6;background:#0d3133;border:2px solid #75bba9;
+}
+.route-puzzle>svg {width:52%;height:52%}
+.route-swarm .route-face {isolation:isolate}
+.route-swarm .route-face .art {background-size:cover;background-position:center}
+#snort-quest .route-swarm button.route-start {
+  box-shadow:0 0 .2em #acffea,0 0 .48em #26ffbba8;
+}
+.route-swarm .route-start .route-badge,.route-swarm .route-start .route-label {
+  color:#082b2b;border-color:#d6fff1;background:linear-gradient(#daffef,#5bebc2);
+}
+.route-swarm .route-label {font-size:min(1.5vw,5.4cqh);width:auto;white-space:nowrap;left:50%}
+.route-swarm .route-label b {display:inline;margin-left:.5em}
+.route-swarm .narrow {display:none}
+@container (aspect-ratio < 5/2) {
+  .route-swarm .wide {display:none}
+  .route-swarm .narrow {display:block}
+  .route-swarm h3 {font-size:min(5.4vw,10cqh)}
+  .route-swarm li.route-boss {--size:min(14vw,18cqh);left:var(--nx);top:var(--ny)}
+  .route-swarm .route-boss:first-child {--size:min(21vw,24cqh)}
+  .route-swarm ol.puzzle-ring {--diameter:min(42vw,46cqh)}
+  .puzzle-ring li:first-child {--size:min(12vw,15cqh)}
+  .puzzle-ring li.route-puzzle {--size:min(7.5vw,9cqh)}
+  .route-swarm .route-label {font-size:min(3.3vw,5cqh)}
+}
+</style>
+  <style>/* Witnesses are quest cards on the match board, outside the combat catalog. */
+.questing #controls :is([data-action="tutorial"],[data-action="builder"],[data-action="quit"]) {display:none}
+.questing #turn span {color:var(--active);font-weight:700}
+.questing #profiles .rival-core {display:none}
+.questing #match .profiles {align-self:start;justify-content:center;grid-template-columns:1fr}
+/* Start the turn call and the profile's rise as the rift finishes opening. */
+.questing:has(#deck-return[open]) #turn-flash {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .questing:not(.quick) #profiles {animation:quest-rise .54s cubic-bezier(.22,.7,.25,1) backwards}
+  .questing:has(#deck-return[open]) #profiles {animation-play-state:paused}
+}
+@keyframes quest-rise {from {translate:0 122%}}
+.questing #match .slot.witness-lane {
+  --signal:#ffd36b;--line:var(--signal);opacity:1;
+}
+.questing #match .slot.captured {--signal:#82ffdc}
+.questing #match .witness-lane .slot-frame:after {--edge:var(--signal)}
+.witness-card {
+  --team:var(--signal,#ffd36b);container-type:inline-size;
+  color:#fff;text-align:center;background:var(--team);
+}
+.witness-art {display:block;background:#fff center/contain no-repeat}
+.witness-art.shutter {background-image:url(media/witness-shutter.webp?v=55f939a4e964cf29)}
+.witness-art.whisper {background-image:url(media/witness-whisper.webp?v=437cf6dda3b73696)}
+.witness-card .witness-art {flex:1;min-height:0}
+.witness-card .unit-stats {justify-content:center}
+#match .witness-card .stat svg,.witness-detail .stat svg {color:var(--team);width:1.2em;height:1em}
+#match .piece.witness-card .name,.witness-detail .name {
+  display:block;font:700 max(10px,13cqw)/1.35 var(--hud);letter-spacing:0;
+}
+.witness-status {
+  font:700 max(8px,9cqw)/1.45 var(--hud);text-transform:uppercase;letter-spacing:.05em;
+  background:color-mix(in srgb,var(--team) 13%,#071424);color:var(--team);
+}
+#foe .witness:hover {filter:brightness(1.08) drop-shadow(0 0 .7rem var(--signal))}
+@media(prefers-reduced-motion:no-preference) {
+  body:not(.quick) .witness.captured .witness-card {animation:witness-capture .55s ease-out}
+  @keyframes witness-capture {45% {transform:scale(.95);filter:brightness(1.35)}}
+}
+dialog[data-view=witness] {
+  width:min(92vw,560px);border-color:#64ebd9;
+  background:linear-gradient(125deg,#0c3032,#091729 75%);
+}
+dialog[data-view=witness] #content p {max-width:none}
+dialog[data-view=witness] #content {font:500 clamp(16px,2.35dvh,20px)/1.35 Barlow,sans-serif}
+dialog[data-view=witness] .modal-top h2 {font:700 clamp(20px,3dvh,32px) Chakra,sans-serif}
+.witness-detail strong {
+  display:block;text-align:center;color:#89ffe0;font:700 .86em Chakra,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.witness-detail {text-align:center}
+.witness-detail .witness-card {margin:0 auto 1em;width:min(46vw,28dvh,218px);height:auto;aspect-ratio:3/4}
+.witness-detail .unit-stats {padding:3cqw 6cqw}
+.witness-detail .stat {font-size:max(16px,12cqw)}
+.witness-detail p {margin:.6em 0}
+@media(max-height:590px) and (min-width:600px) {
+  dialog[data-view=witness] #content {padding:8px 16px 12px;line-height:1.2}
+  dialog[data-view=witness] .modal-top {padding:4px 16px}
+}
+
+/* Keep the two captured cards above the dimmed board, inside the real lanes. */
+body:has(dialog[open][data-view=witness-story]) {overflow:hidden}
+body:has(dialog[open][data-view=witness-story]) #match:after {
+  content:"";position:fixed;inset:0;z-index:7;background:linear-gradient(#020d19a8,#030d18b5 40%,#020f1bec 72%);
+}
+body:has(dialog[open][data-view=witness-story]) :is(header,#foe .witness) {z-index:8}
+body:has(dialog[open][data-view=witness-story]) #match .prompt {visibility:hidden}
+#match ~ dialog[data-view=witness-story] {
+  inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  background:transparent;border:0;box-shadow:none;
+}
+dialog[data-view=witness-story]::backdrop {background:none;backdrop-filter:none}
+dialog[data-view=witness-story] .modal-top {
+  position:absolute;top:calc(var(--bar,7.2rem) + 6px);right:10px;z-index:2;border:0;padding:0;
+}
+dialog[data-view=witness-story] #heading {position:absolute;clip-path:inset(100%);white-space:nowrap}
+dialog[data-view=witness-story] .modal-top button {
+  font-size:20px;align-items:center;justify-content:center;width:44px;height:44px;
+}
+dialog[data-view=witness-story] #content {padding:0;height:100%}
+.witness-story {
+  --mint:#81ffdf;--amber:#ffd475;--space:clamp(14px,2vw,32px);
+  min-height:100%;display:flex;flex-direction:column;outline:none;
+}
+.witness-lines {
+  display:grid;grid-template-columns:var(--shutter) auto calc(100% - var(--whisper));
+  margin-top:var(--row-top);min-height:var(--row-height);align-items:center;
+}
+.witness-account {
+  position:relative;justify-self:end;margin-right:var(--space);
+  width:min(100% - var(--space) - 12px,28vw,430px);
+  font:500 clamp(16px,1.67vw,26px)/1.32 Barlow,sans-serif;text-wrap:pretty;
+  padding:.75em 1em;border:1px solid var(--mint);box-shadow:0 6px 40px #0008;
+  background:linear-gradient(135deg,#0e363f,#071c2c);
+}
+.witness-account:last-child {grid-column:3;justify-self:start;margin:0 0 0 var(--space)}
+.witness-account:after {
+  content:"";position:absolute;right:-.46em;top:50%;translate:0 -50%;rotate:45deg;
+  background:#0a2432;border-top:1px solid var(--mint);border-right:1px solid var(--mint);
+  width:.8em;height:.8em;
+}
+.witness-account:last-child:after {left:-.46em;rotate:225deg;background:#0e333d}
+.witness-story :is(b,strong) {
+  display:flex;align-items:center;gap:.55em;text-transform:uppercase;
+  font:700 clamp(14px,1.34vw,22px)/1.2 var(--hud);color:var(--mint);
+  margin-bottom:.45em;letter-spacing:.08em;
+}
+.witness-story svg {width:1.3em;height:1.3em}
+.witness-reveal {
+  margin-top:auto;display:grid;grid-template-columns:27% 1fr auto;align-items:center;
+  gap:2vw;min-height:36dvh;padding-right:8vw;background:linear-gradient(115deg,#164043,#061a24 49%,#05121f);
+  border-top:2px solid var(--mint);box-shadow:0 -18px 100px #02101b;
+}
+.witness-reveal:before {
+  content:"";align-self:stretch;background:url(media/overmind-1.webp?v=dfa46f20c3866582) center 43%/cover;
+  clip-path:polygon(0 0,100% 0,81% 100%,0 100%);
+}
+.witness-verdict {font:700 clamp(24px,2.85vw,48px)/1.18 var(--hud);letter-spacing:-.025em;text-wrap:balance;padding:.7em 0}
+.witness-verdict strong {font-size:clamp(13px,1.2vw,19px);padding-bottom:1.2em;margin-bottom:1.2em;border-bottom:1px solid #9bfded47;width:86%}
+.witness-verdict b,.witness-verdict em {color:var(--amber);font-style:normal}
+#content .witness-reveal .primary {
+  margin:4em 0 0;width:max-content;padding:.9em 1.4em;min-height:44px;
+  font-size:clamp(15px,1.35vw,20px);background:var(--mint);
+}
+#content .witness-reveal .primary:hover {background:white}
+
+@media(max-width:1000px), (max-height:600px) {
+  .witness-account {padding:.6em .75em;font-size:clamp(15px,1.85vw,18px)}
+  .witness-reveal {padding-right:3vw;min-height:32dvh}
+  .witness-verdict {font-size:clamp(21px,2.8vw,28px)}
+  .witness-verdict strong {margin-bottom:.6em;padding-bottom:.6em;width:100%}
+  #content .witness-reveal .primary {margin-top:2em;padding:.65em 1em}
+}
+/* In portrait, point up at each witness and leave both accounts readable. */
+@media(max-aspect-ratio:11/10) {
+  .witness-lines {
+    margin:calc(var(--row-top) + var(--row-height) + 18px) 0 14px;
+    grid-template-columns:1fr 1fr;align-items:stretch;min-height:0;
+  }
+  .witness-account,.witness-account:last-child {
+    margin:0 5px;grid-column:auto;width:auto;justify-self:stretch;--point:calc(var(--shutter) + var(--card-width)/2 - 6px);
+  }
+  .witness-account:last-child {--point:calc(var(--whisper) - var(--card-width)/2 - 50vw - 6px)}
+  .witness-account:after,.witness-account:last-child:after {
+    left:clamp(14px,var(--point),100% - 14px);top:0;translate:-50% -50%;rotate:-45deg;background:#0e333d;
+  }
+  .witness-reveal {grid-template-columns:25% 1fr;gap:12px;min-height:0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+  .witness-reveal:before {align-self:center;aspect-ratio:1;clip-path:var(--cut)}
+  .witness-verdict {padding:0;font-size:clamp(19px,3.9vw,30px)}
+  .witness-verdict strong {font-size:clamp(11px,2.85vw,15px);letter-spacing:.04em}
+  #content .witness-reveal .primary {grid-column:1/-1;margin:0;width:100%}
+}
+/* Keep the map behind the opening shot during the circular reveal. */
+.chorus-intro + .quest-map {position:absolute;inset:0}
+.chorus-intro {
+  position:relative;z-index:1;flex:1;display:flex;align-items:center;
+  padding:clamp(64px,10dvh,110px) 7vw 6dvh;color:#effffb;
+  background:#05161e;isolation:isolate;
+}
+.chorus-intro:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#031019a6,transparent 70%),url(media/quest-empty-cradle.webp?v=860aadd80e54bc5b) 72% center/cover no-repeat;
+}
+.chorus-copy {max-width:49vw;text-shadow:0 2px 8px #010b11}
+.chorus-series {
+  display:flex;align-items:center;gap:.7em;
+  font:700 clamp(13px,1.35vw,24px)/1.2 Chakra,sans-serif;
+  letter-spacing:.16em;text-transform:uppercase;color:#8affdb;
+}
+.chorus-series svg {width:1.7em;height:1.7em}
+#snort-quest .chorus-intro h2 {
+  max-width:11em;margin:.3em 0 .5em;text-wrap:balance;
+  font:700 min(5.6vw,9dvh)/1 Chakra,sans-serif;letter-spacing:-.04em;
+}
+#snort-quest .chorus-copy p {
+  font:500 clamp(17px,min(2.05vw,3.45dvh),36px)/1.42 Barlow,sans-serif;
+  margin:0 0 1em;text-wrap:balance;
+}
+#snort-quest .chorus-copy p+p {color:#b4d5d4;font-size:clamp(16px,min(1.7vw,3dvh),30px)}
+#snort-quest .chorus-intro button {
+  display:flex;align-items:center;justify-content:center;gap:.75em;min-height:44px;
+  font:700 clamp(15px,1.5vw,23px)/1.25 Chakra,sans-serif;
+}
+#snort-quest button.chorus-begin {
+  color:#041f22;background:#87ffdc;clip-path:var(--cut);border:0;border-radius:0;
+  padding:.85em 1.4em;margin-top:1.8em;
+}
+#snort-quest button.chorus-begin:focus-visible {background:white}
+#snort-quest button.chorus-back {
+  position:absolute;left:3vw;top:3dvh;background:#04161eca;color:#c5ffef;
+}
+@media (max-aspect-ratio:1/1) {
+  .chorus-intro {align-items:end;padding:38dvh 6vw 5dvh}
+  .chorus-intro:before {
+    bottom:48%;
+    background-image:linear-gradient(transparent 56%,#05161e),url(media/quest-empty-cradle.webp?v=860aadd80e54bc5b);
+    background-position:93% center;
+  }
+  .chorus-copy {max-width:100%}
+  #snort-quest .chorus-intro h2 {font-size:min(9vw,5.7dvh);max-width:none}
+  #snort-quest .chorus-copy p {font-size:clamp(16px,min(4.9vw,2.6dvh),25px)}
+  #snort-quest .chorus-copy p+p {font-size:clamp(15px,min(4.45vw,2.35dvh),23px)}
+  #snort-quest button.chorus-begin {margin-top:1.2em}
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .chorus-intro {padding:5dvh 6vw}
+  .chorus-copy {max-width:54vw}
+  #snort-quest button.chorus-back {left:auto;right:3vw}
+  #snort-quest .chorus-intro h2 {font-size:8.4dvh;margin:.2em 0 .4em}
+  #snort-quest .chorus-copy p {font-size:clamp(14px,4.2dvh,20px);line-height:1.25;margin-bottom:.65em}
+  #snort-quest button.chorus-begin {margin-top:1em}
 }
 </style>
 </head>
@@ -3627,6 +3970,16 @@ dialog#snort-quest{
     <symbol id="mark" viewBox="0 0 48 42">
       <path fill="var(--mark-fill,currentColor)" d="M9 3h37L29 23h-6l12 16H23L11 21l5-6h10l4-5H3zm-1 22 6 9-4 5H0z"/>
     </symbol>
+    <symbol id="waveform" viewBox="0 0 24 24">
+      <path stroke="currentColor" stroke-width="2.3" d="M2 10v4m5-8v12m5-16v20m5-13v6m5-9v12"/>
+    </symbol>
+    <symbol id="confirmed" viewBox="0 0 24 24">
+      <path stroke="currentColor" stroke-width="2.2" d="M3 7L12 2 21 7V17L12 22 3 17Z M7 12L11 16 17 9"/>
+    </symbol>
+    <symbol id="open-eye" viewBox="0 0 24 24">
+      <path stroke="currentColor" stroke-width="2.3" fill="none" d="M1.5 12Q12 -3 22.5 12Q12 27 1.5 12Z"/>
+      <circle cx="12" cy="12" r="4" fill="currentColor"/>
+    </symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22 1.9 11.8C-3 5 6-2 12 5.3 18-2 27 5 22.1 11.8Z"/></symbol>
     <symbol id="collar" viewBox="0 0 24 24" stroke="none">
       <g transform="rotate(-12 12 10)">
@@ -3649,6 +4002,37 @@ dialog#snort-quest{
         <path fill="#ef972e" stroke="#ffdc86" stroke-width="1.4" d="M7 8.6h10C18 2 27 7 22 12c5 5-4 10-5 3.4H7C6 22-3 17 2 12-3 7 6 2 7 8.6Z"/>
         <path fill="#ffc25c" d="M6 10h12q1-4 3-2l-1 3v2l1 2q-2 2-3-1H6q-1 3-3 1l1-2v-2L3 8q2-2 3 2"/>
         <g fill="#914216"><circle cx="8" cy="12" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="16" cy="12" r="1.15"/></g>
+      </g>
+    </symbol>
+    <symbol id="key" viewBox="0 0 24 24" stroke="none">
+      <path fill="currentColor" fill-rule="evenodd" d="M13 1H20L23 4V11L19 15H13L11 17H8V20H5V23H1V18L9 10V5ZM15 5V9H19V5Z"/>
+      <path fill="#fff" opacity=".55" d="M13 1H20L22 3H14L11 6V11L1 21V18L9 10V5Z"/>
+    </symbol>
+    <symbol id="floppy" viewBox="0 0 24 24" stroke="none">
+      <path fill="currentColor" d="M1 1H19L23 5V23H1Z"/>
+      <path fill="#211832" d="M5 1H18V10H5ZM2 19H4V21H2Z"/>
+      <path fill="#c6d4e5" fill-rule="evenodd" d="M7 1H18V9H7ZM13 2V8H16V2Z"/>
+      <path fill="#fff9ed" d="M5 13H19V22H5Z"/>
+      <path fill="#453557" d="M5 13H19V16H5ZM7 18H16V19.5H7Z"/>
+    </symbol>
+    <symbol id="drone" stroke="none" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M12 1 15 6.2 13.6 17 12 23 10.4 17 9 6.2Z M1 2.8 7 5.5 8.2 13 1 9.4ZM23 2.8 17 5.5 15.8 13 23 9.4ZM2 12.2 8.6 15 9.2 18 3 20.2ZM22 12.2 15.4 15 14.8 18 21 20.2Z"/>
+      <path fill="#fff" opacity=".48" d="M12 1 15 6.2 12 9.2 9 6.2ZM1 2.8 7 5.5 7.4 8 1 5.8ZM23 2.8 17 5.5 16.6 8 23 5.8Z"/>
+    </symbol>
+    <symbol id="carapace" stroke="none" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M5.1 6.2Q5.5.8 12 .8T18.9 6.2L12 8.6ZM3.6 7.6 10.9 10.5V23Q.1 20.7 3.6 7.6ZM20.4 7.6 13.1 10.5V23Q23.9 20.7 20.4 7.6Z"/>
+      <path fill="#fff" opacity=".53" d="M4.8 10.5 7.2 11.5Q5.8 16.4 8 19.5 3.8 17.4 4.8 10.5M7 5Q8 2.3 12 2.4L12 4Z"/>
+    </symbol>
+    <symbol id="blood-drop" viewBox="0 0 24 24" stroke="none">
+      <path fill="currentColor" d="M12 0C11 4 3 9 3 15a9 8.5 0 1 0 18 0C21 9 13 4 12 0Z"/>
+      <path fill="#fff" d="M10 8c-1 3-3 7 0 10 1.7 2-1 3-3 .9C4 16 6 11 10 8Z" opacity=".88"/>
+    </symbol>
+    <symbol id="syringe" viewBox="0 0 24 24" stroke="none" fill="currentColor">
+      <g transform="rotate(45 12 12)">
+        <path d="M9-1.5h6V1h-1.5v3h-3V1H9ZM5 4h14v2.5h-2.5V17L14 19.5v1.3h-4v-1.3L7.5 17V6.5H5Z"/>
+        <path d="M11 20h2v6.5L11 28Z"/>
+        <path fill="#1b1224" opacity=".85" d="M7.5 8H12v1.6H7.5Zm0 3H11v1.6H7.5Zm0 3H12v1.6H7.5Z"/>
+        <path fill="#fff" opacity=".55" d="M14 7h1.4v9H14Z"/>
       </g>
     </symbol>
     <symbol id="sword" viewBox="0 0 24 24"><path fill="currentColor" d="m22 1-1.4 7.1-10.2 9.3 1.9 2-1.7 1.8-3.3-3.3L3 22.2l-2-2 4.3-4.3-3.1-3.2 1.7-1.8 2 2z"/></symbol>
@@ -3734,6 +4118,7 @@ dialog#snort-quest{
   <video id="twin-mote-gyro" data-src="media/twin-mote-3.mp4?v=e81b88a58e1de124" hidden muted loop playsinline preload="none"></video>
   <video id="relay-wasp-wave" data-src="media/relay-wasp-3.mp4?v=9a251e98ef0c36c2" hidden muted loop playsinline preload="none"></video>
   <video id="bulwark-aegis" data-src="media/bulwark-3.mp4?v=8e34edcbcea479cc" hidden muted loop playsinline preload="none"></video>
+  <video id="prism-moth-eclipse" data-src="media/prism-moth-3.mp4?v=901d5c1d06b9b4d6" hidden muted loop playsinline preload="none"></video>
   <video id="duke-drool-iii" data-src="media/duke-drool.mp4?v=b01427896f218f7b" hidden muted loop playsinline preload="none"></video>
   <video id="echo-loop-iii" data-src="media/echo-loop.mp4?v=1c53a1ee474be068" hidden muted loop playsinline preload="none"></video>
   <video id="night-bloom-iii" data-src="media/night-bloom.mp4?v=71994f9db709cba9" hidden muted loop playsinline preload="none"></video>
@@ -3956,6 +4341,7 @@ dialog#snort-quest{
         <div id="rail" class="lane-rail" aria-hidden="true"></div>
         <div class="row friendly" id="home" aria-label="Your lanes"></div>
         <div id="turn-flash" aria-hidden="true"></div>
+        <div id="rank-flash" role="status" aria-atomic="false"></div>
       </div>
       <div class="actions" id="actions"></div>
     </section>
@@ -15092,7 +15478,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     const tags=cardTraits(c,UnitIcons.glyph);
     $("[data-view-print]").setAttribute("aria-label","View "+c.name+" level "+level+" as a physical card");
     $("#preview-effect").innerHTML=(tags.length ? "<b>"+tags.join(" · ")+"</b> " : "")+
-      (c.text===c.activation ? "" : c.summary || c.text)+
+      (c.text===c.activation ? "" : UnitIcons.spellText(c,icon,c.summary || c.text))+
       (c.activation ? " <b>Activate</b> "+(c.summary || c.activation) : "")+
       (c.limit ? " "+UnitIcons.rule(c.limit.key) : "")+
       (c.alternate!==undefined ? " Double Shift grants "+R.doubleShiftText+" once per unit per turn." : "");
@@ -15244,8 +15630,7 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     syncPrintArt();
   };
 
-  // Move already-painted layers. Changing gradient positions would repaint
-  // the masked rim, lettering and paper on every pointer sample.
+  // Cache the moving layers of the exposed face for pointer updates.
   let surface, tiltFrame, pointer;
   function resetTilt() {
     cancelAnimationFrame(tiltFrame);
@@ -15263,6 +15648,10 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
       stock,tilt:stock.querySelector(".stock-tilt"),
       shine:face.querySelector(".stock-finish i"),
       spectrum:face.querySelector(".foil-spectrum i"),
+      glints:face.querySelector(".foil-glints i"),
+      title:face.querySelector(".stock-heading h3"),
+      wordmark:face.querySelector(".stock-footer span"),
+      gold:face.querySelector(".stock-rim i"),
       depth:face.querySelector(".ascended .stock-image")
     };
     stock.classList.toggle("turned",back);
@@ -15293,7 +15682,8 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     spawn:"spawn",recast:"recast",stacks:"infection",move:"mobility"
   };
   const actionWords=new RegExp("\\b(?:"+Object.keys(actions).join("|")+")\\b","gi");
-  function printRule(text,trigger,pug) {
+  function printRule(text,trigger,c) {
+    const icons=UnitIcons.cardStatIcons(c);
     let lead="";
     if (trigger) {
       const colon=text.indexOf(":");
@@ -15301,11 +15691,12 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
       text=text.slice(colon+1);
     }
     // Keep a symbol and its word or number together across line breaks.
-    const stat=(value,label)=>`<span class="print-stat" title="${label}" role="img" aria-label="${value} ${label}">${value}${icon(UnitIcons.statSymbol(label==="HP",pug))}</span>`;
-    const body=text.replace(actionWords,(word,offset)=>{
+    const stat=(value,label)=>`<span class="print-stat" title="${label}" role="img" aria-label="${value} ${label}">${value}${icon(label==="HP"?icons.health:icons.attack)}</span>`;
+    const actionsText=text.replace(actionWords,(word,offset)=>{
       if (word==="hit" && text[offset+3]===".") return word; // “a lethal hit” is not an action.
       return `<span class="print-action">${mark(actions[word.toLowerCase()])}${word}</span>`;
-    })
+    });
+    const body=UnitIcons.themedSpell(c) ? UnitIcons.spellText(c,icon,actionsText) : actionsText
       .replace(/([+−]?\d+)\/(\+\d+)|([+−]?\d+) (attack|HP)\b/g,(_,atk,hp,value,label)=>
         atk ? `<span class="print-pair">${stat(atk,"attack")}/${stat(hp,"HP")}</span>` : stat(value,label));
     return `<div>${lead}<span>${body}</span></div>`;
@@ -15314,13 +15705,15 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
   function printFace(front,c,symbol) {
     const {family,kind}=catalog[selected], {level}=c;
     const tags=cardTraits(c,mark);
+    const icons=UnitIcons.cardStatIcons(c);
     const trigger=c.text.startsWith("Deploy:")?"deploy":c.text.includes(":") && UnitIcons.effect(c);
     // These cards' short descriptions summarize their activation. The
     // printed rules need only the complete ability and any trait keywords.
     const summaryOnly=["forge","recycle","possess","transfer","reseed"].includes(c.ability);
     const number=String(selected+1).padStart(3,"0");
+    const ascended=level===4 && !!c.ascended;
     front.classList.toggle("holo",level>=3);
-    front.classList.toggle("ascended",level===4 && !!c.ascended);
+    front.classList.toggle("ascended",ascended);
     front.style.setProperty("--tint",c.color);
     front.innerHTML=`
       <div class="stock-heading">
@@ -15334,15 +15727,15 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
       <div class="stock-type">${icon(symbol)}${family}<b>${kind}</b></div>
       <div class="stock-paper">
         ${tags.length?`<strong class="print-traits">${tags.map(tag=>`<span>${tag}</span>`).join(" ")}</strong>`:""}
-        ${summaryOnly?"":printRule(c.text,trigger,c.pug)}
-        ${c.activation?printRule("Activate: "+c.activation,"activate",c.pug):""}
+        ${summaryOnly?"":printRule(c.text,trigger,c)}
+        ${c.activation?printRule("Activate: "+c.activation,"activate",c):""}
         ${c.quip?`<em>“${c.quip}”</em>`:""}
       </div>
       <div class="stock-footer">
         ${icon("mark")}<span>RIFTWIRE</span><small>${number} / ${String(R.catalog.length).padStart(3,"0")}</small>
-        ${c.attack?`<b aria-label="${c.atk} attack, ${c.hp} health">${icon(UnitIcons.statSymbol(false,c.pug))}${c.atk}${icon(UnitIcons.statSymbol(true,c.pug))}${c.hp}</b>`:icon("bolt")}
+        ${c.attack?`<b aria-label="${c.atk} attack, ${c.hp} health">${icon(icons.attack)}${c.atk}${icon(icons.health)}${c.hp}</b>`:icon(icons.spell)}
       </div>
-      <span class="stock-rim"></span>
+      <span class="stock-rim">${ascended?'<i></i>':""}</span>
       <span class="stock-finish"><i></i></span>`;
   }
 
@@ -15508,40 +15901,59 @@ function createDeckBuilder({get, put, levelPanels, cardArt, setArt, icon, emblem
     if (!card) return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,width:current().offsetWidth};
     card.setPointerCapture(event.pointerId);
+    if (card===current() && !flight.length && movingEffects()) aimLight(event);
   };
   fan.onpointermove=event=>{
     if (!event.isPrimary || flight.length || !surface) return;
     if (drag && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)>6) dragged=true;
     if (!movingEffects() || (!drag && !surface.stock.contains(event.target))) return;
+    aimLight(event);
+  };
+  function aimLight(event) {
     // Touch and high-polling mice can deliver several samples per frame.
     pointer=event;
     tiltFrame??=requestAnimationFrame(updateTilt);
-  };
+  }
   function updateTilt() {
     const event=pointer, stock=surface.stock;
     tiltFrame=pointer=null;
-    if (drag && dragged) {
-      const dx=event.clientX-drag.x, dy=event.clientY-drag.y;
-      if (Math.abs(dx)>Math.abs(dy)) {
-        const pull=Math.max(-1,Math.min(1,dx/drag.width));
-        stock.style.translate=pull*28+"% 0";
-        stock.style.rotate=pull*9+"deg";
-        return;
-      }
+    // Read the stationary fan before moving the card under the finger.
+    const rect=fan.getBoundingClientRect();
+    const pulling=drag && dragged && Math.abs(event.clientX-drag.x)>Math.abs(event.clientY-drag.y);
+    if (pulling) {
+      const pull=Math.max(-1,Math.min(1,(event.clientX-drag.x)/drag.width));
+      stock.style.translate=pull*28+"% 0";
+      stock.style.rotate=pull*9+"deg";
     }
     if (!stock.contains(event.target)) return;
-    const rect=stock.getBoundingClientRect();
     const offset=value=>Math.min(.5,Math.max(-.5,value-.5));
     const x=offset((event.clientX-rect.left)/rect.width), y=offset((event.clientY-rect.top)/rect.height);
-    surface.tilt.style.transform=`rotateX(${-y*13}deg) rotateY(${x*15}deg)`;
-    surface.shine.style.transform=`translateX(${x*31-19}%)`;
+    if (!pulling) surface.tilt.style.transform=`rotateX(${-y*13}deg) rotateY(${x*15}deg)`;
+    if (!surface.spectrum) {
+      surface.shine.style.transform=`translateX(${x*31-19}%)`;
+      return;
+    }
+    // Grooves and flakes catch different angles of the same moving light.
+    // The idle sweep uses CSS translate, leaving transform free for tilt.
+    surface.shine.style.transform=`translateX(${x*145+y*55}%)`;
+    surface.glints.style.transform=`translateX(${18*x-8*y}%)`;
+    // Keep the gold stamp warm while the level III lettering changes hue.
+    const ink=surface.depth ? `brightness(${1.2-.4*Math.abs(x+y)})` : `hue-rotate(${170*x+90*y}deg)`;
+    surface.title.style.setProperty("--reflection",ink);
+    surface.wordmark.style.setProperty("--reflection",ink);
     if (surface.depth) {
+      // Slide the gold under a stationary rim. Only the two small runs
+      // of foil lettering need to move a gradient inside the glyphs.
+      surface.gold.style.transform=`translate(${-29.5*x}%,${-19.4*y}%)`;
+      const light=`${50+75*x+20*y}% 50%`;
+      surface.title.style.backgroundPosition=light;
+      surface.wordmark.style.backgroundPosition=light;
       // At these shallow angles the print shifts by about one percent.
       // The reflected bands travel ten times farther in the opposite direction.
       surface.depth.style.transform=`translate(${-2.1*x}%,${-1.3*y}%) scale(1.026)`;
       surface.spectrum.style.transform=`translate(${13*x}%,${8*y}%)`;
-    } else if (surface.spectrum) {
-      surface.spectrum.style.transform=`translateX(${-15*x-7.5*y}%)`;
+    } else {
+      surface.spectrum.style.transform=`translateX(${-20*x-10*y}%)`;
     }
   }
   fan.onpointerout=event=>{
@@ -15780,7 +16192,8 @@ function chorusEffects({loop}) {
   return {
     "Twin Mote":loop("twin-mote-gyro"),
     "Relay Wasp":loop("relay-wasp-wave"),
-    Bulwark:loop("bulwark-aegis")
+    Bulwark:loop("bulwark-aegis"),
+    "Prism Moth":loop("prism-moth-eclipse")
   };
 }
 if (typeof module!=="undefined") module.exports=chorusEffects;
@@ -17485,7 +17898,7 @@ function drawUnitEffect({source,targets,key,level,hit,linked},stage,layers=cardL
         if (key==="consensus") pulse(stage(t),signal,0);
       }
       if (key==="consensus") wave(origin,glow(hex,"#45ffd4")+ring(91,"#abfff1",4,"21 9"));
-      else lift(stage(target),signal+icon("sword","#edfff4"));
+      else lift(stage(target),signal+icon("drone","#edfff4"));
       break;
     }
     case "worldKoi": {
@@ -17671,7 +18084,7 @@ function chorusSpell({skill,level,hit,targets},stage) {
         hit-195,425,[["scaleX(.01)",0],["scaleX(1)",1,.46],["scale(1,.1)",0]]);
     }
     mark(light(59,"jade")+'<path fill="#062d27" stroke="#76ffd1" stroke-width="3" d="M-42-9L-16-7 0-29 16-7 42-9 15 9 0 26 -15 9Z"/>'+
-      '<use href="#sword" width="34" height="34" x="-17" y="-19" color="#fff8ae"/>',
+      '<use href="#drone" width="34" height="34" x="-17" y="-19" color="#fff8ae"/>',
       hit,560,[["translateY(105px) scale(.35)",0],["translateY(63px)",1,.32],
         ["translateY(48px)",1,.58],["translateY(21px) scale(1.15)",0]]);
   }
@@ -19124,21 +19537,22 @@ function battleMotion({cell,cardFace,cardArt,enabled,mobile,syncArt,showStats,be
   }
   // The hand is clear between discarding and dealing. The opponent has no visible
   // piles, so its face-down cards travel to and from its own portrait.
-  function reshuffle(side,rank,faces,back,owner,anchor) {
+  function reshuffle(side,faces,back,{anchor,title}={}) {
     const duration=side ? 1050 : 1650;
     const target=anchor || (side ? aim(side,Riftwire.LANES) : pileTarget("draw"));
     const to=center(target), from=side || anchor ? to : pile("discard");
     const area=center(side ? document.getElementById("foe") : hand);
     const color=side ? "var(--pink)" : getComputedStyle(target.querySelector(".back svg") || target).color;
     const fx=marker("shuffle-fx"+(side?" enemy":""),area.x,area.y,color);
-    fx.innerHTML=`<span class="shuffle-title"><strong>${owner} · RANK ${rank}</strong>Deck reshuffled</span>`;
+    // The opponent’s fan sits directly above the rank banner.
+    if (!side) fx.innerHTML=`<span class="shuffle-title">${title?`<strong>${title}</strong>`:""}Deck reshuffled</span>`;
     layer.append(fx);
     const half=rect(fx).height/2;
     fx.style.top=Math.max(half,Math.min(area.y,innerHeight-half))+"px";
     const {x,y}=center(fx);
     const timing={duration,fill:"both"};
     const fade=fx.animate([{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.93},{opacity:0}],timing);
-    fx.firstElementChild.animate([
+    fx.firstElementChild?.animate([
       {transform:"scaleX(.1)",opacity:0},
       {transform:"scaleX(1.04)",opacity:1,offset:.25},
       {transform:"scaleX(1)",offset:.32}
@@ -19650,9 +20064,48 @@ const UnitIcons = (() => {
       <p>Numbers show range or effect strength. A bright movement icon or Activate label means the action is available. A check mark means it was used this turn.</p>
       ${Object.entries(symbols).map(([id,[name,,,rule]])=>`<div>${glyph(id)}<strong>${name}</strong><span>${rule}</span></div>`).join("")}</details>`;
   }
-  const statSymbol=(hp,pug)=>pug ? (hp?"biscuit":"bite") : (hp?"heart":"sword");
+  const standard={attack:"sword",health:"heart",spell:"bolt"};
+  const themed=(attack,health)=>({attack,health,spell:attack});
+  const themes={
+    warez:themed("key","floppy"),
+    pug:themed("bite","biscuit"),
+    vex:themed("syringe","blood-drop"),
+    swarm:themed("drone","carapace")
+  };
+  const statThemes=Object.keys(themes);
+  const statIcons=theme=>themes[theme]??standard;
+  function cardStatIcons(c) {
+    const icons=statIcons(statThemes.find(theme=>c[theme]));
+    return c.healthIcon ? {...icons,health:c.healthIcon} : icons;
+  }
+
+  const themedSpell=c=>!c.attack && cardStatIcons(c)!==standard;
+  // Use the same values for the level comparison and the card's rules.
+  // Keep paired buffs together. Copy and replay levels use the spell icon.
+  const spellPattern=/(for |takes |restored ATK )(\+?\d+)|([+−-]?\d+)\/(\+\d+)|([+−-]?\d+) (attack|ATK|HP)\b/g;
+  function spellValues(icons,damage,atk,hp,value,label) {
+    const stat=(value,label)=>({value,label,symbol:label==="HP"?icons.health:icons.attack});
+    if (damage) return [stat(damage,"damage")];
+    if (atk) return [stat(atk,"attack"),stat(hp,"HP")];
+    return [stat(value,label==="ATK"?"attack":label)];
+  }
+  function spellStats(c) {
+    if (!themedSpell(c)) return [];
+    const icons=cardStatIcons(c);
+    return [...c.text.matchAll(spellPattern)].flatMap(match=>spellValues(icons,...match.slice(2)));
+  }
+  function spellText(c,icon,text=c.text) {
+    if (!themedSpell(c)) return text;
+    const icons=cardStatIcons(c);
+    const render=({value,label,symbol})=>`<span class="spell-stat" title="${label}" role="img" aria-label="${value} ${label}">${value}${icon(symbol)}</span>`;
+    // Replace in one pass so a repeated number never matches a generated aria-label.
+    return text.replace(spellPattern,(_,prefix,damage,atk,hp,value,label)=>{
+      const body=spellValues(icons,damage,atk,hp,value,label).map(render).join("/");
+      return atk?`<span class="spell-pair">${body}</span>`:(prefix||"")+body;
+    });
+  }
   const rule=key=>symbols[key][3];
-  return {badges,effect,glyph,legend,statSymbol,rule};
+  return {badges,effect,glyph,legend,rule,statThemes,statIcons,cardStatIcons,themedSpell,spellStats,spellText};
 })();
 if (typeof module!=="undefined") module.exports=UnitIcons;
 
@@ -20008,14 +20461,18 @@ function createCardView(icon,loopsEnabled) {
 // but use their own catalog and paintings.
 function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
   const level = card => showLevel(card) ? `<span class="level l${card.level}" title="Level ${card.level}">${icon("upgrade")}${card.level}</span>` : "";
-  const stat = (v,hp,base,pug=false,symbol=UnitIcons.statSymbol(hp,pug)) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}" aria-label="${v} ${hp?"health":"attack"}">${icon(symbol)}${v}</span>`;
+  const stat = (v,hp,base,symbol) => `<span class="stat ${hp?"hp":""} ${v<base?"wound":v>base?"buff":""}" aria-label="${v} ${hp?"health":"attack"}">${icon(symbol)}${v}</span>`;
+  function statPair(c,card=c) {
+    const icons=UnitIcons.cardStatIcons(c);
+    return stat(card.atk??c.atk,false,c.atk,icons.attack)+stat(card.hp??c.hp,true,c.hp,icons.health);
+  }
   function stats(card,c) {
-    return `<span class="unit-stats">${stat(card.atk??c.atk,false,c.atk,c.pug)}${stat(card.hp??c.hp,true,c.hp,c.pug,c.healthIcon)}</span>`;
+    return `<span class="unit-stats">${statPair(c,card)}</span>`;
   }
   function cardFooter(card,c,other) {
     if (!c.attack) {
       const kind=c.warez?"HACK":c.scam?"SCAM":c.rogue?"EXPLOIT":"SPELL";
-      return `<span class="kind">${icon("bolt")} ${kind}</span>`;
+      return `<span class="kind">${icon(UnitIcons.cardStatIcons(c).spell)} ${kind}</span>`;
     }
     const kind=c.warez?"PIRATE":c.scam?"SCAMMER":other && c.swarm?"SWARM":other?"MORPH":c.spider?"SPIDER":c.rogue?"APT":c.pug?"PUG":c.swarm?"SWARM":c.vex?"NANITE":"UNIT";
     return stats(card,c)+`<span class="kind">${kind}</span>`;
@@ -20042,7 +20499,7 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
       ${inHand?`data-card="${index}"`:""}>
       <span class="card-art" data-skill="${c.skill}">${cardArt(card,deferArt)}${trait?`<span title="${title}" class="trait ${c.consistent?"guaranteed":""}">${trait}</span>`:""}</span>${level(card)}
       <span class="name${longName?" long-name":""}">${name}</span>
-      ${c.text||shift?`<span class="text">${effect && effect!==limit?.key?UnitIcons.glyph(effect):""}${c.summary || c.text}${shift}</span>`:""}
+      ${c.text||shift?`<span class="text">${effect && effect!==limit?.key?UnitIcons.glyph(effect):""}${UnitIcons.spellText(c,icon,c.summary || c.text)}${shift}</span>`:""}
       ${cardFooter(card,c,other)}
       ${inHand?'<span class="info" title="Inspect evolution">i</span>':""}
     </${tag}>`;
@@ -20071,13 +20528,28 @@ function createCardFaces(R,icon,cardArt,{info=R.info,showLevel=()=>true}={}) {
     return `<span class="piece${card.dual?" dual":card.level===4?" ascended":""}${card.replica?" replica":""}">${cardArt(card,true)}${lock}${web}${host}${level(card)}${condition}${ready}${badges}<span class="name${c.scam && c.name.length>=19?" long-name":""}">${c.name}</span>${stats(card,c)}</span>`;
   }
 
+  function spellSummary(c) {
+    const stats=UnitIcons.spellStats(c);
+    // Keep the infection count and core payment distinct from attack and healing.
+    const extra=c.skill==="spread" ? `<span class="stat">${UnitIcons.glyph("infection")}+${c.value}</span>` :
+      c.skill==="repair" ? `<span class="stat hp">${icon(UnitIcons.cardStatIcons(c).health)}−${R.repairCost(c.value)}</span>` : "";
+    // A Swarm count is a scaling bonus or a threshold, not another hit.
+    if (c.swarm && stats.length) {
+      if (c.skill==="blackout") stats[0].value="−"+stats[0].value;
+      const count=c.text.match(/(\d+\+) Swarm|(\d+) per Swarm/);
+      if (count) stats.push({symbol:"swarm",value:count[1] || "+"+count[2]});
+    }
+    if (stats.length) return extra+stats.map(({value,label,symbol})=>
+      `<span class="stat${label==="HP"?" hp":""}">${icon(symbol)}${value}</span>`).join("");
+    return `<span class="stat">${icon(UnitIcons.cardStatIcons(c).spell)}${c.text.match(/[+−-]?\d+(?:\/[+]?\d+)?/g)?.join(" · ") || "Spell"}</span>`;
+  }
+
   // Keep the portraits mounted when the user changes the inspected
   // level. The loops stay mounted, even when another level is selected.
   function levelPanels(id,levels) {
     return levels.map(c=>{
       const {level,atk,hp}=c;
-      const values=c.attack ? stat(atk,false,atk,c.pug)+stat(hp,true,hp,c.pug,c.healthIcon) :
-        `<span class="stat">${icon("bolt")}${c.text.match(/[+−-]?\d+(?:\/[+]?\d+)?/g)?.join(" · ") || "Spell"}</span>`;
+      const values=c.attack ? statPair(c) : spellSummary(c);
       const label=c.attack ? atk+" attack, "+hp+" health" : c.text;
       return `<button data-level="${level}" aria-label="Level ${level}, ${label}">
         ${cardArt({id,level})}<span class="tier">Level ${level}</span>
@@ -21269,17 +21741,66 @@ const overrideFX=(function createOverrideFX(inWorker=false){
     c=null;
   }
 
+  // Reuse the expensive middle of the loop at native resolution. The opaque
+  // card hides the center. Pack four rims per sheet, retaining both cut corners.
+  // At most 20 sheets (10.5 MiB on phones), shared by all Koi until stopKoi.
+  const koiFrames=108,koiSheets=[];
+  function paintKoiFrame(ctx,index){
+    const seconds=.18+1.32*index/koiFrames;
+    if(index<16 || index>=96)return drawKoi(ctx,seconds);
+    const scale=ctx.canvas.width/124;
+    const page=index>>2,slot=index%4;
+    if(!koiSheets[page]){
+      const sheet=surface(268*scale,128*scale);
+      const pen=sheet.getContext("2d");
+      if(!pen)return drawKoi(ctx,seconds);
+      koiSheets[page]={pen,ready:0};
+    }
+    const cache=koiSheets[page],hit=cache.ready & (1<<slot);
+    if(hit){
+      ctx.resetTransform();
+      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over";
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    }else drawKoi(ctx,seconds);
+    function strip(x,y,w,h,u,v){
+      x*=scale;y*=scale;w*=scale;h*=scale;u*=scale;v*=scale;
+      if(hit)ctx.drawImage(cache.pen.canvas,u,v,w,h,x,y,w,h);
+      else cache.pen.drawImage(ctx.canvas,x,y,w,h,u,v,w,h);
+    }
+    // Left block stacks four pairs of horizontal edges, right block
+    // places their corresponding vertical edges side by side.
+    const row=slot*32,col=140+slot*32;
+    strip(0,0,124,16,0,row);
+    strip(0,140,124,16,0,row+16);
+    strip(92,16,16,16,124,row);
+    strip(16,124,16,16,124,row+16);
+    strip(0,16,16,124,col,0);
+    strip(108,16,16,124,col+16,0);
+    cache.ready|=1<<slot;
+  }
+
   // The live collection follows replacements and Hijacks. Render once per
   // tick, then copy that frame to any other World Koi on either side.
-  let koiRequest=null;
+  let koiRequest=null,koiStart=null;
   function stopKoi(){
     if(koiRequest!==null)cancelAnimationFrame(koiRequest);
     koiRequest=null;
+    koiStart=null;
+    for(const sheet of koiSheets)if(sheet)sheet.pen.canvas.width=0;
+    koiSheets.length=0;
   }
-  function syncKoi(canvases,animate){
+  function syncKoi(canvases,animate,paused=false){
     if(!animate || !canvases.length)stopKoi();
+    if(paused){
+      if(koiRequest!==null)cancelAnimationFrame(koiRequest);
+      koiRequest=null;
+      return;
+    }
     if(!canvases.length || koiRequest!==null)return;
-    const start=performance.now(),fps=30,frames=3.6*fps;
+    const now=performance.now(),fps=30;
+    if(animate)koiStart??=now;
+    const start=koiStart??now;
     let last=-1;
     function frame(now){
       if(!canvases.length)return stopKoi();
@@ -21289,7 +21810,8 @@ const overrideFX=(function createOverrideFX(inWorker=false){
       last=tick;
       const ctx=canvases[0].getContext("2d");
       if(!ctx)return stopKoi();
-      drawKoi(ctx,animate ? .18+1.32*(tick%frames)/frames : .84);
+      if(animate)paintKoiFrame(ctx,tick%koiFrames);
+      else drawKoi(ctx,.84);
       for(let i=1;i<canvases.length;i++){
         const copy=canvases[i].getContext("2d");
         if(!copy)continue;
@@ -21299,7 +21821,7 @@ const overrideFX=(function createOverrideFX(inWorker=false){
         copy.drawImage(ctx.canvas,0,0);
       }
     }
-    frame(start);
+    frame(now);
   }
   // Keep the larger facets on the moving card. Shed the glitter into a
   // separate, stationary layer so it lingers along the actual swing path.
@@ -21941,6 +22463,484 @@ const overrideFX=(function createOverrideFX(inWorker=false){
 <script>
 "use strict";
 
+// One pond, shared by all ascended World Koi on either side.
+function createKoiPond(match,mobile) {
+  const tau=Math.PI*2, frames=36;
+  const clamp=x=>Math.max(0,Math.min(1,x));
+  const noise=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+  const palettes=[
+    // Pearl and vermilion, gold, and a moonlit tricolor.
+    ["#fffcf1","#acc2ed","#ff5421","#cd2510","#ffc96a"],
+    ["#fff3a0","#ef7421","#ffad14","#e55f0d","#ffe48b"],
+    ["#e2faff","#739ee5","#252956","#ff5123","#8dfbff"]
+  ];
+  const sprites=new Map(),shapes=new Map(),poses=[];
+
+  // Overhead view. A wave of increasing amplitude travels down a spine of
+  // fixed-length segments. The scale rows, fins and tail use its local normals.
+  function fishShape(phase){
+    const spine=[];
+    let x=0,y=0;
+    for(let i=0;i<=224;i++){
+      const angle=(.04+.85*(i/224)**1.8)*Math.sin(phase-i*.036);
+      const dx=Math.cos(angle),dy=Math.sin(angle);
+      spine.push([x,y,dx,dy]);
+      x+=dx;y+=dy;
+    }
+    function at(i,d=0){
+      const [x,y,dx,dy]=spine[Math.round(i)];
+      return [x-d*dy,y+d*dx];
+    }
+    // Rounded snout and shoulders taper into the caudal peduncle.
+    const widths=[2,12,16,19,21,22,22,21,19.6,17.6,15.4,13,10.8,9,7.3,6,5.8,5];
+    function width(i){
+      const k=Math.floor(i/8);
+      return widths[k]+((widths[k+1]??widths[k])-widths[k])*(i/8-k);
+    }
+    const body=new Path2D();body.moveTo(...at(0));
+    for(let i=0;i<=136;i+=2)body.lineTo(...at(i,width(i)));
+    for(let i=136;i>=0;i-=2)body.lineTo(...at(i,-width(i)));
+    body.closePath();
+    const contours=[];
+    for(const s of [-1,1]){
+      for(let j=0;j<9;j++){
+        const u=j/9;
+        const path=new Path2D();
+        for(let i=0;i<=136;i+=3)path.lineTo(...at(i,s*width(i)*u));
+        for(let i=136;i>=0;i-=3)path.lineTo(...at(i,s*width(i)));
+        contours.push(path);
+      }
+    }
+    const scales=new Path2D();
+    for(let row=-4;row<=4;row++){
+      for(let i=34+Math.abs(row%2)*3;i<130;i+=6){
+        const d=width(i)*row*.21,r=width(i)*.19;
+        scales.moveTo(...at(i,d-r));scales.quadraticCurveTo(...at(i+7,d),...at(i,d+r));
+      }
+    }
+    return {at,width,body,contours,scales,uses:0};
+  }
+
+  function paintFish(kind,frame) {
+    const phase=tau*frame/frames;
+    const image=document.createElement("canvas");
+    image.width=252;
+    image.height=144;
+    const c=image.getContext("2d");
+    const [pearl,shade,patch,spot,edge]=palettes[kind];
+    c.translate(16,72);
+    c.lineJoin=c.lineCap="round";
+    // All three palettes follow the same spine. Trace the body, contours
+    // and scales once per pose, releasing the paths after the third use.
+    if(!shapes.has(phase))shapes.set(phase,fishShape(phase));
+    const shape=shapes.get(phase);
+    if(++shape.uses===palettes.length)shapes.delete(phase);
+    const {at,width}=shape;
+    poses[frame]=at;
+    function stroke(color,w){
+      c.strokeStyle=color;c.lineWidth=w;c.stroke();
+    }
+    function fill(color){c.fillStyle=color;c.fill();}
+    function dot(i,d,r,color){
+      c.beginPath();c.arc(...at(i,d),r,0,tau);fill(color);
+    }
+    function curve(a,b,d,e,color,w){
+      c.beginPath();c.moveTo(...a);c.bezierCurveTo(...b,...d,...e);stroke(color,w);
+    }
+    const glow=c.createRadialGradient(0,0,0,0,0,1);
+    glow.addColorStop(0,edge+"99");glow.addColorStop(1,edge+"00");
+    c.save();c.translate(87,0);c.scale(103,59);c.fillStyle=glow;c.fillRect(-1,-1,2,2);c.restore();
+
+    // Paired pectoral and pelvic fins with articulated, translucent rays.
+    function fin(i,d,length,span,side){
+      const p=(u,v)=>at(i+u*length,side*(d+v*span));
+      const root=p(0,0),tip=p(.86,1),base=p(.52,-.12);
+      const g=c.createLinearGradient(...root,...tip);
+      g.addColorStop(0,shade+"fc");g.addColorStop(.55,pearl+"bd");g.addColorStop(1,edge+"53");
+      c.beginPath();c.moveTo(...root);
+      c.bezierCurveTo(...p(.08,.76),...p(.52,1.06),...tip);
+      c.bezierCurveTo(...p(.65,.7),...p(1,.42),...base);
+      fill(g);stroke(edge+"dc",1);
+      for(let j=1;j<=7;j++){
+        const f=j/8;
+        curve(root,p(.24,f*.89),p(.53,f+.06),p(.66+.17*f,f),"#fffce7a3",.72);
+      }
+    }
+    for(const s of [-1,1]){
+      fin(89,10,37,11,s);
+      fin(37,15,55,23+4*Math.sin(phase+s*.55),s);
+    }
+
+    // A split veil tail. Its two lobes trail the narrow tail stock.
+    const tail=c.createLinearGradient(...at(122),...at(201));
+    tail.addColorStop(0,shade);tail.addColorStop(.36,pearl+"ed");tail.addColorStop(.75,shade+"80");tail.addColorStop(1,edge+"44");
+    for(const s of [-1,1]){
+      const p=(i,d)=>at(i,d*s);
+      const tip=p(200,25),root=p(123,4);
+      c.beginPath();c.moveTo(...root);
+      c.bezierCurveTo(...p(154,4),...p(163,29),...tip);
+      c.bezierCurveTo(...p(181,20),...p(182,6),...p(153,0));
+      c.lineTo(...p(123,-1));c.closePath();fill(tail);stroke(edge+"db",1.15);
+      for(let j=0;j<8;j++){
+        const f=j/8;
+        curve(root,p(151,2+f*5),p(161+f*4,3+f*23),p(171+f*28,6+f*19),"#fffbe8a6",.74);
+      }
+      curve(p(134,4),p(166,7),p(179,28),p(222,26),edge+"bb",.86);
+    }
+
+    c.save();c.clip(shape.body);
+    c.fillStyle=pearl;c.fill(shape.body);
+    // Clusters of pigment vary by fish and wrap over the back.
+    const markings=[
+      [[20,-2,12],[48,12,14],[59,3,12],[76,-14,13],[95,-5,10],[114,5,8]],
+      [[17,0,9],[38,-14,12],[64,16,14],[85,-10,9],[106,7,9],[120,0,5]],
+      [[19,0,11],[42,10,12],[55,-9,13],[71,0,9],[83,10,10],[97,-9,11],[115,4,8]]
+    ][kind];
+    markings.forEach(([i,d,r],k)=>{
+      const color=kind===2 && (k===0||k===3||k===6)?spot:patch;
+      dot(i,d,r,color);
+      for(let j=0;j<8;j++){
+        const a=j*tau/8;
+        dot(i+r*.87*Math.cos(a),d+r*.85*Math.sin(a),r*(.13+noise(k*10+j)*.3),color);
+      }
+    });
+    for(let j=0;j<shape.contours.length;j++){
+      if(j%9===0)c.fillStyle=j===0?shade+"13":"#18204c12";
+      c.fill(shape.contours[j]);
+    }
+    c.strokeStyle="#fff8ce8a";c.lineWidth=.72;c.stroke(shape.scales);
+    curve(at(29,-9),at(52,-17),at(82,-8),at(113,-5),"#ffffff64",3);
+    curve(at(39),at(64,-4),at(83,3),at(113),"#611e554f",3.8);
+    curve(at(39),at(64,-4),at(83,3),at(113),"#fffad5ed",1.45);
+    for(let j=0;j<15;j++){
+      const i=37+noise(j+8)*80;
+      dot(i,width(i)*(noise(j+70)-.58)*1.5,.6+noise(j)*.85,"#fffce9");
+    }
+    c.restore();
+    for(const s of [-1,1]){
+      const p=(i,d)=>at(i,d*s);
+      curve(p(28,17),p(34,15),p(37,9),p(35,5),"#63344387",1.2);
+      curve(p(26,17),p(32,15),p(35,9),p(34,5),"#fff9d9c9",1.1);
+      dot(15,14*s,3.3,edge);dot(15,14*s,2.35,"#120e29");dot(14,14.6*s,.83,"#fff");
+      curve(p(4,7),p(0,12),p(11,23),p(23,24),edge,1.1);
+    }
+    curve(at(4,-6),at(0,-4),at(0,4),at(4,6),"#b94b35",1.2);
+    return image;
+  }
+
+  // A seamless light map. Distort a tiled set of shallow, curved caustics
+  // once, then drift it over the koi rather than sampling noise per frame.
+  function lightMap(){
+    const tile=document.createElement("canvas");
+    tile.width=tile.height=256;
+    const g=tile.getContext("2d"),pixels=g.createImageData(256,256);
+    // The warp samples whole texels of the same periodic wave.
+    const wave=Float64Array.from({length:256},(_,i)=>Math.sin(i*tau/256));
+    for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+      const u=x*tau/64+1.4*wave[(3*y+x)&255]+.7*wave[(4*y-2*x)&255];
+      const v=5*y*tau/256+1.3*wave[(2*x-y)&255]+.9*wave[(3*x+2*y+64)&255];
+      const ridge=Math.abs(Math.sin(u)+.78*Math.cos(v)+.48*Math.sin(u-v));
+      const k=4*(y*256+x);
+      pixels.data[k]=145;pixels.data[k+1]=245;pixels.data[k+2]=255;
+      pixels.data[k+3]=Math.min(255,150/(1+160*ridge*ridge)+68/(1+7*ridge*ridge));
+    }
+    g.putImageData(pixels,0,0);
+    return ctx.createPattern(tile,"repeat");
+  }
+
+  // Travel in opposing currents. Fish in a current share speed and spacing
+  // so they never bunch up at the edges of a narrow screen.
+  const currents=[
+    // Direction, crossing time, initial phase, scale and markings.
+    [ 1,16,.23,[[.67,2],[.8,0],[.54,1]]],
+    [-1,17,.45,[[1.18,0],[.9,1],[.81,2]]],
+    [ 1,14,.34,[[.86,1],[1.03,2],[.74,0]]],
+    [-1,15,.17,[[.75,2],[.67,1],[1.04,0]]]
+  ];
+  let canvas,ctx,light,request,observer,source,animated,exit;
+  let w,h,length,cx,cy,rail,time,last,paused=false;
+
+  // A single scratch surface cuts back the live poses from tail to nose.
+  // Emit from the same curved spine as the scales, without reading pixels back.
+  const dissolveTime=.86,stagger=.065,fadeStart=.28,fadeEnd=1.9;
+  function evaporate(sprite,frame,kind,x,y,heading,size,opacity){
+    const {pen,age,previous,motes}=exit;
+    const delay=stagger*kind;
+    const progress=clamp((age-delay)/dissolveTime);
+    const edge=252-274*progress;
+    const mask=pen.createLinearGradient(edge-46,0,edge+34,0);
+    mask.addColorStop(0,"#fff");mask.addColorStop(1,"#fff0");
+    pen.globalCompositeOperation="copy";
+    pen.drawImage(sprite,0,0);
+    // Catch the last light along the retreating edge of the scales.
+    const shine=pen.createLinearGradient(edge-54,0,edge+8,0);
+    shine.addColorStop(0,"#ffbd5100");shine.addColorStop(1,"#fff7bf");
+    pen.globalCompositeOperation="source-atop";
+    pen.fillStyle=shine;pen.fillRect(0,0,252,144);
+    pen.globalCompositeOperation="destination-in";
+    pen.fillStyle=mask;pen.fillRect(0,0,252,144);
+    ctx.drawImage(pen.canvas,-16,-72);
+
+    const count=mobile?88:148;
+    const first=Math.floor(count*clamp((previous-delay)/dissolveTime));
+    const cos=Math.cos(heading+Math.PI)*size/200,sin=Math.sin(heading+Math.PI)*size/200;
+    for(let i=first;i<Math.floor(count*progress);i++){
+      const seed=i+kind*193;
+      const u=(i+.5)/count;
+      const d=clamp(1-u+.15*(noise(seed+13)-.5))*200;
+      const half=d>140?6+(d-140)*.32:6+16*Math.sin(d*Math.PI/140);
+      const [a,b]=poses[frame](d,half*(2*noise(seed+27)-1));
+      const px=x+a*cos-b*sin,py=y+a*sin+b*cos;
+      if(px< -size*.3 || px>w+size*.3 || py<0 || py>h+size*.5)continue;
+      motes.push({x:px/w,y:py/h,born:age,opacity,
+        dx:(noise(seed+4)-.5)*.52+.12*Math.cos(heading),rise:.2+.46*noise(seed+7),
+        life:.68+.72*noise(seed+54),phase:tau*noise(seed+3),
+        radius:(.006+.01*noise(seed+77))*(i%6===0?4.8:1),
+        color:i%3?"#ffe398":"#95faff",star:i%6===0});
+    }
+  }
+
+  function starlight(){
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    for(const m of exit.motes){
+      const u=(exit.age-m.born)/m.life;
+      if(u>=1)continue;
+      const x=m.x*w+length*u*(m.dx+.06*Math.sin(u*5+m.phase));
+      const y=m.y*h-length*m.rise*u*(.5+.5*u);
+      const twinkle=.5+.5*Math.cos(15*u+m.phase);
+      const r=length*m.radius*(.61+.71*twinkle)*(1-.31*u);
+      ctx.globalAlpha=clamp(m.opacity*(1-u*u*u)*(.5+.72*twinkle));
+      ctx.fillStyle=m.color;
+      if(m.star){
+        ctx.drawImage(exit.star,x-r,y-r,r*2,r*2);
+      }else ctx.fillRect(x-r*.5,y-r*.5,r,r);
+    }
+    ctx.restore();
+  }
+
+  function depart(){
+    const scratch=document.createElement("canvas");
+    scratch.width=252;scratch.height=144;
+    const star=document.createElement("canvas");
+    star.width=star.height=64;
+    const pen=scratch.getContext("2d"),c=star.getContext("2d");
+    if(!pen || !c)return stop();
+    const glow=c.createRadialGradient(32,32,0,32,32,32);
+    glow.addColorStop(0,"#fffcdf");glow.addColorStop(.22,"#ffc565ae");glow.addColorStop(1,"#ffb73b00");
+    c.fillStyle=glow;c.fillRect(0,0,64,64);
+    c.fillStyle="#fff";
+    c.translate(32,32);
+    for(let j=0;j<4;j++){
+      c.beginPath();c.moveTo(-4,0);c.quadraticCurveTo(-1,-5,0,-32);
+      c.quadraticCurveTo(1,-5,4,0);c.fill();c.rotate(Math.PI/2);
+    }
+    exit={pen,star,motes:[],age:0,previous:0};
+    canvas.classList.add("departing");
+  }
+
+  function swim(kind,x,y,heading,size,phase,opacity){
+    if(x < -size || y < -size || x > w+size || y > h+size || opacity<=0)return;
+    if(exit && exit.previous>=dissolveTime+stagger*kind)return;
+    const frame=Math.floor(phase*frames)%frames,key=kind*frames+frame;
+    if(!sprites.has(key))sprites.set(key,paintFish(kind,frame));
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(heading+Math.PI);
+    ctx.scale(size/200,size/200);
+    // A few glints left in the wake, drifting apart as they dim.
+    ctx.fillStyle=palettes[kind][4];
+    const wakeOpacity=exit?opacity*clamp(1-exit.age*3):opacity;
+    for(let j=0;wakeOpacity && j<12;j++){
+      const u=(phase*.76+noise(j+19))%1;
+      const x=110+180*u,y=(noise(j+11)-.5)*(54+44*u);
+      ctx.globalAlpha=wakeOpacity*(1-u)*(.65+.35*Math.sin(phase*9+j));
+      ctx.fillRect(x,y,1.6+3*noise(j),1.8);
+    }
+    ctx.globalAlpha=opacity;
+    if(exit)evaporate(sprites.get(key),frame,kind,x,y,heading,size,opacity);
+    else ctx.drawImage(sprites.get(key),-16,-72);
+    ctx.restore();
+  }
+
+  function wake(x,y,radius,alpha){
+    ctx.lineWidth=1.4;
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.ellipse(x,y,radius*(1-i*.045),radius*(1-i*.045)*.79,0,0,tau);
+      ctx.globalAlpha=alpha*(1-i*.25);
+      ctx.strokeStyle=["#fff3b5","#60faff","#a59bff"][i];
+      ctx.stroke();
+    }
+  }
+  function arrival(t){
+    if(t>5)return;
+    if(t<1.5){
+      ctx.save();
+      const r=length*(.45+1.9*t);
+      ctx.translate(cx,cy);ctx.scale(r,r*.79);
+      const light=ctx.createRadialGradient(0,0,0,0,0,1);
+      light.addColorStop(0,"#fffac4");light.addColorStop(.56,"#45dcff88");light.addColorStop(.89,"#ffcf7770");light.addColorStop(1,"#75fbff00");
+      ctx.fillStyle=light;ctx.globalAlpha=.9*clamp(1-t/1.5)**2;
+      ctx.fillRect(-1,-1,2,2);ctx.restore();
+    }
+    for(let j=0;j<3;j++){
+      const u=(t-j*.28)/2;
+      if(u>0 && u<1)wake(cx,cy,length*(.28+2.8*u),.85*(1-u)**2);
+    }
+    // The first shoal breaks outward from the summoning card.
+    for(let i=0;i<6;i++){
+      const age=t-i*.11;
+      if(age<0)continue;
+      const angle=i*tau/6+.35+.48*Math.sin(age*1.15);
+      const r=length*age*(1.25-.09*age);
+      const drift=Math.atan2(r*.55*Math.cos(age*1.15),length*(1.25-.18*age));
+      swim(i%3,cx+r*Math.cos(angle),cy+r*Math.sin(angle),angle+drift,
+        length*(.45+.09*(i%3)),age*.94+i,.95*clamp(age*3)*clamp(3.8-age));
+    }
+  }
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    const fade=clamp((t-.2)/1.1);
+    const banks=[(rail+h*.09)*.5,rail,h*.595,h*.835];
+    const margin=length*1.28,span=w+2*margin;
+    currents.forEach(([dir,seconds,offset,fish],i)=>{
+      const count=mobile && (i===0||i===3)?2:3;
+      for(let j=0;j<count;j++){
+        const [scale,kind]=fish[j];
+        const u=(t/seconds+offset+j/count)%1;
+        const x=(dir===1?u:1-u)*span-margin;
+        const amplitude=Math.min(h*.092,length*.33)*(i===1?.7:1);
+        const a=tau*(u*1.26+noise(i*3+j+1));
+        const y=banks[i]+amplitude*Math.sin(a);
+        const heading=Math.atan2(tau*1.26*amplitude*Math.cos(a),dir*span);
+        const beat=t*(.52+.23/scale)+i*.31+j*.63;
+        swim(kind,x,y,heading,length*scale,beat,fade*(.59+.3*scale));
+      }
+    });
+    ctx.save();
+    ctx.globalAlpha=.14*fade;
+    ctx.fillStyle=light;
+    const size=length/146;
+    ctx.scale(size,size*.85);
+    ctx.transform(1,.04*Math.cos(t*.42),.07*Math.sin(t*.35),1,0,0);
+    ctx.translate((t*6)%256,-(t*4)%256);
+    ctx.fillRect(-512,-512,1024+1.3*w/size,1024+1.5*h/size);
+    ctx.restore();
+    if(animated)arrival(t);
+    // Bubbles rise through little pools of starlight on the surface.
+    for(let i=0;i<(mobile?48:94);i++){
+      const u=(noise(i+32)+t*(.04+.06*noise(i+13)))%1;
+      const x=w*noise(i+5)+length*.08*Math.sin(i+t*.6),y=h*(1-u);
+      const size=length*(.003+.011*noise(i+9));
+      ctx.globalAlpha=fade*Math.sin(u*Math.PI)*(.36+.3*Math.sin(i+t*2));
+      const color=i%3?"#9cfbff":"#ffe49a";
+      if(i%4===0){
+        ctx.beginPath();ctx.arc(x,y,size*1.5,0,tau);ctx.lineWidth=.85;
+        ctx.strokeStyle=color;ctx.stroke();
+      }
+      ctx.fillStyle=color;
+      ctx.beginPath();ctx.arc(x,y,size*.6,0,tau);ctx.fill();
+      if(i%5===0){
+        ctx.fillRect(x-.5,y-size*3,1,size*6);
+        ctx.fillRect(x-size*2,y-.5,size*4,1);
+      }
+    }
+    ctx.globalAlpha=1;
+    if(exit){
+      starlight();
+      exit.previous=exit.age;
+      const u=clamp((exit.age-fadeStart)/(fadeEnd-fadeStart));
+      canvas.style.opacity=1-u*u*(3-2*u);
+    }
+  }
+
+  function resize(){
+    const box=canvas.getBoundingClientRect();
+    if(!box.width || !box.height)return;
+    w=box.width;h=box.height;
+    // Limit the full-screen buffer, especially on high-DPI phones.
+    const density=Math.min(devicePixelRatio,Math.sqrt((mobile?480000:1300000)/(w*h)));
+    canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
+    ctx.scale(canvas.width/w,canvas.height/h);
+    length=Math.min(w*.36,h*.34,295);
+    const origin=source.getBoundingClientRect();
+    cx=origin.left+origin.width/2-box.left;
+    cy=origin.top+origin.height/2-box.top;
+    const divider=match.querySelector("#rail").getBoundingClientRect();
+    rail=divider.top+divider.height/2-box.top;
+    draw(time);
+  }
+  function tick(now){
+    request=requestAnimationFrame(tick);
+    if(!w || now-last<1000/30-1)return;
+    const dt=Math.min(.08,(now-last)/1000);
+    if(exit){
+      exit.age+=dt;
+      if(exit.age>=fadeEnd)return stop();
+    }
+    time+=dt*(exit?1-.82*clamp(exit.age/dissolveTime):1);
+    last=now;
+    draw(time);
+  }
+  function setPaused(value){
+    if(paused===value)return;
+    paused=value;
+    schedule();
+  }
+  function schedule(){
+    if(!canvas)return;
+    cancelAnimationFrame(request);
+    if(animated && !paused){
+      last=performance.now();
+      request=requestAnimationFrame(tick);
+    }
+  }
+  function stop(){
+    if(!canvas)return;
+    cancelAnimationFrame(request);
+    observer.disconnect();
+    canvas.remove();
+    canvas=ctx=light=observer=source=exit=null;
+    poses.length=0;
+    w=h=0;
+    sprites.clear();shapes.clear();
+  }
+  function sync(slot,animate){
+    if(!slot){
+      if(!canvas || !animate || !animated || !w)return stop();
+      if(!exit)depart();
+      return;
+    }
+    if(exit)stop();
+    source=slot;
+    if(canvas && animated===animate)return;
+    if(!canvas){
+      canvas=document.createElement("canvas");
+      canvas.className="koi-pond";
+      canvas.setAttribute("aria-hidden","true");
+      ctx=canvas.getContext("2d");
+      if(!ctx){canvas=null;return;}
+      light=lightMap();
+      match.prepend(canvas);
+      observer=new ResizeObserver(resize);
+      observer.observe(canvas);
+      time=animate?0:6;
+    }
+    animated=animate;
+    schedule();
+    if(!animate){
+      time=Math.max(6,time);
+      resize();
+    }
+  }
+  return {sync,stop,setPaused};
+}
+
+</script>
+<script>
+"use strict";
+
 // A practice match with a fixed deal. All cards, including the returning
 // level 2 copies, come from legal decks and use the live rules.
 function createPugTutorial(R) {
@@ -22041,7 +23041,7 @@ function createPugTutorial(R) {
         if (!board[4]) return {type:"move",from:3,lane:4,title:"Select Turbo Tater on the board",why:"Loaf blocked one damage on each hit. Now Singularity blocks Tater. Mobility 1 lets him move one lane for free once per turn.",
           aim:"Move Tater to lane 5",detail:"Choose the empty paw on the right. We’ll keep both card plays and get a clear shot at the core."};
         if (plays===2) return play(wind,2,"Select The Last Wind","We have permission to deploy the forbidden cheese. Spells resolve as soon as you choose a target.",
-          "Aim at Vector in lane 3","Hit Vector for 3 and the enemy core for 1. The gust cuts attack by 2 in this lane and both flanks. Watch Singularity’s sword.");
+          "Aim at Vector in lane 3","Hit Vector for 3 and the enemy core for 1. The gust cuts attack by 2 in this lane and both flanks. Watch the attack number beside Singularity’s syringe.");
         if (plays===1) return play(sock,3,"Select Sock Goblin","Singularity is down to 2 attack. Let’s steal two more. And possibly a sock.",
           "Deploy opposite Singularity in lane 4","Goblin takes up to 2 attack from the foe opposite and keeps it. Deploy effects work immediately, even while asleep.");
         return end("End turn to battle automatically","Both plays are spent. End turn fights for you if you haven’t pressed Battle yet.");
@@ -22293,23 +23293,23 @@ function createSnortQuest(base, cards) {
         ["biscuit","Heal your core","Each snore restores "+n+" health to your core, even when Naps is asleep."],
         ["pile","Consistent","In a regular match, Naps gets draw priority. Quest hands are fixed."]]];
       case boop: return ["Boop!",[
-        ["bolt","Spell","A spell works immediately. It doesn’t take up a lane."],
-        [dogCatcher.healthIcon,n+" damage","Tap Boop!, then tap a foe or Fetch’s medallion."],
+        ["bite","Spell","A spell works immediately. It doesn’t take up a lane."],
+        ["bite",n+" damage","Tap Boop!, then tap a foe or Fetch’s medallion."],
         ["bite","+1 attack","Every pug already on your row gets a stronger bite. Pugs still in your hand miss out."]]];
       case treats: return lesson.pack && c.level===1 ? ["Level up a spell",[
         ["upgrade","Level 1","The number in the corner shows the card’s level."],
         ["pile","Discard","Spend a play to upgrade a card instead of using it. It goes into the discard pile."],
-        ["bolt","Next turn","After the shuffle, level 2 Treat Storm gives one pug +4 attack and +4 health."]]] :
+        ["biscuit","Next turn","After the shuffle, level 2 Treat Storm gives one pug +4 attack and +4 health."]]] :
         ["Treat Storm",[
-          ["bolt","Choose a pug","Tap this spell, then a pug on your row."],
+          ["paw","Choose a pug","Tap this spell, then a pug on your row."],
           ["bite","+"+n+" attack","Only the pug you pick gets a stronger bite."],
           ["biscuit","+"+n+" health","Every pug on your row gets "+n+" more treats, including the one you picked."]]];
       case chef: return ["Breakfast service",[
         ["spell","Cast a spell","Put Chef in a lane before you use a pug spell. He cooks even while asleep."],
         ["biscuit","Feed the team","Each spell gives every other pug on your row +"+n+" attack and +"+n+" health."]]];
       case wind: return ["The Last Wind",[
-        ["bolt","Pick a foe","The gust hits the enemy you tap for "+n+" and Fetch’s medallion for "+c.level+"."],
-        ["sword","Weaken the neighbors","That enemy and the foes one lane to either side lose "+Math.ceil(n/2)+" attack."]]];
+        ["bite","Pick a foe","The gust hits the enemy you tap for "+n+" and Fetch’s medallion for "+c.level+"."],
+        ["bite","Weaken the neighbors","That enemy and the foes one lane to either side lose "+Math.ceil(n/2)+" attack."]]];
       case duke: return lesson.activation ? ["Duke’s whistle",[
         ["activate","Activate","Tap an awake Duke, then a foe in any lane. It loses "+c.level+" attack."],
         ["paw","Free action","Use it once per turn without spending a play. Duke still fights."],
@@ -22396,6 +23396,56 @@ function createSnortQuest(base, cards) {
   return {R,pups,dogCatcher,scenes,deckAt,start,battle,clash,card,introduction,guide};
 }
 if (typeof module!=="undefined") module.exports=createSnortQuest;
+
+</script>
+<script>
+"use strict";
+
+// A puzzle supplies a fixed deal and an objective. The match screen handles
+// targeting, card inspection, deployment and effects just as in a normal game.
+function createChorusQuest(R,{get,put}) {
+  const puzzles=["Two Witnesses","The Wrong Side","The Third Voice","Cut the Tape",
+    "Shared Vision","One After Another","Hold the Memory"];
+  const quests=["A Fault in the Harmony","The Ghost in the Grid","The Graveyard",
+    "The First Individual","A Chorus of One"];
+  const key="chorus-two-witnesses-v1";
+  const mote=R.decks[R.SWARM_DECK].ids.find(id=>R.catalog[id].skill==="replicate");
+  let solved=get(key)===true;
+
+  function witnesses() {
+    // These quest cards sit opposite the player, outside the combat catalog.
+    // They can be captured even on a failed attempt and never take damage.
+    const cards=[
+      {lane:1,name:"Shutter",art:"shutter",role:"Optical witness",defense:3,captured:false,
+        detail:"I keep a picture of every drone that passes through this hangar.",
+        account:"One frame shows a drone in its cradle. In the next, the cradle is empty."},
+      {lane:2,name:"Whisper",art:"whisper",role:"Acoustic witness",defense:3,captured:false,
+        detail:"I can tell which cradle opened by the sound of its latch.",
+        account:"I heard the charging cable hit the floor. I never heard the latch open."}
+    ];
+    const deck=R.SWARM_DECK;
+    const game={...R.opening([R.player([mote],true),R.player([],true)],0),
+      deck,opponentDeck:deck,difficulty:0,log:[]};
+    const session={
+      game,cards,title:puzzles[0],restart:witnesses,
+      goal:"Capture the witnesses in one move.",
+      story:"Both recordings are missing the same eleven seconds.",
+      resolve() {
+        for (const card of cards) card.captured=!!game.players[0].board[card.lane];
+        const captured=cards.filter(card=>card.captured);
+        session.won=captured.length===cards.length;
+        session.feedback=session.won ? "Both witnesses captured. Select either witness to read their accounts." :
+          captured.length?`Only ${captured[0].name} was captured.`:"Neither witness was captured.";
+        if (session.won && !solved) {
+          solved=true;
+          put(key,true);
+        }
+      }
+    };
+    return session;
+  }
+  return {quests,puzzles,mote,solved:()=>solved,witnesses};
+}
 
 </script>
 <script>
@@ -22563,7 +23613,7 @@ function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
         if (enabled) {
           const faces=shuffle.map(options.discardFace);
           const anchor=cell(0,R.LANES).querySelector(".medallion");
-          await motion.reshuffle(0,2,faces,options.questBack(),"YOU",anchor);
+          await motion.reshuffle(0,faces,options.questBack(),{anchor,title:"YOU · RANK 2"});
         }
         return;
       }
@@ -22607,6 +23657,7 @@ function questMotion(panel,R,options,{cell,rows,paint,showStats}) {
 function createQuestView(panel,options) {
   const {icon,cardArt,get,put,practice,prepareSounds,beep,matchMusic}=options;
   const {R,scenes,deckAt,pups,dogCatcher,start,battle,clash,card,introduction,guide}=createSnortQuest(Riftwire,RiftwireCards);
+  const chorus=createChorusQuest(Riftwire,options);
   const key="snort-quest-v1";
   const saved=get(key);
   let completed=Number.isInteger(saved) && saved>=0 && saved<=scenes.length ? saved : 0;
@@ -22671,6 +23722,7 @@ function createQuestView(panel,options) {
     return `<button class="${style}" data-q="${action}" ${disabled?"disabled":""}>${label}</button>`;
   }
   function questMap() {
+    const fromChorus=panel.dataset.music==="swarm";
     playback.stop();
     reading=null;
     delete panel.dataset.place;
@@ -22685,39 +23737,83 @@ function createQuestView(panel,options) {
       <span class="route-badge">${done?"✓":'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9Z"/></svg>'}</span>
       <span class="route-label">The Great Hot Dog Heist${progress?`<b>${progress}</b>`:""}</span></button>`;
 
-    // Each route has five stops. Only the existing heist has a destination.
-    function route(theme,name,emblem,heights) {
-      const points=heights.map((y,i)=>[12+i*19,y]);
+    function trail(points,layout="") {
       const line=points.map(([x,y],i)=>{
         if (!i) return `M${x} ${y}`;
         const [prevX,prevY]=points[i-1], mid=(x+prevX)/2;
         return `C${mid} ${prevY} ${mid} ${y} ${x} ${y}`;
       }).join(" ");
-      const stops=points.map(([x,y],i)=>{
-        const position=`style="left:${x}%;top:${y}%"`;
-        if (!i && theme==="pug") return `<li ${position}>${heist}</li>`;
-        const placeholder=i ? `<span class="route-number">${i+1}</span>` :
-          `<span class="route-face">${cardArt(card(R.deckLeader(R.SWARM_DECK).id))}</span><span class="route-label">Coming soon</span>`;
-        return `<li ${position} aria-label="Quest ${i+1}, coming soon">
-          ${placeholder}<span class="route-badge">${lock}</span></li>`;
-      }).join("");
-      return `<section class="quest-route route-${theme}" aria-label="${name}">
-        <h3>${icon(emblem)}${name}</h3>
-        <svg class="route-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path d="${line}"/><path d="${line}"/></svg>
-        <ol>${stops}</ol></section>`;
+      return `<svg class="route-trail ${layout}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${line}"/><path d="${line}"/></svg>`;
     }
+    const squad=[54,32,67,45,62].map((y,i)=>[12+i*19,y]);
+    const patrol=squad.map(([x,y],i)=>`<li style="left:${x}%;top:${y}%" ${i?`aria-label="Quest ${i+1}, coming soon"`:""}>
+      ${i?`<span class="route-number">${i+1}</span><span class="route-badge">${lock}</span>`:heist}</li>`).join("");
+
+    // Only the main quests belong on the trail. The smaller stops orbit their own boss.
+    const wide=[[16,51],[36,70],[54,37],[73,65],[91,37]];
+    const narrow=[[29,51],[64,55],[76,30],[90,55],[71,82]];
+    const puzzles=chorus.puzzles.map((title,i,all)=>{
+      const angle=2*Math.PI*i/all.length;
+      const pos=`style="left:${50-50*Math.sin(angle)}%;top:${50+50*Math.cos(angle)}%"`;
+      if (!i) return `<li ${pos}><button data-q="witnesses" class="route-start">
+        <span class="route-face">${cardArt(card(chorus.mote))}</span>
+        <span class="route-badge">${chorus.solved()?"✓":icon("next")}</span>
+        <span class="route-label">${title}${chorus.solved()?"<b>Replay</b>":""}</span></button></li>`;
+      return `<li ${pos} class="route-puzzle" title="${title} · Coming soon" aria-label="${title}, coming soon">${lock}</li>`;
+    }).join("");
+    const stops=chorus.quests.map((title,i)=>{
+      const pos=`style="--x:${wide[i][0]}%;--y:${wide[i][1]}%;--nx:${narrow[i][0]}%;--ny:${narrow[i][1]}%"`;
+      return `<li ${pos} class="route-boss">
+        <span class="route-number" title="${title} · Coming soon" aria-label="${title}, coming soon">${i+1}</span>
+        <span class="route-badge">${lock}</span>
+        ${i?"":`<ol class="puzzle-ring" aria-label="${title} puzzles">${puzzles}</ol>`}</li>`;
+    }).join("");
     panel.innerHTML=`<div class="quest-map">
       <header><button data-q="exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button>
         <h2>Quests</h2><span>${lock} Coming soon</span></header>
-      ${route("pug","Snort Squad","paw",[54,32,67,45,62])}
-      ${route("swarm","Chorus Prime","swarm",[54,70,36,66,42])}
+      <section class="quest-route route-pug" aria-label="Snort Squad">
+        <h3>${icon("paw")}Snort Squad</h3>${trail(squad)}<ol>${patrol}</ol></section>
+      <section class="quest-route route-swarm" aria-label="Chorus Prime">
+        <h3>${icon("swarm")}Chorus Prime<span>${chorus.quests[0]}</span></h3>
+        ${trail(wide,"wide")}${trail(narrow,"narrow")}<ol>${stops}</ol></section>
     </div>`;
     panel.scrollTop=0;
     if (panel.open) {
-      panel.querySelector(".route-start").focus({preventScroll:true});
+      panel.querySelector(fromChorus?'[data-q="witnesses"]':".route-start").focus({preventScroll:true});
       matchMusic();
     }
+  }
+  function enterChorus() {
+    const map=panel.querySelector(".quest-map");
+    const origin=options.movingEffects() && map.querySelector('[data-q="witnesses"]').getBoundingClientRect();
+    panel.dataset.music="swarm";
+    panel.setAttribute("aria-label","The Missing Voice · "+chorus.quests[0]);
+    panel.innerHTML=`<section class="chorus-intro" aria-labelledby="chorus-intro-title">
+      <div class="chorus-copy">
+        <div class="chorus-series">${icon("swarm")} The Missing Voice</div>
+        <h2 id="chorus-intro-title">${chorus.quests[0]}</h2>
+        <p>There are 8,421 of us.<br>Yesterday there were 8,422.<br>We do not remember who is missing.</p>
+        <p>One cradle is empty. It’s still warm.<br>Two witnesses recorded the departure.</p>
+        ${button("playWitnesses","Begin "+chorus.puzzles[0]+" "+icon("next"),"chorus-begin")}
+      </div>
+      ${button("quests","← Quests","chorus-back")}
+    </section>`;
+    panel.scrollTop=0;
+    panel.querySelector(".chorus-begin")?.focus({preventScroll:true});
+    matchMusic();
+    if (!origin) return;
+
+    // Open the hangar from the selected puzzle, leaving the map underneath
+    // until the aperture covers the screen. Escape can interrupt the reveal.
+    map.inert=true;
+    panel.append(map);
+    const center=`${origin.left+origin.width/2}px ${origin.top+origin.height/2}px`;
+    const reveal=panel.querySelector(".chorus-intro").animate([
+      {clipPath:`circle(${origin.width/2}px at ${center})`},
+      {clipPath:`circle(145vmax at ${center})`}
+    ],{duration:680,easing:"cubic-bezier(.6,0,.18,1)"});
+    reveal.finished.then(()=>map.remove(),()=>map.remove());
   }
   async function enterHeist() {
     const map=panel.querySelector(".quest-map");
@@ -23098,6 +24194,8 @@ function createQuestView(panel,options) {
     if (type==="exit") return panel.close();
     if (type==="quests") return questMap();
     if (type==="heist") return enterHeist();
+    if (type==="witnesses") return enterChorus();
+    if (type==="playWitnesses") return options.playPuzzle(chorus.witnesses());
     if (panel.querySelector(".q-effects")) return;
     if (type==="prevCards" || type==="moreCards") {
       const hand=panel.querySelector(".q-hand");
@@ -23136,17 +24234,18 @@ function createQuestView(panel,options) {
   panel.addEventListener("close",()=>playback.stop());
   panel.addEventListener("keydown",e=>e.stopPropagation());
   panel.addEventListener("cancel",e=>{
-    if (panel.querySelector(".quest-map:not(.departing)")) return;
+    if (panel.querySelector(".quest-map:not([inert])")) return;
     e.preventDefault();
     if (!reading) return questMap();
     reading=null;
     render();
   });
   return {
-    open() {
+    open(returnToPuzzle=false) {
       prepareSounds();
       questMap();
       panel.showModal();
+      if (returnToPuzzle) panel.querySelector('[data-q="witnesses"]').focus({preventScroll:true});
     },
     back:()=>pups.includes(equipped)&&unlocked(equipped)?
       `<span class="back q-back origin-${info(equipped).origin}"></span>`:""
@@ -24506,7 +25605,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   if (!R.validSave(resumeMatch)) resumeMatch=null;
   const setup={deck:resumeMatch?.deck ?? R.PUG_DECK,opponentDeck:resumeMatch?.opponentDeck ?? R.VEX_DECK,difficulty:resumeMatch?.difficulty ?? 1};
   if (resumeMatch?.result) resumeMatch=null;
-  let game,theme,opponentTheme,tutorial,pausedMatch,homeLeader,rival;
+  let game,theme,opponentTheme,tutorial,puzzle,pausedMatch,homeLeader,rival;
   const emblems={choir:"swarm",vex:"mark",pug:"paw",swarm:"swarm",rogue:"crown",spider:"spider",prism:"prism",scam:"call",warez:"warez"};
   function portraitFor(side,defer=false) {
     const {id}=side ? rival : homeLeader;
@@ -24533,7 +25632,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   document.body.classList.toggle("quick",fast);
   let context, timer, generation = 0;
   const player = () => game.players[0];
-  const save = () => !tutorial && put(matchKey,game);
+  const save = () => !tutorial && !puzzle && put(matchKey,game);
   function valid() {
     const lanes=activating>=0 ? R.activateTargets(game,0,activating) :
       moving>=0 ? R.moveTargets(game,0,moving) : playLanes(selected);
@@ -24969,7 +26068,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const status=archiveFor(i) ? archiveStrip(p) : deckTheme==="rogue" ? `<span class="network threats">APT · ${threats}</span>` :
       network ? `<span class="network ${count>=3?"linked":""}">${count>=3?"LINKED · "+count:"LINK "+count+"/3"}</span>` : "";
     paint(face,portrait+status);
-    paint(button.querySelector(".profile-name"),`<span>${i?rival.name:"YOU"}</span>${stat(p.hp,true,undefined,deckTheme==="pug")}`);
+    paint(button.querySelector(".profile-name"),`<span>${i?rival.name:"YOU"}</span>${stat(p.hp,true,undefined,UnitIcons.statIcons(deckTheme).health)}`);
     button.querySelector(".meter b").style.width=p.hp/R.MAX_HP*100+"%";
     paint(button.querySelector(".rank"),`${icon("upgrade")} RANK ${R.rankOf(p)}<span>${Array.from({length:R.TURNS_PER_RANK},(_,i)=>`<i class="${i<R.turnInRank(p)?"on":""}"></i>`).join("")}</span>`);
   }
@@ -25017,7 +26116,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   function showStats(side,lane,unit,display) {
     const slot=cell(side,lane);
     if (lane===R.LANES) {
-      slot.querySelector(".stat").outerHTML=stat(unit.hp,true,undefined,(side?opponentTheme:theme)==="pug");
+      slot.querySelector(".stat").outerHTML=stat(unit.hp,true,undefined,UnitIcons.statIcons(side?opponentTheme:theme).health);
       painted.delete(slot.querySelector(".profile-name"));
       slot.querySelector(".meter b").style.width=unit.hp/R.MAX_HP*100+"%";
       return;
@@ -25029,6 +26128,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     // A later heal can restore the exact pre-battle markup.
     painted.delete(slot);
   }
+  const pond=createKoiPond($("#match"),mobile);
   const koiAuras=$("#match").getElementsByClassName("koi-aura");
   const koiFrame=`<canvas class="koi-aura" aria-hidden="true" width="${mobile?248:372}" height="${mobile?312:468}"></canvas>`;
   function drawSlots(side,fallen,display=game.players) {
@@ -25049,7 +26149,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
         row.append(slot);
       }
       const c = card && R.info(card);
-      const label = slotLabel(side,lane,card,c);
+      const witness=puzzle?.cards.find(w=>w.lane===lane);
+      const label=side && witness ?
+        `Lane ${lane+1}, ${witness.name}, ${witness.defense} defense, ${witness.captured?"captured":witness.role}. Inspect witness` :
+        slotLabel(side,lane,card,c)+(witness?`, opposite ${witness.name}`:"");
       const ready = !side && !busy && c?.mobility && (!tutorial || tutorial.step().from===lane) && R.moveTargets(game,side,lane).length>0;
       const usable = !busy && !side && c?.ability && (!tutorial || tutorial.step().from===lane) && R.activateTargets(game,side,lane).length>0;
       const take=side && !busy && card?.cracked===2 && hijackers(lane).length;
@@ -25060,7 +26163,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
       ].filter(Boolean).join(" · ");
       const badge = take ? "Hijack" : card?.sleeping ? "Zz" : usable ? "Activate" : card?.activated || card?.moved ? "✓" : "";
       slot.className=[
-        "slot",card?"occupied":"empty",c?.swarm && "drone",
+        "slot",card?"occupied":side && witness?"witness":"empty",c?.swarm && "drone",
+        witness && "witness-lane",witness?.captured && "captured",
         card?.sleeping && "sleeping",ready && "mobile",
         usable && "usable",take && "takeable",c?.defender && "defender"
       ].filter(Boolean).join(" ");
@@ -25070,6 +26174,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
       slot.removeAttribute("aria-describedby");
       slot.style.removeProperty("--glow");
       slot.draggable=!!ready;
+      if (side && witness) {
+        slot.disabled=busy;
+        paint(slot,witnessFace(witness));
+        return;
+      }
       slot.disabled=!card;
       // The first child of an occupied slot moves as one unit. Keep the
       // crystals outside the clipped face but inside that moving layer.
@@ -25081,7 +26190,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   const questPanel=$("#snort-quest");
   const questSounds=createPugSounds(audio);
   const quest=createQuestView(questPanel,{
-    icon,cardArt,get,put,practice:()=>intro(R.PUG_DECK),movingEffects,mobile,matchMusic,
+    icon,cardArt,get,put,playPuzzle,practice:()=>intro(R.PUG_DECK),movingEffects,mobile,matchMusic,
     beep,crush,deflate,cardTone,gainSound,swish,smack,sounds:questSounds,
     discardFace,questBack:()=>cardBack("paw",true),
     prepareSounds() {
@@ -25200,7 +26309,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (action.type==="activate") return activating===action.from;
     return selected===(action.type==="override"?OVERRIDE:action.index);
   }
-  const hasAdvisor=()=>!tutorial;
+  const hasAdvisor=()=>!tutorial && !puzzle;
   async function toggleHint() {
     if (!game || !hasAdvisor() || busy || game.result || game.active!==0) return;
     if (hint) {
@@ -25248,10 +26357,14 @@ function phoneControls({onLayout,canBrowse,browse}) {
           state:ruleState(card,player().board,game.active===0)})}</button>` : "");
       $("#reader").hidden=!face;
       watchReader();
-      $("#hand-label").textContent=busy || game.result ? "Your hand" : tutorial ? "Training" :
+      $("#hand-label").textContent=busy || game.result || puzzle ? "Your hand" : tutorial ? "Training" :
         card ? "Tap to switch" : player().plays ? "Tap or slide to read" : "Tap to inspect";
     }
     if (tutorial) return guide(card,text,lesson);
+    if (puzzle) {
+      const prompt=busy ? "Deploying…" : puzzle.feedback || puzzle.goal;
+      return motion.setPrompt(prompt);
+    }
     const levelOnly=R.canDiscard(game,0,selected) ?
       `<button data-action="level" aria-keyshortcuts="D" title="Spend one play to evolve without playing the card (D)">Discard to Lv.${card.level+1} · 1 play</button>` : "";
     const prompt=hint ? `<span class="hint-copy">
@@ -25275,7 +26388,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function syncArt() {
     if (!game) return watchPicker();
-    overrideFX.syncKoi(koiAuras,movingEffects());
+    syncKoiVisibility();
+    pond.sync(!game.result && koiAuras[0]?.closest(".slot"),movingEffects());
     const all=loopsEnabled();
     watchReader();
     for (const el of document.querySelectorAll("#match [data-scene]:not(#reader *)")) {
@@ -25296,7 +26410,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const lane=Number(slot.dataset.lane), owner=Number(slot.dataset.side);
       const target=owner===side && lanes.includes(lane);
       slot.classList.toggle("target",target);
-      slot.disabled=!target && !game.players[owner].board[lane];
+      slot.disabled=!target && !game.players[owner].board[lane] && !slot.classList.contains("witness");
       if (owner) continue;
       slot.classList.toggle("moving",lane===moving || lane===activating);
       if (slot.classList.contains("mobile")) slot.draggable=selected<0 && activating<0;
@@ -25317,6 +26431,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     syncArt();
   }
   function turnHeading(resolvingEffect) {
+    if (puzzle && puzzle.feedback) return puzzle.won ? "SOLVED" : "MISSED";
     if (game.result) return busy ? "CORE DOWN" : game.result.toUpperCase();
     if (game.active) return rival.possessive+" turn";
     if (!busy) return game.combatDone ? "AFTER BATTLE" : "YOUR TURN";
@@ -25336,7 +26451,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#home").classList.toggle("linked",R.swarmSize(display[0])>=3);
     $('nav [data-action="builder"]').disabled=busy;
     $("#tutorial").disabled=busy;
-    $("#test-koi").hidden=!!tutorial || !!game.result;
+    $("#test-koi").hidden=!!tutorial || !!puzzle || !!game.result;
     $("#test-koi").disabled=busy || game.active!==0;
     // A dialog opened during a turn can stay open through the handoff.
     if (dialog.open) {
@@ -25347,24 +26462,28 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const finished=game.result && !busy;
     document.body.dataset.turn=finished ? "over" : game.active ? "opponent" : "you";
     const owner=finished ? "" : `<strong>${game.active ? rival.name : "YOU"}</strong>`;
-    paint($("#turn"),`${owner} <span>TURN ${String(game.turn).padStart(2,"0")}</span>`);
+    paint($("#turn"),puzzle ? `<span>${puzzle.title}</span>` : `${owner} <span>TURN ${String(game.turn).padStart(2,"0")}</span>`);
     // Keep the same element through plays and combat so only a handoff restarts it.
-    paint($("#turn-flash"),game.result ? "" :
+    paint($("#turn-flash"),game.result || puzzle?.feedback ? "" :
       `<div class="turn-call"><strong><span>${game.active ? rival.possessive : "Your"}</span> turn</strong></div>`);
+    if (game.result) $("#rank-flash").replaceChildren();
     drawBoard(fallen,display);
     const plays=game.players[game.active].plays, budget=game.turn===1 ? 1 : R.PLAYS;
-    $("#actions").innerHTML = `<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
+    const turnInfo=`<div class="turn-info"><h2>${turnHeading(resolvingEffect)}</h2>
       <div class="plays">${Array.from({length:budget},(_,i)=>`<i class="charge ${i<plays?"on":""}"></i>`).join("")}
-      <strong>${plays}/${budget}</strong> ${budget===1?"PLAY":"PLAYS"}</div></div>
+      <strong>${plays}/${budget}</strong> ${budget===1?"PLAY":"PLAYS"}</div></div>`;
+    $("#actions").innerHTML=turnInfo+(puzzle ? `
+      <button class="battle" data-action="retryPuzzle" ${busy?"disabled":""}>${puzzle.won?"Replay":puzzle.feedback?"Try again":"Restart"}</button>
+      <button class="primary" data-action="exitPuzzle">Quests ${icon("next")}</button>` : `
       ${hasAdvisor() && !finished ? `<button id="hint" data-action="hint"
         aria-keyshortcuts="H" aria-pressed="false" title="Suggest my next move (H)" ${busy || game.active?"disabled":""}>
         ${icon(emblems[theme] || "warez")} Hint</button>` : ""}
       ${finished?"":`<button class="battle" data-action="battle" aria-keyshortcuts="B" title="${game.combatDone?"Battle already resolved this turn":"Battle once and keep your remaining plays (B)"}" ${busy||game.combatDone?"disabled":""}>
-        ${game.combatDone?"✓ Fought":icon(UnitIcons.statSymbol(false,theme==="pug"))+" Battle"}
+        ${game.combatDone?"✓ Fought":icon(UnitIcons.statIcons(theme).attack)+" Battle"}
       </button>`}
       <button class="primary" data-action="${finished?(tutorial?"graduation":"intro"):"end"}"
         ${finished?"":'aria-keyshortcuts="E"'} ${busy?"disabled":""}>
-        ${finished?(tutorial?"Results":"New match"):busy?"Resolving":"End turn"} ${icon("next")}</button>`;
+        ${finished?(tutorial?"Results":"New match"):busy?"Resolving":"End turn"} ${icon("next")}</button>`);
     const hand=$("#hand");
     drawHand(hand,p.hand,display);
     hand.classList.toggle("spent",!p.plays || busy);
@@ -25391,7 +26510,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   function select(i,drag=false) {
     if (busy) return;
-    if (i===KOI_SLOT && (!game || tutorial || game.active || game.result)) return;
+    if (i===KOI_SLOT && (!game || tutorial || puzzle || game.active || game.result)) return;
     if (tutorial && i>=0 && !tutorial.canSelect(player().hand[i])) return remind();
     if (i>=0 && i!==KOI_SLOT && (!player().plays || game.result)) return inspect(selectable(i));
     if (!phone.matches && i>=0 && !playLanes(i).length && !R.canDiscard(game,0,i)) {
@@ -25493,6 +26612,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (c.pug && board.some(u=>u && R.info(u).skill==="brunch") && board.filter(R.isPug).length>1) pugSounds.brunch(.8);
   }
   function levelOnly() {
+    if (puzzle) return;
     if (tutorial && tutorial.step().type!=="level") return remind();
     const card=selection();
     if (busy || !R.discardToLevel(game,0,selected)) return;
@@ -25704,14 +26824,16 @@ function phoneControls({onLayout,canBrowse,browse}) {
       if (token!==generation) return;
     }
     busy=sources.length>0;
+    puzzle?.resolve();
     const deaths=renderEffect(old,effects,card,c.attack ? lane : undefined);
     settle?.();
     deploy(0,lane,card,old);
     const {quip,swarm,rogue,spider,prism,scam}=c;
-    if (quip && !game.result) message(icon(c.warez?"warez":scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
+    if (quip && !game.result && !puzzle) message(icon(c.warez?"warez":scam?"call":prism?"prism":spider?"spider":rogue?"crown":swarm?"swarm":"paw")+quip);
     if (c.skill==="migration") takeoverEffect(0,choice,lane,old);
     finishPlay(sources,deaths);
     if (fromHand) motion.levelUp(original);
+    if (puzzle?.won && !dialog.open) showWitnessStory(true);
   }
   async function preview(action,token,cue) {
     if (action.type==="move" && !fast) {
@@ -25822,6 +26944,24 @@ function phoneControls({onLayout,canBrowse,browse}) {
     motion.hideCast();
     if (!game.result) return finishTurn();
   }
+  function announceRank(side,rank) {
+    // The outgoing side owns the rank, even though endTurn has switched game.active.
+    const owner=side?rival.name:"You";
+    const call=document.createElement("div");
+    call.className="turn-call rank-call"+(side?" enemy":"");
+    call.innerHTML=`<strong><span>${owner}</span> <b>${icon("upgrade")} Rank ${rank}</b></strong>`;
+    if (movingEffects()) paint($("#turn-flash"),"");
+    else {
+      // Quick turns can advance both ranks before the first notice fades.
+      // Keep each on its own side without delaying the handoff.
+      call.classList.add("compact");
+      call.addEventListener("animationend",event=>{
+        if (event.target===call && event.animationName==="turn-fade") call.remove();
+      });
+    }
+    $("#rank-flash").append(call);
+    return call;
+  }
   async function finishTurn() {
     const side=game.active, p=game.players[side], rank=R.rankOf(p);
     // The old hand and piles are still on screen until the next render.
@@ -25833,6 +26973,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (game.active!==side) motion.wake(game.active);
     const next=R.rankOf(p);
     if (next===rank) return;
+    const call=announceRank(side,next);
     // Without motion, leave a readable notice once control returns.
     if (!movingEffects()) return side ? `${rival.name} reached rank ${next} · Deck reshuffled` :
       `Rank ${next} · ${discard.length} discards shuffled back into your deck`;
@@ -25849,7 +26990,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
     const faces=discard.reverse().sort((a,b)=>b.level-a.level).slice(0,7).map(discardFace);
     const back=cardBack(emblems[side ? rival.theme : homeLeader.theme],!side);
-    await motion.reshuffle(side,next,faces,back,side ? rival.name : "YOU");
+    await motion.reshuffle(side,faces,back);
+    call.remove();
   }
   async function battle(token) {
     message(game.active?`${rival.name} starts battle…`:"Resolving your battle…");
@@ -25884,7 +27026,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     if (token===generation && !game.active && sources.length) motion.hideCast();
   }
   async function advance(endTurn) {
-    if (busy || game.result || (!endTurn && game.combatDone)) return;
+    if (puzzle || busy || game.result || (!endTurn && game.combatDone)) return;
     if (tutorial && tutorial.step().type!==(endTurn?"end":"battle")) return remind();
     const token=++generation;
     let notice;
@@ -26027,6 +27169,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   document.addEventListener("click",startMusic,{once:true});
   document.addEventListener("keydown",startMusic,{once:true});
   document.addEventListener("visibilitychange",()=>{
+    syncKoiVisibility();
     if (document.hidden) pauseMusic();
     else if (started) playMusic();
   });
@@ -26108,6 +27251,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <div class="pile-grid">${cards.map(c=>`<button data-inspect="${c.id}-${c.level}">${cardFace(c,{deferArt:true})}</button>`).join("")}</div>`);
   }
   const builderPanel=$("#builder");
+  function syncKoiVisibility() {
+    if (!game) return;
+    const paused=document.hidden || builderPanel.open;
+    overrideFX.syncKoi(koiAuras,movingEffects(),paused);
+    pond.setPaused(paused);
+  }
   const builder = createDeckBuilder({get,put,levelPanels,cardArt,setArt,icon,emblems,movingEffects,play:deck=>intro(deck),
     close:()=>builderTransition("Closing deck builder",()=>builderPanel.close())});
   function openBuilder() {
@@ -26115,6 +27264,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     return builderTransition("Opening deck builder",()=>{
       if (dialog.open) dialog.close();
       builder.open();
+      syncKoiVisibility();
     });
   }
   function settings() {
@@ -26129,16 +27279,17 @@ function phoneControls({onLayout,canBrowse,browse}) {
         <input id="music-volume" type="range" min="0" max="100" value="${music?volume:0}" aria-label="Music volume">
         <output for="music-volume">${music?volume+"%":"Off"}</output>
       </label>
-      ${game ? `<button class="primary" data-action="intro" ${busy?"disabled":""}>Choose a new match ${icon("next")}</button>` :
+      ${game && !puzzle ? `<button class="primary" data-action="intro" ${busy?"disabled":""}>Choose a new match ${icon("next")}</button>` :
         '<button class="primary" data-action="close">Done</button>'}`);
   }
 
   // A screen change also invalidates callbacks from a battle, reshuffle
   // or spell preview that might still be playing when the player quits.
-  function switchScreen(match,session=null) {
+  function switchScreen(match,{lesson=null,challenge=null}={}) {
     generation++;
     clearTimeout(timer);
     opening.reset();
+    pond.stop();
     motion.reset();
     // Leaving a tutorial can resume a finished match with one side knocked out.
     $("#foe").inert=match?.result==="Victory";
@@ -26153,8 +27304,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#test-koi").hidden=true;
     delete document.body.dataset.turn;
     paint($("#turn-flash"),"");
+    $("#rank-flash").replaceChildren();
     for (const sounds of recorded) sounds.setMatch(game);
-    tutorial=session;
+    tutorial=lesson;
+    puzzle=challenge;
+    document.body.classList.toggle("questing",!!puzzle);
     theme=game ? R.deckTheme(R.deckInfo(game.deck)) : null;
     opponentTheme=game ? R.deckTheme(R.deckInfo(game.opponentDeck)) : null;
     matchMusic();
@@ -26173,7 +27327,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     $("#intro").hidden=!!game;
     $("#match").hidden=!game;
     window.scrollTo(0,0);
-    if (game && !tutorial) {
+    if (game && !tutorial && !puzzle) {
       setup.deck=game.deck;
       setup.opponentDeck=game.opponentDeck;
       setup.difficulty=game.difficulty;
@@ -26281,7 +27435,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     watchPicker();
     updateTactics();
   });
-  builderPanel.addEventListener("close",()=>{ if (!game) renderPicker(); });
+  builderPanel.addEventListener("close",()=>{ syncKoiVisibility(); if (!game) renderPicker(); });
   function renderPicker() {
     const custom=builder.decks;
     const choices=[...R.decks,...custom];
@@ -26332,7 +27486,8 @@ function phoneControls({onLayout,canBrowse,browse}) {
     }
     drawContender(false);
     $("#deck-summary p").textContent=deck.detail || "Custom deck";
-    $("#deck-counts").innerHTML=`${icon(UnitIcons.statSymbol(false,R.deckTheme(deck)==="pug"))} ${units} ${unitLabel}${units===1?"":"s"} ${icon("bolt")} ${spells} ${spellLabel}${spells===1?"":"s"}`;
+    const icons=UnitIcons.statIcons(R.deckTheme(deck));
+    $("#deck-counts").innerHTML=`${icon(icons.attack)} ${units} ${unitLabel}${units===1?"":"s"} ${icon(icons.spell)} ${spells} ${spellLabel}${spells===1?"":"s"}`;
     watchPicker();
     updateTactics();
   }
@@ -26472,13 +27627,96 @@ function phoneControls({onLayout,canBrowse,browse}) {
     busy=false;
     render();
   }
+  function witnessFace(w) {
+    return `<span class="piece witness-card">
+      <span class="witness-art ${w.art}"></span><span class="name">${w.name}</span>
+      <span class="witness-status">${w.captured?"✓ Captured":"Witness"}</span>
+      <span class="unit-stats"><span class="stat" title="Defense" aria-label="${w.defense} defense">${icon("open-eye")}${w.defense}</span></span>
+    </span>`;
+  }
+  function inspectWitness(lane) {
+    if (puzzle.won) return showWitnessStory();
+    const w=puzzle.cards.find(card=>card.lane===lane);
+    show("witness",w.name,`<div class="witness-detail">
+      ${witnessFace(w)}<strong>${w.role}</strong><p>“${w.detail}”</p>
+      <button class="primary" data-action="close">Back to board</button></div>`);
+  }
+  function showWitnessStory(animate=false) {
+    show("witness-story",puzzle.title,`<div class="witness-story" tabindex="-1">
+      <div class="witness-lines">
+        ${puzzle.cards.map(w=>`<div class="witness-account">
+          <b>${icon(w.art==="shutter"?"open-eye":"waveform")}${w.name}</b>“${w.account}”
+        </div>`).join("")}
+      </div>
+      <div class="witness-reveal">
+        <div class="witness-verdict">
+          <strong>${icon("confirmed")}Both witnesses captured</strong>
+          <b>${icon("swarm")}Chorus Prime</b>
+          ${puzzle.story.replace("eleven seconds.","<em>eleven seconds.</em>")}
+        </div>
+        <button class="primary" data-action="exitPuzzle">Back to quests ${icon("next")}</button>
+      </div>
+    </div>`);
+    const story=$(".witness-story");
+    story.focus({preventScroll:true});
+    // Use the live lane positions, including the split board on landscape phones.
+    const [first,last]=puzzle.cards.map(w=>cell(1,w.lane));
+    const align=()=>{
+      const a=first.getBoundingClientRect(), b=last.getBoundingClientRect();
+      story.style.setProperty("--row-top",a.top+"px");
+      story.style.setProperty("--row-height",a.height+"px");
+      story.style.setProperty("--shutter",a.left+"px");
+      story.style.setProperty("--whisper",b.right+"px");
+      story.style.setProperty("--card-width",a.width+"px");
+    };
+    align();
+    const layout=new ResizeObserver(align);
+    layout.observe(dialog);
+    layout.observe($("#foe"));
+    dialog.addEventListener("close",()=>layout.disconnect(),{once:true});
+    if (!animate || !movingEffects()) return;
+    const lines=story.querySelectorAll(".witness-account,.witness-reveal");
+    const sequence=Array.from(lines,(line,i)=>line.animate([
+      {opacity:0,translate:"0 14px",visibility:"hidden"},
+      {opacity:1,translate:"0 0",visibility:"visible"}
+    ],{duration:280,delay:550+i*2400,easing:"ease-out",fill:"backwards"}));
+    // Consume the skip itself so it can't also activate Back to quests.
+    function skip(event) {
+      if (event.type==="keydown" && event.key!=="Enter" && event.key!==" ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      for (const line of sequence) line.finish();
+    }
+    story.addEventListener("click",skip);
+    story.addEventListener("keydown",skip);
+    Promise.allSettled(sequence.map(line=>line.finished)).then(()=>{
+      story.removeEventListener("click",skip);
+      story.removeEventListener("keydown",skip);
+    });
+  }
+  async function playPuzzle(session) {
+    if (deckReturn.open) return;
+    const entering=questPanel.open && movingEffects();
+    if (entering) await cover("Opening "+session.title);
+    if (questPanel.open) questPanel.close();
+    switchScreen(session.game,{challenge:session});
+    render();
+    if (entering) await uncover();
+    motion.deal();
+    $("#hand .card")?.focus({preventScroll:true});
+  }
+  function exitPuzzle() {
+    switchScreen(null);
+    quest.open(true);
+    matchMusic();
+  }
   function beginTutorial() {
     if (!tutorial) {
       if (busy) return;
       pausedMatch=game;
     }
     const session=createPugTutorial(R);
-    switchScreen(session.game,session);
+    switchScreen(session.game,{lesson:session});
     render();
     motion.deal();
   }
@@ -26595,8 +27833,10 @@ function phoneControls({onLayout,canBrowse,browse}) {
     const rival=R.deckLeader(match.opponentDeck);
     const decks=[deck,R.deckInfo(match.opponentDeck)];
     const inMatch=tag=>decks.some(d=>d.ids.some(id=>R.catalog[id][tag]));
+    const stats=[null,...UnitIcons.statThemes.filter(inMatch)].map(UnitIcons.statIcons);
+    const statKey=stat=>[...new Set(stats.map(icons=>icons[stat]))].map(icon).join("");
     show("help","How to play",`
-      ${!tutorial ? `<button class="lesson-link" data-action="tutorial" ${busy?"disabled":""}><span class="thumb">${snortsPortrait()}</span>
+      ${!tutorial && !puzzle ? `<button class="lesson-link" data-action="tutorial" ${busy?"disabled":""}><span class="thumb">${snortsPortrait()}</span>
         <span><b>Play the Snort Squad tutorial</b>Practice all ten cards in six turns. Your current match stays safe.</span>${icon("next")}</button>` : ""}
       <h3>Destroy ${rival.possessive} core</h3>
       <p>A coin flip decides who opens. The first player starts at ${R.OPENING_HP} health with one card play and a battle. The other starts at ${R.MAX_HP}. Both can heal to ${R.MAX_HP}. From turn 2 onward, alternate turns with two plays and one battle each. The other player cannot interrupt.</p>
@@ -26633,7 +27873,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       <h3>Choose when to battle</h3>
       <p>Press Battle before, between or after your two card plays. Combat resolves immediately. You keep any unused plays and moves. End turn automatically resolves a pending battle and discards your remaining hand.</p>
       <p>For example, let a wounded unit attack first. If it falls, use a remaining play to fill the empty lane. If it survives, you can still strengthen it for ${rival.possessive} battle.</p>
-      <p>All lanes resolve together on each player’s turn. Ready attackers on both sides deal their attack ${icon("sword")}${inMatch("pug")?icon("bite"):""} to the opposing unit or the enemy core if unblocked. Blockers strike back simultaneously. If neither unit can attack, both wait. Survivors keep their remaining health ${icon("heart")}${inMatch("pug")?icon("biscuit"):""}. A destroyed core cannot be healed.</p>
+      <p>All lanes resolve together on each player’s turn. Ready attackers on both sides deal their attack ${statKey("attack")} to the opposing unit or the enemy core if unblocked. Blockers strike back simultaneously. If neither unit can attack, both wait. Survivors keep their remaining health ${statKey("health")}. A destroyed core cannot be healed.</p>
       <p>If both cores survive the end of turn ${R.TURN_LIMIT} (${R.TURN_LIMIT/2} turns each), the game ends in a draw.</p>
       <h3>Discard to level</h3>
       <p>Select a card below its maximum level and tap Discard to spend one play evolving it in secret. No deploy, spell or Exploit effects fire. You can do this even if the card has no legal targets.</p>
@@ -26686,6 +27926,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   async function target(el) {
     if (busy) return;
     const side=Number(el.dataset.side), lane=Number(el.dataset.lane);
+    if (el.classList.contains("witness")) return inspectWitness(lane);
     const u=game.players[side].board[lane];
     if (tutorial && selection() && !el.classList.contains("target")) {
       if (!side && (moving===lane || activating===lane)) return select(-1);
@@ -26745,6 +27986,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   const actions={
     quest:()=>{quest.open();matchMusic();},
+    exitPuzzle,retryPuzzle:()=>playPuzzle(puzzle.restart()),
     testKoi:()=>select(KOI_SLOT),
     override:btn=>chooseOverride(Number(btn.dataset.owner)),
     readOverride:btn=>chooseOverride(Number(btn.dataset.owner),false,true),
@@ -26829,10 +28071,11 @@ function phoneControls({onLayout,canBrowse,browse}) {
       e.preventDefault();
       return chooseOverride(Number(reserve.dataset.owner),false,true);
     }
-    const el=e.target.closest("[data-card],.occupied");
+    const el=e.target.closest("[data-card],.occupied,.witness");
     if(!el) return;
     e.preventDefault();
     const d=el.dataset;
+    if (el.classList.contains("witness")) return inspectWitness(Number(d.lane));
     const card=d.card?player().hand[d.card]:game.players[d.side].board[d.lane];
     if (card) inspect(card);
   });
@@ -26870,7 +28113,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
       else if (R.moveTargets(game,0,from).length) { select(-1); chooseMover(from); }
       return;
     }
-    if(key==="escape") actions.cancel();
+    if(key==="escape") return puzzle && !selection() ? exitPuzzle() : actions.cancel();
     if(key==="h") toggleHint();
     if(key==="o") chooseOverride();
     if(key==="d") levelOnly();
