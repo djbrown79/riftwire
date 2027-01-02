@@ -1269,7 +1269,7 @@ body:not(.training) .lesson-only,.training :is(#tutorial,nav [data-action="setti
 </style>
   <style>/* Show the city before the offline build finishes parsing its media. */
 #splash~header,#splash~#intro{display:none}
-#splash{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;
+#splash{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;display:grid;place-content:center;place-items:center;
   background:radial-gradient(ellipse at 50% 46%,#010918ad,transparent 68%),
     linear-gradient(#05091d33 60%,#020617bb),var(--city) center/cover #050a19;
   font-size:min(12vw,15dvh);isolation:isolate;outline:none}
@@ -1295,10 +1295,7 @@ body:not(.training) .lesson-only,.training :is(#tutorial,nav [data-action="setti
 .splash-title b{font-weight:900;background-image:linear-gradient(#b8ffff 14%,#38f6ff 48%,#00b5df 52%,#49f8ff 85%)}
 .splash-title:after{content:"";position:absolute;inset:auto -8% -.17em;height:2px;
   background:linear-gradient(90deg,transparent,#13eeff 32%,white,#ff3970 68%,transparent)}
-.splash-skip{position:absolute;right:max(22px,3vw);bottom:max(20px,4dvh);display:flex;align-items:center;gap:.5em;
-  font:700 clamp(12px,1.12vw,17px) var(--hud);text-transform:uppercase;letter-spacing:.16em;text-shadow:0 1px 5px #030716}
-.splash-skip svg{color:var(--cyan)}
-#splash:focus-visible .splash-skip{border-bottom:2px solid var(--cyan);padding-bottom:4px}
+#splash-start{min-width:max(24rem,170px);font-size:max(2.2rem,16px);min-height:max(6rem,48px)}
 @media(prefers-reduced-motion:no-preference){
   body:not(.quick) .splash-rain{animation:splash-rain .56s linear infinite}
   body:not(.quick) .splash-mark{animation:mark-in .55s cubic-bezier(.16,.8,.23,1) backwards}
@@ -1428,7 +1425,7 @@ nav [data-action="quit"]:hover{color:white}
 #intro .primary{min-width:25%;min-height:3em;margin-left:auto;font-size:1.32em;letter-spacing:.08em;gap:1em;
   background:linear-gradient(100deg,#22e8ff,#62ffef);box-shadow:inset 0 0 0 2px #83fffa}
 #intro .primary:hover{background:#a0fff6;transform:translateY(-2px)}
-#intro .primary:focus-visible{outline-offset:-5px;outline-color:#10172a}
+:is(#intro,#splash) .primary:focus-visible{outline-offset:-5px;outline-color:#10172a}
 #intro [data-action="resume"]:not([hidden]){margin-left:auto;color:var(--gold);font:700 1.1em var(--hud);min-width:0;text-align:left}
 #intro [data-action="resume"] span{display:block;font:500 .84em Barlow,sans-serif;color:#eee6d9;overflow-wrap:anywhere}
 #intro [data-action="resume"] svg{display:none}
@@ -4071,7 +4068,7 @@ dialog[data-view=witness-story] #content {padding:0;height:100%}
     <symbol id="expand-art" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
     <symbol id="cross" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
   </svg>
-  <button id="splash" aria-label="Riftwire. Skip to deck selection">
+  <section id="splash" aria-label="Riftwire">
     <span class="splash-rain" aria-hidden="true"></span>
     <span class="splash-lockup" aria-hidden="true">
       <svg class="splash-wires" viewBox="-600 -110 1200 220">
@@ -4105,8 +4102,8 @@ dialog[data-view=witness-story] #content {padding:0;height:100%}
       </svg>
       <span class="splash-title"><span>RIFT</span><b>WIRE</b></span>
     </span>
-    <span class="splash-skip">Skip <svg class="solid"><use href="#next"/></svg></span>
-  </button>
+    <button id="splash-start" class="primary" disabled>Start <svg class="solid" aria-hidden="true"><use href="#next"/></svg></button>
+  </section>
   <img id="royal-blaze" hidden alt="" decoding="async" data-src="media/royal-blaze.webp?v=b926106ee208439f">
   <video id="patient-zero-iii" data-src="media/patient-zero.mp4?v=5c25a8e89e10eed0" hidden muted loop playsinline preload="none"></video>
   <video id="vector-iii" data-src="media/vector.mp4?v=399b3e3112176a98" hidden muted loop playsinline preload="none"></video>
@@ -4197,6 +4194,7 @@ dialog[data-view=witness-story] #content {padding:0;height:100%}
     <source title="Glass Gardens" src="media/glass-gardens.mp3?v=c16b9dc74ac5a08c">
     <source title="Last Tram" src="media/last-tram.mp3?v=aecf47a9843d36ad">
     <source title="Pale Horizon" src="media/pale-horizon.mp3?v=a6a8438265d5c2e8">
+    <source title="Open the Rift" data-deck="title" data-loop-start="16.271186" data-loop-end="130.169492" data-beat="0.508475" src="media/open-the-rift.mp3?v=380b76d9dfc54bf5">
     <source title="Hive Against the Wire" data-deck="swarm" data-loop-start="18.461538" data-loop-end="147.692308" data-beat="0.576923" src="media/hive-against-the-wire.mp3?v=04cd552de448828f">
     <source data-deck="swarm" data-mood="desperate" src="media/hive-against-the-wire-desperate.mp3?v=bbbc89ae951afd53">
     <source data-deck="swarm" data-mood="excited" src="media/hive-against-the-wire-excited.mp3?v=32117de96dabd22f">
@@ -4212,6 +4210,8 @@ dialog[data-view=witness-story] #content {padding:0;height:100%}
     <source data-deck="rogue" data-mood="excited" src="media/ghost-in-the-grid-excited.mp3?v=52c13ff37deacddf">
     <source data-deck="rogue" data-ending="victory" src="media/ghost-victory.mp3?v=a3236b9e47ed3eba">
     <source data-deck="rogue" data-ending="defeat" src="media/ghost-defeat.mp3?v=84202a15fb3d256e">
+    <source data-deck="rogue" data-ending="bridge" data-length="7.055556" data-joins="1.5" src="media/ghost-to-ocean.mp3?v=6a3f721118f249ee">
+    <source data-deck="rogue" data-ending="return" data-length="6.666667" src="media/ocean-to-ghost.mp3?v=80f7eb9ea31355c5">
     <source title="The Web Tightens" data-deck="spider" data-loop-start="16" data-loop-end="128" data-beat="0.5" src="media/the-web-tightens.mp3?v=de24df70f3f9b9c6">
     <source data-deck="spider" data-mood="desperate" src="media/the-web-tightens-desperate.mp3?v=93880b4edb191566">
     <source data-deck="spider" data-mood="excited" src="media/the-web-tightens-excited.mp3?v=4b0b1302bcd35700">
@@ -4222,6 +4222,8 @@ dialog[data-view=witness-story] #content {padding:0;height:100%}
     <source data-deck="prism" data-mood="excited" src="media/polymorph-excited.mp3?v=7ed48ee461ca1d0d">
     <source data-deck="prism" data-ending="victory" src="media/prism-victory.mp3?v=0518b529747f49e8">
     <source data-deck="prism" data-ending="defeat" src="media/prism-defeat.mp3?v=5d6d7b3228dfd72b">
+    <source data-deck="prism" data-ending="bridge" data-length="4.444444" data-joins="8.888889" src="media/polymorph-to-ocean.mp3?v=feb7c480dcadb4c0">
+    <source data-deck="prism" data-ending="return" data-length="6.666667" src="media/ocean-to-polymorph.mp3?v=350a10ddc6867266">
     <source title="Please Hold" data-deck="scam" data-loop-start="15.238095" data-loop-end="121.904762" data-beat="0.476190" src="media/please-hold.mp3?v=f6f6a9020e2447cf">
     <source data-deck="scam" data-mood="desperate" src="media/please-hold-desperate.mp3?v=6254a2492c92bf67">
     <source data-deck="scam" data-mood="excited" src="media/please-hold-excited.mp3?v=49eecf99e6607820">
@@ -24690,14 +24692,24 @@ if (typeof module!=="undefined") module.exports=createPlaylist;
 // what is playing, which sinks as if under water until the guest starts on
 // a bar line. The approach breaks `length` seconds in and is joined late
 // when the bar line is nearer. Without one the guest cuts in on the beat.
+// A piece with a bridge, {src,length,joins}, hands over by that instead of the
+// approach while its usual recording is playing. The bridge starts on the
+// next bar line, over the piece as it sinks away, and the guest is there in
+// full `length` seconds later. With `joins` it skips its opening: it fades in
+// so as to be that many seconds into its recording by then.
+// A piece with a return, {src,length}, comes back by that instead of the
+// farewell, again only for its usual recording. It surfaces through the last
+// bar of the return, and is back in full at the bar where the guest
+// interrupted it.
 // leave() plays its farewell, {src,length}, from the guest's next beat.
 // The match's music comes in from its intro `length` seconds later, under
 // the end of the farewell. A guest needs no endings. If the match ends
-// first, the match's own ending takes over from the guest. changed() is
+// first, the match's own ending takes over from the guest. Title music has
+// no endings either, since no match is decided over it. changed() is
 // called when a guest starts or stops sounding.
 //
 // piece: {src, loopStart, loopEnd, beat, endings:{victory:src,defeat:src},
-// moods:{name:src}} with times in seconds. A bar is four beats. open() returns an AudioContext. load(src) resolves
+// moods:{name:src}, bridge, return} with times in seconds. A bar is four beats. open() returns an AudioContext. load(src) resolves
 // to the bytes of a file. failed(piece) is called if a file cannot be used.
 function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},every=(f,ms)=>setInterval(f,ms),cancel=clearInterval}) {
   let context, master, level=1, wanted=false, current=null, guest=null, parting=null, timer;
@@ -24785,8 +24797,8 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
     }
     schedule(run);
     const bar=run.piece.beat*4;
-    // The music may still be waiting for a farewell to end.
-    const at=Math.max(run.passes[0].when,run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar);
+    // The music may still be waiting for a farewell to end, or surfacing.
+    const at=Math.max(run.passes[0].when,run.surfaced,run.origin+Math.ceil((context.currentTime+.1-run.origin)/bar)*bar);
     const playing=run.passes.filter(p=>p.when<=at).at(-1), later=run.passes.filter(p=>p.when>at);
     release(run,at,.5);
     output(run,at,.5);
@@ -24798,7 +24810,7 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
   async function prepare(run) {
     const {piece}=run;
     try {
-      const [loop,victory,defeat]=await Promise.all([piece.src,piece.endings.victory,piece.endings.defeat].map(buffer));
+      const [loop,victory,defeat]=await Promise.all([piece.src,piece.endings?.victory,piece.endings?.defeat].map(src=>src && buffer(src)));
       if (run!==current) return;
       Object.assign(run,{loop,victory,defeat,sound:loop,passes:[]});
     } catch {
@@ -24811,13 +24823,17 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
     if (run.wants) change(run,run.mood);
     watch();
   }
-  // Sound a run from `offset` seconds into its recording.
-  function begin(run,at,offset) {
+  // Sound a run from `offset` seconds into its recording. With a `lead`, it
+  // surfaces over that many seconds beforehand, as if from under water.
+  function begin(run,at,offset,lead=0) {
     run.resting=false;
     run.passes=[];
-    run.origin=at-offset;
-    output(run,at);
-    pass(run,at,offset);
+    run.origin=run.heard=at-offset;
+    run.surfaced=at;
+    lead=Math.min(lead,offset);
+    output(run,at-lead,lead);
+    if (lead) water(run.channel,at-lead,420,at,20000);
+    pass(run,at-lead,offset-lead);
     run.next=run.origin+run.piece.loopEnd;
   }
   function watch() {
@@ -24836,28 +24852,49 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
     const {beat}=run.piece;
     return run.origin+Math.ceil((context.currentTime+.06-run.origin)/beat-1e-6)*beat;
   }
-  // Close a low filter over what a run is playing, fully by a time.
+  // Put a low filter over a channel that moves from one cutoff to another.
+  function water({out},from,start,until,end) {
+    const filter=context.createBiquadFilter();
+    filter.type="lowpass";
+    filter.frequency.setValueAtTime(start,from);
+    filter.frequency.exponentialRampToValueAtTime(end,until);
+    out.disconnect();
+    out.connect(filter);
+    filter.connect(master);
+  }
+  // Close it over everything a run is playing, fully by a time.
   function sink(run,until) {
-    for (const {out} of run.channels) {
-      const water=context.createBiquadFilter();
-      water.type="lowpass";
-      water.frequency.setValueAtTime(16000,context.currentTime);
-      water.frequency.exponentialRampToValueAtTime(320,until);
-      out.disconnect();
-      out.connect(water);
-      water.connect(master);
-    }
+    for (const channel of run.channels) water(channel,context.currentTime,16000,until,320);
   }
   // Whatever is keeping the beat now. A guest on its way in is not yet.
   function leading() {
-    if (guest?.sound && (context.currentTime>=guest.origin || !current?.loop)) return guest;
+    if (guest?.sound && (context.currentTime>=guest.heard || !current?.loop)) return guest;
     return parting && context.currentTime<parting.until ? parting : current;
+  }
+  // Whether the match is on its usual recording and not in a mood.
+  const usual=()=>!!current?.loop && !current.ending && !current.mood && current.sound===current.loop;
+  // Whether that is what is sounding, with a bridge out of it.
+  function bridgeable() {
+    return !!current?.piece.bridge && usual() && !current.resting && !(parting && context.currentTime<parting.until);
+  }
+  // Give way to a guest at a time, and note how far the music had got. If
+  // it was still waiting for a farewell to end, the earlier place stands.
+  function rest(run,at,fade) {
+    schedule(run);
+    const playing=run.passes.filter(p=>p.when<=at+.001).at(-1), {loopStart,loopEnd}=run.piece;
+    if (playing) {
+      const place=playing.offset+at-playing.when;
+      run.left=place<loopEnd-.001 ? place : place-loopEnd+loopStart;
+    }
+    release(run,at,fade);
+    run.resting=true;
   }
   async function prepareGuest(run) {
     const {approach,farewell}=run.piece, extra=part=>part && buffer(part.src).catch(()=>null);
-    let sound, wave;
+    const bridged=bridgeable() ? current : null;
+    let sound, wave, bridge;
     try {
-      [sound,wave,run.farewell]=await Promise.all([buffer(run.piece.src),extra(approach),extra(farewell)]);
+      [sound,wave,run.farewell,bridge,run.homeward]=await Promise.all([buffer(run.piece.src),extra(approach),extra(farewell),extra(bridged?.piece.bridge),extra(current?.piece.return)]);
     } catch {
       unreadable.add(run.piece.src);
       if (run===guest) guest=null;
@@ -24866,6 +24903,22 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
     if (run!==guest) return;
     const playing=current?.loop && !current.ending;
     const lead=playing || parting ? leading() : null;
+    // The score can change the mood while the files load.
+    if (bridge && bridged===current && bridgeable()) {
+      const {length,joins=0}=current.piece.bridge, bar=current.piece.beat*4;
+      const from=Math.max(current.passes[0].when,current.origin+Math.ceil((context.currentTime+.08-current.origin)/bar-1e-6)*bar);
+      schedule(current);
+      sink(current,from+length*.35);
+      rest(current,from,length*.5);
+      output(run,from);
+      source(run,bridge,from);
+      run.sound=sound;
+      begin(run,from+length,joins,.8);
+      // Its first bar can fall before the bridge that skips it.
+      run.heard=Math.max(from,run.origin);
+      watch();
+      return changed();
+    }
     const now=context.currentTime;
     let at=lead ? nextBeat(lead) : now+.08;
     if (wave) {
@@ -24880,10 +24933,8 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
     if (wave && parting) sink(parting,at);
     hush(at,fade);
     if (playing) {
-      schedule(current);
       if (wave) sink(current,at);
-      release(current,at,fade);
-      current.resting=true;
+      rest(current,at,fade);
     }
     run.sound=sound;
     begin(run,at,0);
@@ -24915,11 +24966,14 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
         continue;
       }
       if (channel.stop<=at+fade) continue;
+      // It may be partway through a longer fade.
+      const left=at>channel.fading ? (channel.stop-at)/(channel.stop-channel.fading) : 1;
       const gain=channel.out.gain;
       gain.cancelScheduledValues(at);
       if (at<=channel.start+channel.fadeIn) {
         gain.linearRampToValueAtTime((at-channel.start)/channel.fadeIn,at);
-      } else gain.setValueAtTime(1,at);
+      } else gain.setValueAtTime(left,at);
+      channel.fading=at;
       channel.stop=at+fade;
       gain.linearRampToValueAtTime(0,channel.stop);
       for (const node of channel.sources) node.stop(channel.stop+.05);
@@ -24977,18 +25031,20 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
         return;
       }
       // One that leaves during its approach still waits for the bar line.
-      const run=guest, at=Math.max(run.origin,nextBeat(run)), {farewell}=run;
-      const back=at+(farewell ? run.piece.farewell.length : 0);
-      release(run,at,farewell ? .8 : .4);
+      const run=guest, at=Math.max(run.heard,nextBeat(run));
+      const home=run.homeward && usual() && current.left!==undefined;
+      const way=home ? run.homeward : run.farewell;
+      const back=at+(way ? (home ? current.piece.return : run.piece.farewell).length : 0);
+      release(run,at,way ? .8 : .4);
       guest=null;
-      run.sound=run.farewell=null;
-      if (farewell) {
+      run.sound=run.farewell=run.homeward=null;
+      if (way) {
         output(run,at);
-        source(run,farewell,at);
+        source(run,way,at);
         run.until=back;
         parting=run;
       }
-      if (current?.resting && current.loop) begin(current,back,0);
+      if (current?.resting && current.loop) begin(current,back,home ? current.left : 0,home ? current.piece.beat*4 : 0);
       changed();
     },
     // Play the ending for "victory" or "defeat". False if no music is
@@ -25037,7 +25093,7 @@ function createBattleMusic({open,load=loadBytes,failed=()=>{},changed=()=>{},eve
     },
     // Seconds until a guest on its way in takes over.
     get approaching() {
-      return guest?.sound ? Math.max(0,guest.origin-context.currentTime) : 0;
+      return guest?.sound ? Math.max(0,guest.heard-context.currentTime) : 0;
     },
     // Whether a guest or its farewell has the place of the match's music.
     get visited() {
@@ -27636,6 +27692,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   // A track marked with a deck is that deck's battle music. It repeats
   // without a gap for the whole match in place of the playlist, and ends
   // with the match. If its files cannot be read it plays as a plain track.
+  // The title music repeats the same way on deck selection and the map.
   const score=$("#score"), musicButton=$("#music");
   const tracks=[...score.querySelectorAll("source")];
   const ending=(deck,kind)=>tracks.find(t=>t.dataset.deck===deck && t.dataset.ending===kind);
@@ -27715,8 +27772,12 @@ function phoneControls({onLayout,canBrowse,browse}) {
       const {deck,loopStart,loopEnd,beat}=track.dataset;
       score.pause();
       const moods=Object.fromEntries(tracks.filter(t=>t.dataset.deck===deck && t.dataset.mood).map(t=>[t.dataset.mood,t.src]));
-      battleMusic.start({src:track.src,loopStart:+loopStart,loopEnd:+loopEnd,beat:+beat,moods,
-        endings:{victory:ending(deck,"victory").src,defeat:ending(deck,"defeat").src}});
+      const passage=kind=>{
+        const way=ending(deck,kind);
+        return way && {src:way.src,length:+way.dataset.length,joins:+way.dataset.joins || 0};
+      };
+      battleMusic.start({src:track.src,loopStart:+loopStart,loopEnd:+loopEnd,beat:+beat,moods,bridge:passage("bridge"),return:passage("return"),
+        endings:{victory:ending(deck,"victory")?.src,defeat:ending(deck,"defeat")?.src}});
     } else {
       battleMusic.stop();
       score.src=track.src;
@@ -27744,9 +27805,9 @@ function phoneControls({onLayout,canBrowse,browse}) {
     score.pause();
     battleMusic.pause();
   }
-  // Keep the picker playlist on the map. The heist has its own deck music.
+  // Keep the title music on the map. The heist has its own deck music.
   function matchMusic(){
-    const deck=questPanel.open ? questPanel.dataset.music : game?.result ? null : theme==="choir" ? "swarm" : theme;
+    const deck=questPanel.open ? questPanel.dataset.music || "title" : !game ? "title" : game.result ? null : theme==="choir" ? "swarm" : theme;
     // Unthemed decks and ordinary playlist tracks both lack a deck tag.
     const wanted=deck && tracks.find(t=>t.dataset.deck===deck && !t.dataset.ending && !t.dataset.mood) || null;
     if (wanted===battleTrack && (!wanted || plain || battleMusic.looping)) return;
@@ -27767,7 +27828,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
     battleMusic.leave();
     return false;
   }
-  // Skipping the battle music returns to the playlist until the next match.
+  // Skipping looped music turns to the playlist until the screen changes.
   function skipTrack(){
     battleTrack=null;
     koiSkipped=koiAuras.length>0;
@@ -27785,7 +27846,7 @@ function phoneControls({onLayout,canBrowse,browse}) {
   }
   score.volume=volume/100;
   battleMusic.volume(volume/100);
-  nextTrack();
+  matchMusic();
   score.addEventListener("ended",nextTrack);
   questPanel.addEventListener("close",()=>{
     if (!game) overrideFX.reset();
@@ -28760,17 +28821,16 @@ function phoneControls({onLayout,canBrowse,browse}) {
       else if(player().hand[i]) select(i);
     }
   });
+  // Browsers only let sound begin from a click, tap or key press. Waiting for
+  // Start means the title music opens with the menu. The button is disabled
+  // until now because the portable copy shows the splash while it loads.
   function launch() {
-    const splash=$("#splash");
-    splash.focus({preventScroll:true});
-    const timer=setTimeout(()=>returnToMenu(splash),movingEffects() ? 2400 : 850);
-    splash.onclick=()=>{
-      clearTimeout(timer);
-      splash.remove();
-      switchScreen(null);
-    };
-    splash.onkeydown=event=>{
-      if (event.key==="Escape") splash.click();
+    const splash=$("#splash"), start=$("#splash-start");
+    start.disabled=false;
+    start.focus({preventScroll:true});
+    start.onclick=()=>{
+      start.onclick=null;
+      returnToMenu(splash);
     };
   }
   launch();
